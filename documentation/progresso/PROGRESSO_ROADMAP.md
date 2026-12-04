@@ -7,6 +7,7 @@
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:
 > - **Tópicos 1+** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
 > - **Tópicos 21+** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
+> - **Tópicos 41+** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
 
 | ID | Tarefa | Status | Documentação |
 |---|---|---|---|
@@ -50,3 +51,23 @@
 | 38 | Loop do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Eventos tipados do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 40 | Logs e diagnóstico sem segredos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 41 | Expansão de @arquivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 42 | Compactação de contexto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 43 | Sessões persistentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 44 | Prompt de sistema e instruções do projeto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 45 | Comandos de barra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 46 | Executável e raiz de composição | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 47 | TUI: base e layout | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 48 | TUI: identidade visual e temas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 49 | TUI: markdown e blocos de código | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 50 | TUI: diff das edições | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 51 | TUI: entrada avançada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 52 | TUI: atalhos e paleta de comandos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 53 | TUI: painel lateral | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 54 | TUI: aprovação interativa de permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 55 | TUI: abas e várias sessões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 56 | Build binário e instalação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 57 | Teste ponta a ponta com provedores reais | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 58 | Guia de instalação em /web (repositório do HiveCode) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 59 | Documentação e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 60 | Polimento final | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

@@ -1,255 +1,255 @@
-# Roadmap — Hivecode (CLI de agente de código) · Parte 1
+# Roadmap — Hivecode (CLI de agente de código) · Parte 2
 
-> Substitua o `ROADMAP.md` da raiz do projeto Hivecode por este arquivo. Criação do projeto, fundação, motor e ferramentas: ao concluir os 20, siga para a Parte 2.
+> Só comece depois de concluir a Parte 1. Recursos do agente, interface no terminal, distribuição e guia de instalação.
 > O histórico concluído não fica aqui — ele vive em `documentation/progresso/`.
 > Spec: [README.md](documentation/progresso/README.md) · depois de preencher: `make progresso`
 
-**Numeração:** tópicos 21–40.
+**Numeração:** tópicos 41–60.
 
 ## Índice
 
 | # | Tópico |
 |---|---|
-| 21 | Criar o projeto Hivecode do zero |
-| 22 | Configurações de qualidade |
-| 23 | Esqueleto das camadas e automação |
-| 24 | Domínio e portas do núcleo |
-| 25 | Configuração validada com zod e providers.json |
-| 26 | Chaves via .env do próprio projeto |
-| 27 | Cliente OpenAI-compatível |
-| 28 | Streaming SSE e chamadas de ferramenta em partes |
-| 29 | Pool de provedores: escolha e prioridade |
-| 30 | Pool: cooldown, reset em UTC e chave inválida |
-| 31 | Registro de uso local em SQLite |
-| 32 | Sandbox de caminhos e ferramentas de leitura |
-| 33 | Ferramentas de busca |
-| 34 | Ferramenta editarArquivo |
-| 35 | Ferramenta escreverArquivo e desfazer |
-| 36 | Ferramenta executarComando |
-| 37 | Permissões |
-| 38 | Loop do agente |
-| 39 | Eventos tipados do agente |
-| 40 | Logs e diagnóstico sem segredos |
+| 41 | Expansão de @arquivo |
+| 42 | Compactação de contexto |
+| 43 | Sessões persistentes |
+| 44 | Prompt de sistema e instruções do projeto |
+| 45 | Comandos de barra |
+| 46 | Executável e raiz de composição |
+| 47 | TUI: base e layout |
+| 48 | TUI: identidade visual e temas |
+| 49 | TUI: markdown e blocos de código |
+| 50 | TUI: diff das edições |
+| 51 | TUI: entrada avançada |
+| 52 | TUI: atalhos e paleta de comandos |
+| 53 | TUI: painel lateral |
+| 54 | TUI: aprovação interativa de permissões |
+| 55 | TUI: abas e várias sessões |
+| 56 | Build binário e instalação |
+| 57 | Teste ponta a ponta com provedores reais |
+| 58 | Guia de instalação em /web (repositório do HiveCode) |
+| 59 | Documentação e progresso |
+| 60 | Polimento final |
 
 ## Checklist
 
-- [x] **21. Criar o projeto Hivecode do zero**
-- [x] **22. Configurações de qualidade**
-- [x] **23. Esqueleto das camadas e automação**
-- [x] **24. Domínio e portas do núcleo**
-- [x] **25. Configuração validada com zod e providers.json**
-- [x] **26. Chaves via .env do próprio projeto**
-- [x] **27. Cliente OpenAI-compatível**
-- [x] **28. Streaming SSE e chamadas de ferramenta em partes**
-- [x] **29. Pool de provedores: escolha e prioridade**
-- [x] **30. Pool: cooldown, reset em UTC e chave inválida**
-- [x] **31. Registro de uso local em SQLite**
-- [x] **32. Sandbox de caminhos e ferramentas de leitura**
-- [x] **33. Ferramentas de busca**
-- [x] **34. Ferramenta editarArquivo**
-- [x] **35. Ferramenta escreverArquivo e desfazer**
-- [x] **36. Ferramenta executarComando**
-- [x] **37. Permissões**
-- [x] **38. Loop do agente**
-- [x] **39. Eventos tipados do agente**
-- [x] **40. Logs e diagnóstico sem segredos**
+- [ ] **41. Expansão de @arquivo**
+- [ ] **42. Compactação de contexto**
+- [ ] **43. Sessões persistentes**
+- [ ] **44. Prompt de sistema e instruções do projeto**
+- [ ] **45. Comandos de barra**
+- [ ] **46. Executável e raiz de composição**
+- [ ] **47. TUI: base e layout**
+- [ ] **48. TUI: identidade visual e temas**
+- [ ] **49. TUI: markdown e blocos de código**
+- [ ] **50. TUI: diff das edições**
+- [ ] **51. TUI: entrada avançada**
+- [ ] **52. TUI: atalhos e paleta de comandos**
+- [ ] **53. TUI: painel lateral**
+- [ ] **54. TUI: aprovação interativa de permissões**
+- [ ] **55. TUI: abas e várias sessões**
+- [ ] **56. Build binário e instalação**
+- [ ] **57. Teste ponta a ponta com provedores reais**
+- [ ] **58. Guia de instalação em /web (repositório do HiveCode)**
+- [ ] **59. Documentação e progresso**
+- [ ] **60. Polimento final**
 
 ## Detalhamento
 
-### Tópico 21 — Criar o projeto Hivecode do zero
+### Tópico 41 — Expansão de @arquivo
 
-**O que existe hoje:** O projeto está vazio em `cli/`, sem pastas nem arquivos de configuração.
+**O que existe hoje:** Sem referência a arquivos no prompt.
 
-**Por que importa:** Tudo o que vem depois (lint, camadas, testes, build) depende de uma base correta; errar aqui custa refatorar o projeto inteiro.
+**Por que importa:** É o atalho que o usuário espera para dar contexto.
 
-**O que precisa acontecer:** Dentro da pasta `cli/`, instalar com `bun init`, `package.json` com workspaces `packages/core`, `packages/tui` e `packages/executavel`, `tsconfig.json` estrito com TypeScript 6.0.3 fixado, `.gitignore`, `.editorconfig`, `LICENSE`, `README.md` inicial e `.env.example`, com `bun install` rodando limpo.
-
----
-
-### Tópico 22 — Configurações de qualidade
-
-**O que existe hoje:** Não há lint, checagem de arquitetura nem hook de commit.
-
-**Por que importa:** O guia só vale se a máquina cobrar: limites de tamanho, camadas e código morto.
-
-**O que precisa acontecer:** `biome.json` com os limites do guia (arquivo 200, função 40, complexidade 10, 4 parâmetros, 1 classe por arquivo), `.dependency-cruiser.cjs` com as 8 regras de camada, `knip.json` com `entry` por workspace, script `verificar` (tsc, biome, depcruise, knip e testes em sequência) e hook Husky; validado com violações propositais que precisam falhar.
+**O que precisa acontecer:** `expandirArquivos` pura (texto entra, texto sai) com leitor injetado, suporte a pastas, limite de tamanho e aviso quando o arquivo não existe.
 
 ---
 
-### Tópico 23 — Esqueleto das camadas e automação
+### Tópico 42 — Compactação de contexto
 
-**O que existe hoje:** Sem pastas de código, Makefile, CI nem documentação do projeto.
+**O que existe hoje:** O histórico cresce sem controle.
 
-**Por que importa:** Com a estrutura e a automação prontas, cada tópico seguinte só adiciona arquivos nos lugares certos.
+**Por que importa:** Ele é reenviado a cada requisição e consome a cota gratuita.
 
-**O que precisa acontecer:** Pastas `dominio/`, `portas/`, `aplicacao/`, `infra/` e `suporte-de-testes/` em `core/src` com `index.ts` público e `exports` bloqueando import profundo; `Makefile` (`verificar`, `testar`, `build`, `progresso`); CI no GitHub Actions rodando `verificar`; guias `Estruturacao` e `PARA-IA` em `documentation/guias/`; sistema de roadmap copiado do HiveCode (`ROADMAP.md`, `documentation/progresso/`, `scripts/update_roadmap.py`); um teste mínimo passando.
-
----
-
-### Tópico 24 — Domínio e portas do núcleo
-
-**O que existe hoje:** Nenhum tipo nem interface definidos.
-
-**Por que importa:** Todo o motor conversa por esses tipos e portas; elas também permitem testar com fakes e trocar a interface depois.
-
-**O que precisa acontecer:** Tipos imutáveis (`Mensagem`, `ChamadaDeFerramenta`, `ResultadoDaFerramenta` com falha esperada, erros com fábricas estáticas) e as interfaces `ClienteDeProvedor`, `Ferramenta`, `FonteDeConfiguracao`, `RegistradorDeUso`, `RepositorioDeSessao`, `Relogio`, `SistemaDeArquivos`, `ExecutorDeComandos` e `BarramentoDeEventos`, mais fakes em `suporte-de-testes/`.
+**O que precisa acontecer:** `CompactadorDeHistorico` em três etapas (truncar saídas antigas, resumir, descartar) com mensagem de sistema e últimas trocas protegidas e limite vindo da configuração do modelo.
 
 ---
 
-### Tópico 25 — Configuração validada com zod e providers.json
+### Tópico 43 — Sessões persistentes
 
-**O que existe hoje:** Sem formato de configuração.
+**O que existe hoje:** Nada sobrevive ao fechar o programa.
 
-**Por que importa:** Cada provedor tem cota, reset e política de privacidade diferentes; isso precisa ser dado, não código.
+**Por que importa:** Retomar o trabalho é parte da experiência.
 
-**O que precisa acontecer:** Esquema zod para provedores (URL, modelo, prioridade, tipo de cota, privacidade, ligado ou desligado) e arquivo `providers.json` de exemplo; provedor que treina com dados vem desligado.
-
----
-
-### Tópico 26 — Chaves via .env do próprio projeto
-
-**O que existe hoje:** Nenhuma leitura de chaves.
-
-**Por que importa:** Chave de IA vazada em log ou no Git é o risco mais comum e mais caro deste tipo de ferramenta.
-
-**O que precisa acontecer:** Leitor de ambiente em `infra/configuracao` lendo o `.env` do projeto (ou `~/.config/hivecode/.env`), fora do Git, com filtro que impede chave em log, evento ou mensagem ao modelo.
+**O que precisa acontecer:** `RepositorioDeSessao` em SQLite com listar, retomar e apagar sessões e título automático.
 
 ---
 
-### Tópico 27 — Cliente OpenAI-compatível
+### Tópico 44 — Prompt de sistema e instruções do projeto
 
-**O que existe hoje:** Nenhuma chamada a provedor.
+**O que existe hoje:** Sem instruções para o modelo.
 
-**Por que importa:** Quase todos os provedores gratuitos falam esse formato; um cliente cobre a maioria.
+**Por que importa:** A qualidade do agente depende muito do prompt e do contexto do projeto.
 
-**O que precisa acontecer:** `ClienteOpenAiCompativel` com URL, chave e modelo por configuração, envio de ferramentas, leitura de `tool_calls`, timeout e erros tipados, testado com servidor falso.
-
----
-
-### Tópico 28 — Streaming SSE e chamadas de ferramenta em partes
-
-**O que existe hoje:** Sem streaming.
-
-**Por que importa:** Resposta aos poucos é o que dá sensação de velocidade na tela.
-
-**O que precisa acontecer:** Leitura de SSE emitindo trechos de texto e montando `tool_calls` que chegam fragmentados, com tratamento de queda no meio da resposta.
+**O que precisa acontecer:** Prompt de sistema enxuto e leitura opcional de `HIVECODE.md` na raiz do projeto com regras específicas.
 
 ---
 
-### Tópico 29 — Pool de provedores: escolha e prioridade
+### Tópico 45 — Comandos de barra
 
-**O que existe hoje:** Um provedor por vez, sem fallback.
+**O que existe hoje:** Sem comandos internos.
 
-**Por que importa:** É o coração do projeto: continuar trabalhando quando um provedor esgota.
+**Por que importa:** Trocar modelo, limpar e ver uso não deveriam exigir sair do programa.
 
-**O que precisa acontecer:** `PoolDeProvedores` implementando a mesma porta do cliente, escolhendo pela prioridade, respeitando provedores desligados e com teto de tentativas por pedido.
-
----
-
-### Tópico 30 — Pool: cooldown, reset em UTC e chave inválida
-
-**O que existe hoje:** Sem controle de limite.
-
-**Por que importa:** Sem ler o reset, o CLI bate repetidamente num provedor esgotado e gasta tentativas.
-
-**O que precisa acontecer:** Leitura de `retry-after` e `x-ratelimit-*`, cooldown até o reset em UTC, chave inválida marcada como inoperante, erro `NenhumProvedorDisponivel` com a hora do próximo reset e estado guardado numa porta.
+**O que precisa acontecer:** Registro de `/modelo`, `/provedores`, `/uso`, `/limpar`, `/desfazer`, `/sessoes`, `/ajuda` e `/sair`, cada um num arquivo pequeno.
 
 ---
 
-### Tópico 31 — Registro de uso local em SQLite
+### Tópico 46 — Executável e raiz de composição
 
-**O que existe hoje:** Nenhum histórico de uso.
+**O que existe hoje:** Não existe ponto de entrada.
 
-**Por que importa:** Para ver o que ainda sobra de cota e preparar o painel futuro.
+**Por que importa:** É onde as portas se ligam às implementações, e só ali.
 
-**O que precisa acontecer:** `RegistradorDeUsoSqlite` gravando provedor, modelo, resultado, tokens e horário UTC, sem conteúdo de conversa, e sem nunca derrubar o loop se falhar.
-
----
-
-### Tópico 32 — Sandbox de caminhos e ferramentas de leitura
-
-**O que existe hoje:** O agente não acessa nem enxerga o projeto.
-
-**Por que importa:** Sem ler, o modelo inventa; e uma ferramenta que escapa da pasta do projeto é risco real.
-
-**O que precisa acontecer:** `SistemaDeArquivos` que bloqueia `..`, links simbólicos e caminhos fora da raiz (`ArquivoForaDoProjeto`), mais `lerArquivo` com faixa de linhas e limite de tamanho e `listarArquivos` respeitando `.gitignore`, com truncamento avisado ao modelo.
+**O que precisa acontecer:** `principal.ts` montando tudo, comandos `hivecode` (interativo), `hivecode run "pedido"` (sem interface), `hivecode doctor` e `hivecode --version`.
 
 ---
 
-### Tópico 33 — Ferramentas de busca
+### Tópico 47 — TUI: base e layout
 
-**O que existe hoje:** Sem busca no projeto.
+**O que existe hoje:** Sem interface.
 
-**Por que importa:** Projetos grandes exigem achar antes de ler.
+**Por que importa:** A base define a sensação de qualidade do produto.
 
-**O que precisa acontecer:** `buscarTexto` (regex) e busca por nome (glob), com limite de resultados e saída ordenada e curta.
-
----
-
-### Tópico 34 — Ferramenta editarArquivo
-
-**O que existe hoje:** Sem edição.
-
-**Por que importa:** É a ferramenta que decide se o agente é confiável: troca errada estraga o código.
-
-**O que precisa acontecer:** Troca de texto exato, falha esperada para 0 ocorrências e para mais de 1, exigência de leitura prévia na sessão e mensagens que ensinam o modelo a se corrigir.
+**O que precisa acontecer:** Pacote `tui` com OpenTUI e React: área de conversa, entrada fixa embaixo, barra de status e redimensionamento limpo, só consumindo a API pública do núcleo.
 
 ---
 
-### Tópico 35 — Ferramenta escreverArquivo e desfazer
+### Tópico 48 — TUI: identidade visual e temas
 
-**O que existe hoje:** Sem criação de arquivos nem reversão.
+**O que existe hoje:** Sem estilo.
 
-**Por que importa:** O usuário precisa poder voltar atrás.
+**Por que importa:** Visual agradável é requisito, não enfeite.
 
-**O que precisa acontecer:** `escreverArquivo` e um registro por sessão do estado anterior de cada arquivo alterado, para `/desfazer`.
-
----
-
-### Tópico 36 — Ferramenta executarComando
-
-**O que existe hoje:** Sem execução de comandos.
-
-**Por que importa:** Rodar testes e builds é metade do trabalho de um agente de código.
-
-**O que precisa acontecer:** `executarComando` com timeout, limite de saída, diretório fixo e interrupção limpa pelo usuário.
+**O que precisa acontecer:** Paleta própria do Hivecode (honey e dark), tema claro e escuro, detecção do terminal, ícones com alternativa para terminais simples e troca de tema por comando.
 
 ---
 
-### Tópico 37 — Permissões
+### Tópico 49 — TUI: markdown e blocos de código
 
-**O que existe hoje:** Nenhuma proteção.
+**O que existe hoje:** Sem renderização rica.
 
-**Por que importa:** Escrever arquivo e rodar comando sem controle é perigoso.
+**Por que importa:** Respostas sem formatação são difíceis de ler.
 
-**O que precisa acontecer:** `AvaliadorDePermissao` com regras permitir, negar e perguntar por padrão de caminho ou comando, modo automático opcional e aprovação pedida por uma porta que a TUI implementa.
-
----
-
-### Tópico 38 — Loop do agente
-
-**O que existe hoje:** Não há motor.
-
-**Por que importa:** É o fluxo central: pedir resposta, executar ferramentas, devolver resultados.
-
-**O que precisa acontecer:** `LoopDoAgente` com dependências no construtor, teto de passos, validação zod dos argumentos, falhas esperadas devolvidas ao modelo e testes com cliente falso.
+**O que precisa acontecer:** Renderização de markdown, destaque de sintaxe em blocos de código, listas e tabelas, com rolagem suave e acompanhamento do final.
 
 ---
 
-### Tópico 39 — Eventos tipados do agente
+### Tópico 50 — TUI: diff das edições
 
-**O que existe hoje:** Sem canal entre motor e interface.
+**O que existe hoje:** O usuário não vê o que mudou.
 
-**Por que importa:** O motor não pode imprimir; a interface precisa reagir.
+**Por que importa:** Confiar no agente exige ver cada alteração.
 
-**O que precisa acontecer:** `BarramentoDeEventos` com união discriminada (texto, ferramenta iniciada ou concluída, troca de provedor, pedido de aprovação, erro) e consumo exaustivo.
+**O que precisa acontecer:** Visualização de diff unificado e lado a lado nas edições, com cores, números de linha e resumo de arquivos alterados.
 
 ---
 
-### Tópico 40 — Logs e diagnóstico sem segredos
+### Tópico 51 — TUI: entrada avançada
 
-**O que existe hoje:** Sem registro de execução para investigar falhas.
+**O que existe hoje:** Entrada simples.
 
-**Por que importa:** Quando um provedor falha ou o agente se perde, é o log que explica, e ele não pode conter chaves nem conversas.
+**Por que importa:** A entrada é o que o usuário mais usa.
 
-**O que precisa acontecer:** Registrador de logs por nível em arquivo com rotação, correlação por sessão, filtro de segredos e comando para abrir o último log.
+**O que precisa acontecer:** Multilinha, histórico com setas, autocomplete de `@arquivo` e `/comando`, colar texto grande e cancelar com Esc.
+
+---
+
+### Tópico 52 — TUI: atalhos e paleta de comandos
+
+**O que existe hoje:** Sem atalhos.
+
+**Por que importa:** Usuário avançado quer fluidez sem mouse.
+
+**O que precisa acontecer:** Mapa de atalhos configurável (nova sessão, trocar modelo, abrir paleta, rolar, interromper, alternar tema), paleta de comandos com busca (Ctrl+K) e tela de ajuda com todos os atalhos.
+
+---
+
+### Tópico 53 — TUI: painel lateral
+
+**O que existe hoje:** Sem visão de estado.
+
+**Por que importa:** Ver provedor ativo, cota e arquivos alterados evita surpresa.
+
+**O que precisa acontecer:** Painel recolhível com provedores (ativo, em cooldown, esgotado e hora do reset), uso da sessão e arquivos modificados.
+
+---
+
+### Tópico 54 — TUI: aprovação interativa de permissões
+
+**O que existe hoje:** A porta de aprovação não tem tela.
+
+**Por que importa:** O pedido de permissão precisa ser claro e rápido.
+
+**O que precisa acontecer:** Diálogo com o comando ou diff, opções permitir uma vez, sempre ou negar, e atalhos de uma tecla.
+
+---
+
+### Tópico 55 — TUI: abas e várias sessões
+
+**O que existe hoje:** Uma conversa por vez.
+
+**Por que importa:** Alternar entre tarefas sem perder contexto é o que o OpenCode oferece.
+
+**O que precisa acontecer:** Barra de abas com sessões abertas, atalho para criar, fechar e alternar, cada aba com seu próprio loop e estado.
+
+---
+
+### Tópico 56 — Build binário e instalação
+
+**O que existe hoje:** Só roda pelo código-fonte e o projeto não publica versões.
+
+**Por que importa:** O usuário precisa instalar com um comando.
+
+**O que precisa acontecer:** `bun build --compile` para Linux, macOS e Windows, publicação de binários em GitHub Releases por tag (`hivecode-vX.Y.Z`), script de instalação e atualização com URL pública e `hivecode --version`.
+
+---
+
+### Tópico 57 — Teste ponta a ponta com provedores reais
+
+**O que existe hoje:** Só existem testes com fakes.
+
+**Por que importa:** Cada provedor tem particularidades que só aparecem na prática.
+
+**O que precisa acontecer:** Roteiro de fumaça com as suas chaves: tarefa real de edição, forçar um 429 para ver a troca de provedor, queda de rede e chave inválida, registrando o que cada provedor aceita.
+
+---
+
+### Tópico 58 — Guia de instalação em /web (repositório do HiveCode)
+
+**O que existe hoje:** O `web/` do HiveCode tem Home, Login e Cadastro, e nada sobre o Hivecode.
+
+**Por que importa:** O usuário precisa saber instalar e configurar sem ler código.
+
+**O que precisa acontecer:** Feito no repositório do HiveCode (Symfony + React), não no projeto do Hivecode: feature `web/features/hivecode/` com uma página só, com requisitos, comando de instalação apontando para o script publicado no tópico 56, configuração do `.env`, primeiro uso e atalhos, seguindo o design system do Chakra e sem alterar a autenticação.
+
+---
+
+### Tópico 59 — Documentação e progresso
+
+**O que existe hoje:** Os guias estão só em `documentation/guias/` desde o tópico 23; falta o restante.
+
+**Por que importa:** A documentação precisa viver junto do resto do projeto.
+
+**O que precisa acontecer:** README do projeto com instalação, configuração e exemplos, guias atualizados com o que mudou durante a construção e `make progresso` executado.
+
+---
+
+### Tópico 60 — Polimento final
+
+**O que existe hoje:** Funciona, mas falta acabamento.
+
+**Por que importa:** É o que separa uma ferramenta usável de uma agradável.
+
+**O que precisa acontecer:** Mensagens de erro que dizem o que fazer, `hivecode doctor` verificando chaves e conexão, tempo de inicialização medido, revisão de todos os limites do guia e checklist final do PR.
