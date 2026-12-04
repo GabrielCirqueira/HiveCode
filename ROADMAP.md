@@ -35,8 +35,8 @@
 
 - [x] **41. Expansão de @arquivo**
 - [x] **42. Compactação de contexto**
-- [ ] **43. Sessões persistentes**
-- [ ] **44. Prompt de sistema e instruções do projeto**
+- [x] **43. Sessões persistentes**
+- [x] **44. Prompt de sistema e instruções do projeto**
 - [ ] **45. Comandos de barra**
 - [ ] **46. Executável e raiz de composição**
 - [ ] **47. TUI: base e layout**

@@ -53,8 +53,8 @@
 | 40 | Logs e diagnóstico sem segredos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 41 | Expansão de @arquivo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 42 | Compactação de contexto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 43 | Sessões persistentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 44 | Prompt de sistema e instruções do projeto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 43 | Sessões persistentes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 44 | Prompt de sistema e instruções do projeto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 45 | Comandos de barra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 46 | Executável e raiz de composição | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 47 | TUI: base e layout | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

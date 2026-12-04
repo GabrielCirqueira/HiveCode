@@ -14,11 +14,15 @@
 - **Implementação**: Implementados `estimarTokensDoHistorico`, `resumirMensagensAntigas` (proteção da mensagem de sistema e últimas trocas sem órfãos de `ferramenta`, além de resumo determinístico) e `CompactadorDeHistorico` em três etapas (truncamento de saídas antigas → resumo via callback opcional ou determinístico → descarte) orientado pelo limite de contexto do modelo e integrado ao `LoopDoAgente`.
 - **Arquivos**: `cli/packages/core/src/aplicacao/contexto/estimarTokensDoHistorico.ts`, `cli/packages/core/src/aplicacao/contexto/resumirMensagensAntigas.ts`, `cli/packages/core/src/aplicacao/contexto/CompactadorDeHistorico.ts`, `cli/packages/core/src/aplicacao/contexto/CompactadorDeHistorico.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 43 — Sessões persistentes
-- **Status**: Pendente
+### ✅ Tópico 43 — Sessões persistentes
+- **Status**: Concluído
+- **Implementação**: Criados `gerarTituloDeSessao` (título automático a partir da primeira mensagem do usuário, sem blocos `<arquivo>` e truncado com `…`), `RepositorioDeSessaoSqlite` em `infra/sessoes` usando `bun:sqlite` com validação Zod na leitura, redação de segredos antes de gravar, upsert, listagem por data e remoção, além de `SessaoAtiva` na aplicação para criar, registrar histórico, retomar, listar e apagar sessões.
+- **Arquivos**: `cli/packages/core/src/dominio/conversa/gerarTituloDeSessao.ts`, `cli/packages/core/src/infra/sessoes/RepositorioDeSessaoSqlite.ts`, `cli/packages/core/src/infra/sessoes/RepositorioDeSessaoSqlite.test.ts`, `cli/packages/core/src/aplicacao/agente/SessaoAtiva.ts`, `cli/packages/core/src/aplicacao/agente/SessaoAtiva.test.ts`
 
-### ⏳ Tópico 44 — Prompt de sistema e instruções do projeto
-- **Status**: Pendente
+### ✅ Tópico 44 — Prompt de sistema e instruções do projeto
+- **Status**: Concluído
+- **Implementação**: Implementados `montarPromptDeSistema` (prompt de sistema enxuto com regras claras de leitura antes de edição, busca, segurança e respostas objetivas) e `carregarPromptDeSistema` lendo opcionalmente `HIVECODE.md` na raiz do projeto via porta `SistemaDeArquivos`, com redação de segredos e truncamento com aviso se exceder o limite.
+- **Arquivos**: `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.ts`, `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 45 — Comandos de barra
 - **Status**: Pendente

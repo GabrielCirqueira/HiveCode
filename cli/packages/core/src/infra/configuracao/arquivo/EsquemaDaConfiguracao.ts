@@ -14,7 +14,7 @@ const EsquemaDeUrlHttp = z
     'deve começar com http:// ou https://',
   )
 
-export const EsquemaDeProvedor = z.object({
+const EsquemaDeProvedor = z.object({
   id: z.string().trim().min(1, 'id não pode ser vazio'),
   urlBase: EsquemaDeUrlHttp,
   modelo: z.string().trim().min(1, 'modelo não pode ser vazio'),
@@ -32,7 +32,7 @@ export const EsquemaDeProvedor = z.object({
     .optional(),
 })
 
-export const EsquemaDaConfiguracao = z
+const EsquemaDaConfiguracao = z
   .object({
     provedores: z.array(EsquemaDeProvedor).min(1, 'informe ao menos um provedor'),
   })

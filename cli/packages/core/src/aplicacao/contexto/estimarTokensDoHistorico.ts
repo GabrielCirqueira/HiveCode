@@ -3,7 +3,7 @@ import type { Mensagem } from '@/dominio/conversa/Mensagem'
 const CARACTERES_POR_TOKEN = 4
 const CUSTO_BASE_POR_MENSAGEM = 4
 
-export function estimarTokensDaMensagem(mensagem: Mensagem): number {
+function estimarTokensDaMensagem(mensagem: Mensagem): number {
   let caracteres = mensagem.conteudo.length
   if (mensagem.chamadasDeFerramenta) {
     for (const chamada of mensagem.chamadasDeFerramenta) {
