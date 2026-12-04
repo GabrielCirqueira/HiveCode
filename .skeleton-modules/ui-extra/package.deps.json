@@ -1,0 +1,10 @@
+{
+  "_comment": "Dependências do módulo ui-extra. Instaladas automaticamente pelo setup.sh quando o módulo é ativado.",
+  "dependencies": {
+    "framer-motion": "^12.23.22"
+  },
+  "post_install": [
+    "Após instalar, use `motion`/`AnimatePresence` apenas para montagem/desmontagem condicional real (modais, drawers).",
+    "Para animações simples (hover), use props do Chakra (`_hover`, `transition`)."
+  ]
+}
