@@ -3,7 +3,7 @@ import type {
   ConsultaDePermissao,
   RegraDePermissao,
   TipoDeAlvoDePermissao,
-} from '../../dominio/Permissao'
+} from '../../dominio/seguranca/Permissao'
 
 const PESO_CORRESPONDENCIA_EXATA = 10_000
 const PESO_FERRAMENTA_ESPECIFICA = 1_000

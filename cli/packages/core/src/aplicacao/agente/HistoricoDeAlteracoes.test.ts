@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { RelogioFalso } from '../../suporte-de-testes/RelogioFalso'
-import { SistemaDeArquivosFalso } from '../../suporte-de-testes/SistemaDeArquivosFalso'
+import { RelogioFalso } from '../../suporte-de-testes/sistema/RelogioFalso'
+import { SistemaDeArquivosFalso } from '../../suporte-de-testes/sistema/SistemaDeArquivosFalso'
 import { HistoricoDeAlteracoes } from './HistoricoDeAlteracoes'
 
 describe('HistoricoDeAlteracoes', () => {

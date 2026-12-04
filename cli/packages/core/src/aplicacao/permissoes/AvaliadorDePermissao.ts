@@ -3,9 +3,9 @@ import type {
   ConsultaDePermissao,
   RegraDePermissao,
   ResultadoDePermissao,
-} from '../../dominio/Permissao'
-import type { BarramentoDeEventos } from '../../portas/BarramentoDeEventos'
-import type { SolicitadorDeAprovacao } from '../../portas/SolicitadorDeAprovacao'
+} from '../../dominio/seguranca/Permissao'
+import type { SolicitadorDeAprovacao } from '../../portas/agente/SolicitadorDeAprovacao'
+import type { BarramentoDeEventos } from '../../portas/observabilidade/BarramentoDeEventos'
 import { escolherRegraMaisEspecifica } from './corresponderPadraoDePermissao'
 
 const FERRAMENTAS_SEGURAS_PADRAO: readonly string[] = [

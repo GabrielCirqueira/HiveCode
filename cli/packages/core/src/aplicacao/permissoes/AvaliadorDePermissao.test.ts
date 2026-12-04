@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { BarramentoDeEventosFalso } from '../../suporte-de-testes/BarramentoDeEventosFalso'
-import { SolicitadorDeAprovacaoFalso } from '../../suporte-de-testes/SolicitadorDeAprovacaoFalso'
+import { SolicitadorDeAprovacaoFalso } from '../../suporte-de-testes/agente/SolicitadorDeAprovacaoFalso'
+import { BarramentoDeEventosFalso } from '../../suporte-de-testes/observabilidade/BarramentoDeEventosFalso'
 import { AvaliadorDePermissao } from './AvaliadorDePermissao'
 
 describe('AvaliadorDePermissao', () => {

@@ -5,8 +5,8 @@ import type {
   RegistroDeUso,
   ResultadoDoUso,
   ResumoDeUsoPorProvedor,
-} from '../../dominio/RegistroDeUso'
-import type { RegistradorDeUso } from '../../portas/RegistradorDeUso'
+} from '../../dominio/provedores/RegistroDeUso'
+import type { RegistradorDeUso } from '../../portas/provedores/RegistradorDeUso'
 
 const SQL_CRIAR_TABELA = `
 CREATE TABLE IF NOT EXISTS registros_de_uso (
