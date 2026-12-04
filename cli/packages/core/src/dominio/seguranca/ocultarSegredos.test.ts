@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'bun:test'
-import type { Mensagem } from '../conversa/Mensagem'
-import type { EventoDoAgente } from '../eventos/EventoDoAgente'
-import { ocultarSegredos } from './ocultarSegredos'
-import { ocultarSegredosEmEvento, ocultarSegredosEmMensagem } from './ocultarSegredosEmEstruturas'
+import type { Mensagem } from '@/dominio/conversa/Mensagem'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
+import {
+  ocultarSegredosEmEvento,
+  ocultarSegredosEmMensagem,
+} from '@/dominio/seguranca/ocultarSegredosEmEstruturas'
 
 describe('Filtro de segredos do domínio', () => {
   it('substitui_chaves_conhecidas_em_qualquer_texto', () => {

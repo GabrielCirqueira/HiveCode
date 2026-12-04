@@ -1,4 +1,4 @@
-import type { EstadoDoProvedor } from '../../dominio/provedores/EstadoDoProvedor'
+import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
 
 const COOLDOWN_PADRAO_EM_MS = 60_000
 const COOLDOWN_FALHA_TEMPORARIA_EM_MS = 15_000

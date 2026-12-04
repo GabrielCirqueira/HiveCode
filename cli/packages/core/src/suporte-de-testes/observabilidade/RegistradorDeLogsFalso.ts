@@ -1,5 +1,5 @@
-import type { EntradaDeLog, NivelDeLog } from '../../dominio/eventos/Log'
-import type { RegistradorDeLogs } from '../../portas/observabilidade/RegistradorDeLogs'
+import type { EntradaDeLog, NivelDeLog } from '@/dominio/eventos/Log'
+import type { RegistradorDeLogs } from '@/portas/observabilidade/RegistradorDeLogs'
 
 export class RegistradorDeLogsFalso implements RegistradorDeLogs {
   readonly entradas: EntradaDeLog[]

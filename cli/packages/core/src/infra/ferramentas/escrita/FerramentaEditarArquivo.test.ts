@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import { SistemaDeArquivosFalso } from '../../../suporte-de-testes/sistema/SistemaDeArquivosFalso'
-import { FerramentaLerArquivo } from '../leitura/FerramentaLerArquivo'
-import { RastreadorDeArquivosLidos } from '../leitura/RastreadorDeArquivosLidos'
-import { FerramentaEditarArquivo } from './FerramentaEditarArquivo'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import { FerramentaEditarArquivo } from '@/infra/ferramentas/escrita/FerramentaEditarArquivo'
+import { FerramentaLerArquivo } from '@/infra/ferramentas/leitura/FerramentaLerArquivo'
+import { RastreadorDeArquivosLidos } from '@/infra/ferramentas/leitura/RastreadorDeArquivosLidos'
+import { SistemaDeArquivosFalso } from '@/suporte-de-testes/sistema/SistemaDeArquivosFalso'
 
 describe('FerramentaEditarArquivo', () => {
   it('exige_leitura_previa_e_substitui_ocorrencia_unica_preservando_cifrao_literal', async () => {

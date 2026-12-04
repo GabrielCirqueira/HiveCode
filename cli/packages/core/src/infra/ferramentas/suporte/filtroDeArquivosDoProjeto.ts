@@ -1,5 +1,5 @@
-import type { SistemaDeArquivos } from '../../../portas/sistema/SistemaDeArquivos'
-import { criarFiltroGitignore } from './filtroGitignore'
+import { criarFiltroGitignore } from '@/infra/ferramentas/suporte/filtroGitignore'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 const SUFIXOS_ENV_PERMITIDOS = ['.env.example', '.env.sample', '.env.template']
 

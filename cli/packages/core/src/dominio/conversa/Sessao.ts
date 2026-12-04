@@ -1,4 +1,4 @@
-import type { Mensagem } from './Mensagem'
+import type { Mensagem } from '@/dominio/conversa/Mensagem'
 
 export type Sessao = {
   readonly id: string

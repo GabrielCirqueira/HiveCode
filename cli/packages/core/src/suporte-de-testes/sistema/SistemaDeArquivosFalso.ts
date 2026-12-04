@@ -1,5 +1,5 @@
-import { ArquivoForaDoProjeto } from '../../dominio/erros/ArquivoForaDoProjeto'
-import type { SistemaDeArquivos } from '../../portas/sistema/SistemaDeArquivos'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 function normalizarCaminhoSeguro(caminho: string): string {
   const limpo = caminho.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/+$/, '')

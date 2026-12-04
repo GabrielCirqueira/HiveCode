@@ -1,5 +1,5 @@
-import type { ChamadaDeFerramenta } from './ChamadaDeFerramenta'
-import type { Mensagem } from './Mensagem'
+import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
+import type { Mensagem } from '@/dominio/conversa/Mensagem'
 
 export type DefinicaoDeFerramenta = {
   readonly nome: string

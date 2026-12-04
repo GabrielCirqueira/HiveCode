@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import { ResolvedorDeChavesFalso } from '../../../suporte-de-testes/provedores/ResolvedorDeChavesFalso'
-import { SistemaDeArquivosFalso } from '../../../suporte-de-testes/sistema/SistemaDeArquivosFalso'
-import { FerramentaBuscarArquivos } from './FerramentaBuscarArquivos'
-import { FerramentaBuscarTexto } from './FerramentaBuscarTexto'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import { FerramentaBuscarArquivos } from '@/infra/ferramentas/busca/FerramentaBuscarArquivos'
+import { FerramentaBuscarTexto } from '@/infra/ferramentas/busca/FerramentaBuscarTexto'
+import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
+import { SistemaDeArquivosFalso } from '@/suporte-de-testes/sistema/SistemaDeArquivosFalso'
 
 describe('FerramentaBuscarTexto e FerramentaBuscarArquivos', () => {
   it('busca_por_regex_ordenada_ignora_gitignore_e_env_e_redige_segredos', async () => {

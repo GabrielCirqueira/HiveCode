@@ -1,5 +1,5 @@
-import type { ResumoDeSessao, Sessao } from '../../dominio/conversa/Sessao'
-import type { RepositorioDeSessao } from '../../portas/agente/RepositorioDeSessao'
+import type { ResumoDeSessao, Sessao } from '@/dominio/conversa/Sessao'
+import type { RepositorioDeSessao } from '@/portas/agente/RepositorioDeSessao'
 
 export class RepositorioDeSessaoFalso implements RepositorioDeSessao {
   private readonly sessoes = new Map<string, Sessao>()

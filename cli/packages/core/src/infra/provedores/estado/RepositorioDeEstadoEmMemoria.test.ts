@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { RepositorioDeEstadoEmMemoria } from './RepositorioDeEstadoEmMemoria'
+import { RepositorioDeEstadoEmMemoria } from '@/infra/provedores/estado/RepositorioDeEstadoEmMemoria'
 
 describe('RepositorioDeEstadoEmMemoria', () => {
   it('armazena_lista_e_restaura_estado_disponivel_dos_provedores', async () => {

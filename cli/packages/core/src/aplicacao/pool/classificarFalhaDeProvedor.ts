@@ -1,13 +1,13 @@
-import { ChaveDeProvedorInvalida } from '../../dominio/erros/ChaveDeProvedorInvalida'
-import { ErroDeComunicacaoComProvedor } from '../../dominio/erros/ErroDeComunicacaoComProvedor'
-import { LimiteDoProvedorAtingido } from '../../dominio/erros/LimiteDoProvedorAtingido'
-import type { ConfiguracaoDeProvedor } from '../../dominio/provedores/Configuracao'
-import type { EstadoDoProvedor } from '../../dominio/provedores/EstadoDoProvedor'
-import type { ResultadoDoUso } from '../../dominio/provedores/RegistroDeUso'
 import {
   calcularResetEmUtcParaLimite,
   calcularResetParaFalhaTemporaria,
-} from './calcularEsperaAteReset'
+} from '@/aplicacao/pool/calcularEsperaAteReset'
+import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
+import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
+import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
+import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
+import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
+import type { ResultadoDoUso } from '@/dominio/provedores/RegistroDeUso'
 
 export type DecisaoDeFalhaDeProvedor =
   | {

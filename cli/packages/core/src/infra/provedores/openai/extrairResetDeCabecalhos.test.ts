@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { extrairResetDeCabecalhos } from './extrairResetDeCabecalhos'
+import { extrairResetDeCabecalhos } from '@/infra/provedores/openai/extrairResetDeCabecalhos'
 
 describe('extrairResetDeCabecalhos', () => {
   const agoraEmMs = Date.UTC(2026, 0, 1, 12, 0, 0)

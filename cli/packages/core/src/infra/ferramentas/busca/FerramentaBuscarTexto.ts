@@ -1,19 +1,19 @@
 import { z } from 'zod'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import type { ResultadoDaFerramenta } from '../../../dominio/ferramentas/ResultadoDaFerramenta'
-import { ocultarSegredos } from '../../../dominio/seguranca/ocultarSegredos'
-import type { Ferramenta } from '../../../portas/agente/Ferramenta'
-import type { ResolvedorDeChaves } from '../../../portas/provedores/ResolvedorDeChaves'
-import type { SistemaDeArquivos } from '../../../portas/sistema/SistemaDeArquivos'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
+import { compilarGlob } from '@/infra/ferramentas/busca/padraoGlob'
 import {
   carregarFiltroGitignore,
   ehArquivoEnvBloqueado,
-} from '../suporte/filtroDeArquivosDoProjeto'
+} from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
 import {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,
-} from '../suporte/truncarSaidaDaFerramenta'
-import { compilarGlob } from './padraoGlob'
+} from '@/infra/ferramentas/suporte/truncarSaidaDaFerramenta'
+import type { Ferramenta } from '@/portas/agente/Ferramenta'
+import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 const LIMITE_PADRAO_DE_RESULTADOS = 50
 const LIMITE_DE_CARACTERES_POR_LINHA = 200

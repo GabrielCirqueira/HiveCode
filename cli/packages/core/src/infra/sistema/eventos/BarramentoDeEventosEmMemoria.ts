@@ -1,10 +1,10 @@
-import type { EventoDoAgente } from '../../../dominio/eventos/EventoDoAgente'
-import { ocultarSegredosEmEvento } from '../../../dominio/seguranca/ocultarSegredosEmEstruturas'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
+import { ocultarSegredosEmEvento } from '@/dominio/seguranca/ocultarSegredosEmEstruturas'
 import type {
   BarramentoDeEventos,
   OuvinteDeEvento,
-} from '../../../portas/observabilidade/BarramentoDeEventos'
-import type { ResolvedorDeChaves } from '../../../portas/provedores/ResolvedorDeChaves'
+} from '@/portas/observabilidade/BarramentoDeEventos'
+import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
 
 export type OpcoesDoBarramentoDeEventos = {
   readonly resolvedorDeChaves?: ResolvedorDeChaves

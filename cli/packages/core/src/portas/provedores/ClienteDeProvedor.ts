@@ -1,4 +1,4 @@
-import type { PedidoDeConversa, RespostaDeConversa } from '../../dominio/conversa/Conversa'
+import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
 
 export interface ClienteDeProvedor {
   readonly id: string

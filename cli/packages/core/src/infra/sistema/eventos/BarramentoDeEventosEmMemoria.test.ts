@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test'
-import type { EventoDoAgente } from '../../../dominio/eventos/EventoDoAgente'
-import { tratarEventoDoAgente } from '../../../dominio/eventos/tratarEventoDoAgente'
-import { ResolvedorDeChavesFalso } from '../../../suporte-de-testes/provedores/ResolvedorDeChavesFalso'
-import { BarramentoDeEventosEmMemoria } from './BarramentoDeEventosEmMemoria'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
+import { tratarEventoDoAgente } from '@/dominio/eventos/tratarEventoDoAgente'
+import { BarramentoDeEventosEmMemoria } from '@/infra/sistema/eventos/BarramentoDeEventosEmMemoria'
+import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
 
 describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
   it('consome_exaustivamente_todos_os_tipos_de_evento_e_redige_segredos', () => {

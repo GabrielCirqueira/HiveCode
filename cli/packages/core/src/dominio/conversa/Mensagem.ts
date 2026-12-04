@@ -1,4 +1,4 @@
-import type { ChamadaDeFerramenta } from './ChamadaDeFerramenta'
+import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
 
 export type PapelDaMensagem = 'sistema' | 'usuario' | 'assistente' | 'ferramenta'
 

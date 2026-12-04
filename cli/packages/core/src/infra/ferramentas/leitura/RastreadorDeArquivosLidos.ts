@@ -1,4 +1,4 @@
-import { normalizarCaminhoRelativo } from '../suporte/filtroDeArquivosDoProjeto'
+import { normalizarCaminhoRelativo } from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
 
 export class RastreadorDeArquivosLidos {
   private readonly lidos = new Set<string>()

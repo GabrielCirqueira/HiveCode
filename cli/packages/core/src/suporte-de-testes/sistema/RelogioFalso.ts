@@ -1,4 +1,4 @@
-import type { Relogio } from '../../portas/sistema/Relogio'
+import type { Relogio } from '@/portas/sistema/Relogio'
 
 const DATA_INICIAL_PADRAO_MS = Date.UTC(2026, 0, 1, 0, 0, 0)
 

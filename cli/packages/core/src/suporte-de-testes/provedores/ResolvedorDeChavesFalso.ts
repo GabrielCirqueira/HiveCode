@@ -1,4 +1,4 @@
-import type { ResolvedorDeChaves } from '../../portas/provedores/ResolvedorDeChaves'
+import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
 
 export class ResolvedorDeChavesFalso implements ResolvedorDeChaves {
   private readonly chaves = new Map<string, string>()

@@ -1,10 +1,10 @@
 import { z } from 'zod'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import type { EstadoAnteriorDeArquivo } from '../../../dominio/ferramentas/AlteracaoDeArquivo'
-import type { ResultadoDaFerramenta } from '../../../dominio/ferramentas/ResultadoDaFerramenta'
-import type { Ferramenta } from '../../../portas/agente/Ferramenta'
-import type { SistemaDeArquivos } from '../../../portas/sistema/SistemaDeArquivos'
-import { ehArquivoEnvBloqueado } from '../suporte/filtroDeArquivosDoProjeto'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import type { EstadoAnteriorDeArquivo } from '@/dominio/ferramentas/AlteracaoDeArquivo'
+import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
+import { ehArquivoEnvBloqueado } from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
+import type { Ferramenta } from '@/portas/agente/Ferramenta'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 const EsquemaEscreverArquivo = z.object({
   caminho: z.string().trim().min(1, 'informe o caminho do arquivo'),

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ocultarSegredos } from '../../../dominio/seguranca/ocultarSegredos'
-import { ResolvedorDeChavesFalso } from '../../../suporte-de-testes/provedores/ResolvedorDeChavesFalso'
-import { analisarArquivoEnv } from './analisarArquivoEnv'
-import { LeitorDeChavesDeAmbiente } from './LeitorDeChavesDeAmbiente'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
+import { analisarArquivoEnv } from '@/infra/configuracao/ambiente/analisarArquivoEnv'
+import { LeitorDeChavesDeAmbiente } from '@/infra/configuracao/ambiente/LeitorDeChavesDeAmbiente'
+import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
 
 describe('analisarArquivoEnv e LeitorDeChavesDeAmbiente', () => {
   it('interpreta_linhas_env_com_aspas_export_e_comentarios', () => {

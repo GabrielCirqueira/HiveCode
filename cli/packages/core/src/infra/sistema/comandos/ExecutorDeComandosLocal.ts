@@ -3,8 +3,8 @@ import type { Readable } from 'node:stream'
 import type {
   OpcoesDeExecucaoDeComando,
   ResultadoDeComando,
-} from '../../../dominio/ferramentas/ContextoDeExecucao'
-import type { ExecutorDeComandos } from '../../../portas/sistema/ExecutorDeComandos'
+} from '@/dominio/ferramentas/ContextoDeExecucao'
+import type { ExecutorDeComandos } from '@/portas/sistema/ExecutorDeComandos'
 
 const ATRASO_SIGKILL_EM_MS = 200
 const CODIGO_SAIDA_INTERROMPIDO = 130

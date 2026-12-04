@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { ocultarSegredos } from '../../../dominio/seguranca/ocultarSegredos'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 
 const LIMITE_PADRAO_DE_LINHAS = 200
 

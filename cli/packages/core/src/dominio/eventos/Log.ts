@@ -1,4 +1,4 @@
-import { ocultarSegredos } from '../seguranca/ocultarSegredos'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 
 export type NivelDeLog = 'depuracao' | 'info' | 'aviso' | 'erro'
 

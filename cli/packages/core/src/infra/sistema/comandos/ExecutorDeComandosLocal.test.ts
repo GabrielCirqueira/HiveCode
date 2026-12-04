@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ExecutorDeComandosLocal } from './ExecutorDeComandosLocal'
+import { ExecutorDeComandosLocal } from '@/infra/sistema/comandos/ExecutorDeComandosLocal'
 
 describe('ExecutorDeComandosLocal', () => {
   it('executa_comando_no_diretorio_fixo_e_captura_stdout_stderr_e_codigo', async () => {

@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { ResolvedorDeChaves } from '../../../portas/provedores/ResolvedorDeChaves'
-import { analisarArquivoEnv } from './analisarArquivoEnv'
+import { analisarArquivoEnv } from '@/infra/configuracao/ambiente/analisarArquivoEnv'
+import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
 
 export type OpcoesDoLeitorDeChaves = {
   readonly diretorioDoProjeto?: string

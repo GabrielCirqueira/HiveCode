@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises'
-import { ConfiguracaoInvalida } from '../../../dominio/erros/ConfiguracaoInvalida'
-import type { ConfiguracaoDoHivecode } from '../../../dominio/provedores/Configuracao'
-import type { FonteDeConfiguracao } from '../../../portas/provedores/FonteDeConfiguracao'
-import { validarConfiguracao } from './EsquemaDaConfiguracao'
+import { ConfiguracaoInvalida } from '@/dominio/erros/ConfiguracaoInvalida'
+import type { ConfiguracaoDoHivecode } from '@/dominio/provedores/Configuracao'
+import { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
+import type { FonteDeConfiguracao } from '@/portas/provedores/FonteDeConfiguracao'
 
 function ehErroDeArquivoInexistente(erro: unknown): boolean {
   return (

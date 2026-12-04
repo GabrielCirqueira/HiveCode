@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import { SistemaDeArquivosLocal } from './SistemaDeArquivosLocal'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import { SistemaDeArquivosLocal } from '@/infra/sistema/arquivos/SistemaDeArquivosLocal'
 
 describe('SistemaDeArquivosLocal (sandbox de caminhos)', () => {
   it('le_escreve_verifica_e_lista_arquivos_dentro_da_raiz_do_projeto', async () => {

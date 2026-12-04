@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import type { ChamadaDeFerramenta } from '../../../dominio/conversa/ChamadaDeFerramenta'
-import type { RespostaDeConversa, UsoDeTokens } from '../../../dominio/conversa/Conversa'
-import { ErroDeComunicacaoComProvedor } from '../../../dominio/erros/ErroDeComunicacaoComProvedor'
+import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
+import type { RespostaDeConversa, UsoDeTokens } from '@/dominio/conversa/Conversa'
+import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
 
 const EsquemaDeUsoOpenAi = z.object({
   prompt_tokens: z.number().int().nonnegative().optional(),

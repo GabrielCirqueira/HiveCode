@@ -1,8 +1,8 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync } from 'node:fs'
 import { readFile, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
-import type { SistemaDeArquivos } from '../../../portas/sistema/SistemaDeArquivos'
-import { resolverCaminhoSeguro } from './resolverCaminhoSeguro'
+import { resolverCaminhoSeguro } from '@/infra/sistema/arquivos/resolverCaminhoSeguro'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 function converterParaPosix(caminho: string): string {
   return caminho.replaceAll('\\', '/')

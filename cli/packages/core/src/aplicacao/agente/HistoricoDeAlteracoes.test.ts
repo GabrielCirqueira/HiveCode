@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
-import { RelogioFalso } from '../../suporte-de-testes/sistema/RelogioFalso'
-import { SistemaDeArquivosFalso } from '../../suporte-de-testes/sistema/SistemaDeArquivosFalso'
-import { HistoricoDeAlteracoes } from './HistoricoDeAlteracoes'
+import { HistoricoDeAlteracoes } from '@/aplicacao/agente/HistoricoDeAlteracoes'
+import { RelogioFalso } from '@/suporte-de-testes/sistema/RelogioFalso'
+import { SistemaDeArquivosFalso } from '@/suporte-de-testes/sistema/SistemaDeArquivosFalso'
 
 describe('HistoricoDeAlteracoes', () => {
   it('desfaz_ultima_alteracao_restaurando_existente_e_removendo_arquivo_criado', async () => {

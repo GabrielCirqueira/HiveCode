@@ -1,13 +1,13 @@
 import { z } from 'zod'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import type { ResultadoDaFerramenta } from '../../../dominio/ferramentas/ResultadoDaFerramenta'
-import type { Ferramenta } from '../../../portas/agente/Ferramenta'
-import type { SistemaDeArquivos } from '../../../portas/sistema/SistemaDeArquivos'
-import { criarFiltroGitignore } from '../suporte/filtroGitignore'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
+import { criarFiltroGitignore } from '@/infra/ferramentas/suporte/filtroGitignore'
 import {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,
-} from '../suporte/truncarSaidaDaFerramenta'
+} from '@/infra/ferramentas/suporte/truncarSaidaDaFerramenta'
+import type { Ferramenta } from '@/portas/agente/Ferramenta'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 const LIMITE_PADRAO_DE_ARQUIVOS = 200
 

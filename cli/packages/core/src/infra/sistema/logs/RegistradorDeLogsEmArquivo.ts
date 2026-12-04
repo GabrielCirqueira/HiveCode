@@ -5,10 +5,10 @@ import {
   type EntradaDeLog,
   type NivelDeLog,
   sanitizarEntradaDeLog,
-} from '../../../dominio/eventos/Log'
-import type { RegistradorDeLogs } from '../../../portas/observabilidade/RegistradorDeLogs'
-import type { ResolvedorDeChaves } from '../../../portas/provedores/ResolvedorDeChaves'
-import type { Relogio } from '../../../portas/sistema/Relogio'
+} from '@/dominio/eventos/Log'
+import type { RegistradorDeLogs } from '@/portas/observabilidade/RegistradorDeLogs'
+import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
+import type { Relogio } from '@/portas/sistema/Relogio'
 
 const TAMANHO_MAXIMO_PADRAO_BYTES = 1_048_576
 const MAXIMO_PADRAO_DE_ARQUIVOS = 5

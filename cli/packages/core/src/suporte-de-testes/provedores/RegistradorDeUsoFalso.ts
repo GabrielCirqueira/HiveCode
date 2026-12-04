@@ -1,5 +1,5 @@
-import type { RegistroDeUso } from '../../dominio/provedores/RegistroDeUso'
-import type { RegistradorDeUso } from '../../portas/provedores/RegistradorDeUso'
+import type { RegistroDeUso } from '@/dominio/provedores/RegistroDeUso'
+import type { RegistradorDeUso } from '@/portas/provedores/RegistradorDeUso'
 
 export class RegistradorDeUsoFalso implements RegistradorDeUso {
   readonly registros: RegistroDeUso[] = []

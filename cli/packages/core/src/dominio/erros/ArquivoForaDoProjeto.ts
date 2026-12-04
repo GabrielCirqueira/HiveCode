@@ -1,4 +1,4 @@
-import { ErroDoHivecode } from './ErroDoHivecode'
+import { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
 
 export class ArquivoForaDoProjeto extends ErroDoHivecode {
   readonly caminho: string

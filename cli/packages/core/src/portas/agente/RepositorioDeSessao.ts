@@ -1,4 +1,4 @@
-import type { ResumoDeSessao, Sessao } from '../../dominio/conversa/Sessao'
+import type { ResumoDeSessao, Sessao } from '@/dominio/conversa/Sessao'
 
 export interface RepositorioDeSessao {
   salvar(sessao: Sessao): Promise<void>

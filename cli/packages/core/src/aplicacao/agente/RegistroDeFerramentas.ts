@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import type { DefinicaoDeFerramenta } from '../../dominio/conversa/Conversa'
-import type { Ferramenta } from '../../portas/agente/Ferramenta'
+import type { DefinicaoDeFerramenta } from '@/dominio/conversa/Conversa'
+import type { Ferramenta } from '@/portas/agente/Ferramenta'
 
 export class RegistroDeFerramentas {
   private readonly ferramentas = new Map<string, Ferramenta<unknown>>()

@@ -1,8 +1,8 @@
 import type {
   OpcoesDeExecucaoDeComando,
   ResultadoDeComando,
-} from '../../dominio/ferramentas/ContextoDeExecucao'
-import type { ExecutorDeComandos } from '../../portas/sistema/ExecutorDeComandos'
+} from '@/dominio/ferramentas/ContextoDeExecucao'
+import type { ExecutorDeComandos } from '@/portas/sistema/ExecutorDeComandos'
 
 const RESULTADO_PADRAO: ResultadoDeComando = {
   codigoDeSaida: 0,

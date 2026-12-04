@@ -2,9 +2,9 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { ConfiguracaoInvalida } from '../../../dominio/erros/ConfiguracaoInvalida'
-import { validarConfiguracao } from './EsquemaDaConfiguracao'
-import { FonteDeConfiguracaoEmArquivo } from './FonteDeConfiguracaoEmArquivo'
+import { ConfiguracaoInvalida } from '@/dominio/erros/ConfiguracaoInvalida'
+import { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
+import { FonteDeConfiguracaoEmArquivo } from '@/infra/configuracao/arquivo/FonteDeConfiguracaoEmArquivo'
 
 function criarProvedorValido(sobrescrita: Record<string, unknown> = {}): Record<string, unknown> {
   return {

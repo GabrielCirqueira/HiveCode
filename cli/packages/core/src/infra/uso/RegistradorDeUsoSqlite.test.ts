@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { RegistradorDeUsoSqlite } from './RegistradorDeUsoSqlite'
+import { RegistradorDeUsoSqlite } from '@/infra/uso/RegistradorDeUsoSqlite'
 
 describe('RegistradorDeUsoSqlite', () => {
   it('grava_lista_e_resume_metadados_de_uso_em_utc_no_sqlite', async () => {

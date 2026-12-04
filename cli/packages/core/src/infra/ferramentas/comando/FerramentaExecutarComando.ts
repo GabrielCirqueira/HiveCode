@@ -2,16 +2,16 @@ import { z } from 'zod'
 import type {
   ContextoDeExecucao,
   ResultadoDeComando,
-} from '../../../dominio/ferramentas/ContextoDeExecucao'
-import type { ResultadoDaFerramenta } from '../../../dominio/ferramentas/ResultadoDaFerramenta'
-import { ocultarSegredos } from '../../../dominio/seguranca/ocultarSegredos'
-import type { Ferramenta } from '../../../portas/agente/Ferramenta'
-import type { ResolvedorDeChaves } from '../../../portas/provedores/ResolvedorDeChaves'
-import type { ExecutorDeComandos } from '../../../portas/sistema/ExecutorDeComandos'
+} from '@/dominio/ferramentas/ContextoDeExecucao'
+import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,
-} from '../suporte/truncarSaidaDaFerramenta'
+} from '@/infra/ferramentas/suporte/truncarSaidaDaFerramenta'
+import type { Ferramenta } from '@/portas/agente/Ferramenta'
+import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
+import type { ExecutorDeComandos } from '@/portas/sistema/ExecutorDeComandos'
 
 const TEMPO_LIMITE_PADRAO_MS = 30_000
 const TEMPO_LIMITE_MAXIMO_MS = 300_000

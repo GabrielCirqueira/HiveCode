@@ -1,8 +1,8 @@
-import type { RespostaDeConversa } from '../../dominio/conversa/Conversa'
-import type { ConfiguracaoDeProvedor } from '../../dominio/provedores/Configuracao'
-import type { RegistroDeUso, ResultadoDoUso } from '../../dominio/provedores/RegistroDeUso'
-import type { RegistradorDeUso } from '../../portas/provedores/RegistradorDeUso'
-import type { Relogio } from '../../portas/sistema/Relogio'
+import type { RespostaDeConversa } from '@/dominio/conversa/Conversa'
+import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
+import type { RegistroDeUso, ResultadoDoUso } from '@/dominio/provedores/RegistroDeUso'
+import type { RegistradorDeUso } from '@/portas/provedores/RegistradorDeUso'
+import type { Relogio } from '@/portas/sistema/Relogio'
 
 export type DadosDeRegistroDoPool = {
   readonly configuracao: ConfiguracaoDeProvedor

@@ -1,6 +1,6 @@
-import type { ChamadaDeFerramenta } from '../../../dominio/conversa/ChamadaDeFerramenta'
-import type { DefinicaoDeFerramenta, PedidoDeConversa } from '../../../dominio/conversa/Conversa'
-import type { Mensagem, PapelDaMensagem } from '../../../dominio/conversa/Mensagem'
+import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
+import type { DefinicaoDeFerramenta, PedidoDeConversa } from '@/dominio/conversa/Conversa'
+import type { Mensagem, PapelDaMensagem } from '@/dominio/conversa/Mensagem'
 
 const MAPA_DE_PAPEIS: Readonly<Record<PapelDaMensagem, string>> = {
   sistema: 'system',

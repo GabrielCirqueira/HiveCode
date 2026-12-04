@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import type { EstadoAnteriorDeArquivo } from '../../../dominio/ferramentas/AlteracaoDeArquivo'
-import { SistemaDeArquivosFalso } from '../../../suporte-de-testes/sistema/SistemaDeArquivosFalso'
-import { FerramentaEscreverArquivo } from './FerramentaEscreverArquivo'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import type { EstadoAnteriorDeArquivo } from '@/dominio/ferramentas/AlteracaoDeArquivo'
+import { FerramentaEscreverArquivo } from '@/infra/ferramentas/escrita/FerramentaEscreverArquivo'
+import { SistemaDeArquivosFalso } from '@/suporte-de-testes/sistema/SistemaDeArquivosFalso'
 
 describe('FerramentaEscreverArquivo', () => {
   it('cria_e_substitui_arquivos_registrando_o_estado_anterior_para_desfazer', async () => {

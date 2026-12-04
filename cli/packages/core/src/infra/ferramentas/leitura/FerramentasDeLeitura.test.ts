@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
-import { ArquivoForaDoProjeto } from '../../../dominio/erros/ArquivoForaDoProjeto'
-import { ResolvedorDeChavesFalso } from '../../../suporte-de-testes/provedores/ResolvedorDeChavesFalso'
-import { SistemaDeArquivosFalso } from '../../../suporte-de-testes/sistema/SistemaDeArquivosFalso'
-import { FerramentaLerArquivo } from './FerramentaLerArquivo'
-import { FerramentaListarArquivos } from './FerramentaListarArquivos'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import { FerramentaLerArquivo } from '@/infra/ferramentas/leitura/FerramentaLerArquivo'
+import { FerramentaListarArquivos } from '@/infra/ferramentas/leitura/FerramentaListarArquivos'
+import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
+import { SistemaDeArquivosFalso } from '@/suporte-de-testes/sistema/SistemaDeArquivosFalso'
 
 describe('FerramentaLerArquivo e FerramentaListarArquivos', () => {
   it('le_faixa_de_linhas_redige_segredos_e_notifica_arquivo_lido', async () => {

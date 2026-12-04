@@ -1,5 +1,5 @@
-import type { ConfiguracaoDoHivecode } from '../../dominio/provedores/Configuracao'
-import type { FonteDeConfiguracao } from '../../portas/provedores/FonteDeConfiguracao'
+import type { ConfiguracaoDoHivecode } from '@/dominio/provedores/Configuracao'
+import type { FonteDeConfiguracao } from '@/portas/provedores/FonteDeConfiguracao'
 
 export class FonteDeConfiguracaoFalsa implements FonteDeConfiguracao {
   private configuracao: ConfiguracaoDoHivecode

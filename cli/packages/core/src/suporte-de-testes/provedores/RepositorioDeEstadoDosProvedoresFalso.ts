@@ -1,5 +1,5 @@
-import type { EstadoDoProvedor } from '../../dominio/provedores/EstadoDoProvedor'
-import type { RepositorioDeEstadoDosProvedores } from '../../portas/provedores/RepositorioDeEstadoDosProvedores'
+import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
+import type { RepositorioDeEstadoDosProvedores } from '@/portas/provedores/RepositorioDeEstadoDosProvedores'
 
 const ESTADO_DISPONIVEL: EstadoDoProvedor = { situacao: 'disponivel' }
 

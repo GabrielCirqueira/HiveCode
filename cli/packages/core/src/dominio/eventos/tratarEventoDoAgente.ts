@@ -1,4 +1,4 @@
-import type { EventoDoAgente } from './EventoDoAgente'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
 
 export type ConsumidorDeEventos<Retorno = void> = {
   readonly TextoRecebido: (

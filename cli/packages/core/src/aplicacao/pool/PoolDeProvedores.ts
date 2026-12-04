@@ -1,18 +1,21 @@
-import type { PedidoDeConversa, RespostaDeConversa } from '../../dominio/conversa/Conversa'
-import { NenhumProvedorDisponivel } from '../../dominio/erros/NenhumProvedorDisponivel'
-import type { ConfiguracaoDeProvedor } from '../../dominio/provedores/Configuracao'
+import {
+  ehEsperaExpirada,
+  encontrarProximoResetMaisCedo,
+} from '@/aplicacao/pool/calcularEsperaAteReset'
+import { classificarFalhaDeProvedor } from '@/aplicacao/pool/classificarFalhaDeProvedor'
+import { registrarUsoDoPool } from '@/aplicacao/pool/registrarUsoDoPool'
+import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
+import { NenhumProvedorDisponivel } from '@/dominio/erros/NenhumProvedorDisponivel'
+import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 import type {
   EstadoDoProvedor,
   ResumoDeEstadoDoProvedor,
-} from '../../dominio/provedores/EstadoDoProvedor'
-import type { BarramentoDeEventos } from '../../portas/observabilidade/BarramentoDeEventos'
-import type { ClienteDeProvedor } from '../../portas/provedores/ClienteDeProvedor'
-import type { RegistradorDeUso } from '../../portas/provedores/RegistradorDeUso'
-import type { RepositorioDeEstadoDosProvedores } from '../../portas/provedores/RepositorioDeEstadoDosProvedores'
-import type { Relogio } from '../../portas/sistema/Relogio'
-import { ehEsperaExpirada, encontrarProximoResetMaisCedo } from './calcularEsperaAteReset'
-import { classificarFalhaDeProvedor } from './classificarFalhaDeProvedor'
-import { registrarUsoDoPool } from './registrarUsoDoPool'
+} from '@/dominio/provedores/EstadoDoProvedor'
+import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
+import type { ClienteDeProvedor } from '@/portas/provedores/ClienteDeProvedor'
+import type { RegistradorDeUso } from '@/portas/provedores/RegistradorDeUso'
+import type { RepositorioDeEstadoDosProvedores } from '@/portas/provedores/RepositorioDeEstadoDosProvedores'
+import type { Relogio } from '@/portas/sistema/Relogio'
 
 export const LIMITE_MAXIMO_DE_TENTATIVAS = 5
 

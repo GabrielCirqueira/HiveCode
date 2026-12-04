@@ -1,12 +1,12 @@
+import { escolherRegraMaisEspecifica } from '@/aplicacao/permissoes/corresponderPadraoDePermissao'
 import type {
   AcaoDePermissao,
   ConsultaDePermissao,
   RegraDePermissao,
   ResultadoDePermissao,
-} from '../../dominio/seguranca/Permissao'
-import type { SolicitadorDeAprovacao } from '../../portas/agente/SolicitadorDeAprovacao'
-import type { BarramentoDeEventos } from '../../portas/observabilidade/BarramentoDeEventos'
-import { escolherRegraMaisEspecifica } from './corresponderPadraoDePermissao'
+} from '@/dominio/seguranca/Permissao'
+import type { SolicitadorDeAprovacao } from '@/portas/agente/SolicitadorDeAprovacao'
+import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
 
 const FERRAMENTAS_SEGURAS_PADRAO: readonly string[] = [
   'lerArquivo',

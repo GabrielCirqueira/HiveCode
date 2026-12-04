@@ -1,13 +1,13 @@
 import type { z } from 'zod'
-import type { ChamadaDeFerramenta } from '../../../dominio/conversa/ChamadaDeFerramenta'
-import type { RespostaDeConversa, UsoDeTokens } from '../../../dominio/conversa/Conversa'
-import { ErroDeComunicacaoComProvedor } from '../../../dominio/erros/ErroDeComunicacaoComProvedor'
-import { ErroDoHivecode } from '../../../dominio/erros/ErroDoHivecode'
+import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
+import type { RespostaDeConversa, UsoDeTokens } from '@/dominio/conversa/Conversa'
+import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
+import { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
 import {
   EsquemaDeEventoSseOpenAi,
   extrairUsoDeTokens,
   interpretarArgumentosDeFerramenta,
-} from './esquemaRespostaOpenAi'
+} from '@/infra/provedores/openai/esquemaRespostaOpenAi'
 
 type ChamadaEmConstrucao = {
   id: string

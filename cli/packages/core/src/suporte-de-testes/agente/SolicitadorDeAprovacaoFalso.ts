@@ -1,5 +1,5 @@
-import type { DecisaoDeAprovacao, PedidoDeAprovacao } from '../../dominio/seguranca/Permissao'
-import type { SolicitadorDeAprovacao } from '../../portas/agente/SolicitadorDeAprovacao'
+import type { DecisaoDeAprovacao, PedidoDeAprovacao } from '@/dominio/seguranca/Permissao'
+import type { SolicitadorDeAprovacao } from '@/portas/agente/SolicitadorDeAprovacao'
 
 export class SolicitadorDeAprovacaoFalso implements SolicitadorDeAprovacao {
   readonly pedidosRecebidos: PedidoDeAprovacao[] = []

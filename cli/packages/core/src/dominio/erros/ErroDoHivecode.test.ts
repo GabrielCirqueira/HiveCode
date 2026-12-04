@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test'
-import { ArquivoForaDoProjeto } from './ArquivoForaDoProjeto'
-import { ChaveDeProvedorInvalida } from './ChaveDeProvedorInvalida'
-import { ErroDoHivecode } from './ErroDoHivecode'
-import { LimiteDePassosExcedido } from './LimiteDePassosExcedido'
-import { LimiteDoProvedorAtingido } from './LimiteDoProvedorAtingido'
-import { NenhumProvedorDisponivel } from './NenhumProvedorDisponivel'
+import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
+import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
+import { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
+import { LimiteDePassosExcedido } from '@/dominio/erros/LimiteDePassosExcedido'
+import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
+import { NenhumProvedorDisponivel } from '@/dominio/erros/NenhumProvedorDisponivel'
 
 describe('Erros de domínio do Hivecode', () => {
   it('cria_erro_de_arquivo_fora_do_projeto_com_caminho_e_orientacao', () => {

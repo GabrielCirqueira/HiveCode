@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test'
-import { ChaveDeProvedorInvalida } from '../../../dominio/erros/ChaveDeProvedorInvalida'
-import { ErroDeComunicacaoComProvedor } from '../../../dominio/erros/ErroDeComunicacaoComProvedor'
-import { LimiteDoProvedorAtingido } from '../../../dominio/erros/LimiteDoProvedorAtingido'
-import { RelogioFalso } from '../../../suporte-de-testes/sistema/RelogioFalso'
-import { ClienteOpenAiCompativel } from './ClienteOpenAiCompativel'
+import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
+import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
+import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
+import { ClienteOpenAiCompativel } from '@/infra/provedores/openai/ClienteOpenAiCompativel'
+import { RelogioFalso } from '@/suporte-de-testes/sistema/RelogioFalso'
 
 type ManipuladorDeRota = (requisicao: Request) => Response | Promise<Response>
 

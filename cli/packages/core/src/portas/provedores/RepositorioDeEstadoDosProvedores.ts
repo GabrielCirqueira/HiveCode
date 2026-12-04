@@ -1,4 +1,4 @@
-import type { EstadoDoProvedor } from '../../dominio/provedores/EstadoDoProvedor'
+import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
 
 export interface RepositorioDeEstadoDosProvedores {
   obter(provedorId: string): Promise<EstadoDoProvedor>

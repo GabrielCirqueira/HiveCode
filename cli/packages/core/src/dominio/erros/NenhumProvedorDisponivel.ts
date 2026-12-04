@@ -1,4 +1,4 @@
-import { ErroDoHivecode } from './ErroDoHivecode'
+import { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
 
 export class NenhumProvedorDisponivel extends ErroDoHivecode {
   readonly proximoResetEmUtc: string | undefined

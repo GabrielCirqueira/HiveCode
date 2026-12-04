@@ -2,11 +2,15 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { RegistradorDeLogsFalso } from '../../../suporte-de-testes/observabilidade/RegistradorDeLogsFalso'
-import { ResolvedorDeChavesFalso } from '../../../suporte-de-testes/provedores/ResolvedorDeChavesFalso'
-import { RelogioFalso } from '../../../suporte-de-testes/sistema/RelogioFalso'
-import { lerUltimoLog, localizarUltimoLog, obterDiretorioPadraoDeLogs } from './localizarUltimoLog'
-import { RegistradorDeLogsEmArquivo } from './RegistradorDeLogsEmArquivo'
+import {
+  lerUltimoLog,
+  localizarUltimoLog,
+  obterDiretorioPadraoDeLogs,
+} from '@/infra/sistema/logs/localizarUltimoLog'
+import { RegistradorDeLogsEmArquivo } from '@/infra/sistema/logs/RegistradorDeLogsEmArquivo'
+import { RegistradorDeLogsFalso } from '@/suporte-de-testes/observabilidade/RegistradorDeLogsFalso'
+import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
+import { RelogioFalso } from '@/suporte-de-testes/sistema/RelogioFalso'
 
 describe('RegistradorDeLogsEmArquivo e localizarUltimoLog', () => {
   it('filtra_por_nivel_correlaciona_sessao_redige_segredos_e_omite_conversas', () => {

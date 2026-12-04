@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
-import { ResolvedorDeChavesFalso } from '../../../suporte-de-testes/provedores/ResolvedorDeChavesFalso'
-import { ExecutorDeComandosFalso } from '../../../suporte-de-testes/sistema/ExecutorDeComandosFalso'
-import { FerramentaExecutarComando } from './FerramentaExecutarComando'
+import { FerramentaExecutarComando } from '@/infra/ferramentas/comando/FerramentaExecutarComando'
+import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
+import { ExecutorDeComandosFalso } from '@/suporte-de-testes/sistema/ExecutorDeComandosFalso'
 
 describe('FerramentaExecutarComando', () => {
   it('executa_no_diretorio_da_raiz_redige_segredos_e_informa_truncamento', async () => {

@@ -1,7 +1,7 @@
-import type { ChamadaDeFerramenta } from '../conversa/ChamadaDeFerramenta'
-import type { Mensagem } from '../conversa/Mensagem'
-import type { EventoDoAgente } from '../eventos/EventoDoAgente'
-import { ocultarSegredos } from './ocultarSegredos'
+import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
+import type { Mensagem } from '@/dominio/conversa/Mensagem'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
+import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 
 function ocultarValorDesconhecido(valor: unknown, segredos: readonly string[]): unknown {
   if (typeof valor === 'string') {

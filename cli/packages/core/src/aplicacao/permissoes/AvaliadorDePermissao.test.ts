@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
-import { SolicitadorDeAprovacaoFalso } from '../../suporte-de-testes/agente/SolicitadorDeAprovacaoFalso'
-import { BarramentoDeEventosFalso } from '../../suporte-de-testes/observabilidade/BarramentoDeEventosFalso'
-import { AvaliadorDePermissao } from './AvaliadorDePermissao'
+import { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
+import { SolicitadorDeAprovacaoFalso } from '@/suporte-de-testes/agente/SolicitadorDeAprovacaoFalso'
+import { BarramentoDeEventosFalso } from '@/suporte-de-testes/observabilidade/BarramentoDeEventosFalso'
 
 describe('AvaliadorDePermissao', () => {
   it('aplica_precedencia_da_regra_mais_especifica_para_caminhos_e_comandos', () => {

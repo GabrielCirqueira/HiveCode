@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { executarComandoCli } from '@executavel/executarComandoCli'
 import { formatarEventoParaExibicao } from '@hivecode/tui'
-import { executarComandoCli } from './executarComandoCli'
 
 describe('executarComandoCli e exibição de eventos na TUI', () => {
   it('exibe_versao_e_abre_ou_le_o_ultimo_log_disponivel', () => {

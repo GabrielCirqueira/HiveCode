@@ -1,4 +1,4 @@
-import type { EventoDoAgente } from '../../dominio/eventos/EventoDoAgente'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
 
 export type OuvinteDeEvento = (evento: EventoDoAgente) => void
 

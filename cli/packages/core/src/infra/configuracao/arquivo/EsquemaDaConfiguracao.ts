@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { ConfiguracaoInvalida } from '../../../dominio/erros/ConfiguracaoInvalida'
+import { ConfiguracaoInvalida } from '@/dominio/erros/ConfiguracaoInvalida'
 import type {
   ConfiguracaoDeProvedor,
   ConfiguracaoDoHivecode,
-} from '../../../dominio/provedores/Configuracao'
+} from '@/dominio/provedores/Configuracao'
 
 const PADRAO_VARIAVEL_DE_AMBIENTE = /^[A-Z][A-Z0-9_]*$/
 

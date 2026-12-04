@@ -3,9 +3,9 @@ import type {
   ArquivoDesfeito,
   EstadoAnteriorDeArquivo,
   ResultadoDeDesfazer,
-} from '../../dominio/ferramentas/AlteracaoDeArquivo'
-import type { Relogio } from '../../portas/sistema/Relogio'
-import type { SistemaDeArquivos } from '../../portas/sistema/SistemaDeArquivos'
+} from '@/dominio/ferramentas/AlteracaoDeArquivo'
+import type { Relogio } from '@/portas/sistema/Relogio'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 export class HistoricoDeAlteracoes {
   private readonly pilhasPorSessao = new Map<string, AlteracaoDeArquivo[]>()

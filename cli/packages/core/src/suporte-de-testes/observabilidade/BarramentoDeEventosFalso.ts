@@ -1,8 +1,8 @@
-import type { EventoDoAgente } from '../../dominio/eventos/EventoDoAgente'
+import type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
 import type {
   BarramentoDeEventos,
   OuvinteDeEvento,
-} from '../../portas/observabilidade/BarramentoDeEventos'
+} from '@/portas/observabilidade/BarramentoDeEventos'
 
 export class BarramentoDeEventosFalso implements BarramentoDeEventos {
   readonly eventosEmitidos: EventoDoAgente[] = []

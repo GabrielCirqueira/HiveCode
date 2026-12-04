@@ -1,5 +1,5 @@
-import type { PedidoDeConversa, RespostaDeConversa } from '../../dominio/conversa/Conversa'
-import type { ClienteDeProvedor } from '../../portas/provedores/ClienteDeProvedor'
+import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
+import type { ClienteDeProvedor } from '@/portas/provedores/ClienteDeProvedor'
 
 type AcaoProgramada =
   | { readonly tipo: 'resposta'; readonly valor: RespostaDeConversa }
