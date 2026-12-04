@@ -3,15 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/core", "packages/tui", "packages/executavel"],
+  "workspaces": [
+    "packages/core",
+    "packages/tui",
+    "packages/executavel"
+  ],
   "scripts": {
-    "verificar:tipos": "bunx tsc -p tsconfig.json",
+    "verificar:tipos": "bunx --bun tsc -p tsconfig.json",
     "verificar:lint": "bunx biome check .",
-    "verificar:camadas": "bunx depcruise packages --config .dependency-cruiser.cjs",
-    "verificar:codigo-morto": "bunx knip",
+    "verificar:camadas": "bunx --bun depcruise packages --config .dependency-cruiser.cjs",
+    "verificar:codigo-morto": "bunx --bun knip",
     "verificar:testes": "bun test",
     "verificar": "bun run verificar:tipos && bun run verificar:lint && bun run verificar:camadas && bun run verificar:codigo-morto && bun run verificar:testes",
-    "formatar": "bunx biome check --write ."
+    "formatar": "bunx biome check --write .",
+    "prepare": "bunx --bun husky || true"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

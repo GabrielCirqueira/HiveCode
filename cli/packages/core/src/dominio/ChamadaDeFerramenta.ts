@@ -3,4 +3,3 @@ export type ChamadaDeFerramenta = {
   readonly nome: string
   readonly argumentos: Readonly<Record<string, unknown>>
 }
-

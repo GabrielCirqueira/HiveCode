@@ -6,4 +6,3 @@ export interface BarramentoDeEventos {
   emitir(evento: EventoDoAgente): void
   inscrever(ouvinte: OuvinteDeEvento): () => void
 }
-

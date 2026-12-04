@@ -26,4 +26,3 @@ export class RepositorioDeSessaoFalso implements RepositorioDeSessao {
     this.sessoes.delete(id)
   }
 }
-

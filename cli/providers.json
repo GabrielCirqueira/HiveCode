@@ -1,0 +1,48 @@
+{
+  "provedores": [
+    {
+      "id": "groq",
+      "urlBase": "https://api.groq.com/openai/v1",
+      "modelo": "llama-3.3-70b-versatile",
+      "variavelDaChave": "GROQ_API_KEY",
+      "prioridade": 1,
+      "tipoDeCota": "dia",
+      "privacidade": "nao_treina",
+      "ligado": true,
+      "limiteDeContexto": 131072
+    },
+    {
+      "id": "cerebras",
+      "urlBase": "https://api.cerebras.ai/v1",
+      "modelo": "llama-3.3-70b",
+      "variavelDaChave": "CEREBRAS_API_KEY",
+      "prioridade": 2,
+      "tipoDeCota": "minuto",
+      "privacidade": "nao_treina",
+      "ligado": true,
+      "limiteDeContexto": 131072
+    },
+    {
+      "id": "openrouter",
+      "urlBase": "https://openrouter.ai/api/v1",
+      "modelo": "openrouter/auto",
+      "variavelDaChave": "OPENROUTER_API_KEY",
+      "prioridade": 3,
+      "tipoDeCota": "dia",
+      "privacidade": "nao_treina",
+      "ligado": true,
+      "limiteDeContexto": 128000
+    },
+    {
+      "id": "google-ai-studio",
+      "urlBase": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "modelo": "gemini-2.5-flash",
+      "variavelDaChave": "GOOGLE_AI_STUDIO_API_KEY",
+      "prioridade": 4,
+      "tipoDeCota": "dia",
+      "privacidade": "pode_treinar",
+      "ligado": false,
+      "limiteDeContexto": 1000000
+    }
+  ]
+}

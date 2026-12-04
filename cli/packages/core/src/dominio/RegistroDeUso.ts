@@ -9,4 +9,3 @@ export type RegistroDeUso = {
   readonly ocorridoEmUtc: string
   readonly resetEmUtc?: string
 }
-

@@ -16,4 +16,3 @@ export class RegistradorDeUsoFalso implements RegistradorDeUso {
     this.registros.push(registro)
   }
 }
-

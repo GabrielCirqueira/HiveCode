@@ -23,4 +23,3 @@ export type RespostaDeConversa = {
   readonly chamadas: readonly ChamadaDeFerramenta[]
   readonly uso?: UsoDeTokens
 }
-

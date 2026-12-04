@@ -19,4 +19,3 @@ export class BarramentoDeEventosFalso implements BarramentoDeEventos {
     }
   }
 }
-

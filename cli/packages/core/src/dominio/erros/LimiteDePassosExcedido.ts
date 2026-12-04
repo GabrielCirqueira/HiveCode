@@ -11,8 +11,7 @@ export class LimiteDePassosExcedido extends ErroDoHivecode {
   static criar(limite: number): LimiteDePassosExcedido {
     return new LimiteDePassosExcedido(
       limite,
-      `O agente atingiu o teto de ${limite} passos nesta solicitação. Divida o pedido em etapas menores e tente novamente.`,
+      `O agente atingiu o teto de ${limite} passos nesta solicitação. Divida o pedido em etapas menores e tente novamente.`
     )
   }
 }
-

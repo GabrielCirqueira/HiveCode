@@ -30,4 +30,3 @@ export class RelogioFalso implements Relogio {
     return new Date(this.instanteEmMs).toISOString()
   }
 }
-

@@ -15,4 +15,3 @@ export type ResumoDeSessao = {
   readonly atualizadaEmUtc: string
   readonly quantidadeDeMensagens: number
 }
-

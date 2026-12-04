@@ -37,8 +37,8 @@
 - [x] **22. Configurações de qualidade**
 - [x] **23. Esqueleto das camadas e automação**
 - [x] **24. Domínio e portas do núcleo**
-- [ ] **25. Configuração validada com zod e providers.json**
-- [ ] **26. Chaves via .env do próprio projeto**
+- [x] **25. Configuração validada com zod e providers.json**
+- [x] **26. Chaves via .env do próprio projeto**
 - [ ] **27. Cliente OpenAI-compatível**
 - [ ] **28. Streaming SSE e chamadas de ferramenta em partes**
 - [ ] **29. Pool de provedores: escolha e prioridade**

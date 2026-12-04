@@ -17,4 +17,3 @@ export type ConfiguracaoDeProvedor = {
 export type ConfiguracaoDoHivecode = {
   readonly provedores: readonly ConfiguracaoDeProvedor[]
 }
-

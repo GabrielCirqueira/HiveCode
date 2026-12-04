@@ -24,11 +24,15 @@
 - **Implementação**: Implementados os tipos imutáveis do domínio (`Mensagem`, `ChamadaDeFerramenta`, `ResultadoDaFerramenta`, `Conversa`, `Configuracao`, `RegistroDeUso`, `Sessao`, `EventoDoAgente`, `ContextoDeExecucao`, `Permissao`), a hierarquia de erros com fábricas estáticas (`ErroDoHivecode`, `ArquivoForaDoProjeto`, `LimiteDoProvedorAtingido`, `NenhumProvedorDisponivel`, `LimiteDePassosExcedido`, `ChaveDeProvedorInvalida`), as 10 portas em `portas/` (com `zod` em `Ferramenta`), os 9 fakes controláveis em `suporte-de-testes/` e 13 testes unitários passando.
 - **Arquivos**: `cli/packages/core/src/dominio/*.ts`, `cli/packages/core/src/dominio/erros/*.ts`, `cli/packages/core/src/portas/*.ts`, `cli/packages/core/src/suporte-de-testes/*.ts`, `cli/packages/core/src/index.ts`, `cli/bun.lock`
 
-### ⏳ Tópico 25 — Configuração validada com zod e providers.json
-- **Status**: Pendente
+### ✅ Tópico 25 — Configuração validada com zod e providers.json
+- **Status**: Concluído
+- **Implementação**: Criados o erro `ConfiguracaoInvalida`, os esquemas Zod (`EsquemaDeProvedor`, `EsquemaDaConfiguracao`, `validarConfiguracao`) que apontam o campo com erro, rejeitam IDs duplicados, toleram campos futuros e mantêm desligados por padrão provedores que podem treinar com dados, o adaptador `FonteDeConfiguracaoEmArquivo` e o exemplo `cli/providers.json` (com `.env.example` alinhado) e testes unitários.
+- **Arquivos**: `cli/providers.json`, `cli/.env.example`, `cli/packages/core/src/dominio/erros/ConfiguracaoInvalida.ts`, `cli/packages/core/src/infra/configuracao/EsquemaDaConfiguracao.ts`, `cli/packages/core/src/infra/configuracao/FonteDeConfiguracaoEmArquivo.ts`, `cli/packages/core/src/infra/configuracao/EsquemaDaConfiguracao.test.ts`
 
-### ⏳ Tópico 26 — Chaves via .env do próprio projeto
-- **Status**: Pendente
+### ✅ Tópico 26 — Chaves via .env do próprio projeto
+- **Status**: Concluído
+- **Implementação**: Criados a porta `ResolvedorDeChaves`, o fake `ResolvedorDeChavesFalso`, o parser `analisarArquivoEnv` e o leitor `LeitorDeChavesDeAmbiente` (precedência `process.env` > `.env` do projeto > `~/.config/hivecode/.env`, sempre fora do Git), além do filtro de domínio `ocultarSegredos`, `ocultarSegredosEmEvento` e `ocultarSegredosEmMensagem` que impede vazamento de chaves em logs, eventos e mensagens ao modelo.
+- **Arquivos**: `cli/packages/core/src/portas/ResolvedorDeChaves.ts`, `cli/packages/core/src/suporte-de-testes/ResolvedorDeChavesFalso.ts`, `cli/packages/core/src/dominio/ocultarSegredos.ts`, `cli/packages/core/src/dominio/ocultarSegredosEmEstruturas.ts`, `cli/packages/core/src/dominio/ocultarSegredos.test.ts`, `cli/packages/core/src/infra/configuracao/analisarArquivoEnv.ts`, `cli/packages/core/src/infra/configuracao/LeitorDeChavesDeAmbiente.ts`, `cli/packages/core/src/infra/configuracao/LeitorDeChavesDeAmbiente.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 27 — Cliente OpenAI-compatível
 - **Status**: Pendente

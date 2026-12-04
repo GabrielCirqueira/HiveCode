@@ -7,4 +7,3 @@ export abstract class ErroDoHivecode extends Error {
     this.codigo = codigo
   }
 }
-

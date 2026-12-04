@@ -8,4 +8,3 @@ export type Mensagem = {
   readonly chamadaId?: string
   readonly chamadasDeFerramenta?: readonly ChamadaDeFerramenta[]
 }
-

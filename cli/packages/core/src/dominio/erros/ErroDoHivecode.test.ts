@@ -60,4 +60,3 @@ describe('Erros de domínio do Hivecode', () => {
     expect(erro.message).toContain('hivecode doctor')
   })
 })
-

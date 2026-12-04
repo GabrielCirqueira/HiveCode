@@ -4,4 +4,3 @@ export interface SistemaDeArquivos {
   existe(caminhoRelativo: string): Promise<boolean>
   listar(caminhoRelativo: string): Promise<readonly string[]>
 }
-

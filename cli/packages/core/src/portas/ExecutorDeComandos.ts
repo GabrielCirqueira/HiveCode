@@ -3,4 +3,3 @@ import type { OpcoesDeExecucaoDeComando, ResultadoDeComando } from '../dominio/C
 export interface ExecutorDeComandos {
   executar(opcoes: OpcoesDeExecucaoDeComando): Promise<ResultadoDeComando>
 }
-

@@ -14,7 +14,7 @@ export class NenhumProvedorDisponivel extends ErroDoHivecode {
       : 'Verifique suas chaves no .env ou habilite ao menos um provedor em providers.json.'
     return new NenhumProvedorDisponivel(
       proximoResetEmUtc,
-      `Nenhum provedor de IA está disponível no momento. ${orientacao}`
+      `Nenhum provedor de IA está disponível no momento. ${orientacao}`,
     )
   }
 }

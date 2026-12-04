@@ -16,4 +16,3 @@ export class FonteDeConfiguracaoFalsa implements FonteDeConfiguracao {
     return this.configuracao
   }
 }
-

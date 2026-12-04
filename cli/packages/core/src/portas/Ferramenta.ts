@@ -8,4 +8,3 @@ export interface Ferramenta<Argumentos = unknown> {
   readonly esquema: ZodType<Argumentos>
   executar(argumentos: Argumentos, contexto: ContextoDeExecucao): Promise<ResultadoDaFerramenta>
 }
-

@@ -15,4 +15,3 @@ export class ArquivoForaDoProjeto extends ErroDoHivecode {
     )
   }
 }
-

@@ -20,4 +20,3 @@ export class SolicitadorDeAprovacaoFalso implements SolicitadorDeAprovacao {
     return this.decisoes.shift() ?? this.decisaoPadrao
   }
 }
-

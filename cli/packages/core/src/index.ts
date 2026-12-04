@@ -19,15 +19,32 @@ export type {
 export type { EventoDoAgente } from './dominio/EventoDoAgente'
 export { ArquivoForaDoProjeto } from './dominio/erros/ArquivoForaDoProjeto'
 export { ChaveDeProvedorInvalida } from './dominio/erros/ChaveDeProvedorInvalida'
+export { ConfiguracaoInvalida } from './dominio/erros/ConfiguracaoInvalida'
 export { ErroDoHivecode } from './dominio/erros/ErroDoHivecode'
 export { LimiteDePassosExcedido } from './dominio/erros/LimiteDePassosExcedido'
 export { LimiteDoProvedorAtingido } from './dominio/erros/LimiteDoProvedorAtingido'
 export { NenhumProvedorDisponivel } from './dominio/erros/NenhumProvedorDisponivel'
 export type { Mensagem, PapelDaMensagem } from './dominio/Mensagem'
+export { ocultarSegredos } from './dominio/ocultarSegredos'
+export {
+  ocultarSegredosEmEvento,
+  ocultarSegredosEmMensagem,
+} from './dominio/ocultarSegredosEmEstruturas'
 export type { DecisaoDeAprovacao, PedidoDeAprovacao } from './dominio/Permissao'
 export type { RegistroDeUso, ResultadoDoUso } from './dominio/RegistroDeUso'
 export type { ResultadoDaFerramenta } from './dominio/ResultadoDaFerramenta'
 export type { ResumoDeSessao, Sessao } from './dominio/Sessao'
+export { analisarArquivoEnv } from './infra/configuracao/analisarArquivoEnv'
+export {
+  EsquemaDaConfiguracao,
+  EsquemaDeProvedor,
+  validarConfiguracao,
+} from './infra/configuracao/EsquemaDaConfiguracao'
+export { FonteDeConfiguracaoEmArquivo } from './infra/configuracao/FonteDeConfiguracaoEmArquivo'
+export {
+  LeitorDeChavesDeAmbiente,
+  type OpcoesDoLeitorDeChaves,
+} from './infra/configuracao/LeitorDeChavesDeAmbiente'
 export type { BarramentoDeEventos, OuvinteDeEvento } from './portas/BarramentoDeEventos'
 export type { ClienteDeProvedor } from './portas/ClienteDeProvedor'
 export type { ExecutorDeComandos } from './portas/ExecutorDeComandos'
@@ -36,6 +53,7 @@ export type { FonteDeConfiguracao } from './portas/FonteDeConfiguracao'
 export type { RegistradorDeUso } from './portas/RegistradorDeUso'
 export type { Relogio } from './portas/Relogio'
 export type { RepositorioDeSessao } from './portas/RepositorioDeSessao'
+export type { ResolvedorDeChaves } from './portas/ResolvedorDeChaves'
 export type { SistemaDeArquivos } from './portas/SistemaDeArquivos'
 export type { SolicitadorDeAprovacao } from './portas/SolicitadorDeAprovacao'
 

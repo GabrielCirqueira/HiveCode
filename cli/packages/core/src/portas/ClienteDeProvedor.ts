@@ -4,4 +4,3 @@ export interface ClienteDeProvedor {
   readonly id: string
   conversar(pedido: PedidoDeConversa): Promise<RespostaDeConversa>
 }
-

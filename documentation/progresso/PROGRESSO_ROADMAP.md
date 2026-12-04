@@ -34,8 +34,8 @@
 | 22 | Configurações de qualidade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 23 | Esqueleto das camadas e automação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 24 | Domínio e portas do núcleo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 25 | Configuração validada com zod e providers.json | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 26 | Chaves via .env do próprio projeto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 25 | Configuração validada com zod e providers.json | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 26 | Chaves via .env do próprio projeto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 27 | Cliente OpenAI-compatível | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 28 | Streaming SSE e chamadas de ferramenta em partes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 29 | Pool de provedores: escolha e prioridade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

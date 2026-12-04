@@ -3,4 +3,3 @@ export interface Relogio {
   agoraEmMilissegundos(): number
   agoraEmIsoUtc(): string
 }
-

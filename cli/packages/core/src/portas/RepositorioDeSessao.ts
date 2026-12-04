@@ -6,4 +6,3 @@ export interface RepositorioDeSessao {
   listar(): Promise<readonly ResumoDeSessao[]>
   remover(id: string): Promise<void>
 }
-

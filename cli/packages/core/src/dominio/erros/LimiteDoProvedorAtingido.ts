@@ -17,7 +17,7 @@ export class LimiteDoProvedorAtingido extends ErroDoHivecode {
     return new LimiteDoProvedorAtingido(
       provedorId,
       resetEmUtc,
-      `O provedor "${provedorId}" atingiu o limite de requisições. ${orientacao}`
+      `O provedor "${provedorId}" atingiu o limite de requisições. ${orientacao}`,
     )
   }
 }

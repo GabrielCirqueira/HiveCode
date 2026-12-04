@@ -36,4 +36,3 @@ export class ClienteDeProvedorFalso implements ClienteDeProvedor {
     return proximo.valor
   }
 }
-

@@ -23,4 +23,3 @@ export class ExecutorDeComandosFalso implements ExecutorDeComandos {
     return this.resultados.shift() ?? RESULTADO_PADRAO
   }
 }
-
