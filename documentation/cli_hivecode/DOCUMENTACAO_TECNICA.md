@@ -347,7 +347,7 @@ Testes são **obrigatórios no núcleo**, porque o motor consome cota e altera a
 
 Regras: fakes das portas (`suporte-de-testes/`), sem rede e sem disco fora de diretório temporário, relógio injetado, um comportamento por teste, bug corrigido ganha teste.
 
-Além disso, um **roteiro de fumaça** com provedores reais valida o que os fakes não pegam.
+Além disso, o roteiro automatizado `roteiroDeFumaca.test.ts` cobre edição + fallback (429, chave inválida, rede), e o checklist manual em `documentation/cli_hivecode/ROTEIRO_FUMACA.md` registra o comportamento de cada provedor com chaves reais (`make fumaca`).
 
 ---
 

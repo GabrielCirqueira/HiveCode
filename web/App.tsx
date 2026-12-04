@@ -14,6 +14,10 @@ const router = createBrowserRouter(
     <Route path="/">
       <Route element={<MainLayout />}>
         <Route index lazy={() => lazyWithRetry(() => import('@/features/home/Home'))} />
+        <Route
+          path="hivecode"
+          lazy={() => lazyWithRetry(() => import('@/features/hivecode/Hivecode'))}
+        />
         <Route path="login" lazy={() => lazyWithRetry(() => import('@/features/auth/Login'))} />
         <Route
           path="cadastro"

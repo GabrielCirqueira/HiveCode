@@ -84,11 +84,15 @@
 - **Implementação**: `make build`/`build-all` com alvos Linux/macOS/Windows, `scripts/instalar.sh` para baixar a release `hivecode-v*`, `scripts/sincronizar-versao.ts` alinhando `package.json` e `VERSAO_DO_HIVECODE`, e workflow `.github/workflows/cli-release.yml` publicando binários e checksums na tag.
 - **Arquivos**: `cli/Makefile`, `cli/scripts/instalar.sh`, `cli/scripts/sincronizar-versao.ts`, `.github/workflows/cli-release.yml`, `cli/README.md`
 
-### ⏳ Tópico 57 — Teste ponta a ponta com provedores reais
-- **Status**: Pendente
+### ✅ Tópico 57 — Teste ponta a ponta com provedores reais
+- **Status**: Concluído
+- **Implementação**: Roteiro automatizado `roteiroDeFumaca.test.ts` cobrindo edição real via ferramenta, fallback por 429, chave inválida e queda de rede no `LoopDoAgente`+`PoolDeProvedores`; checklist manual em `ROTEIRO_FUMACA.md` e alvo `make fumaca`.
+- **Arquivos**: `cli/packages/core/src/aplicacao/agente/roteiroDeFumaca.test.ts`, `documentation/cli_hivecode/ROTEIRO_FUMACA.md`, `cli/Makefile`
 
-### ⏳ Tópico 58 — Guia de instalação em /web (repositório do HiveCode)
-- **Status**: Pendente
+### ✅ Tópico 58 — Guia de instalação em /web (repositório do HiveCode)
+- **Status**: Concluído
+- **Implementação**: Página pública `/hivecode` com requisitos, comando `instalar.sh`, passos do `.env`, primeiro uso e atalhos da TUI no design system Chakra, sem alterar autenticação; link no header.
+- **Arquivos**: `web/features/hivecode/Hivecode.tsx`, `web/features/hivecode/conteudoDaPagina.ts`, `web/App.tsx`, `web/layouts/Header.tsx`
 
 ### ⏳ Tópico 59 — Documentação e progresso
 - **Status**: Pendente

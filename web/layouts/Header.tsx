@@ -9,6 +9,7 @@ const navLinks = [
   { href: '/#showcase', label: 'Componentes' },
   { href: '/#stack', label: 'Stack' },
   { href: '/#steps', label: 'Como funciona' },
+  { href: '/hivecode', label: 'Hivecode' },
 ]
 
 interface HeaderProps {
@@ -56,11 +57,17 @@ export const Header = memo(function Header({ onAbrirModal }: HeaderProps) {
         </Link>
 
         <HStack as="nav" hideBelow="md" gap="6" fontSize="sm" color="catalist.grey.600">
-          {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} _hover={{ color: 'catalist.grey.900' }}>
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) =>
+            link.href.startsWith('/') && !link.href.includes('#') ? (
+              <Link key={link.href} asChild _hover={{ color: 'catalist.grey.900' }}>
+                <RouterLink to={link.href}>{link.label}</RouterLink>
+              </Link>
+            ) : (
+              <Link key={link.href} href={link.href} _hover={{ color: 'catalist.grey.900' }}>
+                {link.label}
+              </Link>
+            ),
+          )}
         </HStack>
 
         <HStack>

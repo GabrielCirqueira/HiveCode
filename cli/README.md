@@ -40,7 +40,7 @@ Binários publicados em GitHub Releases (tags `hivecode-vX.Y.Z`):
 curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash
 ```
 
-O script detecta o sistema, instala em `~/.local/bin/hivecode` e valida com `hivecode --version`.
+O script detecta o sistema, instala em `~/.local/bin/hivecode` e valida com `hivecode --version`. Guia visual: `/hivecode` no site HiveCode.
 
 Para rodar a partir do código-fonte:
 

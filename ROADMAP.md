@@ -49,8 +49,8 @@
 - [x] **54. TUI: aprovação interativa de permissões**
 - [x] **55. TUI: abas e várias sessões**
 - [x] **56. Build binário e instalação**
-- [ ] **57. Teste ponta a ponta com provedores reais**
-- [ ] **58. Guia de instalação em /web (repositório do HiveCode)**
+- [x] **57. Teste ponta a ponta com provedores reais**
+- [x] **58. Guia de instalação em /web (repositório do HiveCode)**
 - [ ] **59. Documentação e progresso**
 - [ ] **60. Polimento final**
 

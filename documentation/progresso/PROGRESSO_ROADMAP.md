@@ -67,7 +67,7 @@
 | 54 | TUI: aprovação interativa de permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 55 | TUI: abas e várias sessões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 56 | Build binário e instalação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 57 | Teste ponta a ponta com provedores reais | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 58 | Guia de instalação em /web (repositório do HiveCode) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 57 | Teste ponta a ponta com provedores reais | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 58 | Guia de instalação em /web (repositório do HiveCode) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 59 | Documentação e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 60 | Polimento final | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

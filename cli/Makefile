@@ -3,7 +3,7 @@ SHELL := /bin/bash
 ENTRY := packages/executavel/src/principal.ts
 DIST := dist
 
-.PHONY: help verificar testar formatar build build-linux build-macos build-windows build-all progresso sincronizar-versao
+.PHONY: help verificar testar formatar build build-linux build-macos build-windows build-all progresso sincronizar-versao fumaca
 
 help: ## Listar comandos disponíveis do Hivecode
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -39,6 +39,9 @@ build-windows: ## Compilar binário Windows x64
 	bun build $(ENTRY) --compile --target=bun-windows-x64 --outfile $(DIST)/hivecode-windows-x64.exe
 
 build-all: build-linux build-macos build-windows ## Compilar todos os alvos de release
+
+fumaca: ## Rodar o roteiro de fumaça automatizado (pool + edição)
+	bun test packages/core/src/aplicacao/agente/roteiroDeFumaca.test.ts
 
 progresso: ## Sincronizar ROADMAP.md com documentation/progresso/
 	cd .. && python3 scripts/update_roadmap.py
