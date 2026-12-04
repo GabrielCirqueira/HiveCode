@@ -7,6 +7,12 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@hivecode/core": "workspace:*"
+    "@hivecode/core": "workspace:*",
+    "@opentui/core": "0.5.10",
+    "@opentui/react": "0.5.10",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3"
   }
 }

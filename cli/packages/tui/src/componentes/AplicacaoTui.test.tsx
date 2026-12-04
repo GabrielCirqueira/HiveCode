@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'bun:test'
+import { BarramentoDeEventosEmMemoria } from '@hivecode/core'
+import { testRender } from '@opentui/react/test-utils'
+import { AplicacaoTui } from '@tui/componentes/AplicacaoTui'
+import { detectarCapacidadesDoTerminal } from '@tui/temas/detectarTerminal'
+import { act } from 'react'
+
+describe('AplicacaoTui (OpenTUI + React)', () => {
+  it('renderiza_layout_base_reage_a_eventos_redimensionamento_e_ctrl_t', async () => {
+    const barramento = new BarramentoDeEventosEmMemoria()
+    const capacidades = detectarCapacidadesDoTerminal(
+      { COLORTERM: 'truecolor', LANG: 'pt_BR.UTF-8' },
+      { largura: 90, altura: 20 },
+    )
+    let encerrado = false
+
+    let cena!: Awaited<ReturnType<typeof testRender>>
+    await act(async () => {
+      cena = await testRender(
+        <AplicacaoTui
+          barramento={barramento}
+          capacidades={capacidades}
+          provedorInicial="groq"
+          modeloInicial="llama-3.3-70b"
+          tituloInicialDaSessao="Sessão de teste"
+          aoEnviarEntrada={async () => ({ tipo: 'continuar', respostaFinal: 'Pronto' })}
+          aoEncerrar={() => {
+            encerrado = true
+          }}
+        />,
+        { width: 90, height: 20 },
+      )
+    })
+
+    try {
+      await cena.renderOnce()
+      const inicial = cena.captureCharFrame()
+      expect(inicial).toContain('Hivecode 0.1.0')
+      expect(inicial).toContain('Sessão de teste')
+      expect(inicial).toContain('groq')
+      expect(inicial).toContain('escuro')
+      expect(inicial).toContain('Ctrl+T tema')
+
+      await act(async () => {
+        barramento.emitir({ tipo: 'TextoRecebido', trecho: 'Resposta em streaming' })
+      })
+      await cena.renderOnce()
+      expect(cena.captureCharFrame()).toContain('Resposta em streaming')
+
+      await act(async () => {
+        cena.mockInput.pressKey('t', { ctrl: true })
+      })
+      await cena.renderOnce()
+      expect(cena.captureCharFrame()).toContain('claro')
+
+      await act(async () => {
+        cena.resize(52, 14)
+      })
+      await cena.renderOnce()
+      const compacto = cena.captureCharFrame()
+      expect(compacto).toContain('Hivecode 0.1.0')
+      expect(compacto).not.toContain('Ctrl+T tema')
+
+      await act(async () => {
+        cena.mockInput.pressKey('c', { ctrl: true })
+      })
+      expect(encerrado).toBe(true)
+    } finally {
+      cena.renderer.destroy()
+    }
+  })
+})

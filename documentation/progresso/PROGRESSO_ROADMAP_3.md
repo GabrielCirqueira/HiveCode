@@ -34,11 +34,15 @@
 - **Implementação**: Implementado `RelogioDoSistema` em `core/infra/sistema/relogio/` e estruturada a raiz de composição única em `packages/executavel/src/composicao/` (`montarAplicacao`, `criarInfraestruturaDaAplicacao`, `criarFerramentasDaAplicacao`, `resolverCaminhoDeProvedores`), ligando todas as portas às implementações, junto aos comandos `hivecode` (interativo), `hivecode run "pedido"`, `hivecode doctor`, `hivecode logs` e `hivecode --version` em `principal.ts`.
 - **Arquivos**: `cli/packages/core/src/infra/sistema/relogio/RelogioDoSistema.ts`, `cli/packages/core/src/index.ts`, `cli/packages/executavel/src/composicao/*.ts`, `cli/packages/executavel/src/comandos/*.ts`, `cli/packages/executavel/src/principal.ts`
 
-### ⏳ Tópico 47 — TUI: base e layout
-- **Status**: Pendente
+### ✅ Tópico 47 — TUI: base e layout
+- **Status**: Concluído
+- **Implementação**: Estruturado o pacote `@hivecode/tui` com OpenTUI (`@opentui/core` + `@opentui/react`) e React 19, organizado em pastas coesas (`layout/`, `estado/`, `componentes/`, `temas/`) e consumindo apenas a API pública de `@hivecode/core`: cálculo responsivo de layout (`calcularLayoutDoTerminal`) com redimensionamento limpo e modo compacto, estado reativo da conversa (`EstadoDaInterface` + `useEstadoDaConversa`) com consumo exaustivo de `EventoDoAgente`, componentes `CabecalhoTui`, `AreaDeConversa`, `EntradaFixa`, `BarraDeStatus` e `AplicacaoTui`, ponto de entrada `iniciarTui` e integração com o executável em `executarModoTui` / `executarModoInterativo`.
+- **Arquivos**: `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/tui/src/estado/EstadoDaInterface.ts`, `cli/packages/tui/src/estado/useEstadoDaConversa.ts`, `cli/packages/tui/src/componentes/CabecalhoTui.tsx`, `cli/packages/tui/src/componentes/AreaDeConversa.tsx`, `cli/packages/tui/src/componentes/EntradaFixa.tsx`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/tui/src/iniciarTui.tsx`, `cli/packages/tui/src/index.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`, `cli/packages/executavel/src/comandos/executarModoInterativo.ts`
 
-### ⏳ Tópico 48 — TUI: identidade visual e temas
-- **Status**: Pendente
+### ✅ Tópico 48 — TUI: identidade visual e temas
+- **Status**: Concluído
+- **Implementação**: Criada a identidade visual própria do Hivecode em `packages/tui/src/temas/` com paletas `PALETA_HONEY_ESCURO` (honey + dark), `PALETA_HONEY_CLARO` (honey + claro) e `PALETA_SEM_COR` (fallback para `NO_COLOR`/`TERM=dumb`), detecção pura de capacidades do terminal (`detectarModoDeCor`, `detectarSuporteUnicode`, `detectarTemaSugerido`, `detectarCapacidadesDoTerminal`), conjunto de ícones Unicode com alternativa ASCII pura (`obterIconesDoTerminal`), bordas adaptativas (`rounded`/`single`) e troca de tema tanto pelo novo comando `/tema [claro|escuro]` no núcleo (`comandoTema`) quanto pelo atalho `Ctrl+T` na TUI.
+- **Arquivos**: `cli/packages/tui/src/temas/TemaDoHivecode.ts`, `cli/packages/tui/src/temas/paletaHoney.ts`, `cli/packages/tui/src/temas/iconesDoTerminal.ts`, `cli/packages/tui/src/temas/detectarTerminal.ts`, `cli/packages/tui/src/temas/obterTema.ts`, `cli/packages/tui/src/temas/detectarTerminal.test.ts`, `cli/packages/core/src/aplicacao/comandos/comandoTema.ts`, `cli/packages/core/src/dominio/comandos/ComandoDeBarra.ts`, `cli/packages/core/src/aplicacao/comandos/RegistroDeComandosDeBarra.ts`
 
 ### ⏳ Tópico 49 — TUI: markdown e blocos de código
 - **Status**: Pendente

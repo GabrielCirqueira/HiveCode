@@ -57,8 +57,8 @@
 | 44 | Prompt de sistema e instruções do projeto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 45 | Comandos de barra | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 46 | Executável e raiz de composição | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 47 | TUI: base e layout | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 48 | TUI: identidade visual e temas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 47 | TUI: base e layout | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 48 | TUI: identidade visual e temas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 49 | TUI: markdown e blocos de código | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 50 | TUI: diff das edições | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 51 | TUI: entrada avançada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

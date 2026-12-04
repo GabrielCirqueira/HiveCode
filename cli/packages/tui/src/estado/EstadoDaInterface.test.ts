@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'bun:test'
+import {
+  criarEstadoInicialDaInterface,
+  reduzirEstadoDaInterface,
+} from '@tui/estado/EstadoDaInterface'
+
+describe('reduzirEstadoDaInterface', () => {
+  it('processa_streaming_eventos_do_agente_contexto_e_troca_de_tema', () => {
+    let estado = criarEstadoInicialDaInterface({
+      provedorInicial: 'groq',
+      modeloInicial: 'llama-3.3-70b',
+      tituloInicialDaSessao: 'Nova sessão',
+      nomeDoTemaInicial: 'escuro',
+    })
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'EnviarEntradaDoUsuario',
+      texto: 'explique o projeto',
+    })
+    expect(estado.ocupado).toBe(true)
+    expect(estado.itens).toHaveLength(1)
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaIniciada', nome: 'ler_arquivo' },
+    })
+    expect(estado.ferramentaAtual).toBe('ler_arquivo')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaConcluida', nome: 'ler_arquivo', sucesso: true },
+    })
+    expect(estado.ferramentaAtual).toBeUndefined()
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'ProvedorTrocado', de: 'groq', para: 'cerebras' },
+    })
+    expect(estado.provedorAtivo).toBe('cerebras')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'TextoRecebido', trecho: 'Olá ' },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'TextoRecebido', trecho: 'mundo' },
+    })
+    expect(estado.textoEmStreaming).toBe('Olá mundo')
+
+    estado = reduzirEstadoDaInterface(estado, { tipo: 'FinalizarTurno' })
+    expect(estado.ocupado).toBe(false)
+    expect(estado.textoEmStreaming).toBe('')
+    expect(estado.itens.at(-1)?.texto).toBe('Olá mundo')
+
+    estado = reduzirEstadoDaInterface(estado, { tipo: 'AlternarTema' })
+    expect(estado.nomeDoTema).toBe('claro')
+    estado = reduzirEstadoDaInterface(estado, { tipo: 'DefinirTema', tema: 'escuro' })
+    expect(estado.nomeDoTema).toBe('escuro')
+
+    estado = reduzirEstadoDaInterface(estado, { tipo: 'LimparConversa' })
+    expect(estado.itens).toHaveLength(0)
+  })
+})

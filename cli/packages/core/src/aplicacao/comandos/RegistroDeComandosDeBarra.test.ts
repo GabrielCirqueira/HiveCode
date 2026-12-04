@@ -64,13 +64,13 @@ function criarContextoFalso(
 }
 
 describe('RegistroDeComandosDeBarra', () => {
-  it('executa_todos_os_oito_comandos_de_barra_e_trata_comando_desconhecido', async () => {
+  it('executa_todos_os_nove_comandos_de_barra_e_trata_comando_desconhecido', async () => {
     const registro = criarRegistroPadraoDeComandosDeBarra()
     const contexto = criarContextoFalso()
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(8)
+    expect(registro.listar()).toHaveLength(9)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -107,6 +107,30 @@ describe('RegistroDeComandosDeBarra', () => {
       sessaoId: 's1',
       texto: 'Retomando sessão "s1".',
     })
+
+    const temaAlternar = await registro.executar('/tema', contexto)
+    expect(temaAlternar).toEqual({
+      tipo: 'trocar_tema',
+      texto: 'Alternando tema da interface.',
+    })
+
+    const temaClaro = await registro.executar('/tema claro', contexto)
+    expect(temaClaro).toEqual({
+      tipo: 'trocar_tema',
+      tema: 'claro',
+      texto: 'Tema alterado para claro.',
+    })
+
+    const temaEscuro = await registro.executar('/tema dark', contexto)
+    expect(temaEscuro).toEqual({
+      tipo: 'trocar_tema',
+      tema: 'escuro',
+      texto: 'Tema alterado para escuro.',
+    })
+
+    const temaInvalido = await registro.executar('/tema roxo', contexto)
+    expect(temaInvalido.tipo).toBe('mensagem')
+    expect(temaInvalido.texto).toContain('/tema [claro|escuro]')
 
     const ajuda = await registro.executar('/ajuda', contexto)
     expect(ajuda.texto).toContain('/provedores')

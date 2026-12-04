@@ -1,4 +1,5 @@
 import { createInterface } from 'node:readline/promises'
+import { executarModoTui } from '@executavel/comandos/executarModoTui'
 import {
   type AplicacaoMontada,
   montarAplicacao,
@@ -71,6 +72,7 @@ async function processarComandoDeBarra(
       }
       return false
     }
+    case 'trocar_tema':
     case 'mensagem':
       return false
   }
@@ -135,6 +137,19 @@ async function executarLacoInterativo(
 }
 
 export async function executarModoInterativo(opcoes: OpcoesDoModoInterativo = {}): Promise<number> {
+  const usarTui =
+    !opcoes.lerLinha &&
+    !opcoes.escreverSaida &&
+    Boolean(process.stdin.isTTY && process.stdout.isTTY)
+  if (usarTui) {
+    const fabrica = opcoes.criarAplicacao ?? montarAplicacao
+    const aplicacao = await fabrica({ ...opcoes.montagem })
+    try {
+      return await executarModoTui(aplicacao)
+    } finally {
+      aplicacao.encerrar()
+    }
+  }
   const leitorPadrao = opcoes.lerLinha ? undefined : criarLeitorPadrao()
   const lerLinha = opcoes.lerLinha ?? leitorPadrao?.lerLinha ?? (async () => null)
   const escrever = opcoes.escreverSaida ?? ((texto: string) => process.stdout.write(texto))
