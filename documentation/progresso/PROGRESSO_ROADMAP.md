@@ -51,8 +51,8 @@
 | 38 | Loop do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Eventos tipados do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 40 | Logs e diagnóstico sem segredos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 41 | Expansão de @arquivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 42 | Compactação de contexto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 41 | Expansão de @arquivo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 42 | Compactação de contexto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 43 | Sessões persistentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 44 | Prompt de sistema e instruções do projeto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 45 | Comandos de barra | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

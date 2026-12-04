@@ -4,11 +4,15 @@
 
 ---
 
-### ⏳ Tópico 41 — Expansão de @arquivo
-- **Status**: Pendente
+### ✅ Tópico 41 — Expansão de @arquivo
+- **Status**: Concluído
+- **Implementação**: Implementada `expandirArquivos` em `aplicacao/agente` recebendo `SistemaDeArquivos` por injeção, suportando arquivos e pastas, deduplicação, limpeza de pontuação final, ignorando e-mails, bloqueando `.env` e caminhos fora da raiz, redigindo segredos, aplicando limites de arquivos por pasta e tamanho total com aviso, e integrada ao `LoopDoAgente`.
+- **Arquivos**: `cli/packages/core/src/aplicacao/agente/expandirArquivos.ts`, `cli/packages/core/src/aplicacao/agente/expandirArquivos.test.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.test.ts`
 
-### ⏳ Tópico 42 — Compactação de contexto
-- **Status**: Pendente
+### ✅ Tópico 42 — Compactação de contexto
+- **Status**: Concluído
+- **Implementação**: Implementados `estimarTokensDoHistorico`, `resumirMensagensAntigas` (proteção da mensagem de sistema e últimas trocas sem órfãos de `ferramenta`, além de resumo determinístico) e `CompactadorDeHistorico` em três etapas (truncamento de saídas antigas → resumo via callback opcional ou determinístico → descarte) orientado pelo limite de contexto do modelo e integrado ao `LoopDoAgente`.
+- **Arquivos**: `cli/packages/core/src/aplicacao/contexto/estimarTokensDoHistorico.ts`, `cli/packages/core/src/aplicacao/contexto/resumirMensagensAntigas.ts`, `cli/packages/core/src/aplicacao/contexto/CompactadorDeHistorico.ts`, `cli/packages/core/src/aplicacao/contexto/CompactadorDeHistorico.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 43 — Sessões persistentes
 - **Status**: Pendente

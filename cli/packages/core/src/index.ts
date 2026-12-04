@@ -1,3 +1,7 @@
+export {
+  expandirArquivos,
+  type OpcoesDeExpansaoDeArquivos,
+} from '@/aplicacao/agente/expandirArquivos'
 export { HistoricoDeAlteracoes } from '@/aplicacao/agente/HistoricoDeAlteracoes'
 export {
   type DependenciasDoLoop,
@@ -7,6 +11,16 @@ export {
   type ResultadoDoLoop,
 } from '@/aplicacao/agente/LoopDoAgente'
 export { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
+export {
+  CompactadorDeHistorico,
+  type EtapaDeCompactacao,
+  type OpcoesDoCompactador,
+  type ResultadoDaCompactacao,
+} from '@/aplicacao/contexto/CompactadorDeHistorico'
+export {
+  estimarTokensDaMensagem,
+  estimarTokensDoHistorico,
+} from '@/aplicacao/contexto/estimarTokensDoHistorico'
 export {
   AvaliadorDePermissao,
   type OpcoesDoAvaliadorDePermissao,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { z } from 'zod'
 import { LoopDoAgente } from '@/aplicacao/agente/LoopDoAgente'
 import { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
+import { CompactadorDeHistorico } from '@/aplicacao/contexto/CompactadorDeHistorico'
 import { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
 import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import { LimiteDePassosExcedido } from '@/dominio/erros/LimiteDePassosExcedido'
@@ -10,6 +11,7 @@ import { SolicitadorDeAprovacaoFalso } from '@/suporte-de-testes/agente/Solicita
 import { BarramentoDeEventosFalso } from '@/suporte-de-testes/observabilidade/BarramentoDeEventosFalso'
 import { ClienteDeProvedorFalso } from '@/suporte-de-testes/provedores/ClienteDeProvedorFalso'
 import { ResolvedorDeChavesFalso } from '@/suporte-de-testes/provedores/ResolvedorDeChavesFalso'
+import { SistemaDeArquivosFalso } from '@/suporte-de-testes/sistema/SistemaDeArquivosFalso'
 
 function criarFerramentaEco(): Ferramenta<{ caminho: string }> {
   return {
@@ -158,5 +160,38 @@ describe('LoopDoAgente', () => {
     })
 
     await expect(loop.executar('loop infinito')).rejects.toBeInstanceOf(LimiteDePassosExcedido)
+  })
+
+  it('expande_arquivos_referenciados_e_compacta_historico_antes_de_enviar', async () => {
+    const cliente = new ClienteDeProvedorFalso('teste').responderCom({
+      texto: 'Analisado.',
+      chamadas: [],
+    })
+    const fs = new SistemaDeArquivosFalso({ 'src/soma.ts': 'export const soma = (a: number) => a' })
+    const loop = new LoopDoAgente({
+      cliente,
+      registroDeFerramentas: new RegistroDeFerramentas(),
+      raizDoProjeto: '/projeto',
+      promptDeSistema: 'Sistema.',
+      sistemaDeArquivos: fs,
+      compactadorDeHistorico: new CompactadorDeHistorico({
+        limiteDeContextoEmTokens: 120,
+        proporcaoAlvo: 0.75,
+        mensagensRecentesProtegidas: 1,
+      }),
+    })
+
+    const resultado = await loop.executar('Explique @src/soma.ts', {
+      historicoAnterior: [
+        { papel: 'usuario', conteudo: 'a'.repeat(1_000) },
+        { papel: 'assistente', conteudo: 'b'.repeat(1_000) },
+      ],
+    })
+
+    expect(resultado.respostaFinal).toBe('Analisado.')
+    const enviadas = cliente.pedidosRecebidos[0]?.mensagens ?? []
+    expect(enviadas[0]?.papel).toBe('sistema')
+    expect(enviadas.at(-1)?.conteudo).toContain('<arquivo caminho="src/soma.ts">')
+    expect(enviadas.length).toBeLessThan(4)
   })
 })

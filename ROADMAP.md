@@ -33,8 +33,8 @@
 
 ## Checklist
 
-- [ ] **41. Expansão de @arquivo**
-- [ ] **42. Compactação de contexto**
+- [x] **41. Expansão de @arquivo**
+- [x] **42. Compactação de contexto**
 - [ ] **43. Sessões persistentes**
 - [ ] **44. Prompt de sistema e instruções do projeto**
 - [ ] **45. Comandos de barra**

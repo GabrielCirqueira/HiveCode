@@ -1,5 +1,7 @@
 import { executarChamadaDeFerramenta } from '@/aplicacao/agente/executarChamadaDeFerramenta'
+import { expandirArquivos } from '@/aplicacao/agente/expandirArquivos'
 import type { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
+import type { CompactadorDeHistorico } from '@/aplicacao/contexto/CompactadorDeHistorico'
 import type { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
 import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
 import type { Mensagem } from '@/dominio/conversa/Mensagem'
@@ -9,6 +11,7 @@ import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
 import type { ClienteDeProvedor } from '@/portas/provedores/ClienteDeProvedor'
 import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
+import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
 export const LIMITE_DE_PASSOS = 20
 
@@ -20,6 +23,8 @@ export type DependenciasDoLoop = {
   readonly avaliadorDePermissao?: AvaliadorDePermissao
   readonly barramentoDeEventos?: BarramentoDeEventos
   readonly resolvedorDeChaves?: ResolvedorDeChaves
+  readonly sistemaDeArquivos?: SistemaDeArquivos
+  readonly compactadorDeHistorico?: CompactadorDeHistorico
   readonly limiteDePassos?: number
 }
 
@@ -43,7 +48,7 @@ export class LoopDoAgente {
 
   async executar(entrada: string, opcoes: OpcoesDeExecucaoDoLoop = {}): Promise<ResultadoDoLoop> {
     const segredos = this.dependencias.resolvedorDeChaves?.listarSegredosConhecidos() ?? []
-    const historico = this.prepararHistorico(entrada, opcoes.historicoAnterior, segredos)
+    const historico = await this.prepararHistorico(entrada, opcoes.historicoAnterior, segredos)
     const contextoDeExecucao = this.criarContextoDeExecucao(opcoes.sinalDeCancelamento)
 
     for (let passo = 0; passo < this.limiteDePassos; passo++) {
@@ -62,17 +67,23 @@ export class LoopDoAgente {
     throw LimiteDePassosExcedido.criar(this.limiteDePassos)
   }
 
-  private prepararHistorico(
+  private async prepararHistorico(
     entrada: string,
     historicoAnterior: readonly Mensagem[] | undefined,
     segredos: readonly string[],
-  ): Mensagem[] {
+  ): Promise<Mensagem[]> {
     const mensagens: Mensagem[] = historicoAnterior ? [...historicoAnterior] : []
     const jaTemSistema = mensagens.some((mensagem) => mensagem.papel === 'sistema')
     if (!jaTemSistema && this.dependencias.promptDeSistema) {
       mensagens.unshift({ papel: 'sistema', conteudo: this.dependencias.promptDeSistema })
     }
-    mensagens.push({ papel: 'usuario', conteudo: ocultarSegredos(entrada, segredos) })
+    const entradaExpandida = this.dependencias.sistemaDeArquivos
+      ? await expandirArquivos(entrada, {
+          sistemaDeArquivos: this.dependencias.sistemaDeArquivos,
+          segredos,
+        })
+      : entrada
+    mensagens.push({ papel: 'usuario', conteudo: ocultarSegredos(entradaExpandida, segredos) })
     return mensagens
   }
 
@@ -92,8 +103,11 @@ export class LoopDoAgente {
     sinalDeCancelamento?: AbortSignal,
   ): Promise<RespostaDeConversa> {
     const definicoes = this.dependencias.registroDeFerramentas.listarDefinicoes()
+    const mensagensParaEnvio = this.dependencias.compactadorDeHistorico
+      ? (await this.dependencias.compactadorDeHistorico.compactar(historico)).mensagens
+      : [...historico]
     const base: PedidoDeConversa = {
-      mensagens: [...historico],
+      mensagens: mensagensParaEnvio,
       ...(definicoes.length > 0 ? { ferramentas: definicoes } : {}),
       ...(sinalDeCancelamento !== undefined ? { sinalDeCancelamento } : {}),
       ...(this.dependencias.barramentoDeEventos
