@@ -45,8 +45,8 @@
 - [x] **50. TUI: diff das edições**
 - [x] **51. TUI: entrada avançada**
 - [x] **52. TUI: atalhos e paleta de comandos**
-- [ ] **53. TUI: painel lateral**
-- [ ] **54. TUI: aprovação interativa de permissões**
+- [x] **53. TUI: painel lateral**
+- [x] **54. TUI: aprovação interativa de permissões**
 - [ ] **55. TUI: abas e várias sessões**
 - [ ] **56. Build binário e instalação**
 - [ ] **57. Teste ponta a ponta com provedores reais**

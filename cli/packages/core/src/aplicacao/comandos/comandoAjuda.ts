@@ -6,11 +6,13 @@ import type {
 
 const ATALHOS_PREVISTOS = [
   'Ctrl+K  Paleta de comandos',
+  'Ctrl+B  Painel lateral',
   'F1      Ajuda de atalhos',
   'Esc     Interrompe a resposta / limpa a entrada',
   'Ctrl+T  Alterna tema claro e escuro',
   'Ctrl+N  Nova sessão',
   'Ctrl+L  Trocar modelo',
+  's/a/n   Aprovar (uma vez / sempre / negar)',
   '↑ / ↓   Histórico de entradas',
 ]
 

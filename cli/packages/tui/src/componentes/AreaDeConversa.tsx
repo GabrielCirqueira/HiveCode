@@ -142,6 +142,7 @@ export function AreaDeConversa({
       {...(referenciaRolagem ? { ref: referenciaRolagem } : {})}
       stickyScroll
       stickyStart="bottom"
+      width={layout.larguraConversa}
       height={layout.alturaConversa}
       flexGrow={1}
       paddingLeft={1}
@@ -156,7 +157,7 @@ export function AreaDeConversa({
           key={item.id}
           item={item}
           modoDeDiff={modoDeDiff}
-          largura={layout.largura}
+          largura={layout.larguraConversa}
           tema={tema}
         />
       ))}

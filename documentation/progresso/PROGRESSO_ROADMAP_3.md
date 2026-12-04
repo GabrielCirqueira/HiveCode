@@ -64,11 +64,15 @@
 - **Implementação**: Mapa de atalhos configurável (`ATALHOS_PADRAO` + `atalhos.json` do projeto ou `~/.config/hivecode/atalhos.json`), ações (nova sessão, modelo, paleta Ctrl+K, ajuda F1, rolagem, Esc interrompe, tema, diff, encerrar), paleta com busca, tela de ajuda e comando `/nova`. Teclado unificado em `tratarTeclaDaTui` cobrindo entrada, sobreposições e atalhos globais.
 - **Arquivos**: `cli/packages/tui/src/atalhos/*`, `cli/packages/tui/src/paleta/*`, `cli/packages/tui/src/teclado/*`, `cli/packages/tui/src/componentes/PaletaDeComandos.tsx`, `cli/packages/tui/src/componentes/TelaDeAjuda.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/executavel/src/composicao/carregarAtalhosPersonalizados.ts`, `cli/packages/core/src/aplicacao/comandos/comandoNova.ts`
 
-### ⏳ Tópico 53 — TUI: painel lateral
-- **Status**: Pendente
+### ✅ Tópico 53 — TUI: painel lateral
+- **Status**: Concluído
+- **Implementação**: Painel recolhível (`Ctrl+B`) com provedores (ativo/espera/esgotado/inoperante + horário de reset), uso da sessão e arquivos modificados. Layout reserva `larguraPainel`/`larguraConversa` (oculto em modo compacto ou terminal < 96 cols). Dados de pool/uso vêm do executável via `fonteDoPainel`.
+- **Arquivos**: `cli/packages/tui/src/painel/formatarPainelLateral.ts`, `cli/packages/tui/src/componentes/PainelLateral.tsx`, `cli/packages/tui/src/teclado/usePainelLateral.ts`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/tui/src/atalhos/MapaDeAtalhos.ts`
 
-### ⏳ Tópico 54 — TUI: aprovação interativa de permissões
-- **Status**: Pendente
+### ✅ Tópico 54 — TUI: aprovação interativa de permissões
+- **Status**: Concluído
+- **Implementação**: `criarPonteDeAprovacao` implementa `SolicitadorDeAprovacao` e conecta o loop ao diálogo da TUI. `DialogoDeAprovacao` mostra ação/alvo/detalhe com atalhos `[s]` uma vez, `[a]` sempre, `[n]`/Esc negar. A ponte é injetada em `montarAplicacao` no caminho TUI de `executarModoInterativo`.
+- **Arquivos**: `cli/packages/executavel/src/composicao/criarPonteDeAprovacao.ts`, `cli/packages/executavel/src/comandos/executarModoInterativo.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/teclado/useAprovacaoDaTui.ts`, `cli/packages/tui/src/teclado/tratarTeclaDaTui.ts`
 
 ### ⏳ Tópico 55 — TUI: abas e várias sessões
 - **Status**: Pendente

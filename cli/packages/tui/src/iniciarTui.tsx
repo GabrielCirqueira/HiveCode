@@ -5,6 +5,8 @@ import { AplicacaoTui } from '@tui/componentes/AplicacaoTui'
 import type { ComandoSugerivel } from '@tui/entrada/sugestoesDaEntrada'
 import type { SugestorDeArquivos } from '@tui/entrada/useEntradaAvancada'
 import type { EnviadorDeEntrada } from '@tui/estado/useEstadoDaConversa'
+import type { PonteDeAprovacaoDaTui } from '@tui/teclado/useAprovacaoDaTui'
+import type { FonteDoPainelLateral } from '@tui/teclado/usePainelLateral'
 import { detectarCapacidadesDoTerminal } from '@tui/temas/detectarTerminal'
 import type { AmbienteDoTerminal, NomeDoTema } from '@tui/temas/TemaDoHivecode'
 
@@ -20,7 +22,33 @@ export type OpcoesParaIniciarTui = {
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
   readonly atalhosPersonalizados?: unknown
+  readonly fonteDoPainel?: FonteDoPainelLateral
+  readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
   readonly aoEnviarEntrada: EnviadorDeEntrada
+}
+
+function montarPropsDaAplicacao(
+  opcoes: OpcoesParaIniciarTui,
+  capacidades: ReturnType<typeof detectarCapacidadesDoTerminal>,
+  encerrar: () => void,
+) {
+  return {
+    barramento: opcoes.barramento,
+    capacidades,
+    provedorInicial: opcoes.provedorInicial,
+    modeloInicial: opcoes.modeloInicial,
+    tituloInicialDaSessao: opcoes.tituloInicialDaSessao,
+    ...(opcoes.temaInicial !== undefined ? { temaInicial: opcoes.temaInicial } : {}),
+    ...(opcoes.comandos !== undefined ? { comandos: opcoes.comandos } : {}),
+    ...(opcoes.sugerirArquivos !== undefined ? { sugerirArquivos: opcoes.sugerirArquivos } : {}),
+    ...(opcoes.atalhosPersonalizados !== undefined
+      ? { atalhosPersonalizados: opcoes.atalhosPersonalizados }
+      : {}),
+    ...(opcoes.fonteDoPainel !== undefined ? { fonteDoPainel: opcoes.fonteDoPainel } : {}),
+    ...(opcoes.ponteDeAprovacao !== undefined ? { ponteDeAprovacao: opcoes.ponteDeAprovacao } : {}),
+    aoEnviarEntrada: opcoes.aoEnviarEntrada,
+    aoEncerrar: encerrar,
+  }
 }
 
 export async function iniciarTui(opcoes: OpcoesParaIniciarTui): Promise<void> {
@@ -40,25 +68,8 @@ export async function iniciarTui(opcoes: OpcoesParaIniciarTui): Promise<void> {
       renderer.destroy()
       resolver()
     }
-
     createRoot(renderer).render(
-      <AplicacaoTui
-        barramento={opcoes.barramento}
-        capacidades={capacidades}
-        provedorInicial={opcoes.provedorInicial}
-        modeloInicial={opcoes.modeloInicial}
-        tituloInicialDaSessao={opcoes.tituloInicialDaSessao}
-        {...(opcoes.temaInicial !== undefined ? { temaInicial: opcoes.temaInicial } : {})}
-        {...(opcoes.comandos !== undefined ? { comandos: opcoes.comandos } : {})}
-        {...(opcoes.sugerirArquivos !== undefined
-          ? { sugerirArquivos: opcoes.sugerirArquivos }
-          : {})}
-        {...(opcoes.atalhosPersonalizados !== undefined
-          ? { atalhosPersonalizados: opcoes.atalhosPersonalizados }
-          : {})}
-        aoEnviarEntrada={opcoes.aoEnviarEntrada}
-        aoEncerrar={encerrar}
-      />,
+      <AplicacaoTui {...montarPropsDaAplicacao(opcoes, capacidades, encerrar)} />,
     )
   })
 }

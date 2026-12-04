@@ -1,5 +1,6 @@
 import { createInterface } from 'node:readline/promises'
 import { executarModoTui } from '@executavel/comandos/executarModoTui'
+import { criarPonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import {
   type AplicacaoMontada,
   montarAplicacao,
@@ -146,10 +147,14 @@ export async function executarModoInterativo(opcoes: OpcoesDoModoInterativo = {}
     !opcoes.escreverSaida &&
     Boolean(process.stdin.isTTY && process.stdout.isTTY)
   if (usarTui) {
+    const ponte = criarPonteDeAprovacao()
     const fabrica = opcoes.criarAplicacao ?? montarAplicacao
-    const aplicacao = await fabrica({ ...opcoes.montagem })
+    const aplicacao = await fabrica({
+      solicitador: ponte,
+      ...opcoes.montagem,
+    })
     try {
-      return await executarModoTui(aplicacao)
+      return await executarModoTui(aplicacao, undefined, ponte)
     } finally {
       aplicacao.encerrar()
     }

@@ -1,3 +1,4 @@
+import type { DecisaoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import type { AcaoDeAtalho, MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import { prepararEnvioDaEntrada } from '@tui/entrada/prepararEnvioDaEntrada'
@@ -18,6 +19,9 @@ export type DependenciasDosAtalhosDaTui = {
   readonly itensDaPaleta: readonly ItemDaPaleta[]
   readonly referenciaRolagem: RefObject<ScrollBoxRenderable | null>
   readonly aoEncerrar: () => void
+  readonly alternarPainel: () => void
+  readonly aguardandoAprovacao: boolean
+  readonly aoDecidirAprovacao: (decisao: DecisaoDeAprovacao) => void
 }
 
 type AcoesDaTui = Readonly<Record<AcaoDeAtalho, () => void>>
@@ -43,6 +47,7 @@ function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes
     ...apoio,
     alternarTema: deps.conversa.alternarTema,
     alternarModoDeDiff: deps.conversa.alternarModoDeDiff,
+    alternarPainel: deps.alternarPainel,
     interromper: deps.conversa.interromper,
     encerrar: deps.aoEncerrar,
     rolar: (delta) => deps.referenciaRolagem.current?.scrollBy(delta),
@@ -81,6 +86,7 @@ function criarContextoDoTeclado(
     mapa: deps.mapa,
     sobreposicao: deps.sobreposicoes.sobreposicao,
     ocupado: deps.conversa.estado.ocupado,
+    aguardandoAprovacao: deps.aguardandoAprovacao,
     obterEntrada: deps.entrada.obterEstado,
     totalDeItensDaPaleta: deps.itensDaPaleta.length,
     aoEntrada: deps.entrada.despachar,
@@ -89,6 +95,7 @@ function criarContextoDoTeclado(
     aoConfirmarPaleta: () => confirmarItemSelecionado(deps, acoes, apoio),
     aoExecutarAcao: (acao) => acoes[acao](),
     aoFecharSobreposicao: deps.sobreposicoes.fechar,
+    aoDecidirAprovacao: deps.aoDecidirAprovacao,
   }
 }
 

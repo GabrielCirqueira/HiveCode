@@ -1,3 +1,4 @@
+import type { DecisaoDeAprovacao } from '@hivecode/core'
 import type { AcaoDeAtalho, MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import { resolverAcaoDeAtalho } from '@tui/atalhos/mesclarMapaDeAtalhos'
 import type { EstadoDaEntrada } from '@tui/entrada/EstadoDaEntrada'
@@ -15,6 +16,7 @@ export type ContextoDoTeclado = {
   readonly mapa: MapaDeAtalhos
   readonly sobreposicao: SobreposicaoDaTui
   readonly ocupado: boolean
+  readonly aguardandoAprovacao: boolean
   readonly obterEntrada: () => EstadoDaEntrada
   readonly totalDeItensDaPaleta: number
   readonly aoEntrada: (acao: AcaoDaEntrada) => void
@@ -23,6 +25,7 @@ export type ContextoDoTeclado = {
   readonly aoConfirmarPaleta: () => void
   readonly aoExecutarAcao: (acao: AcaoDeAtalho) => void
   readonly aoFecharSobreposicao: () => void
+  readonly aoDecidirAprovacao: (decisao: DecisaoDeAprovacao) => void
 }
 
 function tratarTeclaDaAjuda(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
@@ -70,6 +73,25 @@ function tratarTeclaDaPaleta(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado
   tratarNavegacaoDaPaleta(tecla, contexto)
 }
 
+function tratarTeclaDeAprovacao(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
+  if (resolverAcaoDeAtalho(contexto.mapa, tecla) === 'encerrar') {
+    contexto.aoExecutarAcao('encerrar')
+    return
+  }
+  const teclaUnica = tecla.name.toLowerCase()
+  if (teclaUnica === 's' || teclaUnica === 'y') {
+    contexto.aoDecidirAprovacao('permitir_uma_vez')
+    return
+  }
+  if (teclaUnica === 'a') {
+    contexto.aoDecidirAprovacao('permitir_sempre')
+    return
+  }
+  if (teclaUnica === 'n' || teclaUnica === 'escape') {
+    contexto.aoDecidirAprovacao('negar')
+  }
+}
+
 function tratarTeclaDaEntradaOuGlobal(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
   if (!contexto.ocupado) {
     const comando = interpretarTeclaDaEntrada(tecla, contexto.obterEntrada())
@@ -89,6 +111,10 @@ function tratarTeclaDaEntradaOuGlobal(tecla: TeclaDoTerminal, contexto: Contexto
 }
 
 export function tratarTeclaDaTui(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
+  if (contexto.aguardandoAprovacao) {
+    tratarTeclaDeAprovacao(tecla, contexto)
+    return
+  }
   if (contexto.sobreposicao === 'ajuda') {
     tratarTeclaDaAjuda(tecla, contexto)
     return

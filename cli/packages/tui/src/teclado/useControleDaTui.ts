@@ -1,4 +1,4 @@
-import type { BarramentoDeEventos } from '@hivecode/core'
+import type { BarramentoDeEventos, PedidoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { useTerminalDimensions } from '@opentui/react'
 import { DESCRICAO_DAS_ACOES, type MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
@@ -28,7 +28,13 @@ import {
   type ItemDaPaleta,
   montarItensDaPaleta,
 } from '@tui/paleta/itensDaPaleta'
+import { type PonteDeAprovacaoDaTui, useAprovacaoDaTui } from '@tui/teclado/useAprovacaoDaTui'
 import { useAtalhosDaTui } from '@tui/teclado/useAtalhosDaTui'
+import {
+  type ControleDoPainelLateral,
+  type FonteDoPainelLateral,
+  usePainelLateral,
+} from '@tui/teclado/usePainelLateral'
 import { type ControleDeSobreposicoes, useSobreposicoes } from '@tui/teclado/useSobreposicoes'
 import { obterTema } from '@tui/temas/obterTema'
 import type { CapacidadesDoTerminal, NomeDoTema, TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
@@ -44,6 +50,8 @@ export type PropriedadesDaAplicacaoTui = {
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
   readonly atalhosPersonalizados?: unknown
+  readonly fonteDoPainel?: FonteDoPainelLateral
+  readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
   readonly aoEnviarEntrada: EnviadorDeEntrada
   readonly aoEncerrar: () => void
 }
@@ -52,6 +60,8 @@ export type ControleDaTui = {
   readonly conversa: ControleDaConversa
   readonly entrada: ControleDaEntrada
   readonly sobreposicoes: ControleDeSobreposicoes
+  readonly painel: ControleDoPainelLateral
+  readonly pedidoDeAprovacao: PedidoDeAprovacao | undefined
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
   readonly itensDaPaleta: readonly ItemDaPaleta[]
@@ -76,17 +86,7 @@ function useMapaDeAtalhos(
   return resultado.mapa
 }
 
-type EstadosDaTui = {
-  readonly conversa: ControleDaConversa
-  readonly entrada: ControleDaEntrada
-  readonly sobreposicoes: ControleDeSobreposicoes
-  readonly mapa: MapaDeAtalhos
-}
-
-function useEstadosDaTui(
-  props: PropriedadesDaAplicacaoTui,
-  comandos: readonly ComandoSugerivel[],
-): EstadosDaTui {
+function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly ComandoSugerivel[]) {
   const conversa = useEstadoDaConversa({
     barramento: props.barramento,
     provedorInicial: props.provedorInicial,
@@ -102,18 +102,9 @@ function useEstadosDaTui(
   })
   const sobreposicoes = useSobreposicoes()
   const mapa = useMapaDeAtalhos(props.atalhosPersonalizados, conversa.registrarMensagemDeSistema)
-  return { conversa, entrada, sobreposicoes, mapa }
-}
-
-function useItensDaPaleta(
-  comandos: readonly ComandoSugerivel[],
-  mapa: MapaDeAtalhos,
-  consulta: string,
-): readonly ItemDaPaleta[] {
-  return useMemo(
-    () => filtrarItensDaPaleta(montarItensDaPaleta(comandos, mapa, DESCRICAO_DAS_ACOES), consulta),
-    [comandos, mapa, consulta],
-  )
+  const painel = usePainelLateral(props.fonteDoPainel)
+  const aprovacao = useAprovacaoDaTui(props.ponteDeAprovacao)
+  return { conversa, entrada, sobreposicoes, mapa, painel, aprovacao }
 }
 
 export function useControleDaTui(
@@ -122,16 +113,36 @@ export function useControleDaTui(
 ): ControleDaTui {
   const comandos = props.comandos ?? SEM_COMANDOS
   const dimensoes = useTerminalDimensions()
-  const estados = useEstadosDaTui(props, comandos)
-  const { conversa, entrada, sobreposicoes, mapa } = estados
-  const itensDaPaleta = useItensDaPaleta(comandos, mapa, sobreposicoes.paleta.consulta)
+  const nucleo = useNucleoDaTui(props, comandos)
+  const { conversa, entrada, sobreposicoes, mapa, painel, aprovacao } = nucleo
+  const itensDaPaleta = useMemo(
+    () =>
+      filtrarItensDaPaleta(
+        montarItensDaPaleta(comandos, mapa, DESCRICAO_DAS_ACOES),
+        sobreposicoes.paleta.consulta,
+      ),
+    [comandos, mapa, sobreposicoes.paleta.consulta],
+  )
 
-  useAtalhosDaTui({ ...estados, itensDaPaleta, referenciaRolagem, aoEncerrar: props.aoEncerrar })
+  useAtalhosDaTui({
+    mapa,
+    conversa,
+    entrada,
+    sobreposicoes,
+    itensDaPaleta,
+    referenciaRolagem,
+    aoEncerrar: props.aoEncerrar,
+    alternarPainel: painel.alternar,
+    aguardandoAprovacao: aprovacao.pedido !== undefined,
+    aoDecidirAprovacao: aprovacao.decidir,
+  })
 
   return {
     conversa,
     entrada,
     sobreposicoes,
+    painel,
+    pedidoDeAprovacao: aprovacao.pedido,
     itensDaPaleta,
     tema: obterTema(conversa.estado.nomeDoTema, props.capacidades),
     ajudaDeAtalhos: listarAtalhosParaAjuda(mapa),
@@ -140,6 +151,7 @@ export function useControleDaTui(
       altura: dimensoes.height || props.capacidades.altura,
       linhasDaEntrada: contarLinhasDoTexto(entrada.estado.texto),
       linhasDeSugestoes: entrada.estado.sugestoes.length,
+      painelAberto: painel.aberto,
     }),
   }
 }

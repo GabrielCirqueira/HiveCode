@@ -8,6 +8,7 @@ export const ACOES_DE_ATALHO = [
   'interromper',
   'alternar_tema',
   'alternar_diff',
+  'alternar_painel',
   'encerrar',
 ] as const
 
@@ -25,6 +26,7 @@ export const ATALHOS_PADRAO: MapaDeAtalhos = {
   interromper: ['esc'],
   alternar_tema: ['ctrl+t'],
   alternar_diff: ['ctrl+d'],
+  alternar_painel: ['ctrl+b'],
   encerrar: ['ctrl+c'],
 }
 
@@ -38,5 +40,6 @@ export const DESCRICAO_DAS_ACOES: Readonly<Record<AcaoDeAtalho, string>> = {
   interromper: 'Interromper a resposta atual',
   alternar_tema: 'Alternar tema claro e escuro',
   alternar_diff: 'Alternar diff unificado e lado a lado',
+  alternar_painel: 'Mostrar ou ocultar o painel lateral',
   encerrar: 'Encerrar o Hivecode',
 }

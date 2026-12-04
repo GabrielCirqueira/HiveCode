@@ -22,7 +22,7 @@ Você descreve o que quer em linguagem natural, e o Hivecode lê o projeto, edit
 | Permissões | Regras permitir, negar e perguntar por arquivo e comando |
 | Compactação de contexto | Resume o histórico antigo para gastar menos cota |
 | Sessões | Retome conversas anteriores |
-| Interface no terminal 🚧 | Temas, markdown, diff das edições, painel lateral, abas e atalhos |
+| Interface no terminal 🚧 | Temas, markdown, diff, painel, aprovação, abas e atalhos |
 | Uso local | Registra por provedor o que foi usado, sem guardar suas conversas |
 
 ## Requisitos
@@ -124,6 +124,8 @@ Configuráveis via `atalhos.json` no projeto ou em `~/.config/hivecode/atalhos.j
 | `Ctrl+T` | Alterna tema claro e escuro |
 | `Ctrl+N` | Nova sessão |
 | `Ctrl+L` | Trocar modelo |
+| `Ctrl+B` | Painel lateral (provedores, uso, arquivos) |
+| `s` / `a` / `n` | Aprovar permissão (uma vez / sempre / negar) |
 | `↑` / `↓` | Histórico de entradas |
 
 ## Segurança

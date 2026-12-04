@@ -32,6 +32,7 @@ const ACOES_EXCLUSIVAS_DA_TUI: readonly { readonly acao: AcaoDeAtalho; readonly 
   [
     { acao: 'abrir_ajuda', rotulo: 'Atalhos de teclado' },
     { acao: 'alternar_diff', rotulo: 'Alternar modo do diff' },
+    { acao: 'alternar_painel', rotulo: 'Alternar painel lateral' },
     { acao: 'interromper', rotulo: 'Interromper resposta' },
   ]
 

@@ -40,7 +40,14 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       expect(inicial).toContain('Sessão de teste')
       expect(inicial).toContain('groq')
       expect(inicial).toContain('escuro')
-      expect(inicial).toContain('Ctrl+T tema')
+      expect(inicial).toContain('Ctrl+T')
+      expect(inicial).toContain('painel:off')
+
+      await act(async () => {
+        cena.mockInput.pressKey('b', { ctrl: true })
+      })
+      await cena.renderOnce()
+      expect(cena.captureCharFrame()).toContain('painel:on')
 
       await act(async () => {
         barramento.emitir({ tipo: 'TextoRecebido', trecho: 'Resposta em streaming' })

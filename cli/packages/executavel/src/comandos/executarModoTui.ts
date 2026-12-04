@@ -1,4 +1,5 @@
 import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAtalhosPersonalizados'
+import type { PonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
 import type { AcaoDeComandoDeBarra, Mensagem, Sessao } from '@hivecode/core'
@@ -114,10 +115,20 @@ function criarManipuladorDeEntradaTui(
   }
 }
 
+function criarFonteDoPainel(aplicacao: AplicacaoMontada, estado: EstadoDaSessaoTui) {
+  return {
+    obterEstadosDosProvedores: () =>
+      aplicacao.criarContextoDeComando(estado.sessao.id).listarEstadosDosProvedores(),
+    obterResumoDeUso: () => aplicacao.criarContextoDeComando(estado.sessao.id).resumirUso(),
+  }
+}
+
 export async function executarModoTui(
   aplicacao: AplicacaoMontada,
-  iniciador: (opcoes: OpcoesParaIniciarTui) => Promise<void> = iniciarTui,
+  iniciador?: (opcoes: OpcoesParaIniciarTui) => Promise<void>,
+  ponteDeAprovacao?: PonteDeAprovacao,
 ): Promise<number> {
+  const iniciar = iniciador ?? iniciarTui
   const provedorInicial = obterProvedorInicial(aplicacao)
   const estado: EstadoDaSessaoTui = {
     sessao: aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`),
@@ -127,7 +138,7 @@ export async function executarModoTui(
     aplicacao.diretorioDoProjeto,
     aplicacao.diretorioHome,
   )
-  await iniciador({
+  await iniciar({
     barramento: aplicacao.barramento,
     ambiente: process.env,
     provedorInicial: provedorInicial.id,
@@ -135,6 +146,8 @@ export async function executarModoTui(
     tituloInicialDaSessao: estado.sessao.titulo,
     comandos: aplicacao.comandosDeBarra.listar(),
     sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
+    fonteDoPainel: criarFonteDoPainel(aplicacao, estado),
+    ...(ponteDeAprovacao !== undefined ? { ponteDeAprovacao } : {}),
     ...(atalhosPersonalizados !== undefined ? { atalhosPersonalizados } : {}),
     ...(process.stdout.columns ? { larguraInicial: process.stdout.columns } : {}),
     ...(process.stdout.rows ? { alturaInicial: process.stdout.rows } : {}),

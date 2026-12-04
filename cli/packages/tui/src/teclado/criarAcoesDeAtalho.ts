@@ -6,6 +6,7 @@ export type DependenciasDasAcoes = {
   readonly preencherEntrada: (texto: string) => void
   readonly alternarTema: () => void
   readonly alternarModoDeDiff: () => void
+  readonly alternarPainel: () => void
   readonly interromper: () => void
   readonly encerrar: () => void
   readonly rolar: (delta: number) => void
@@ -28,6 +29,7 @@ export function criarAcoesDeAtalho(
     interromper: deps.interromper,
     alternar_tema: deps.alternarTema,
     alternar_diff: deps.alternarModoDeDiff,
+    alternar_painel: deps.alternarPainel,
     encerrar: deps.encerrar,
   }
 }

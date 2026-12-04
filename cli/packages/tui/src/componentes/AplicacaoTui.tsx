@@ -2,8 +2,10 @@ import type { ScrollBoxRenderable } from '@opentui/core'
 import { AreaDeConversa } from '@tui/componentes/AreaDeConversa'
 import { BarraDeStatus } from '@tui/componentes/BarraDeStatus'
 import { CabecalhoTui } from '@tui/componentes/CabecalhoTui'
+import { DialogoDeAprovacao } from '@tui/componentes/DialogoDeAprovacao'
 import { EntradaFixa } from '@tui/componentes/EntradaFixa'
 import { ListaDeSugestoes } from '@tui/componentes/ListaDeSugestoes'
+import { PainelLateral } from '@tui/componentes/PainelLateral'
 import { PaletaDeComandos } from '@tui/componentes/PaletaDeComandos'
 import { TelaDeAjuda } from '@tui/componentes/TelaDeAjuda'
 import {
@@ -16,7 +18,10 @@ import { type RefObject, useRef } from 'react'
 export type { PropriedadesDaAplicacaoTui }
 
 function SobreposicaoAtiva({ controle }: { readonly controle: ControleDaTui }) {
-  const { sobreposicoes, tema, layout } = controle
+  const { sobreposicoes, tema, layout, pedidoDeAprovacao } = controle
+  if (pedidoDeAprovacao) {
+    return <DialogoDeAprovacao pedido={pedidoDeAprovacao} tema={tema} layout={layout} />
+  }
   if (sobreposicoes.sobreposicao === 'paleta') {
     return (
       <PaletaDeComandos
@@ -34,23 +39,17 @@ function SobreposicaoAtiva({ controle }: { readonly controle: ControleDaTui }) {
   return null
 }
 
-function MolduraDaAplicacao({
+function AreaCentral({
   controle,
   referenciaRolagem,
 }: {
   readonly controle: ControleDaTui
   readonly referenciaRolagem: RefObject<ScrollBoxRenderable | null>
 }) {
-  const { conversa, entrada, tema, layout } = controle
+  const { conversa, tema, layout, painel } = controle
   const estado = conversa.estado
   return (
-    <box
-      flexDirection="column"
-      width={layout.largura}
-      height={layout.altura}
-      backgroundColor={tema.paleta.fundoPrincipal}
-    >
-      <CabecalhoTui tituloDaSessao={estado.tituloDaSessao} tema={tema} layout={layout} />
+    <box flexDirection="row" height={layout.alturaConversa} width={layout.largura}>
       <AreaDeConversa
         itens={estado.itens}
         alteracoesDeArquivos={estado.alteracoesDeArquivos}
@@ -61,6 +60,54 @@ function MolduraDaAplicacao({
         layout={layout}
         referenciaRolagem={referenciaRolagem}
       />
+      {layout.painelVisivel ? (
+        <PainelLateral
+          provedores={painel.provedores}
+          usos={painel.usos}
+          arquivos={estado.alteracoesDeArquivos}
+          provedorAtivo={estado.provedorAtivo}
+          tema={tema}
+          layout={layout}
+        />
+      ) : null}
+    </box>
+  )
+}
+
+function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) {
+  const { conversa, tema, layout, painel } = controle
+  const estado = conversa.estado
+  return (
+    <BarraDeStatus
+      provedorAtivo={estado.provedorAtivo}
+      modeloAtivo={estado.modeloAtivo}
+      ocupado={estado.ocupado}
+      modoDeDiff={estado.modoDeDiff}
+      painelAberto={painel.aberto}
+      {...(estado.ferramentaAtual !== undefined ? { ferramentaAtual: estado.ferramentaAtual } : {})}
+      tema={tema}
+      layout={layout}
+    />
+  )
+}
+
+function MolduraDaAplicacao({
+  controle,
+  referenciaRolagem,
+}: {
+  readonly controle: ControleDaTui
+  readonly referenciaRolagem: RefObject<ScrollBoxRenderable | null>
+}) {
+  const { conversa, entrada, tema, layout } = controle
+  return (
+    <box
+      flexDirection="column"
+      width={layout.largura}
+      height={layout.altura}
+      backgroundColor={tema.paleta.fundoPrincipal}
+    >
+      <CabecalhoTui tituloDaSessao={conversa.estado.tituloDaSessao} tema={tema} layout={layout} />
+      <AreaCentral controle={controle} referenciaRolagem={referenciaRolagem} />
       {entrada.estado.sugestoes.length > 0 ? (
         <ListaDeSugestoes
           sugestoes={entrada.estado.sugestoes}
@@ -68,18 +115,13 @@ function MolduraDaAplicacao({
           tema={tema}
         />
       ) : null}
-      <EntradaFixa estado={entrada.estado} ocupado={estado.ocupado} tema={tema} layout={layout} />
-      <BarraDeStatus
-        provedorAtivo={estado.provedorAtivo}
-        modeloAtivo={estado.modeloAtivo}
-        ocupado={estado.ocupado}
-        modoDeDiff={estado.modoDeDiff}
-        {...(estado.ferramentaAtual !== undefined
-          ? { ferramentaAtual: estado.ferramentaAtual }
-          : {})}
+      <EntradaFixa
+        estado={entrada.estado}
+        ocupado={conversa.estado.ocupado}
         tema={tema}
         layout={layout}
       />
+      <BarraDeStatusDaTui controle={controle} />
       <SobreposicaoAtiva controle={controle} />
     </box>
   )

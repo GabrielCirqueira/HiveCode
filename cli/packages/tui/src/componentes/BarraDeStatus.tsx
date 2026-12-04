@@ -8,6 +8,7 @@ export type PropriedadesDaBarraDeStatus = {
   readonly ocupado: boolean
   readonly ferramentaAtual?: string
   readonly modoDeDiff: ModoDeDiff
+  readonly painelAberto?: boolean
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
 }
@@ -29,6 +30,7 @@ export function BarraDeStatus({
   ocupado,
   ferramentaAtual,
   modoDeDiff,
+  painelAberto = false,
   tema,
   layout,
 }: PropriedadesDaBarraDeStatus) {
@@ -36,6 +38,7 @@ export function BarraDeStatus({
   const sep = ` ${icones.separador} `
   const statusTexto = formatarEstadoAtual(ocupado, ferramentaAtual, tema)
   const rotuloDiff = modoDeDiff === 'lado_a_lado' ? 'diff:lado' : 'diff:unif'
+  const rotuloPainel = painelAberto ? 'painel:on' : 'painel:off'
 
   return (
     <box
@@ -54,8 +57,8 @@ export function BarraDeStatus({
       </text>
       <text fg={paleta.textoSecundario}>
         {icones.tema} {tema.nome}
-        {layout.modoCompacto ? '' : `${sep}${rotuloDiff}`}
-        {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}Ctrl+D diff` : ''}
+        {layout.modoCompacto ? '' : `${sep}${rotuloDiff}${sep}${rotuloPainel}`}
+        {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}Ctrl+B painel` : ''}
       </text>
     </box>
   )

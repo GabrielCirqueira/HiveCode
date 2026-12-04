@@ -3,6 +3,7 @@ export type DimensoesDoTerminal = {
   readonly altura: number
   readonly linhasDaEntrada?: number
   readonly linhasDeSugestoes?: number
+  readonly painelAberto?: boolean
 }
 
 export type LayoutDoTerminal = {
@@ -14,6 +15,9 @@ export type LayoutDoTerminal = {
   readonly linhasVisiveisDaEntrada: number
   readonly alturaSugestoes: number
   readonly alturaStatus: number
+  readonly larguraPainel: number
+  readonly larguraConversa: number
+  readonly painelVisivel: boolean
   readonly modoCompacto: boolean
   readonly mostrarAtalhos: boolean
 }
@@ -23,6 +27,8 @@ const ALTURA_MINIMA = 8
 const LIMIAR_LARGURA_COMPACTA = 68
 const LIMIAR_ALTURA_COMPACTA = 16
 const LIMIAR_ATALHOS = 80
+const LIMIAR_PAINEL = 96
+const LARGURA_PAINEL = 34
 const LIMITE_DE_LINHAS_DA_ENTRADA = 6
 const BORDAS_DA_ENTRADA = 2
 
@@ -35,6 +41,8 @@ export function calcularLayoutDoTerminal(dimensoes: DimensoesDoTerminal): Layout
   const largura = Math.max(LARGURA_MINIMA, Math.floor(dimensoes.largura))
   const altura = Math.max(ALTURA_MINIMA, Math.floor(dimensoes.altura))
   const modoCompacto = largura < LIMIAR_LARGURA_COMPACTA || altura < LIMIAR_ALTURA_COMPACTA
+  const painelVisivel = Boolean(dimensoes.painelAberto) && !modoCompacto && largura >= LIMIAR_PAINEL
+  const larguraPainel = painelVisivel ? Math.min(LARGURA_PAINEL, Math.floor(largura / 3)) : 0
   const alturaCabecalho = modoCompacto ? 1 : 2
   const linhasVisiveisDaEntrada = calcularLinhasVisiveisDaEntrada(
     dimensoes.linhasDaEntrada ?? 1,
@@ -54,6 +62,9 @@ export function calcularLayoutDoTerminal(dimensoes: DimensoesDoTerminal): Layout
     linhasVisiveisDaEntrada,
     alturaSugestoes,
     alturaStatus,
+    larguraPainel,
+    larguraConversa: Math.max(20, largura - larguraPainel),
+    painelVisivel,
     modoCompacto,
     mostrarAtalhos: largura >= LIMIAR_ATALHOS,
   }

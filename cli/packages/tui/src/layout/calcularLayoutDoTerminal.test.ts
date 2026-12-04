@@ -2,10 +2,13 @@ import { describe, expect, it } from 'bun:test'
 import { calcularLayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
 
 describe('calcularLayoutDoTerminal', () => {
-  it('distribui_alturas_limpamente_em_terminal_padrao_e_oculta_atalhos_em_largura_media', () => {
-    const amplo = calcularLayoutDoTerminal({ largura: 120, altura: 36 })
+  it('distribui_alturas_limpamente_e_reserva_painel_quando_aberto', () => {
+    const amplo = calcularLayoutDoTerminal({ largura: 120, altura: 36, painelAberto: true })
     expect(amplo.modoCompacto).toBe(false)
     expect(amplo.mostrarAtalhos).toBe(true)
+    expect(amplo.painelVisivel).toBe(true)
+    expect(amplo.larguraPainel).toBeGreaterThan(0)
+    expect(amplo.larguraConversa + amplo.larguraPainel).toBe(120)
     expect(
       amplo.alturaCabecalho +
         amplo.alturaConversa +
@@ -17,11 +20,17 @@ describe('calcularLayoutDoTerminal', () => {
     const medio = calcularLayoutDoTerminal({ largura: 72, altura: 22 })
     expect(medio.modoCompacto).toBe(false)
     expect(medio.mostrarAtalhos).toBe(false)
+    expect(medio.painelVisivel).toBe(false)
   })
 
-  it('ativa_modo_compacto_e_respeita_limites_minimos_ao_redimensionar_para_pequeno', () => {
-    const compacto = calcularLayoutDoTerminal({ largura: 52, altura: 14 })
+  it('ativa_modo_compacto_e_esconde_painel_em_terminal_estreito', () => {
+    const compacto = calcularLayoutDoTerminal({
+      largura: 52,
+      altura: 14,
+      painelAberto: true,
+    })
     expect(compacto.modoCompacto).toBe(true)
+    expect(compacto.painelVisivel).toBe(false)
     expect(compacto.alturaCabecalho).toBe(1)
     expect(
       compacto.alturaCabecalho +
