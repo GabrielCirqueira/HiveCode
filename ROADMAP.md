@@ -1,261 +1,255 @@
-# Roadmap — Fundação do HiveCode v5
+# Roadmap — Hivecode (CLI de agente de código) · Parte 1
 
-> Backlog e planejamento do projeto. Cada tópico descreve o que existe (ou faltava), por que importa e o que precisa acontecer. Marque `[x]` no checklist ao concluir.
+> Substitua o `ROADMAP.md` da raiz do projeto Hivecode por este arquivo. Criação do projeto, fundação, motor e ferramentas: ao concluir os 20, siga para a Parte 2.
+> O histórico concluído não fica aqui — ele vive em `documentation/progresso/`.
+> Spec: [README.md](documentation/progresso/README.md) · depois de preencher: `make progresso`
 
-**Numeração:** tópicos 1–20.
-
-**Índice visual:** [PROGRESSO_ROADMAP.md](documentation/progresso/PROGRESSO_ROADMAP.md) · **Detalhamento:** [PROGRESSO_ROADMAP_1.md](documentation/progresso/PROGRESSO_ROADMAP_1.md)
-
----
+**Numeração:** tópicos 21–40.
 
 ## Índice
 
 | # | Tópico |
 |---|---|
-| 1 | Stack núcleo PHP 8.4 + Symfony 7.3 + Docker Compose |
-| 2 | Autenticação JWT RS256 com refresh token |
-| 3 | Entidade Usuario, Repository e migration |
-| 4 | AuthController — login, registro, me e refresh |
-| 5 | Frontend React 19 + TypeScript 5.9 + Vite 7 |
-| 6 | Chakra UI v3 + cor brand |
-| 7 | ThemeProvider (claro / escuro) |
-| 8 | Primitivos de layout e texto |
-| 9 | Header e Footer globais no MainLayout |
-| 10 | Landing Home com showcase de componentes |
-| 11 | Modal de autenticação (login / cadastro) |
-| 12 | Páginas Login e Cadastro |
-| 13 | RotaProtegida e store Zustand de auth |
-| 14 | TanStack Query + Axios com interceptores JWT |
-| 15 | ErrorBoundary e página 404 |
-| 16 | Documentação técnica do hivecode |
-| 17 | Makefile, Biome, PHPStan e PHP-CS-Fixer |
-| 18 | Módulos opt-in (async, observability, ui-extra) |
-| 19 | PHPUnit e pasta tests/ removidos |
-| 20 | Sistema de progresso, roadmap e melhorias |
-
----
+| 21 | Criar o projeto Hivecode do zero |
+| 22 | Configurações de qualidade |
+| 23 | Esqueleto das camadas e automação |
+| 24 | Domínio e portas do núcleo |
+| 25 | Configuração validada com zod e providers.json |
+| 26 | Chaves via .env do próprio projeto |
+| 27 | Cliente OpenAI-compatível |
+| 28 | Streaming SSE e chamadas de ferramenta em partes |
+| 29 | Pool de provedores: escolha e prioridade |
+| 30 | Pool: cooldown, reset em UTC e chave inválida |
+| 31 | Registro de uso local em SQLite |
+| 32 | Sandbox de caminhos e ferramentas de leitura |
+| 33 | Ferramentas de busca |
+| 34 | Ferramenta editarArquivo |
+| 35 | Ferramenta escreverArquivo e desfazer |
+| 36 | Ferramenta executarComando |
+| 37 | Permissões |
+| 38 | Loop do agente |
+| 39 | Eventos tipados do agente |
+| 40 | Logs e diagnóstico sem segredos |
 
 ## Checklist
 
-- [x] **1. Stack núcleo PHP 8.4 + Symfony 7.3 + Docker Compose**
-- [x] **2. Autenticação JWT RS256 com refresh token**
-- [x] **3. Entidade Usuario, Repository e migration**
-- [x] **4. AuthController — login, registro, me e refresh**
-- [x] **5. Frontend React 19 + TypeScript 5.9 + Vite 7**
-- [x] **6. Chakra UI v3 + cor brand**
-- [x] **7. ThemeProvider (claro / escuro)**
-- [x] **8. Primitivos de layout e texto**
-- [x] **9. Header e Footer globais no MainLayout**
-- [x] **10. Landing Home com showcase de componentes**
-- [x] **11. Modal de autenticação (login / cadastro)**
-- [x] **12. Páginas Login e Cadastro**
-- [x] **13. RotaProtegida e store Zustand de auth**
-- [x] **14. TanStack Query + Axios com interceptores JWT**
-- [x] **15. ErrorBoundary e página 404**
-- [x] **16. Documentação técnica do hivecode**
-- [x] **17. Makefile, Biome, PHPStan e PHP-CS-Fixer**
-- [x] **18. Módulos opt-in (async, observability, ui-extra)**
-- [x] **19. PHPUnit e pasta tests/ removidos**
-- [x] **20. Sistema de progresso, roadmap e melhorias**
-
----
+- [ ] **21. Criar o projeto Hivecode do zero**
+- [ ] **22. Configurações de qualidade**
+- [ ] **23. Esqueleto das camadas e automação**
+- [ ] **24. Domínio e portas do núcleo**
+- [ ] **25. Configuração validada com zod e providers.json**
+- [ ] **26. Chaves via .env do próprio projeto**
+- [ ] **27. Cliente OpenAI-compatível**
+- [ ] **28. Streaming SSE e chamadas de ferramenta em partes**
+- [ ] **29. Pool de provedores: escolha e prioridade**
+- [ ] **30. Pool: cooldown, reset em UTC e chave inválida**
+- [ ] **31. Registro de uso local em SQLite**
+- [ ] **32. Sandbox de caminhos e ferramentas de leitura**
+- [ ] **33. Ferramentas de busca**
+- [ ] **34. Ferramenta editarArquivo**
+- [ ] **35. Ferramenta escreverArquivo e desfazer**
+- [ ] **36. Ferramenta executarComando**
+- [ ] **37. Permissões**
+- [ ] **38. Loop do agente**
+- [ ] **39. Eventos tipados do agente**
+- [ ] **40. Logs e diagnóstico sem segredos**
 
 ## Detalhamento
 
-### Tópico 1 — Stack núcleo PHP 8.4 + Symfony 7.3 + Docker Compose
+### Tópico 21 — Criar o projeto Hivecode do zero
 
-**O que existe hoje:** stack containerizada com Symfony 7.3, PHP 8.4, MySQL 8.3, Nginx/Apache e Vite.
+**O que existe hoje:** O projeto está vazio em `cli/`, sem pastas nem arquivos de configuração.
 
-**Por que importa:** é a base de todo projeto gerado a partir do hivecode.
+**Por que importa:** Tudo o que vem depois (lint, camadas, testes, build) depende de uma base correta; errar aqui custa refatorar o projeto inteiro.
 
-**O que precisa acontecer:** manter o núcleo enxuto; módulos extras entram só via `setup.sh`.
-
----
-
-### Tópico 2 — Autenticação JWT RS256 com refresh token
-
-**O que existe hoje:** Lexik JWT + Gesdinet Refresh, chaves RS256 geradas no setup.
-
-**Por que importa:** autenticação stateless pronta para produção sem reinventar o fluxo.
-
-**O que precisa acontecer:** login, refresh e logout padronizados em `/api/v1/auth/*`.
+**O que precisa acontecer:** Dentro da pasta `cli/`, instalar com `bun init`, `package.json` com workspaces `packages/core`, `packages/tui` e `packages/executavel`, `tsconfig.json` estrito com TypeScript 6.0.3 fixado, `.gitignore`, `.editorconfig`, `LICENSE`, `README.md` inicial e `.env.example`, com `bun install` rodando limpo.
 
 ---
 
-### Tópico 3 — Entidade Usuario, Repository e migration
+### Tópico 22 — Configurações de qualidade
 
-**O que existe hoje:** `Usuario` com UUID, `UsuarioRepository` e migration inicial.
+**O que existe hoje:** Não há lint, checagem de arquitetura nem hook de commit.
 
-**Por que importa:** persistência de contas sem `EntityManager` nos services.
+**Por que importa:** O guia só vale se a máquina cobrar: limites de tamanho, camadas e código morto.
 
-**O que precisa acontecer:** CRUD de usuário passa sempre pelo repository.
-
----
-
-### Tópico 4 — AuthController — login, registro, me e refresh
-
-**O que existe hoje:** endpoints de autenticação com DTOs e envelope `{ success, data }` via `DefaultController`.
-
-**Por que importa:** contrato HTTP único para o frontend.
-
-**O que precisa acontecer:** controller só orquestra; regra de negócio fica no service.
+**O que precisa acontecer:** `biome.json` com os limites do guia (arquivo 200, função 40, complexidade 10, 4 parâmetros, 1 classe por arquivo), `.dependency-cruiser.cjs` com as 8 regras de camada, `knip.json` com `entry` por workspace, script `verificar` (tsc, biome, depcruise, knip e testes em sequência) e hook Husky; validado com violações propositais que precisam falhar.
 
 ---
 
-### Tópico 5 — Frontend React 19 + TypeScript 5.9 + Vite 7
+### Tópico 23 — Esqueleto das camadas e automação
 
-**O que existe hoje:** SPA em `web/` com Vite 7, TypeScript strict e lazy routes.
+**O que existe hoje:** Sem pastas de código, Makefile, CI nem documentação do projeto.
 
-**Por que importa:** HMR rápido e tipagem sem `any`.
+**Por que importa:** Com a estrutura e a automação prontas, cada tópico seguinte só adiciona arquivos nos lugares certos.
 
-**O que precisa acontecer:** features em `web/features/`, sem `useEffect` em pages.
-
----
-
-### Tópico 6 — Chakra UI v3 + cor brand
-
-**O que existe hoje:** `@chakra-ui/react`, paleta brand em `web/config/theme/theme.ts`.
-
-**Por que importa:** UI acessível sem editar `node_modules`.
-
-**O que precisa acontecer:** customizar só via props Chakra, tokens em `theme.ts` e slots.
+**O que precisa acontecer:** Pastas `dominio/`, `portas/`, `aplicacao/`, `infra/` e `suporte-de-testes/` em `core/src` com `index.ts` público e `exports` bloqueando import profundo; `Makefile` (`verificar`, `testar`, `build`, `progresso`); CI no GitHub Actions rodando `verificar`; guias `Estruturacao` e `PARA-IA` em `documentation/guias/`; sistema de roadmap copiado do HiveCode (`ROADMAP.md`, `documentation/progresso/`, `scripts/update_roadmap.py`); um teste mínimo passando.
 
 ---
 
-### Tópico 7 — ThemeProvider (claro / escuro)
+### Tópico 24 — Domínio e portas do núcleo
 
-**O que existe hoje:** `ThemeContext` com classe `dark` no `<html>` e toggle no Header.
+**O que existe hoje:** Nenhum tipo nem interface definidos.
 
-**Por que importa:** tema consistente em todas as páginas do MainLayout.
+**Por que importa:** Todo o motor conversa por esses tipos e portas; elas também permitem testar com fakes e trocar a interface depois.
 
-**O que precisa acontecer:** persistir preferência e não duplicar o toggle nas pages.
-
----
-
-### Tópico 8 — Primitivos de layout e texto
-
-**O que existe hoje:** primitivos `Box`, `HStack`, `VStack`, `Heading` do Chakra UI.
-
-**Por que importa:** proíbe `<div>`, `<p>`, `<h1>`–`<h6>` e `<span>` brutos.
-
-**O que precisa acontecer:** sempre importar de `@chakra-ui/react`. Estilo só com props.
+**O que precisa acontecer:** Tipos imutáveis (`Mensagem`, `ChamadaDeFerramenta`, `ResultadoDaFerramenta` com falha esperada, erros com fábricas estáticas) e as interfaces `ClienteDeProvedor`, `Ferramenta`, `FonteDeConfiguracao`, `RegistradorDeUso`, `RepositorioDeSessao`, `Relogio`, `SistemaDeArquivos`, `ExecutorDeComandos` e `BarramentoDeEventos`, mais fakes em `suporte-de-testes/`.
 
 ---
 
-### Tópico 9 — Header e Footer globais no MainLayout
+### Tópico 25 — Configuração validada com zod e providers.json
 
-**O que existe hoje:** `web/layouts/Header.tsx` e `Footer.tsx` renderizados pelo `MainLayout`.
+**O que existe hoje:** Sem formato de configuração.
 
-**Por que importa:** navbar e rodapé não devem ser recriados em cada página.
+**Por que importa:** Cada provedor tem cota, reset e política de privacidade diferentes; isso precisa ser dado, não código.
 
-**O que precisa acontecer:** páginas usam só o `Outlet`; modal de auth vive no layout.
-
----
-
-### Tópico 10 — Landing Home com showcase de componentes
-
-**O que existe hoje:** `web/features/home/Home.tsx` com hero, cards Chakra, stack e CTA.
-
-**Por que importa:** demonstra o design system no primeiro acesso.
-
-**O que precisa acontecer:** Home não duplica Header/Footer.
+**O que precisa acontecer:** Esquema zod para provedores (URL, modelo, prioridade, tipo de cota, privacidade, ligado ou desligado) e arquivo `providers.json` de exemplo; provedor que treina com dados vem desligado.
 
 ---
 
-### Tópico 11 — Modal de autenticação (login / cadastro)
+### Tópico 26 — Chaves via .env do próprio projeto
 
-**O que existe hoje:** `ModalAuth` aberto pelo Header via contexto do `MainLayout`.
+**O que existe hoje:** Nenhuma leitura de chaves.
 
-**Por que importa:** login sem sair da landing.
+**Por que importa:** Chave de IA vazada em log ou no Git é o risco mais comum e mais caro deste tipo de ferramenta.
 
-**O que precisa acontecer:** estado do modal no layout, conteúdo da Home memoizado.
-
----
-
-### Tópico 12 — Páginas Login e Cadastro
-
-**O que existe hoje:** rotas `/login` e `/cadastro` com validação Zod.
-
-**Por que importa:** fluxo de auth também funciona sem o modal.
-
-**O que precisa acontecer:** Header esconde o botão Entrar nessas rotas.
+**O que precisa acontecer:** Leitor de ambiente em `infra/configuracao` lendo o `.env` do projeto (ou `~/.config/hivecode/.env`), fora do Git, com filtro que impede chave em log, evento ou mensagem ao modelo.
 
 ---
 
-### Tópico 13 — RotaProtegida e store Zustand de auth
+### Tópico 27 — Cliente OpenAI-compatível
 
-**O que existe hoje:** `useAuthStore` com persist e `RotaProtegida` redirecionando para `/login`.
+**O que existe hoje:** Nenhuma chamada a provedor.
 
-**Por que importa:** área `/app` só para usuário autenticado.
+**Por que importa:** Quase todos os provedores gratuitos falam esse formato; um cliente cobre a maioria.
 
-**O que precisa acontecer:** não espalhar checagem de token nas pages.
-
----
-
-### Tópico 14 — TanStack Query + Axios com interceptores JWT
-
-**O que existe hoje:** `web/config/api.ts` injeta Bearer e faz refresh em 401.
-
-**Por que importa:** fila de retry evita refresh concorrente.
-
-**O que precisa acontecer:** hooks de feature consomem `api.ts`, nunca axios solto.
+**O que precisa acontecer:** `ClienteOpenAiCompativel` com URL, chave e modelo por configuração, envio de ferramentas, leitura de `tool_calls`, timeout e erros tipados, testado com servidor falso.
 
 ---
 
-### Tópico 15 — ErrorBoundary e página 404
+### Tópico 28 — Streaming SSE e chamadas de ferramenta em partes
 
-**O que existe hoje:** `ErrorBoundary` e `features/not-found/NotFound.tsx`.
+**O que existe hoje:** Sem streaming.
 
-**Por que importa:** falha de render e rota inexistente têm UI própria.
+**Por que importa:** Resposta aos poucos é o que dá sensação de velocidade na tela.
 
-**O que precisa acontecer:** 404 preenche o espaço entre Header e Footer.
-
----
-
-### Tópico 16 — Documentação técnica do hivecode
-
-**O que existe hoje:** `documentation/stack/FRONTEND.md`, `documentation/stack/BACKEND.md`, `documentation/referencia/DOCUMENTACAO_TECNICA.md`, `documentation/guias/Estruturação.md`.
-
-**Por que importa:** IAs e o time seguem o mesmo contrato.
-
-**O que precisa acontecer:** mudanças de regra atualizam esses arquivos em cadeia.
+**O que precisa acontecer:** Leitura de SSE emitindo trechos de texto e montando `tool_calls` que chegam fragmentados, com tratamento de queda no meio da resposta.
 
 ---
 
-### Tópico 17 — Makefile, Biome, PHPStan e PHP-CS-Fixer
+### Tópico 29 — Pool de provedores: escolha e prioridade
 
-**O que existe hoje:** `make lint-all`, `fix-tsx`, `phpstan`, testes e Docker.
+**O que existe hoje:** Um provedor por vez, sem fallback.
 
-**Por que importa:** qualidade reproduzível no container.
+**Por que importa:** É o coração do projeto: continuar trabalhando quando um provedor esgota.
 
-**O que precisa acontecer:** não pular hooks; `make lint-all` antes de PR.
-
----
-
-### Tópico 18 — Módulos opt-in (async, observability, ui-extra)
-
-**O que existe hoje:** `.hivecode-modules/` copiados só quando o setup ativa o módulo.
-
-**Por que importa:** núcleo sem Messenger/Sentry/Framer até haver necessidade.
-
-**O que precisa acontecer:** não instalar módulo “por precaução”.
+**O que precisa acontecer:** `PoolDeProvedores` implementando a mesma porta do cliente, escolhendo pela prioridade, respeitando provedores desligados e com teto de tentativas por pedido.
 
 ---
 
-### Tópico 19 — PHPUnit e pasta tests/ removidos
+### Tópico 30 — Pool: cooldown, reset em UTC e chave inválida
 
-**O que existe hoje:** sem suite PHPUnit, sem pasta `tests/`.
+**O que existe hoje:** Sem controle de limite.
 
-**Por que importa:** o hivecode não carrega fluxo de testes automatizados.
+**Por que importa:** Sem ler o reset, o CLI bate repetidamente num provedor esgotado e gasta tentativas.
 
-**O que precisa acontecer:** qualidade via `make phpstan` e `make lint-all`.
+**O que precisa acontecer:** Leitura de `retry-after` e `x-ratelimit-*`, cooldown até o reset em UTC, chave inválida marcada como inoperante, erro `NenhumProvedorDisponivel` com a hora do próximo reset e estado guardado numa porta.
 
 ---
 
-### Tópico 20 — Sistema de progresso, roadmap e melhorias
+### Tópico 31 — Registro de uso local em SQLite
 
-**O que existe hoje:** `ROADMAP.md`, `documentation/progresso/PROGRESSO_ROADMAP.md`, arquivos paginados e scripts.
+**O que existe hoje:** Nenhum histórico de uso.
 
-**Por que importa:** histórico navegável sem um markdown gigante.
+**Por que importa:** Para ver o que ainda sobra de cota e preparar o painel futuro.
 
-**O que precisa acontecer:** `make progresso` após marcar o checklist ou ao abrir um lote novo.
+**O que precisa acontecer:** `RegistradorDeUsoSqlite` gravando provedor, modelo, resultado, tokens e horário UTC, sem conteúdo de conversa, e sem nunca derrubar o loop se falhar.
+
+---
+
+### Tópico 32 — Sandbox de caminhos e ferramentas de leitura
+
+**O que existe hoje:** O agente não acessa nem enxerga o projeto.
+
+**Por que importa:** Sem ler, o modelo inventa; e uma ferramenta que escapa da pasta do projeto é risco real.
+
+**O que precisa acontecer:** `SistemaDeArquivos` que bloqueia `..`, links simbólicos e caminhos fora da raiz (`ArquivoForaDoProjeto`), mais `lerArquivo` com faixa de linhas e limite de tamanho e `listarArquivos` respeitando `.gitignore`, com truncamento avisado ao modelo.
+
+---
+
+### Tópico 33 — Ferramentas de busca
+
+**O que existe hoje:** Sem busca no projeto.
+
+**Por que importa:** Projetos grandes exigem achar antes de ler.
+
+**O que precisa acontecer:** `buscarTexto` (regex) e busca por nome (glob), com limite de resultados e saída ordenada e curta.
+
+---
+
+### Tópico 34 — Ferramenta editarArquivo
+
+**O que existe hoje:** Sem edição.
+
+**Por que importa:** É a ferramenta que decide se o agente é confiável: troca errada estraga o código.
+
+**O que precisa acontecer:** Troca de texto exato, falha esperada para 0 ocorrências e para mais de 1, exigência de leitura prévia na sessão e mensagens que ensinam o modelo a se corrigir.
+
+---
+
+### Tópico 35 — Ferramenta escreverArquivo e desfazer
+
+**O que existe hoje:** Sem criação de arquivos nem reversão.
+
+**Por que importa:** O usuário precisa poder voltar atrás.
+
+**O que precisa acontecer:** `escreverArquivo` e um registro por sessão do estado anterior de cada arquivo alterado, para `/desfazer`.
+
+---
+
+### Tópico 36 — Ferramenta executarComando
+
+**O que existe hoje:** Sem execução de comandos.
+
+**Por que importa:** Rodar testes e builds é metade do trabalho de um agente de código.
+
+**O que precisa acontecer:** `executarComando` com timeout, limite de saída, diretório fixo e interrupção limpa pelo usuário.
+
+---
+
+### Tópico 37 — Permissões
+
+**O que existe hoje:** Nenhuma proteção.
+
+**Por que importa:** Escrever arquivo e rodar comando sem controle é perigoso.
+
+**O que precisa acontecer:** `AvaliadorDePermissao` com regras permitir, negar e perguntar por padrão de caminho ou comando, modo automático opcional e aprovação pedida por uma porta que a TUI implementa.
+
+---
+
+### Tópico 38 — Loop do agente
+
+**O que existe hoje:** Não há motor.
+
+**Por que importa:** É o fluxo central: pedir resposta, executar ferramentas, devolver resultados.
+
+**O que precisa acontecer:** `LoopDoAgente` com dependências no construtor, teto de passos, validação zod dos argumentos, falhas esperadas devolvidas ao modelo e testes com cliente falso.
+
+---
+
+### Tópico 39 — Eventos tipados do agente
+
+**O que existe hoje:** Sem canal entre motor e interface.
+
+**Por que importa:** O motor não pode imprimir; a interface precisa reagir.
+
+**O que precisa acontecer:** `BarramentoDeEventos` com união discriminada (texto, ferramenta iniciada ou concluída, troca de provedor, pedido de aprovação, erro) e consumo exaustivo.
+
+---
+
+### Tópico 40 — Logs e diagnóstico sem segredos
+
+**O que existe hoje:** Sem registro de execução para investigar falhas.
+
+**Por que importa:** Quando um provedor falha ou o agente se perde, é o log que explica, e ele não pode conter chaves nem conversas.
+
+**O que precisa acontecer:** Registrador de logs por nível em arquivo com rotação, correlação por sessão, filtro de segredos e comando para abrir o último log.

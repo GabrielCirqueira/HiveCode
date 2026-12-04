@@ -6,6 +6,7 @@
 
 > Os detalhes de cada tópico estão nos arquivos paginados desta pasta:
 > - **Tópicos 1+** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
+> - **Tópicos 21+** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
 
 | ID | Tarefa | Status | Documentação |
 |---|---|---|---|
@@ -29,3 +30,23 @@
 | 18 | Módulos opt-in (async, observability, ui-extra) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 19 | PHPUnit e pasta tests/ removidos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 20 | Sistema de progresso, roadmap e melhorias | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
+| 21 | Criar o projeto Hivecode do zero | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 22 | Configurações de qualidade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 23 | Esqueleto das camadas e automação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 24 | Domínio e portas do núcleo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 25 | Configuração validada com zod e providers.json | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 26 | Chaves via .env do próprio projeto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 27 | Cliente OpenAI-compatível | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 28 | Streaming SSE e chamadas de ferramenta em partes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 29 | Pool de provedores: escolha e prioridade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 30 | Pool: cooldown, reset em UTC e chave inválida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 31 | Registro de uso local em SQLite | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 32 | Sandbox de caminhos e ferramentas de leitura | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 33 | Ferramentas de busca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 34 | Ferramenta editarArquivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 35 | Ferramenta escreverArquivo e desfazer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 36 | Ferramenta executarComando | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 37 | Permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 38 | Loop do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 39 | Eventos tipados do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 40 | Logs e diagnóstico sem segredos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
