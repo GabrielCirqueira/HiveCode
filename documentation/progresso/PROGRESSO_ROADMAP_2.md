@@ -14,11 +14,15 @@
 - **Implementação**: Configurados Biome 2.6.10 com todos os limites do guia (arquivo 200 linhas, função 40 linhas, complexidade 10, 4 parâmetros, 1 classe por arquivo, proibições e exceções), `.dependency-cruiser.cjs` com as 8 regras arquiteturais, `knip.json` com `entry` por workspace, script `verificar` (`tsc`, `biome`, `depcruise`, `knip` e `bun test`) e hook Husky em `cli/.husky/pre-commit`, todos validados com violações propositais.
 - **Arquivos**: `cli/biome.json`, `cli/.dependency-cruiser.cjs`, `cli/knip.json`, `cli/.husky/pre-commit`, `cli/package.json`
 
-### ⏳ Tópico 23 — Esqueleto das camadas e automação
-- **Status**: Pendente
+### ✅ Tópico 23 — Esqueleto das camadas e automação
+- **Status**: Concluído
+- **Implementação**: Criado o esqueleto completo de camadas em `cli/packages/core/src` (`dominio/erros`, `portas`, `aplicacao/{agente,pool,contexto,permissoes}`, `infra/{provedores,ferramentas,configuracao,uso,sistema}` e `suporte-de-testes`) com `index.ts` público e `exports` bloqueando import profundo, `cli/Makefile` (`verificar`, `testar`, `formatar`, `build`, `progresso`), CI no GitHub Actions (`.github/workflows/cli-ci.yml`) rodando `bun run verificar`, integração com os guias e sistema de roadmap do repositório, e testes passando no `bun test`.
+- **Arquivos**: `cli/Makefile`, `.github/workflows/cli-ci.yml`, `cli/package.json`, `cli/packages/core/package.json`, `cli/packages/core/src/index.ts`, `cli/packages/core/src/aplicacao/**/.gitkeep`, `cli/packages/core/src/infra/**/.gitkeep`
 
-### ⏳ Tópico 24 — Domínio e portas do núcleo
-- **Status**: Pendente
+### ✅ Tópico 24 — Domínio e portas do núcleo
+- **Status**: Concluído
+- **Implementação**: Implementados os tipos imutáveis do domínio (`Mensagem`, `ChamadaDeFerramenta`, `ResultadoDaFerramenta`, `Conversa`, `Configuracao`, `RegistroDeUso`, `Sessao`, `EventoDoAgente`, `ContextoDeExecucao`, `Permissao`), a hierarquia de erros com fábricas estáticas (`ErroDoHivecode`, `ArquivoForaDoProjeto`, `LimiteDoProvedorAtingido`, `NenhumProvedorDisponivel`, `LimiteDePassosExcedido`, `ChaveDeProvedorInvalida`), as 10 portas em `portas/` (com `zod` em `Ferramenta`), os 9 fakes controláveis em `suporte-de-testes/` e 13 testes unitários passando.
+- **Arquivos**: `cli/packages/core/src/dominio/*.ts`, `cli/packages/core/src/dominio/erros/*.ts`, `cli/packages/core/src/portas/*.ts`, `cli/packages/core/src/suporte-de-testes/*.ts`, `cli/packages/core/src/index.ts`, `cli/bun.lock`
 
 ### ⏳ Tópico 25 — Configuração validada com zod e providers.json
 - **Status**: Pendente

@@ -32,8 +32,8 @@
 | 20 | Sistema de progresso, roadmap e melhorias | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 21 | Criar o projeto Hivecode do zero | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 22 | Configurações de qualidade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 23 | Esqueleto das camadas e automação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 24 | Domínio e portas do núcleo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 23 | Esqueleto das camadas e automação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 24 | Domínio e portas do núcleo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 25 | Configuração validada com zod e providers.json | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 26 | Chaves via .env do próprio projeto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 27 | Cliente OpenAI-compatível | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

@@ -35,8 +35,8 @@
 
 - [x] **21. Criar o projeto Hivecode do zero**
 - [x] **22. Configurações de qualidade**
-- [ ] **23. Esqueleto das camadas e automação**
-- [ ] **24. Domínio e portas do núcleo**
+- [x] **23. Esqueleto das camadas e automação**
+- [x] **24. Domínio e portas do núcleo**
 - [ ] **25. Configuração validada com zod e providers.json**
 - [ ] **26. Chaves via .env do próprio projeto**
 - [ ] **27. Cliente OpenAI-compatível**

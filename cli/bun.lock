@@ -15,6 +15,9 @@
     "packages/core": {
       "name": "@hivecode/core",
       "version": "0.1.0",
+      "dependencies": {
+        "zod": "^4.6.7",
+      },
     },
     "packages/executavel": {
       "name": "@hivecode/executavel",
