@@ -33,8 +33,8 @@
 
 ## Checklist
 
-- [ ] **21. Criar o projeto Hivecode do zero**
-- [ ] **22. Configurações de qualidade**
+- [x] **21. Criar o projeto Hivecode do zero**
+- [x] **22. Configurações de qualidade**
 - [ ] **23. Esqueleto das camadas e automação**
 - [ ] **24. Domínio e portas do núcleo**
 - [ ] **25. Configuração validada com zod e providers.json**

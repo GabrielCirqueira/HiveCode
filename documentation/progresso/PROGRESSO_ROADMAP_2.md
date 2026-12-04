@@ -4,11 +4,15 @@
 
 ---
 
-### ⏳ Tópico 21 — Criar o projeto Hivecode do zero
-- **Status**: Pendente
+### ✅ Tópico 21 — Criar o projeto Hivecode do zero
+- **Status**: Concluído
+- **Implementação**: Criado o monorepo Bun em `cli/` com os workspaces `@hivecode/core`, `@hivecode/tui` e `@hivecode/executavel`, `tsconfig.json` estrito com TypeScript `6.0.3` fixado, `.gitignore`, `.editorconfig`, `LICENSE`, `.env.example` e `bun install` limpo.
+- **Arquivos**: `cli/package.json`, `cli/tsconfig.json`, `cli/.gitignore`, `cli/.editorconfig`, `cli/LICENSE`, `cli/.env.example`, `cli/bun.lock`, `cli/packages/core/package.json`, `cli/packages/core/src/index.ts`, `cli/packages/tui/package.json`, `cli/packages/tui/src/index.ts`, `cli/packages/executavel/package.json`, `cli/packages/executavel/src/principal.ts`
 
-### ⏳ Tópico 22 — Configurações de qualidade
-- **Status**: Pendente
+### ✅ Tópico 22 — Configurações de qualidade
+- **Status**: Concluído
+- **Implementação**: Configurados Biome 2.6.10 com todos os limites do guia (arquivo 200 linhas, função 40 linhas, complexidade 10, 4 parâmetros, 1 classe por arquivo, proibições e exceções), `.dependency-cruiser.cjs` com as 8 regras arquiteturais, `knip.json` com `entry` por workspace, script `verificar` (`tsc`, `biome`, `depcruise`, `knip` e `bun test`) e hook Husky em `cli/.husky/pre-commit`, todos validados com violações propositais.
+- **Arquivos**: `cli/biome.json`, `cli/.dependency-cruiser.cjs`, `cli/knip.json`, `cli/.husky/pre-commit`, `cli/package.json`
 
 ### ⏳ Tópico 23 — Esqueleto das camadas e automação
 - **Status**: Pendente

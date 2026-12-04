@@ -1,0 +1,29 @@
+{
+  "name": "hivecode",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/tui",
+    "packages/executavel"
+  ],
+  "scripts": {
+    "verificar:tipos": "bunx --bun tsc -p tsconfig.json",
+    "verificar:lint": "bunx biome check .",
+    "verificar:camadas": "bunx --bun depcruise packages --config .dependency-cruiser.cjs",
+    "verificar:codigo-morto": "bunx --bun knip",
+    "verificar:testes": "bun test --pass-with-no-tests",
+    "verificar": "bun run verificar:tipos && bun run verificar:lint && bun run verificar:camadas && bun run verificar:codigo-morto && bun run verificar:testes",
+    "formatar": "bunx biome check --write .",
+    "prepare": "bunx --bun husky || true"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/bun": "^1.4.5",
+    "dependency-cruiser": "^18.9.0",
+    "husky": "^9.1.7",
+    "knip": "^6.51.1",
+    "typescript": "6.0.3"
+  }
+}

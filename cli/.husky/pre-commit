@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+bun run verificar:tipos && bun run verificar:lint
+

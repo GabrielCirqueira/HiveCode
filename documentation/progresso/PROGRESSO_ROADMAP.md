@@ -30,8 +30,8 @@
 | 18 | Módulos opt-in (async, observability, ui-extra) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 19 | PHPUnit e pasta tests/ removidos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
 | 20 | Sistema de progresso, roadmap e melhorias | ✅ Concluído | [ver](PROGRESSO_ROADMAP_1.md) |
-| 21 | Criar o projeto Hivecode do zero | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 22 | Configurações de qualidade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 21 | Criar o projeto Hivecode do zero | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 22 | Configurações de qualidade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 23 | Esqueleto das camadas e automação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 24 | Domínio e portas do núcleo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 25 | Configuração validada com zod e providers.json | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
