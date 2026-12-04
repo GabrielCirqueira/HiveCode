@@ -8,7 +8,7 @@ const EsquemaDeUrlHttp = z
   .url('deve ser uma URL válida')
   .refine(
     (valor) => valor.startsWith('https://') || valor.startsWith('http://'),
-    'deve começar com http:// ou https://'
+    'deve começar com http:// ou https://',
   )
 
 export const EsquemaDeProvedor = z.object({
@@ -80,7 +80,7 @@ function formatarProblemas(problemas: readonly z.core.$ZodIssue[]): readonly str
 
 export function validarConfiguracao(
   dados: unknown,
-  origem = 'configuracao'
+  origem = 'configuracao',
 ): ConfiguracaoDoHivecode {
   const resultado = EsquemaDaConfiguracao.safeParse(dados)
   if (!resultado.success) {

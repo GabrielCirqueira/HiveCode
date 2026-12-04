@@ -33,7 +33,7 @@ export class LeitorDeChavesDeAmbiente implements ResolvedorDeChaves {
 
   private constructor(
     valoresDeArquivo: Readonly<Record<string, string>>,
-    ambienteDoProcesso: Readonly<Record<string, string | undefined>>
+    ambienteDoProcesso: Readonly<Record<string, string | undefined>>,
   ) {
     this.valoresDeArquivo = valoresDeArquivo
     this.ambienteDoProcesso = ambienteDoProcesso

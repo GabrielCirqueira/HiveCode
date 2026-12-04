@@ -104,4 +104,3 @@ describe('Filtro de segredos do domínio', () => {
     })
   })
 })
-

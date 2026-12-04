@@ -36,8 +36,8 @@
 | 24 | Domínio e portas do núcleo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 25 | Configuração validada com zod e providers.json | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 26 | Chaves via .env do próprio projeto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 27 | Cliente OpenAI-compatível | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 28 | Streaming SSE e chamadas de ferramenta em partes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 27 | Cliente OpenAI-compatível | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 28 | Streaming SSE e chamadas de ferramenta em partes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 29 | Pool de provedores: escolha e prioridade | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 30 | Pool: cooldown, reset em UTC e chave inválida | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 31 | Registro de uso local em SQLite | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

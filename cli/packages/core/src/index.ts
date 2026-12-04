@@ -20,6 +20,10 @@ export type { EventoDoAgente } from './dominio/EventoDoAgente'
 export { ArquivoForaDoProjeto } from './dominio/erros/ArquivoForaDoProjeto'
 export { ChaveDeProvedorInvalida } from './dominio/erros/ChaveDeProvedorInvalida'
 export { ConfiguracaoInvalida } from './dominio/erros/ConfiguracaoInvalida'
+export {
+  ErroDeComunicacaoComProvedor,
+  type OpcoesDeErroDeComunicacao,
+} from './dominio/erros/ErroDeComunicacaoComProvedor'
 export { ErroDoHivecode } from './dominio/erros/ErroDoHivecode'
 export { LimiteDePassosExcedido } from './dominio/erros/LimiteDePassosExcedido'
 export { LimiteDoProvedorAtingido } from './dominio/erros/LimiteDoProvedorAtingido'
@@ -45,6 +49,12 @@ export {
   LeitorDeChavesDeAmbiente,
   type OpcoesDoLeitorDeChaves,
 } from './infra/configuracao/LeitorDeChavesDeAmbiente'
+export { AcumuladorDeFluxoSse } from './infra/provedores/AcumuladorDeFluxoSse'
+export {
+  ClienteOpenAiCompativel,
+  type OpcoesDoClienteOpenAi,
+} from './infra/provedores/ClienteOpenAiCompativel'
+export { extrairResetDeCabecalhos } from './infra/provedores/extrairResetDeCabecalhos'
 export type { BarramentoDeEventos, OuvinteDeEvento } from './portas/BarramentoDeEventos'
 export type { ClienteDeProvedor } from './portas/ClienteDeProvedor'
 export type { ExecutorDeComandos } from './portas/ExecutorDeComandos'

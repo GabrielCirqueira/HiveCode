@@ -72,7 +72,7 @@ describe('EsquemaDaConfiguracao e FonteDeConfiguracaoEmArquivo', () => {
             }),
           ],
         },
-        'providers.json'
+        'providers.json',
       )
     } catch (erro) {
       erroCapturado = erro
@@ -90,7 +90,7 @@ describe('EsquemaDaConfiguracao e FonteDeConfiguracaoEmArquivo', () => {
     expect(() =>
       validarConfiguracao({
         provedores: [criarProvedorValido({ id: 'groq' }), criarProvedorValido({ id: 'groq' })],
-      })
+      }),
     ).toThrow(ConfiguracaoInvalida)
   })
 
@@ -100,7 +100,7 @@ describe('EsquemaDaConfiguracao e FonteDeConfiguracaoEmArquivo', () => {
 
     const configuracao = await fonte.carregar()
     const provedoresQueTreinam = configuracao.provedores.filter(
-      (provedor) => provedor.privacidade === 'pode_treinar'
+      (provedor) => provedor.privacidade === 'pode_treinar',
     )
 
     expect(configuracao.provedores.length).toBeGreaterThanOrEqual(2)

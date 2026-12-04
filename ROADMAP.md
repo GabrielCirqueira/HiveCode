@@ -39,8 +39,8 @@
 - [x] **24. Domínio e portas do núcleo**
 - [x] **25. Configuração validada com zod e providers.json**
 - [x] **26. Chaves via .env do próprio projeto**
-- [ ] **27. Cliente OpenAI-compatível**
-- [ ] **28. Streaming SSE e chamadas de ferramenta em partes**
+- [x] **27. Cliente OpenAI-compatível**
+- [x] **28. Streaming SSE e chamadas de ferramenta em partes**
 - [ ] **29. Pool de provedores: escolha e prioridade**
 - [ ] **30. Pool: cooldown, reset em UTC e chave inválida**
 - [ ] **31. Registro de uso local em SQLite**

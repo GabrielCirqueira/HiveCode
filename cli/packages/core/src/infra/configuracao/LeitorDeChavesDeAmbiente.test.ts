@@ -40,12 +40,12 @@ describe('analisarArquivoEnv e LeitorDeChavesDeAmbiente', () => {
       writeFileSync(
         join(home, '.config', 'hivecode', '.env'),
         'CHAVE_GLOBAL=global-1111\nCHAVE_COMUM=do-global-2222\nCHAVE_PROC=do-global-3333\n',
-        'utf8'
+        'utf8',
       )
       writeFileSync(
         join(projeto, '.env'),
         'CHAVE_COMUM=do-projeto-4444\nCHAVE_PROC=do-projeto-5555\nCHAVE_VAZIA=   \n',
-        'utf8'
+        'utf8',
       )
 
       const leitor = LeitorDeChavesDeAmbiente.carregar({
@@ -65,7 +65,7 @@ describe('analisarArquivoEnv e LeitorDeChavesDeAmbiente', () => {
       expect(segredos).toContain('do-projeto-4444')
       expect(segredos).toContain('do-processo-6666')
       expect(ocultarSegredos('log com do-projeto-4444 e do-processo-6666', segredos)).toBe(
-        'log com [REDIGIDO] e [REDIGIDO]'
+        'log com [REDIGIDO] e [REDIGIDO]',
       )
     } finally {
       rmSync(baseTemporaria, { recursive: true, force: true })

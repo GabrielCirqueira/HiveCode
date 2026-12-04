@@ -18,7 +18,7 @@ function ocultarValorDesconhecido(valor: unknown, segredos: readonly string[]): 
 
 function ocultarRegistro(
   registro: Readonly<Record<string, unknown>>,
-  segredos: readonly string[]
+  segredos: readonly string[],
 ): Readonly<Record<string, unknown>> {
   const sanitizado: Record<string, unknown> = {}
   for (const [chave, valor] of Object.entries(registro)) {
@@ -29,7 +29,7 @@ function ocultarRegistro(
 
 function ocultarChamada(
   chamada: ChamadaDeFerramenta,
-  segredos: readonly string[]
+  segredos: readonly string[],
 ): ChamadaDeFerramenta {
   return {
     id: chamada.id,
@@ -40,7 +40,7 @@ function ocultarChamada(
 
 export function ocultarSegredosEmEvento(
   evento: EventoDoAgente,
-  segredos: readonly string[]
+  segredos: readonly string[],
 ): EventoDoAgente {
   switch (evento.tipo) {
     case 'TextoRecebido':
@@ -64,7 +64,7 @@ export function ocultarSegredosEmEvento(
 
 export function ocultarSegredosEmMensagem(
   mensagem: Mensagem,
-  segredos: readonly string[]
+  segredos: readonly string[],
 ): Mensagem {
   const base: Mensagem = {
     papel: mensagem.papel,
@@ -78,7 +78,7 @@ export function ocultarSegredosEmMensagem(
   return {
     ...comChamadaId,
     chamadasDeFerramenta: mensagem.chamadasDeFerramenta.map((chamada) =>
-      ocultarChamada(chamada, segredos)
+      ocultarChamada(chamada, segredos),
     ),
   }
 }

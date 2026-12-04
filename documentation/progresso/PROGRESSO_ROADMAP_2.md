@@ -34,11 +34,15 @@
 - **Implementação**: Criados a porta `ResolvedorDeChaves`, o fake `ResolvedorDeChavesFalso`, o parser `analisarArquivoEnv` e o leitor `LeitorDeChavesDeAmbiente` (precedência `process.env` > `.env` do projeto > `~/.config/hivecode/.env`, sempre fora do Git), além do filtro de domínio `ocultarSegredos`, `ocultarSegredosEmEvento` e `ocultarSegredosEmMensagem` que impede vazamento de chaves em logs, eventos e mensagens ao modelo.
 - **Arquivos**: `cli/packages/core/src/portas/ResolvedorDeChaves.ts`, `cli/packages/core/src/suporte-de-testes/ResolvedorDeChavesFalso.ts`, `cli/packages/core/src/dominio/ocultarSegredos.ts`, `cli/packages/core/src/dominio/ocultarSegredosEmEstruturas.ts`, `cli/packages/core/src/dominio/ocultarSegredos.test.ts`, `cli/packages/core/src/infra/configuracao/analisarArquivoEnv.ts`, `cli/packages/core/src/infra/configuracao/LeitorDeChavesDeAmbiente.ts`, `cli/packages/core/src/infra/configuracao/LeitorDeChavesDeAmbiente.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 27 — Cliente OpenAI-compatível
-- **Status**: Pendente
+### ✅ Tópico 27 — Cliente OpenAI-compatível
+- **Status**: Concluído
+- **Implementação**: Criados o erro `ErroDeComunicacaoComProvedor` (timeout, rede, HTTP, resposta inválida e fluxo interrompido), o formatador de pedidos OpenAI (`formatarPedidoOpenAi`), os esquemas Zod de resposta (`esquemaRespostaOpenAi`), o parser de cabeçalhos de reset em UTC (`extrairResetDeCabecalhos`) e `ClienteOpenAiCompativel` com envio de ferramentas, leitura de `tool_calls`, timeout com `AbortController`, redação de chave e testes contra servidor HTTP falso local.
+- **Arquivos**: `cli/packages/core/src/dominio/erros/ErroDeComunicacaoComProvedor.ts`, `cli/packages/core/src/infra/provedores/formatarPedidoOpenAi.ts`, `cli/packages/core/src/infra/provedores/esquemaRespostaOpenAi.ts`, `cli/packages/core/src/infra/provedores/extrairResetDeCabecalhos.ts`, `cli/packages/core/src/infra/provedores/ClienteOpenAiCompativel.ts`, `cli/packages/core/src/infra/provedores/extrairResetDeCabecalhos.test.ts`, `cli/packages/core/src/infra/provedores/ClienteOpenAiCompativel.test.ts`
 
-### ⏳ Tópico 28 — Streaming SSE e chamadas de ferramenta em partes
-- **Status**: Pendente
+### ✅ Tópico 28 — Streaming SSE e chamadas de ferramenta em partes
+- **Status**: Concluído
+- **Implementação**: Adicionado callback `aoReceberTrecho` em `PedidoDeConversa` e implementado `AcumuladorDeFluxoSse` consumindo `text/event-stream` incrementalmente, emitindo trechos de texto em tempo real, remontando `tool_calls` fragmentados e intercalados por índice com validação Zod e tratando quedas de conexão ou eventos truncados no meio da resposta como erro temporário tipado.
+- **Arquivos**: `cli/packages/core/src/dominio/Conversa.ts`, `cli/packages/core/src/infra/provedores/AcumuladorDeFluxoSse.ts`, `cli/packages/core/src/infra/provedores/ClienteOpenAiCompativel.ts`, `cli/packages/core/src/infra/provedores/ClienteOpenAiCompativel.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 29 — Pool de provedores: escolha e prioridade
 - **Status**: Pendente

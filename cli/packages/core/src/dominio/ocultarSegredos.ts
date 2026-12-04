@@ -38,4 +38,3 @@ export function ocultarSegredos(texto: string, segredos: readonly string[]): str
   }
   return resultado
 }
-
