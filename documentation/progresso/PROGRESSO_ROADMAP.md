@@ -61,13 +61,13 @@
 | 48 | TUI: identidade visual e temas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 49 | TUI: markdown e blocos de código | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 50 | TUI: diff das edições | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 51 | TUI: entrada avançada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 52 | TUI: atalhos e paleta de comandos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 53 | TUI: painel lateral | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 54 | TUI: aprovação interativa de permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 51 | TUI: entrada avançada | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 52 | TUI: atalhos e paleta de comandos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 53 | TUI: painel lateral | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 54 | TUI: aprovação interativa de permissões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 55 | TUI: abas e várias sessões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 56 | Build binário e instalação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 57 | Teste ponta a ponta com provedores reais | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 58 | Guia de instalação em /web (repositório do HiveCode) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 59 | Documentação e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 60 | Polimento final | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 59 | Documentação e progresso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 60 | Polimento final | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |

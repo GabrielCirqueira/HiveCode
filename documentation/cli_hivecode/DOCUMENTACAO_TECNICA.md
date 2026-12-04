@@ -379,7 +379,9 @@ Pegadinhas conhecidas:
 - Tags `hivecode-vX.Y.Z` disparam `.github/workflows/cli-release.yml` (binários + checksums).
 - `cli/scripts/instalar.sh` baixa a última release e instala em `~/.local/bin`.
 - `make sincronizar-versao V=X.Y.Z` (ou o workflow na tag) alinha `package.json` e `VERSAO_DO_HIVECODE`.
-- `hivecode --version` e `hivecode doctor` ajudam no suporte.
+- `hivecode --version` e `hivecode doctor` (com tempo de diagnóstico e orientação de correção) ajudam no suporte.
+- Tempo de montagem da aplicação é medido (`tempoDeMontagemMs`) e registrado nos logs; no REPL aparece na saudação.
+- Checklist de release/PR: `cli/CHECKLIST_FINAL.md`.
 
 ---
 

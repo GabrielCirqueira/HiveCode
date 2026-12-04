@@ -2,7 +2,7 @@
 
 Agente de código para o terminal, feito para trabalhar com **vários provedores de IA ao mesmo tempo**. Quando a cota de um provedor acaba, o Hivecode passa sozinho para o próximo e você continua de onde parou.
 
-> **Status: em construção.** Este README descreve o produto planejado. As seções marcadas com 🚧 ainda não existem; o andamento está em `ROADMAP.md` e em `documentation/progresso/`.
+> Andamento: `ROADMAP.md` e `documentation/progresso/`. Guia visual de instalação: `/hivecode` no site HiveCode.
 
 ---
 
@@ -14,16 +14,16 @@ Você descreve o que quer em linguagem natural, e o Hivecode lê o projeto, edit
 
 | Recurso | Descrição |
 |---|---|
-| Pool de provedores | Vários provedores configurados; ao receber limite (429) ou chave inválida, troca para o próximo |
+| Pool de provedores | Vários provedores; ao receber limite (429) ou chave inválida, troca para o próximo |
 | Reset inteligente | Lê o horário de reset do provedor e só volta a usá-lo depois dele |
 | Ferramentas de código | Ler, listar, buscar, editar, escrever arquivos e executar comandos |
-| Edição segura | Troca de texto exato, com erro claro se o trecho não existe ou é ambíguo; `/desfazer` |
-| `@arquivo` | Cite arquivos e pastas no pedido e o conteúdo vai como contexto |
-| Permissões | Regras permitir, negar e perguntar por arquivo e comando |
+| Edição segura | Troca de texto exato; `/desfazer` reverte |
+| `@arquivo` | Cite arquivos e pastas no pedido |
+| Permissões | Regras permitir, negar e perguntar |
 | Compactação de contexto | Resume o histórico antigo para gastar menos cota |
 | Sessões | Retome conversas anteriores |
 | Interface no terminal | Temas, markdown, diff, painel, aprovação, abas e atalhos |
-| Uso local | Registra por provedor o que foi usado, sem guardar suas conversas |
+| Uso local | Registra por provedor o que foi usado, sem guardar conversas |
 
 ## Requisitos
 
@@ -34,15 +34,13 @@ Você descreve o que quer em linguagem natural, e o Hivecode lê o projeto, edit
 
 ## Instalação
 
-Binários publicados em GitHub Releases (tags `hivecode-vX.Y.Z`):
-
 ```bash
 curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash
 ```
 
-O script detecta o sistema, instala em `~/.local/bin/hivecode` e valida com `hivecode --version`. Guia visual: `/hivecode` no site HiveCode.
+O script detecta o sistema, instala em `~/.local/bin/hivecode` e valida com `hivecode --version`.
 
-Para rodar a partir do código-fonte:
+Código-fonte:
 
 ```bash
 git clone <url-do-repositorio> hivecode
@@ -55,29 +53,18 @@ bun run verificar
 
 ### 1. Chaves de API
 
-Copie o exemplo e preencha só os provedores que você tem:
-
 ```bash
 cp .env.example .env
 ```
 
-```env
-PROVEDOR_A_CHAVE=cole-aqui
-PROVEDOR_B_CHAVE=cole-aqui
-```
-
-Os nomes das variáveis seguem o campo `variavelDaChave` de cada provedor em `providers.json`. O `.env` fica **fora do Git** (já está no `.gitignore`) e as chaves **nunca** aparecem em logs, eventos ou mensagens ao modelo.
-
-Alternativa: `~/.config/hivecode/.env`, útil para usar o mesmo conjunto de chaves em vários projetos.
+Preencha as variáveis de `variavelDaChave` em `providers.json` (ex.: `GROQ_API_KEY`). Alternativa global: `~/.config/hivecode/.env`.
 
 ### 2. Provedores (`providers.json`)
-
-Cada provedor é um objeto com:
 
 | Campo | Para que serve |
 |---|---|
 | `id` | Nome interno |
-| `urlBase` | Endereço da API compatível com OpenAI |
+| `urlBase` | API compatível com OpenAI |
 | `modelo` | Modelo a usar |
 | `variavelDaChave` | Nome da variável no `.env` |
 | `prioridade` | Menor número = tentado primeiro |
@@ -85,23 +72,27 @@ Cada provedor é um objeto com:
 | `privacidade` | Se o provedor pode treinar com seus dados |
 | `ligado` | Se entra no pool |
 
-Provedores cuja política permite treinar com os seus dados vêm **desligados por padrão**. Ligue só se aceitar isso.
+Provedores que podem treinar com dados vêm **desligados por padrão**.
 
-Os limites gratuitos mudam com frequência. Confira a cota atual de cada provedor no site dele antes de depender dela.
-
-## Uso 🚧
+## Uso
 
 ```bash
-hivecode                      # modo interativo
-hivecode run "corrija o teste que está falhando"   # um pedido, sem interface
-hivecode doctor               # confere chaves, conexão e configuração
+hivecode                      # modo interativo (TUI)
+hivecode run "corrija o teste que está falhando"
+hivecode doctor               # chaves, providers.json e conexão
+hivecode doctor --offline     # só valida presença de chaves
+hivecode logs                 # último log local
 hivecode --version
 ```
 
-### Referenciando arquivos
+### Exemplos
 
 ```
 Explique o que @src/pagamento/Cobranca.ts faz e liste os pontos frágeis
+```
+
+```
+hivecode run "adicione um teste para a função calcularTotal"
 ```
 
 ### Comandos de barra
@@ -109,77 +100,74 @@ Explique o que @src/pagamento/Cobranca.ts faz e liste os pontos frágeis
 | Comando | Faz |
 |---|---|
 | `/modelo` | Troca provedor ou modelo |
-| `/provedores` | Mostra o estado do pool (ativo, em espera, esgotado e reset) |
+| `/provedores` | Estado do pool |
 | `/uso` | Uso da sessão por provedor |
 | `/limpar` | Limpa o contexto |
-| `/nova` | Inicia uma nova sessão limpa |
-| `/desfazer` | Reverte as últimas alterações em arquivos |
+| `/nova` | Reinicia a sessão da aba atual |
+| `/desfazer` | Reverte as últimas alterações |
 | `/sessoes` | Lista e retoma sessões |
-| `/ajuda` | Mostra comandos e atalhos |
+| `/tema` | Alterna ou define tema |
+| `/ajuda` | Comandos e atalhos |
 | `/sair` | Encerra |
 
 ### Atalhos
 
-Configuráveis via `atalhos.json` no projeto ou em `~/.config/hivecode/atalhos.json`. A lista definitiva aparece em `F1` e `/ajuda`.
+Configuráveis via `atalhos.json` (projeto ou `~/.config/hivecode/`). Lista completa em `F1`.
 
 | Atalho | Ação |
 |---|---|
 | `Ctrl+K` | Paleta de comandos |
 | `F1` | Ajuda de atalhos |
-| `Esc` | Interrompe a resposta / limpa a entrada |
-| `Ctrl+T` | Alterna tema claro e escuro |
+| `Esc` | Interrompe a resposta |
+| `Ctrl+T` | Tema claro/escuro |
 | `Ctrl+N` | Nova aba |
 | `Ctrl+W` | Fechar aba |
 | `Ctrl+]` / `Ctrl+[` | Próxima / anterior aba |
 | `Ctrl+L` | Trocar modelo |
-| `Ctrl+B` | Painel lateral (provedores, uso, arquivos) |
-| `s` / `a` / `n` | Aprovar permissão (uma vez / sempre / negar) |
-| `↑` / `↓` | Histórico de entradas |
+| `Ctrl+B` | Painel lateral |
+| `s` / `a` / `n` | Aprovar permissão |
 
 ## Segurança
 
-- Leitura e escrita **restritas à pasta do projeto**; caminhos com `..`, links simbólicos e caminhos fora da raiz são negados.
-- Ações de risco (escrever, executar comando) pedem aprovação, a menos que você crie uma regra.
-- Comandos têm limite de tempo e de saída.
-- Chaves nunca vão para logs, eventos nem para o modelo.
-- A telemetria local guarda só metadados (provedor, resultado, tokens, horário), nunca o conteúdo das conversas.
+- Leitura e escrita restritas à pasta do projeto
+- Ações de risco pedem aprovação (salvo regra)
+- Chaves nunca vão para logs, eventos nem para o modelo
+- Telemetria local só com metadados (provedor, resultado, tokens, horário)
 
 ## Desenvolvimento
 
 ```bash
 bun install
-bun run verificar     # tsc + biome + dependency-cruiser + knip + testes
+bun run verificar
 bun test
-make build            # binário do host
-make build-all        # linux/mac/windows para release
+make fumaca
+make build
+make build-all
 make sincronizar-versao V=0.2.0
+make progresso
 ```
 
-Regras principais (aplicadas por lint, não por boa vontade):
+Regras (lint): arquivo ≤ 200, função ≤ 40, complexidade ≤ 10, ≤ 4 parâmetros; sem `any`/`console`/`export default`; camadas `infra → aplicacao → portas → dominio`.
 
-- arquivo ≤ 200 linhas, função ≤ 40, complexidade ≤ 10, ≤ 4 parâmetros, 1 classe por arquivo
-- sem `any`, sem `console`, sem comentários, sem `export default`
-- dependências sempre para dentro: `infra → aplicacao → portas → dominio`
-
-Antes de contribuir, leia `documentation/guias/PARA-IA.md` (curto) e `documentation/guias/Estruturacao.md` (completo). A visão técnica está em `documentation/referencia/DOCUMENTACAO_TECNICA.md`.
+Antes de contribuir: `cli/PARA-IA-cli.md`, `cli/Estruturacao-cli.md`, `cli/CHECKLIST_FINAL.md`. Visão técnica: `documentation/cli_hivecode/DOCUMENTACAO_TECNICA.md`.
 
 ## Estrutura
 
 ```
-hivecode/
+cli/
 ├── packages/
-│   ├── core/         motor do agente, sem interface
-│   ├── tui/          interface de terminal (OpenTUI + React)
-│   └── executavel/   monta tudo e inicia
-├── documentation/    guias, referência e progresso
-├── scripts/
-├── ROADMAP.md
+│   ├── core/         motor do agente
+│   ├── tui/          OpenTUI + React
+│   └── executavel/   composição e CLI
+├── scripts/          instalar.sh, sincronizar-versao.ts
+├── PARA-IA-cli.md
+├── CHECKLIST_FINAL.md
 └── Makefile
 ```
 
 ## Roadmap
 
-O plano está em 40 tópicos, divididos em duas partes: fundação, motor e ferramentas, depois recursos do agente, interface e distribuição. Veja `ROADMAP.md`.
+Tópicos 21–60 em `ROADMAP.md`; progresso em `documentation/progresso/`.
 
 ## Licença
 

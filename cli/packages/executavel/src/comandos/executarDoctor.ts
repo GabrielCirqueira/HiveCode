@@ -40,14 +40,27 @@ async function testarConexaoProvedor(
       return 'conexão OK'
     }
     if (resposta.status === 401 || resposta.status === 403) {
-      return `chave recusada (HTTP ${resposta.status})`
+      return `chave recusada (HTTP ${resposta.status}) — confira ${provedor.variavelDaChave}`
     }
-    return `HTTP ${resposta.status}`
+    return `HTTP ${resposta.status} — confira urlBase e modelo em providers.json`
   } catch {
-    return 'falha de rede ou timeout'
+    return 'falha de rede ou timeout — verifique conexão e urlBase'
   } finally {
     clearTimeout(temporizador)
   }
+}
+
+function classificarStatusDeRede(statusRede: string): {
+  readonly rotulo: string
+  readonly pronto: boolean
+} {
+  if (statusRede === 'conexão OK') {
+    return { rotulo: 'ok', pronto: true }
+  }
+  if (statusRede.includes('chave recusada') || statusRede.includes('falha de rede')) {
+    return { rotulo: 'erro', pronto: false }
+  }
+  return { rotulo: 'aviso', pronto: true }
 }
 
 async function diagnosticarProvedor(
@@ -65,20 +78,21 @@ async function diagnosticarProvedor(
   const chave = leitorDeChaves.obterChave(provedor.variavelDaChave)
   if (!chave) {
     return {
-      linha: `  [sem chave] ${provedor.id} — defina ${provedor.variavelDaChave} no .env`,
+      linha: `  [sem chave] ${provedor.id} — defina ${provedor.variavelDaChave} no .env ou ~/.config/hivecode/.env`,
       pronto: false,
     }
   }
   if (offline) {
     return {
-      linha: `  [ok]        ${provedor.id} (${provedor.modelo}) — chave configurada`,
+      linha: `  [ok]        ${provedor.id} (${provedor.modelo}) — chave configurada (offline)`,
       pronto: true,
     }
   }
   const statusRede = await testarConexaoProvedor(provedor, chave, buscarHttp)
+  const classe = classificarStatusDeRede(statusRede)
   return {
-    linha: `  [ok]        ${provedor.id} (${provedor.modelo}) — chave configurada (${statusRede})`,
-    pronto: true,
+    linha: `  [${classe.rotulo.padEnd(8)}] ${provedor.id} (${provedor.modelo}) — ${statusRede}`,
+    pronto: classe.pronto,
   }
 }
 
@@ -112,11 +126,16 @@ async function diagnosticarConfiguracao(
     return { linhas, prontos }
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : 'erro desconhecido na configuração'
-    return { linhas: [], prontos: 0, erro: mensagem }
+    return {
+      linhas: [],
+      prontos: 0,
+      erro: `${mensagem} Crie ou corrija providers.json e rode hivecode doctor novamente.`,
+    }
   }
 }
 
 export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<ResultadoDoDoctor> {
+  const inicio = performance.now()
   const diretorioDoProjeto = opcoes.diretorioDoProjeto ?? process.cwd()
   const diretorioHome = opcoes.diretorioHome ?? homedir()
   const caminhoProviders = resolverCaminhoDeProvedores({
@@ -138,8 +157,11 @@ export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<Resul
   linhas.push(...diagnostico.linhas)
   linhas.push(`Sessões: ${obterCaminhoPadraoDoBancoDeSessoes(diretorioHome)}`)
   linhas.push(`Logs: ${obterDiretorioPadraoDeLogs(diretorioHome)}`)
+  linhas.push(`Diagnóstico em ${Math.round(performance.now() - inicio)}ms`)
   if (diagnostico.prontos === 0) {
-    linhas.push('Status: nenhum provedor ligado possui chave configurada no .env.')
+    linhas.push(
+      'Status: nenhum provedor utilizável. Preencha o .env, ligue um provedor em providers.json e tente de novo.',
+    )
     return { codigoDeSaida: 1, saida: `${linhas.join('\n')}\n` }
   }
   linhas.push(`Status: pronto (${diagnostico.prontos} provedor(es) utilizável(is)).`)

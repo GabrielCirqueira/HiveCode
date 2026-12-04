@@ -1,4 +1,15 @@
 import { executarComandoCli } from '@executavel/comandos/executarComandoCli'
+import { ErroDoHivecode } from '@hivecode/core'
+
+function formatarErroFatal(erro: unknown): string {
+  if (erro instanceof ErroDoHivecode) {
+    return `${erro.message}\n`
+  }
+  if (erro instanceof Error && erro.message.trim().length > 0) {
+    return `${erro.message}\nSe o problema persistir, rode hivecode doctor e consulte os logs com hivecode logs.\n`
+  }
+  return 'Erro inesperado ao executar o Hivecode. Rode hivecode doctor e hivecode logs para diagnosticar.\n'
+}
 
 async function iniciar(): Promise<void> {
   const resultado = await executarComandoCli(process.argv.slice(2))
@@ -11,7 +22,6 @@ async function iniciar(): Promise<void> {
 }
 
 iniciar().catch((erro: unknown) => {
-  const mensagem = erro instanceof Error ? erro.message : 'erro inesperado ao executar o Hivecode'
-  process.stderr.write(`Erro: ${mensagem}\n`)
+  process.stderr.write(formatarErroFatal(erro))
   process.exitCode = 1
 })

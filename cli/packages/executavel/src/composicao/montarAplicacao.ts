@@ -1,3 +1,4 @@
+import { criarControlesMutaveis } from '@executavel/composicao/controlesDaAplicacaoMontada'
 import { criarFerramentasDaAplicacao } from '@executavel/composicao/criarFerramentasDaAplicacao'
 import {
   criarInfraestruturaDaAplicacao,
@@ -18,7 +19,6 @@ import {
   ExecutorDeComandosLocal,
   FonteDeConfiguracaoEmArquivo,
   LoopDoAgente,
-  type PoolDeProvedores,
   type RegistroDeComandosDeBarra,
   type SessaoAtiva,
   type SistemaDeArquivos,
@@ -44,6 +44,7 @@ export type AplicacaoMontada = {
   readonly sistemaDeArquivos: SistemaDeArquivos
   readonly diretorioDoProjeto: string
   readonly diretorioHome: string
+  readonly tempoDeMontagemMs: number
   readonly criarContextoDeComando: (sessaoId: string) => ContextoDeComandoDeBarra
   readonly trocarModelo: (provedorId: string, modelo?: string) => boolean
   readonly encerrar: () => void
@@ -92,38 +93,8 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
   })
 }
 
-function reordenarProvedoresParaModelo(
-  configuracao: ConfiguracaoDoHivecode,
-  provedorId: string,
-  modelo?: string,
-): ConfiguracaoDoHivecode {
-  return {
-    provedores: configuracao.provedores.map((item) =>
-      item.id === provedorId
-        ? { ...item, prioridade: 0, ligado: true, modelo: modelo ?? item.modelo }
-        : item,
-    ),
-  }
-}
-
-function montarContextoDeComando(
-  infra: InfraestruturaDaAplicacao,
-  comandosDeBarra: RegistroDeComandosDeBarra,
-  obterPool: () => PoolDeProvedores,
-  sessaoId: string,
-): ContextoDeComandoDeBarra {
-  return {
-    sessaoAtualId: sessaoId,
-    listarEstadosDosProvedores: () => obterPool().listarEstados(),
-    resumirUso: () => infra.registradorDeUso.resumirPorProvedor(),
-    desfazerUltimaAlteracao: () => infra.historicoDeAlteracoes.desfazerUltima(sessaoId),
-    listarSessoes: () => infra.sessaoAtiva.listar(),
-    existeSessao: async (id: string) => (await infra.sessaoAtiva.retomar(id)) !== undefined,
-    listarComandos: () => comandosDeBarra.listar(),
-  }
-}
-
 export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<AplicacaoMontada> {
+  const inicio = performance.now()
   const infra = criarInfraestruturaDaAplicacao(opcoes.diretorioDoProjeto, opcoes.diretorioHome)
   const caminhoProviders = resolverCaminhoDeProvedores({
     diretorioDoProjeto: infra.diretorioDoProjeto,
@@ -131,18 +102,22 @@ export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<Ap
     ...(opcoes.caminhoProviders !== undefined ? { caminhoExplicito: opcoes.caminhoProviders } : {}),
   })
   const configuracao = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
-  let poolAtual = criarPoolDaAplicacao(infra, configuracao, opcoes.buscarHttp)
-  let sessaoAtualId = 'sessao-inicial'
+  const estado = {
+    poolAtual: criarPoolDaAplicacao(infra, configuracao, opcoes.buscarHttp),
+    sessaoAtualId: 'sessao-inicial',
+  }
+  const comandosDeBarra = criarRegistroPadraoDeComandosDeBarra()
   const loop = await criarLoopDaAplicacao({
     infra,
     configuracao,
     opcoes,
-    obterCliente: () => opcoes.clienteSubstituto ?? poolAtual,
-    obterSessaoAtualId: () => sessaoAtualId,
+    obterCliente: () => opcoes.clienteSubstituto ?? estado.poolAtual,
+    obterSessaoAtualId: () => estado.sessaoAtualId,
   })
-  const comandosDeBarra = criarRegistroPadraoDeComandosDeBarra()
+  const tempoDeMontagemMs = Math.round(performance.now() - inicio)
   infra.logger.registrar('info', 'Aplicação Hivecode montada', {
     provedores: configuracao.provedores.length,
+    tempoDeMontagemMs,
   })
   return {
     configuracao,
@@ -153,21 +128,13 @@ export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<Ap
     sistemaDeArquivos: infra.sistemaDeArquivos,
     diretorioDoProjeto: infra.diretorioDoProjeto,
     diretorioHome: infra.diretorioHome,
-    criarContextoDeComando: (sessaoId: string) => {
-      sessaoAtualId = sessaoId
-      return montarContextoDeComando(infra, comandosDeBarra, () => poolAtual, sessaoId)
-    },
-    trocarModelo: (provedorId: string, modelo?: string) => {
-      if (!configuracao.provedores.some((item) => item.id === provedorId)) {
-        return false
-      }
-      const reordenadas = reordenarProvedoresParaModelo(configuracao, provedorId, modelo)
-      poolAtual = criarPoolDaAplicacao(infra, reordenadas, opcoes.buscarHttp)
-      return true
-    },
-    encerrar: () => {
-      infra.registradorDeUso.fechar()
-      infra.repositorioDeSessao.fechar()
-    },
+    tempoDeMontagemMs,
+    ...criarControlesMutaveis({
+      infra,
+      configuracao,
+      comandosDeBarra,
+      estado,
+      ...(opcoes.buscarHttp !== undefined ? { buscarHttp: opcoes.buscarHttp } : {}),
+    }),
   }
 }

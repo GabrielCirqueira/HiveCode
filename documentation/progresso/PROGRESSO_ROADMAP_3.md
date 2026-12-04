@@ -94,8 +94,12 @@
 - **Implementação**: Página pública `/hivecode` com requisitos, comando `instalar.sh`, passos do `.env`, primeiro uso e atalhos da TUI no design system Chakra, sem alterar autenticação; link no header.
 - **Arquivos**: `web/features/hivecode/Hivecode.tsx`, `web/features/hivecode/conteudoDaPagina.ts`, `web/App.tsx`, `web/layouts/Header.tsx`
 
-### ⏳ Tópico 59 — Documentação e progresso
-- **Status**: Pendente
+### ✅ Tópico 59 — Documentação e progresso
+- **Status**: Concluído
+- **Implementação**: README do `cli/` e espelho em `documentation/cli_hivecode/` atualizados (instalação, exemplos, atalhos, build/release), `PARA-IA-cli.md` apontando para docs e checklist, `make progresso` sincronizando o índice 1–60.
+- **Arquivos**: `cli/README.md`, `documentation/cli_hivecode/README.md`, `cli/PARA-IA-cli.md`, `cli/CHECKLIST_FINAL.md`, `documentation/progresso/PROGRESSO_ROADMAP.md`
 
-### ⏳ Tópico 60 — Polimento final
-- **Status**: Pendente
+### ✅ Tópico 60 — Polimento final
+- **Status**: Concluído
+- **Implementação**: `hivecode doctor` com orientação acionável (chave ausente/recusada/rede) e tempo de diagnóstico; `tempoDeMontagemMs` na montagem e no REPL; erros fatais no `principal.ts` com próximos passos; checklist de PR/limites; testes do doctor.
+- **Arquivos**: `cli/packages/executavel/src/comandos/executarDoctor.ts`, `cli/packages/executavel/src/comandos/executarDoctor.test.ts`, `cli/packages/executavel/src/composicao/montarAplicacao.ts`, `cli/packages/executavel/src/principal.ts`, `cli/packages/executavel/src/comandos/executarModoInterativo.ts`, `cli/CHECKLIST_FINAL.md`

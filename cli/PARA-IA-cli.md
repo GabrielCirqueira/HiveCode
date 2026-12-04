@@ -134,8 +134,10 @@ Teste: ao lado do arquivo (`Nome.test.ts`).
 
 | Dúvida | Abra |
 |---|---|
-| Regra geral de qualquer assunto | `Estruturacao do Hivecode.md` (sumário no topo) |
-| Limites e como cumpri-los | `Estruturacao do Hivecode.md` seção 5 |
+| Regra geral de qualquer assunto | `Estruturacao-cli.md` (sumário no topo) |
+| Limites e como cumpri-los | `Estruturacao-cli.md` seção 5 |
+| Checklist de PR / release | `CHECKLIST_FINAL.md` |
+| Doc de produto e uso | `README.md` e `../documentation/cli_hivecode/` |
 | Como funciona o loop | `core/src/aplicacao/agente/LoopDoAgente.ts` |
 | Pool, cooldown e reset | `core/src/aplicacao/pool/PoolDeProvedores.ts` e seção 10 do guia |
 | Como uma ferramenta é feita | `core/src/infra/ferramentas/FerramentaEditarArquivo.ts` (modelo de referência) |

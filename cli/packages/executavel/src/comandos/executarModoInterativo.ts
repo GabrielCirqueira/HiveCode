@@ -175,7 +175,9 @@ export async function executarModoInterativo(opcoes: OpcoesDoModoInterativo = {}
     sessao: aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`),
     historico: [],
   }
-  escrever(`${obterTituloDaInterface()} — digite /ajuda ou /sair.\n`)
+  escrever(
+    `${obterTituloDaInterface()} — pronto em ${aplicacao.tempoDeMontagemMs}ms. Digite /ajuda ou /sair.\n`,
+  )
   try {
     await executarLacoInterativo(lerLinha, aplicacao, estado, escrever)
     return 0

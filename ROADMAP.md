@@ -51,8 +51,8 @@
 - [x] **56. Build binário e instalação**
 - [x] **57. Teste ponta a ponta com provedores reais**
 - [x] **58. Guia de instalação em /web (repositório do HiveCode)**
-- [ ] **59. Documentação e progresso**
-- [ ] **60. Polimento final**
+- [x] **59. Documentação e progresso**
+- [x] **60. Polimento final**
 
 ## Detalhamento
 
