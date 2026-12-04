@@ -64,13 +64,13 @@ function criarContextoFalso(
 }
 
 describe('RegistroDeComandosDeBarra', () => {
-  it('executa_todos_os_nove_comandos_de_barra_e_trata_comando_desconhecido', async () => {
+  it('executa_todos_os_dez_comandos_de_barra_e_trata_comando_desconhecido', async () => {
     const registro = criarRegistroPadraoDeComandosDeBarra()
     const contexto = criarContextoFalso()
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(9)
+    expect(registro.listar()).toHaveLength(10)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -94,6 +94,9 @@ describe('RegistroDeComandosDeBarra', () => {
 
     const limpar = await registro.executar('/limpar', contexto)
     expect(limpar.tipo).toBe('limpar_contexto')
+
+    const nova = await registro.executar('/nova', contexto)
+    expect(nova).toEqual({ tipo: 'nova_sessao', texto: 'Nova sessão iniciada.' })
 
     const desfazer = await registro.executar('/desfazer', contexto)
     expect(desfazer.texto).toContain('src/a.ts')

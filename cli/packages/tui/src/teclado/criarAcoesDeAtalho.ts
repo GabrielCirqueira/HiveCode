@@ -1,0 +1,49 @@
+import type { AcaoDeAtalho } from '@tui/atalhos/MapaDeAtalhos'
+import type { ItemDaPaleta } from '@tui/paleta/itensDaPaleta'
+
+export type DependenciasDasAcoes = {
+  readonly enviarComando: (texto: string) => void
+  readonly preencherEntrada: (texto: string) => void
+  readonly alternarTema: () => void
+  readonly alternarModoDeDiff: () => void
+  readonly interromper: () => void
+  readonly encerrar: () => void
+  readonly rolar: (delta: number) => void
+  readonly abrirPaleta: () => void
+  readonly abrirAjuda: () => void
+}
+
+const PASSO_DE_ROLAGEM_DA_PAGINA = 6
+
+export function criarAcoesDeAtalho(
+  deps: DependenciasDasAcoes,
+): Readonly<Record<AcaoDeAtalho, () => void>> {
+  return {
+    nova_sessao: () => deps.enviarComando('/nova'),
+    trocar_modelo: () => deps.preencherEntrada('/modelo '),
+    abrir_paleta: deps.abrirPaleta,
+    abrir_ajuda: deps.abrirAjuda,
+    rolar_cima: () => deps.rolar(-PASSO_DE_ROLAGEM_DA_PAGINA),
+    rolar_baixo: () => deps.rolar(PASSO_DE_ROLAGEM_DA_PAGINA),
+    interromper: deps.interromper,
+    alternar_tema: deps.alternarTema,
+    alternar_diff: deps.alternarModoDeDiff,
+    encerrar: deps.encerrar,
+  }
+}
+
+export function executarItemDaPaleta(
+  item: ItemDaPaleta,
+  acoes: Readonly<Record<AcaoDeAtalho, () => void>>,
+  deps: Pick<DependenciasDasAcoes, 'enviarComando' | 'preencherEntrada'>,
+): void {
+  if (item.origem === 'acao') {
+    acoes[item.acao]()
+    return
+  }
+  if (item.precisaDeArgumento) {
+    deps.preencherEntrada(`/${item.comando} `)
+    return
+  }
+  deps.enviarComando(`/${item.comando}`)
+}

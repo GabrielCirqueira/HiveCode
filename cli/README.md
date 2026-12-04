@@ -106,22 +106,24 @@ Explique o que @src/pagamento/Cobranca.ts faz e liste os pontos frágeis
 | `/provedores` | Mostra o estado do pool (ativo, em espera, esgotado e reset) |
 | `/uso` | Uso da sessão por provedor |
 | `/limpar` | Limpa o contexto |
+| `/nova` | Inicia uma nova sessão limpa |
 | `/desfazer` | Reverte as últimas alterações em arquivos |
 | `/sessoes` | Lista e retoma sessões |
 | `/ajuda` | Mostra comandos e atalhos |
 | `/sair` | Encerra |
 
-### Atalhos (padrão previsto)
+### Atalhos
 
-Todos configuráveis. A lista definitiva aparece em `/ajuda`.
+Configuráveis via `atalhos.json` no projeto ou em `~/.config/hivecode/atalhos.json`. A lista definitiva aparece em `F1` e `/ajuda`.
 
 | Atalho | Ação |
 |---|---|
 | `Ctrl+K` | Paleta de comandos |
-| `Esc` | Interrompe a resposta atual |
+| `F1` | Ajuda de atalhos |
+| `Esc` | Interrompe a resposta / limpa a entrada |
 | `Ctrl+T` | Alterna tema claro e escuro |
-| `Ctrl+N` | Nova sessão (aba) |
-| `Ctrl+Tab` | Próxima aba |
+| `Ctrl+N` | Nova sessão |
+| `Ctrl+L` | Trocar modelo |
 | `↑` / `↓` | Histórico de entradas |
 
 ## Segurança

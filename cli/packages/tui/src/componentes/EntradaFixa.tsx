@@ -1,32 +1,33 @@
+import type { EstadoDaEntrada } from '@tui/entrada/EstadoDaEntrada'
+import { montarLinhasVisiveisDaEntrada } from '@tui/entrada/janelaDaEntrada'
 import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
-import { useState } from 'react'
 
 export type PropriedadesDaEntradaFixa = {
+  readonly estado: EstadoDaEntrada
   readonly ocupado: boolean
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
-  readonly aoEnviar: (texto: string) => void
 }
 
-export function EntradaFixa({ ocupado, tema, layout, aoEnviar }: PropriedadesDaEntradaFixa) {
-  const [valor, setValor] = useState('')
-  const { paleta, icones } = tema
+function obterPlaceholder(ocupado: boolean): string {
+  return ocupado
+    ? 'Aguardando resposta... (Esc interrompe)'
+    : 'Digite um pedido, @arquivo ou /comando (Shift+Enter quebra linha)'
+}
 
-  const tratarEnvio = (origem: string | object) => {
-    const textoSubmetido = typeof origem === 'string' ? origem : valor
-    const limpo = textoSubmetido.trim()
-    if (ocupado || limpo.length === 0) {
-      return
-    }
-    setValor('')
-    aoEnviar(limpo)
-  }
+export function EntradaFixa({ estado, ocupado, tema, layout }: PropriedadesDaEntradaFixa) {
+  const { paleta, icones } = tema
+  const vazia = estado.texto.length === 0
+  const linhas = montarLinhasVisiveisDaEntrada(
+    estado.texto,
+    estado.cursor,
+    layout.linhasVisiveisDaEntrada,
+  )
 
   return (
     <box
-      flexDirection="row"
-      alignItems="center"
+      flexDirection="column"
       height={layout.alturaEntrada}
       border
       borderStyle={tema.estiloDeBorda}
@@ -35,24 +36,25 @@ export function EntradaFixa({ ocupado, tema, layout, aoEnviar }: PropriedadesDaE
       paddingLeft={1}
       paddingRight={1}
     >
-      <text fg={ocupado ? paleta.textoSuave : paleta.melBrilho}>
-        <strong>{ocupado ? icones.carregando : icones.prompt} </strong>
-      </text>
-      <input
-        value={valor}
-        focused={!ocupado}
-        flexGrow={1}
-        placeholder={
-          ocupado ? 'Aguardando resposta do agente...' : 'Digite um pedido ou /comando...'
-        }
-        textColor={paleta.textoPrincipal}
-        placeholderColor={paleta.textoSuave}
-        backgroundColor={paleta.fundoEntrada}
-        focusedBackgroundColor={paleta.fundoEntrada}
-        focusedTextColor={paleta.textoPrincipal}
-        onInput={setValor}
-        onSubmit={tratarEnvio}
-      />
+      {vazia ? (
+        <text fg={paleta.textoSuave}>
+          <span fg={paleta.melBrilho}>{ocupado ? icones.carregando : icones.prompt} </span>
+          {obterPlaceholder(ocupado)}
+        </text>
+      ) : (
+        linhas.map((linha, ordem) => (
+          <text key={linha.id} fg={paleta.textoPrincipal}>
+            <span fg={paleta.melBrilho}>{ordem === 0 ? `${icones.prompt} ` : '  '}</span>
+            {linha.antes}
+            {linha.sobCursor === undefined ? null : (
+              <span fg={paleta.fundoEntrada} bg={paleta.melBrilho}>
+                {linha.sobCursor}
+              </span>
+            )}
+            {linha.depois}
+          </text>
+        ))
+      )}
     </box>
   )
 }

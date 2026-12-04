@@ -1,4 +1,6 @@
+import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAtalhosPersonalizados'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
+import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
 import type { AcaoDeComandoDeBarra, Mensagem, Sessao } from '@hivecode/core'
 import { iniciarTui, type OpcoesParaIniciarTui, type ResultadoDeEnvioDaTui } from '@hivecode/tui'
 
@@ -18,6 +20,11 @@ function obterProvedorInicial(aplicacao: AplicacaoMontada): {
   return { id: primeiro.id, modelo: primeiro.modelo }
 }
 
+function iniciarNovaSessao(aplicacao: AplicacaoMontada, estado: EstadoDaSessaoTui): void {
+  estado.historico = []
+  estado.sessao = aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`)
+}
+
 async function mapearAcaoDeComandoParaTui(
   acao: AcaoDeComandoDeBarra,
   aplicacao: AplicacaoMontada,
@@ -29,6 +36,14 @@ async function mapearAcaoDeComandoParaTui(
     case 'limpar_contexto':
       estado.historico = []
       return { tipo: 'continuar', limpar: true, textoSistema: acao.texto }
+    case 'nova_sessao':
+      iniciarNovaSessao(aplicacao, estado)
+      return {
+        tipo: 'continuar',
+        limpar: true,
+        tituloDaSessao: estado.sessao.titulo,
+        textoSistema: acao.texto,
+      }
     case 'trocar_modelo':
       aplicacao.trocarModelo(acao.provedorId, acao.modelo)
       return {
@@ -64,26 +79,37 @@ async function mapearAcaoDeComandoParaTui(
 function criarManipuladorDeEntradaTui(
   aplicacao: AplicacaoMontada,
   estado: EstadoDaSessaoTui,
-): (entrada: string) => Promise<ResultadoDeEnvioDaTui> {
-  return async (entrada: string): Promise<ResultadoDeEnvioDaTui> => {
+): (entrada: string, sinal: AbortSignal) => Promise<ResultadoDeEnvioDaTui> {
+  return async (entrada: string, sinal: AbortSignal): Promise<ResultadoDeEnvioDaTui> => {
     if (aplicacao.comandosDeBarra.ehComandoDeBarra(entrada)) {
       const contexto = aplicacao.criarContextoDeComando(estado.sessao.id)
       const acao = await aplicacao.comandosDeBarra.executar(entrada, contexto)
       return await mapearAcaoDeComandoParaTui(acao, aplicacao, estado)
     }
     aplicacao.criarContextoDeComando(estado.sessao.id)
-    const resultado = await aplicacao.loop.executar(entrada, {
-      historicoAnterior: estado.historico,
-    })
-    estado.historico = resultado.historico
-    estado.sessao = await aplicacao.sessaoAtiva.registrarHistorico(
-      estado.sessao,
-      resultado.historico,
-    )
-    return {
-      tipo: 'continuar',
-      respostaFinal: resultado.respostaFinal,
-      tituloDaSessao: estado.sessao.titulo,
+    try {
+      const resultado = await aplicacao.loop.executar(entrada, {
+        historicoAnterior: estado.historico,
+        sinalDeCancelamento: sinal,
+      })
+      if (sinal.aborted) {
+        return { tipo: 'continuar' }
+      }
+      estado.historico = resultado.historico
+      estado.sessao = await aplicacao.sessaoAtiva.registrarHistorico(
+        estado.sessao,
+        resultado.historico,
+      )
+      return {
+        tipo: 'continuar',
+        respostaFinal: resultado.respostaFinal,
+        tituloDaSessao: estado.sessao.titulo,
+      }
+    } catch (erro) {
+      if (sinal.aborted) {
+        return { tipo: 'continuar' }
+      }
+      throw erro
     }
   }
 }
@@ -97,12 +123,19 @@ export async function executarModoTui(
     sessao: aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`),
     historico: [],
   }
+  const atalhosPersonalizados = carregarAtalhosPersonalizados(
+    aplicacao.diretorioDoProjeto,
+    aplicacao.diretorioHome,
+  )
   await iniciador({
     barramento: aplicacao.barramento,
     ambiente: process.env,
     provedorInicial: provedorInicial.id,
     modeloInicial: provedorInicial.modelo,
     tituloInicialDaSessao: estado.sessao.titulo,
+    comandos: aplicacao.comandosDeBarra.listar(),
+    sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
+    ...(atalhosPersonalizados !== undefined ? { atalhosPersonalizados } : {}),
     ...(process.stdout.columns ? { larguraInicial: process.stdout.columns } : {}),
     ...(process.stdout.rows ? { alturaInicial: process.stdout.rows } : {}),
     aoEnviarEntrada: criarManipuladorDeEntradaTui(aplicacao, estado),

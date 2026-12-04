@@ -54,11 +54,15 @@
 - **Implementação**: Adicionado o evento tipado `ArquivoAlterado` ao núcleo (`EventoDoAgente`, `tratarEventoDoAgente`, redação automática de segredos em `ocultarSegredosEmEvento`, e emissão pelas ferramentas `FerramentaEditarArquivo` e `FerramentaEscreverArquivo` via `criarFerramentasDaAplicacao`). Na TUI, implementados o gerador puro de diff unificado baseado em LCS (`calcularLinhasDeDiff`, `gerarDiffDeArquivo` com contagens `+N/-M`, inferência de linguagem e `resumirArquivosAlterados`), estilos de sintaxe por tema (`criarEstiloDeSintaxeDoTema`), o componente `VisualizadorDeDiff` usando `<diff>` nativo do OpenTUI com modos unificado e lado a lado (`Ctrl+D`, com fallback automático para unificado em terminais estreitos), números de linha e cores, além de `ResumoDeEdicoes` integrado à conversa.
 - **Arquivos**: `cli/packages/core/src/dominio/eventos/EventoDoAgente.ts`, `cli/packages/core/src/dominio/eventos/tratarEventoDoAgente.ts`, `cli/packages/core/src/dominio/seguranca/ocultarSegredosEmEstruturas.ts`, `cli/packages/core/src/infra/ferramentas/escrita/FerramentaEditarArquivo.ts`, `cli/packages/core/src/infra/ferramentas/escrita/FerramentaEscreverArquivo.ts`, `cli/packages/executavel/src/composicao/criarFerramentasDaAplicacao.ts`, `cli/packages/tui/src/diff/calcularLinhasDeDiff.ts`, `cli/packages/tui/src/diff/gerarDiffDeArquivo.ts`, `cli/packages/tui/src/diff/criarEstiloDeSintaxeDoTema.ts`, `cli/packages/tui/src/diff/gerarDiffDeArquivo.test.ts`, `cli/packages/tui/src/componentes/VisualizadorDeDiff.tsx`, `cli/packages/tui/src/componentes/ResumoDeEdicoes.tsx`, `cli/packages/tui/src/componentes/VisualizadorDeDiff.test.tsx`
 
-### ⏳ Tópico 51 — TUI: entrada avançada
-- **Status**: Pendente
+### ✅ Tópico 51 — TUI: entrada avançada
+- **Status**: Concluído
+- **Implementação**: Estado puro da entrada com multilinha (Shift+Enter/Ctrl+J/`\`+Enter), histórico por setas, autocomplete de `@arquivo` e `/comando`, colagem grande com marcador `[colado #N]` expandido no envio, Esc para fechar sugestões/limpar texto, e interrupção da resposta via AbortSignal quando o agente está ocupado. Componentes `EntradaFixa` e `ListaDeSugestoes` integrados ao layout; sugestão de arquivos ligada ao `SistemaDeArquivos` no executável.
+- **Arquivos**: `cli/packages/tui/src/entrada/*`, `cli/packages/tui/src/componentes/EntradaFixa.tsx`, `cli/packages/tui/src/componentes/ListaDeSugestoes.tsx`, `cli/packages/tui/src/estado/useEstadoDaConversa.ts`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/executavel/src/composicao/sugerirArquivosDoProjeto.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`
 
-### ⏳ Tópico 52 — TUI: atalhos e paleta de comandos
-- **Status**: Pendente
+### ✅ Tópico 52 — TUI: atalhos e paleta de comandos
+- **Status**: Concluído
+- **Implementação**: Mapa de atalhos configurável (`ATALHOS_PADRAO` + `atalhos.json` do projeto ou `~/.config/hivecode/atalhos.json`), ações (nova sessão, modelo, paleta Ctrl+K, ajuda F1, rolagem, Esc interrompe, tema, diff, encerrar), paleta com busca, tela de ajuda e comando `/nova`. Teclado unificado em `tratarTeclaDaTui` cobrindo entrada, sobreposições e atalhos globais.
+- **Arquivos**: `cli/packages/tui/src/atalhos/*`, `cli/packages/tui/src/paleta/*`, `cli/packages/tui/src/teclado/*`, `cli/packages/tui/src/componentes/PaletaDeComandos.tsx`, `cli/packages/tui/src/componentes/TelaDeAjuda.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/executavel/src/composicao/carregarAtalhosPersonalizados.ts`, `cli/packages/core/src/aplicacao/comandos/comandoNova.ts`
 
 ### ⏳ Tópico 53 — TUI: painel lateral
 - **Status**: Pendente

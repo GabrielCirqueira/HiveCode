@@ -61,6 +61,10 @@ async function processarComandoDeBarra(
     case 'limpar_contexto':
       estado.historico = []
       return false
+    case 'nova_sessao':
+      estado.historico = []
+      estado.sessao = aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`)
+      return false
     case 'trocar_modelo':
       aplicacao.trocarModelo(acao.provedorId, acao.modelo)
       return false

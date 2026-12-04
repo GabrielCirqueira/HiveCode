@@ -23,6 +23,7 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
           provedorInicial="groq"
           modeloInicial="llama-3.3-70b"
           tituloInicialDaSessao="Sessão de teste"
+          comandos={[{ nome: 'ajuda', descricao: 'Ajuda', uso: '/ajuda' }]}
           aoEnviarEntrada={async () => ({ tipo: 'continuar', respostaFinal: 'Pronto' })}
           aoEncerrar={() => {
             encerrado = true
@@ -72,6 +73,18 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       })
       await cena.renderOnce()
       expect(cena.captureCharFrame()).toContain('claro')
+
+      await act(async () => {
+        cena.mockInput.pressKey('k', { ctrl: true })
+      })
+      await cena.renderOnce()
+      expect(cena.captureCharFrame()).toContain('Paleta')
+      expect(cena.captureCharFrame()).toContain('Enter executa')
+
+      await act(async () => {
+        cena.mockInput.pressKey('escape')
+      })
+      await cena.renderOnce()
 
       await act(async () => {
         cena.resize(52, 14)

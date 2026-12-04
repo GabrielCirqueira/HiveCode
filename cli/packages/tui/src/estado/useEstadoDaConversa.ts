@@ -1,5 +1,9 @@
 import type { BarramentoDeEventos } from '@hivecode/core'
 import {
+  aplicarResultadoDeEnvio,
+  type ResultadoDeEnvioDaTui,
+} from '@tui/estado/aplicarResultadoDeEnvio'
+import {
   type AcaoDaInterface,
   criarEstadoInicialDaInterface,
   type EstadoDaInterface,
@@ -7,86 +11,88 @@ import {
   reduzirEstadoDaInterface,
 } from '@tui/estado/EstadoDaInterface'
 import type { NomeDoTema } from '@tui/temas/TemaDoHivecode'
-import { useCallback, useEffect, useReducer } from 'react'
+import { type Dispatch, useCallback, useEffect, useReducer, useRef } from 'react'
 
-type ResultadoDeContinuacaoDaTui = {
-  readonly tipo: 'continuar'
-  readonly textoSistema?: string
-  readonly respostaFinal?: string
-  readonly limpar?: boolean
-  readonly provedorAtivo?: string
-  readonly modeloAtivo?: string
-  readonly tituloDaSessao?: string
-  readonly tema?: NomeDoTema
-  readonly alternarTema?: boolean
-}
+export type { ResultadoDeEnvioDaTui }
 
-export type ResultadoDeEnvioDaTui = ResultadoDeContinuacaoDaTui | { readonly tipo: 'encerrar' }
+export type EnviadorDeEntrada = (
+  entrada: string,
+  sinal: AbortSignal,
+) => Promise<ResultadoDeEnvioDaTui>
 
 export type ParametrosDoHookDeConversa = OpcoesIniciaisDaInterface & {
   readonly barramento: BarramentoDeEventos
-  readonly aoEnviarEntrada: (entrada: string) => Promise<ResultadoDeEnvioDaTui>
+  readonly aoEnviarEntrada: EnviadorDeEntrada
   readonly aoEncerrar: () => void
 }
 
 export type ControleDaConversa = {
   readonly estado: EstadoDaInterface
-  readonly enviarEntrada: (entrada: string) => void
+  readonly enviarEntrada: (entrada: string, exibicao?: string) => void
+  readonly interromper: () => void
+  readonly registrarMensagemDeSistema: (texto: string) => void
   readonly alternarTema: () => void
   readonly definirTema: (tema: NomeDoTema) => void
   readonly alternarModoDeDiff: () => void
 }
 
-function aplicarTemaEContexto(
-  resultado: ResultadoDeContinuacaoDaTui,
-  despachar: (acao: AcaoDaInterface) => void,
-): void {
-  if (resultado.tema !== undefined) {
-    despachar({ tipo: 'DefinirTema', tema: resultado.tema })
-  } else if (resultado.alternarTema) {
-    despachar({ tipo: 'AlternarTema' })
-  }
-  const temContexto =
-    resultado.provedorAtivo !== undefined ||
-    resultado.modeloAtivo !== undefined ||
-    resultado.tituloDaSessao !== undefined
-  if (!temContexto) {
-    return
-  }
-  despachar({
-    tipo: 'AtualizarContexto',
-    ...(resultado.provedorAtivo !== undefined ? { provedorAtivo: resultado.provedorAtivo } : {}),
-    ...(resultado.modeloAtivo !== undefined ? { modeloAtivo: resultado.modeloAtivo } : {}),
-    ...(resultado.tituloDaSessao !== undefined ? { tituloDaSessao: resultado.tituloDaSessao } : {}),
-  })
-}
-
-function aplicarResultadoDeEnvio(
-  resultado: ResultadoDeEnvioDaTui,
-  despachar: (acao: AcaoDaInterface) => void,
-  aoEncerrar: () => void,
-): void {
-  if (resultado.tipo === 'encerrar') {
-    aoEncerrar()
-    return
-  }
-  if (resultado.limpar) {
-    despachar({ tipo: 'LimparConversa' })
-  }
-  aplicarTemaEContexto(resultado, despachar)
-  if (resultado.respostaFinal !== undefined) {
-    despachar({ tipo: 'RegistrarRespostaDoAssistente', texto: resultado.respostaFinal })
-    return
-  }
-  if (resultado.textoSistema !== undefined) {
-    despachar({ tipo: 'RegistrarMensagemDeSistema', texto: resultado.textoSistema })
-    return
-  }
+function registrarFalhaDoEnvio(erro: unknown, despachar: Dispatch<AcaoDaInterface>): void {
+  const mensagem = erro instanceof Error ? erro.message : String(erro)
+  despachar({ tipo: 'AplicarEventoDoAgente', evento: { tipo: 'ErroOcorrido', mensagem } })
   despachar({ tipo: 'FinalizarTurno' })
 }
 
+function useEnvioDaConversa(
+  parametros: ParametrosDoHookDeConversa,
+  despachar: Dispatch<AcaoDaInterface>,
+): Pick<ControleDaConversa, 'enviarEntrada' | 'interromper'> {
+  const { aoEnviarEntrada, aoEncerrar } = parametros
+  const controladorAtual = useRef<AbortController | null>(null)
+
+  const enviarEntrada = useCallback(
+    (entrada: string, exibicao?: string) => {
+      const texto = entrada.trim()
+      if (texto.length === 0) {
+        return
+      }
+      const controlador = new AbortController()
+      controladorAtual.current = controlador
+      despachar({ tipo: 'EnviarEntradaDoUsuario', texto: exibicao ?? texto })
+      void aoEnviarEntrada(texto, controlador.signal)
+        .then((resultado) => {
+          if (!controlador.signal.aborted) {
+            aplicarResultadoDeEnvio(resultado, despachar, aoEncerrar)
+          }
+        })
+        .catch((erro: unknown) => {
+          if (!controlador.signal.aborted) {
+            registrarFalhaDoEnvio(erro, despachar)
+          }
+        })
+        .finally(() => {
+          if (controladorAtual.current === controlador) {
+            controladorAtual.current = null
+          }
+        })
+    },
+    [aoEnviarEntrada, aoEncerrar, despachar],
+  )
+
+  const interromper = useCallback(() => {
+    const controlador = controladorAtual.current
+    if (!controlador || controlador.signal.aborted) {
+      return
+    }
+    controlador.abort()
+    despachar({ tipo: 'FinalizarTurno' })
+    despachar({ tipo: 'RegistrarMensagemDeSistema', texto: 'Resposta interrompida pelo usuário.' })
+  }, [despachar])
+
+  return { enviarEntrada, interromper }
+}
+
 export function useEstadoDaConversa(parametros: ParametrosDoHookDeConversa): ControleDaConversa {
-  const { barramento, aoEnviarEntrada, aoEncerrar } = parametros
+  const { barramento } = parametros
   const [estado, despachar] = useReducer(reduzirEstadoDaInterface, parametros, (opcoes) =>
     criarEstadoInicialDaInterface(opcoes),
   )
@@ -97,38 +103,24 @@ export function useEstadoDaConversa(parametros: ParametrosDoHookDeConversa): Con
     })
   }, [barramento])
 
-  const enviarEntrada = useCallback(
-    (textoBruto: string) => {
-      const entrada = textoBruto.trim()
-      if (entrada.length === 0) {
-        return
-      }
-      despachar({ tipo: 'EnviarEntradaDoUsuario', texto: entrada })
-      void aoEnviarEntrada(entrada)
-        .then((resultado) => aplicarResultadoDeEnvio(resultado, despachar, aoEncerrar))
-        .catch((erro: unknown) => {
-          const mensagem = erro instanceof Error ? erro.message : String(erro)
-          despachar({
-            tipo: 'AplicarEventoDoAgente',
-            evento: { tipo: 'ErroOcorrido', mensagem },
-          })
-          despachar({ tipo: 'FinalizarTurno' })
-        })
-    },
-    [aoEnviarEntrada, aoEncerrar],
+  const envio = useEnvioDaConversa(parametros, despachar)
+  const alternarTema = useCallback(() => despachar({ tipo: 'AlternarTema' }), [])
+  const alternarModoDeDiff = useCallback(() => despachar({ tipo: 'AlternarModoDeDiff' }), [])
+  const definirTema = useCallback(
+    (tema: NomeDoTema) => despachar({ tipo: 'DefinirTema', tema }),
+    [],
+  )
+  const registrarMensagemDeSistema = useCallback(
+    (texto: string) => despachar({ tipo: 'RegistrarMensagemDeSistema', texto }),
+    [],
   )
 
-  const alternarTema = useCallback(() => {
-    despachar({ tipo: 'AlternarTema' })
-  }, [])
-
-  const definirTema = useCallback((tema: NomeDoTema) => {
-    despachar({ tipo: 'DefinirTema', tema })
-  }, [])
-
-  const alternarModoDeDiff = useCallback(() => {
-    despachar({ tipo: 'AlternarModoDeDiff' })
-  }, [])
-
-  return { estado, enviarEntrada, alternarTema, definirTema, alternarModoDeDiff }
+  return {
+    estado,
+    ...envio,
+    registrarMensagemDeSistema,
+    alternarTema,
+    definirTema,
+    alternarModoDeDiff,
+  }
 }

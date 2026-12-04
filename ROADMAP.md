@@ -43,8 +43,8 @@
 - [x] **48. TUI: identidade visual e temas**
 - [x] **49. TUI: markdown e blocos de código**
 - [x] **50. TUI: diff das edições**
-- [ ] **51. TUI: entrada avançada**
-- [ ] **52. TUI: atalhos e paleta de comandos**
+- [x] **51. TUI: entrada avançada**
+- [x] **52. TUI: atalhos e paleta de comandos**
 - [ ] **53. TUI: painel lateral**
 - [ ] **54. TUI: aprovação interativa de permissões**
 - [ ] **55. TUI: abas e várias sessões**

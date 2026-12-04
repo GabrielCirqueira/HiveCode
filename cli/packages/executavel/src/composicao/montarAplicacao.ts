@@ -21,6 +21,7 @@ import {
   type PoolDeProvedores,
   type RegistroDeComandosDeBarra,
   type SessaoAtiva,
+  type SistemaDeArquivos,
   type SolicitadorDeAprovacao,
 } from '@hivecode/core'
 
@@ -40,6 +41,9 @@ export type AplicacaoMontada = {
   readonly loop: LoopDoAgente
   readonly sessaoAtiva: SessaoAtiva
   readonly comandosDeBarra: RegistroDeComandosDeBarra
+  readonly sistemaDeArquivos: SistemaDeArquivos
+  readonly diretorioDoProjeto: string
+  readonly diretorioHome: string
   readonly criarContextoDeComando: (sessaoId: string) => ContextoDeComandoDeBarra
   readonly trocarModelo: (provedorId: string, modelo?: string) => boolean
   readonly encerrar: () => void
@@ -146,6 +150,9 @@ export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<Ap
     loop,
     sessaoAtiva: infra.sessaoAtiva,
     comandosDeBarra,
+    sistemaDeArquivos: infra.sistemaDeArquivos,
+    diretorioDoProjeto: infra.diretorioDoProjeto,
+    diretorioHome: infra.diretorioHome,
     criarContextoDeComando: (sessaoId: string) => {
       sessaoAtualId = sessaoId
       return montarContextoDeComando(infra, comandosDeBarra, () => poolAtual, sessaoId)

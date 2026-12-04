@@ -53,17 +53,21 @@ describe('executarModoTui', () => {
 
       const codigo = await executarModoTui(aplicacao, async (opcoes) => {
         opcoesRecebidas = opcoes
-        resultados.push(await opcoes.aoEnviarEntrada('/tema claro'))
-        resultados.push(await opcoes.aoEnviarEntrada('/tema'))
-        resultados.push(await opcoes.aoEnviarEntrada('/modelo groq llama-4'))
-        resultados.push(await opcoes.aoEnviarEntrada('olá agente'))
-        resultados.push(await opcoes.aoEnviarEntrada('/limpar'))
-        resultados.push(await opcoes.aoEnviarEntrada('/sair'))
+        const sinal = () => new AbortController().signal
+        resultados.push(await opcoes.aoEnviarEntrada('/tema claro', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada('/tema', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada('/modelo groq llama-4', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada('olá agente', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada('/limpar', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada('/nova', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada('/sair', sinal()))
       })
 
       expect(codigo).toBe(0)
       expect(opcoesRecebidas?.provedorInicial).toBe('groq')
       expect(opcoesRecebidas?.modeloInicial).toBe('llama-3.3-70b')
+      expect(opcoesRecebidas?.comandos?.some((item) => item.nome === 'nova')).toBe(true)
+      expect(typeof opcoesRecebidas?.sugerirArquivos).toBe('function')
       expect(resultados[0]).toEqual({
         tipo: 'continuar',
         tema: 'claro',
@@ -87,7 +91,12 @@ describe('executarModoTui', () => {
         tipo: 'continuar',
         limpar: true,
       })
-      expect(resultados[5]).toEqual({ tipo: 'encerrar' })
+      expect(resultados[5]).toMatchObject({
+        tipo: 'continuar',
+        limpar: true,
+        textoSistema: 'Nova sessão iniciada.',
+      })
+      expect(resultados[6]).toEqual({ tipo: 'encerrar' })
     } finally {
       aplicacao.encerrar()
       rmSync(base, { recursive: true, force: true })

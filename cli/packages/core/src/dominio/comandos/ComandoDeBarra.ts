@@ -6,6 +6,7 @@ import type { ResumoDeUsoPorProvedor } from '@/dominio/provedores/RegistroDeUso'
 export type AcaoDeComandoDeBarra =
   | { readonly tipo: 'mensagem'; readonly texto: string }
   | { readonly tipo: 'limpar_contexto'; readonly texto: string }
+  | { readonly tipo: 'nova_sessao'; readonly texto: string }
   | {
       readonly tipo: 'trocar_modelo'
       readonly provedorId: string

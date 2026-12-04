@@ -7,7 +7,11 @@ describe('calcularLayoutDoTerminal', () => {
     expect(amplo.modoCompacto).toBe(false)
     expect(amplo.mostrarAtalhos).toBe(true)
     expect(
-      amplo.alturaCabecalho + amplo.alturaConversa + amplo.alturaEntrada + amplo.alturaStatus,
+      amplo.alturaCabecalho +
+        amplo.alturaConversa +
+        amplo.alturaEntrada +
+        amplo.alturaSugestoes +
+        amplo.alturaStatus,
     ).toBe(36)
 
     const medio = calcularLayoutDoTerminal({ largura: 72, altura: 22 })
@@ -23,6 +27,7 @@ describe('calcularLayoutDoTerminal', () => {
       compacto.alturaCabecalho +
         compacto.alturaConversa +
         compacto.alturaEntrada +
+        compacto.alturaSugestoes +
         compacto.alturaStatus,
     ).toBe(14)
 

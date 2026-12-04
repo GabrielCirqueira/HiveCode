@@ -2,7 +2,9 @@ import type { BarramentoDeEventos } from '@hivecode/core'
 import { createCliRenderer } from '@opentui/core'
 import { createRoot } from '@opentui/react'
 import { AplicacaoTui } from '@tui/componentes/AplicacaoTui'
-import type { ResultadoDeEnvioDaTui } from '@tui/estado/useEstadoDaConversa'
+import type { ComandoSugerivel } from '@tui/entrada/sugestoesDaEntrada'
+import type { SugestorDeArquivos } from '@tui/entrada/useEntradaAvancada'
+import type { EnviadorDeEntrada } from '@tui/estado/useEstadoDaConversa'
 import { detectarCapacidadesDoTerminal } from '@tui/temas/detectarTerminal'
 import type { AmbienteDoTerminal, NomeDoTema } from '@tui/temas/TemaDoHivecode'
 
@@ -15,7 +17,10 @@ export type OpcoesParaIniciarTui = {
   readonly temaInicial?: NomeDoTema
   readonly larguraInicial?: number
   readonly alturaInicial?: number
-  readonly aoEnviarEntrada: (entrada: string) => Promise<ResultadoDeEnvioDaTui>
+  readonly comandos?: readonly ComandoSugerivel[]
+  readonly sugerirArquivos?: SugestorDeArquivos
+  readonly atalhosPersonalizados?: unknown
+  readonly aoEnviarEntrada: EnviadorDeEntrada
 }
 
 export async function iniciarTui(opcoes: OpcoesParaIniciarTui): Promise<void> {
@@ -44,6 +49,13 @@ export async function iniciarTui(opcoes: OpcoesParaIniciarTui): Promise<void> {
         modeloInicial={opcoes.modeloInicial}
         tituloInicialDaSessao={opcoes.tituloInicialDaSessao}
         {...(opcoes.temaInicial !== undefined ? { temaInicial: opcoes.temaInicial } : {})}
+        {...(opcoes.comandos !== undefined ? { comandos: opcoes.comandos } : {})}
+        {...(opcoes.sugerirArquivos !== undefined
+          ? { sugerirArquivos: opcoes.sugerirArquivos }
+          : {})}
+        {...(opcoes.atalhosPersonalizados !== undefined
+          ? { atalhosPersonalizados: opcoes.atalhosPersonalizados }
+          : {})}
         aoEnviarEntrada={opcoes.aoEnviarEntrada}
         aoEncerrar={encerrar}
       />,
