@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'bun:test'
+import { criarRegistroPadraoDeComandosDeBarra } from '@/aplicacao/comandos/RegistroDeComandosDeBarra'
+import type { ContextoDeComandoDeBarra } from '@/dominio/comandos/ComandoDeBarra'
+
+function criarContextoFalso(
+  sobrescrita: Partial<ContextoDeComandoDeBarra> = {},
+): ContextoDeComandoDeBarra {
+  const registro = criarRegistroPadraoDeComandosDeBarra()
+  return {
+    sessaoAtualId: 's1',
+    listarEstadosDosProvedores: async () => [
+      {
+        provedorId: 'groq',
+        modelo: 'llama-3.3-70b',
+        prioridade: 1,
+        ligado: true,
+        estado: { situacao: 'disponivel' },
+      },
+      {
+        provedorId: 'cerebras',
+        modelo: 'llama-3.3-70b',
+        prioridade: 2,
+        ligado: true,
+        estado: { situacao: 'em_espera', resetEmUtc: '2026-01-01T12:05:00.000Z', motivo: '429' },
+      },
+      {
+        provedorId: 'google',
+        modelo: 'gemini',
+        prioridade: 3,
+        ligado: false,
+        estado: { situacao: 'disponivel' },
+      },
+    ],
+    resumirUso: () => [
+      {
+        provedorId: 'groq',
+        totalDeRequisicoes: 3,
+        sucesso: 2,
+        limite: 1,
+        chaveInvalida: 0,
+        erro: 0,
+        tokensDeEntrada: 100,
+        tokensDeSaida: 50,
+      },
+    ],
+    desfazerUltimaAlteracao: async () => ({
+      tipo: 'desfeito',
+      caminho: 'src/a.ts',
+      acao: 'restaurado',
+    }),
+    listarSessoes: async () => [
+      {
+        id: 's1',
+        titulo: 'Sessão atual',
+        criadaEmUtc: '2026-01-01T10:00:00.000Z',
+        atualizadaEmUtc: '2026-01-01T10:05:00.000Z',
+        quantidadeDeMensagens: 4,
+      },
+    ],
+    existeSessao: async (id) => id === 's1',
+    listarComandos: () => registro.listar(),
+    ...sobrescrita,
+  }
+}
+
+describe('RegistroDeComandosDeBarra', () => {
+  it('executa_todos_os_oito_comandos_de_barra_e_trata_comando_desconhecido', async () => {
+    const registro = criarRegistroPadraoDeComandosDeBarra()
+    const contexto = criarContextoFalso()
+
+    expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
+    expect(registro.ehComandoDeBarra('olá')).toBe(false)
+    expect(registro.listar()).toHaveLength(8)
+
+    const modeloLista = await registro.executar('/modelo', contexto)
+    expect(modeloLista.tipo).toBe('mensagem')
+    expect(modeloLista.texto).toContain('groq')
+
+    const modeloTroca = await registro.executar('/modelo groq llama-4', contexto)
+    expect(modeloTroca).toEqual({
+      tipo: 'trocar_modelo',
+      provedorId: 'groq',
+      modelo: 'llama-4',
+      texto: 'Modelo alterado para groq (llama-4).',
+    })
+
+    const provedores = await registro.executar('/provedores', contexto)
+    expect(provedores.texto).toContain('ativo')
+    expect(provedores.texto).toContain('em espera até 2026-01-01T12:05:00.000Z')
+    expect(provedores.texto).toContain('desligado')
+
+    const uso = await registro.executar('/uso', contexto)
+    expect(uso.texto).toContain('100 in / 50 out')
+
+    const limpar = await registro.executar('/limpar', contexto)
+    expect(limpar.tipo).toBe('limpar_contexto')
+
+    const desfazer = await registro.executar('/desfazer', contexto)
+    expect(desfazer.texto).toContain('src/a.ts')
+
+    const sessoesLista = await registro.executar('/sessoes', contexto)
+    expect(sessoesLista.texto).toContain('s1 (atual)')
+
+    const sessoesRetomar = await registro.executar('/sessoes s1', contexto)
+    expect(sessoesRetomar).toEqual({
+      tipo: 'retomar_sessao',
+      sessaoId: 's1',
+      texto: 'Retomando sessão "s1".',
+    })
+
+    const ajuda = await registro.executar('/ajuda', contexto)
+    expect(ajuda.texto).toContain('/provedores')
+    expect(ajuda.texto).toContain('Ctrl+K')
+
+    const sair = await registro.executar('/sair', contexto)
+    expect(sair.tipo).toBe('encerrar')
+
+    const desconhecido = await registro.executar('/inexistente', contexto)
+    expect(desconhecido.texto).toContain('não reconhecido')
+  })
+})

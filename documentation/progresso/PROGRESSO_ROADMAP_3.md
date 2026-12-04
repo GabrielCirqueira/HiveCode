@@ -24,11 +24,15 @@
 - **Implementação**: Implementados `montarPromptDeSistema` (prompt de sistema enxuto com regras claras de leitura antes de edição, busca, segurança e respostas objetivas) e `carregarPromptDeSistema` lendo opcionalmente `HIVECODE.md` na raiz do projeto via porta `SistemaDeArquivos`, com redação de segredos e truncamento com aviso se exceder o limite.
 - **Arquivos**: `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.ts`, `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 45 — Comandos de barra
-- **Status**: Pendente
+### ✅ Tópico 45 — Comandos de barra
+- **Status**: Concluído
+- **Implementação**: Criados o contrato `ComandoDeBarra` e a união discriminada `AcaoDeComandoDeBarra` em `dominio/comandos/`, o registro `RegistroDeComandosDeBarra` e os 8 comandos individuais em `aplicacao/comandos/` (`/modelo`, `/provedores`, `/uso`, `/limpar`, `/desfazer`, `/sessoes`, `/ajuda`, `/sair`), com testes unitários cobrindo todos eles.
+- **Arquivos**: `cli/packages/core/src/dominio/comandos/ComandoDeBarra.ts`, `cli/packages/core/src/aplicacao/comandos/comando*.ts`, `cli/packages/core/src/aplicacao/comandos/RegistroDeComandosDeBarra.ts`, `cli/packages/core/src/aplicacao/comandos/RegistroDeComandosDeBarra.test.ts`
 
-### ⏳ Tópico 46 — Executável e raiz de composição
-- **Status**: Pendente
+### ✅ Tópico 46 — Executável e raiz de composição
+- **Status**: Concluído
+- **Implementação**: Implementado `RelogioDoSistema` em `core/infra/sistema/relogio/` e estruturada a raiz de composição única em `packages/executavel/src/composicao/` (`montarAplicacao`, `criarInfraestruturaDaAplicacao`, `criarFerramentasDaAplicacao`, `resolverCaminhoDeProvedores`), ligando todas as portas às implementações, junto aos comandos `hivecode` (interativo), `hivecode run "pedido"`, `hivecode doctor`, `hivecode logs` e `hivecode --version` em `principal.ts`.
+- **Arquivos**: `cli/packages/core/src/infra/sistema/relogio/RelogioDoSistema.ts`, `cli/packages/core/src/index.ts`, `cli/packages/executavel/src/composicao/*.ts`, `cli/packages/executavel/src/comandos/*.ts`, `cli/packages/executavel/src/principal.ts`
 
 ### ⏳ Tópico 47 — TUI: base e layout
 - **Status**: Pendente

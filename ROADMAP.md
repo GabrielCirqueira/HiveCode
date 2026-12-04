@@ -37,8 +37,8 @@
 - [x] **42. Compactação de contexto**
 - [x] **43. Sessões persistentes**
 - [x] **44. Prompt de sistema e instruções do projeto**
-- [ ] **45. Comandos de barra**
-- [ ] **46. Executável e raiz de composição**
+- [x] **45. Comandos de barra**
+- [x] **46. Executável e raiz de composição**
 - [ ] **47. TUI: base e layout**
 - [ ] **48. TUI: identidade visual e temas**
 - [ ] **49. TUI: markdown e blocos de código**

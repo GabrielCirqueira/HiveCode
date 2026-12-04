@@ -9,6 +9,10 @@ export {
 export { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
 export { SessaoAtiva } from '@/aplicacao/agente/SessaoAtiva'
 export {
+  criarRegistroPadraoDeComandosDeBarra,
+  RegistroDeComandosDeBarra,
+} from '@/aplicacao/comandos/RegistroDeComandosDeBarra'
+export {
   CompactadorDeHistorico,
   type EtapaDeCompactacao,
   type ResultadoDaCompactacao,
@@ -25,6 +29,12 @@ export {
   LIMITE_MAXIMO_DE_TENTATIVAS,
   PoolDeProvedores,
 } from '@/aplicacao/pool/PoolDeProvedores'
+export type {
+  AcaoDeComandoDeBarra,
+  ComandoDeBarra,
+  ContextoDeComandoDeBarra,
+  ResumoDeComandoDeBarra,
+} from '@/dominio/comandos/ComandoDeBarra'
 export type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
 export type {
   DefinicaoDeFerramenta,
@@ -112,6 +122,7 @@ export {
   obterDiretorioPadraoDeLogs,
 } from '@/infra/sistema/logs/localizarUltimoLog'
 export { RegistradorDeLogsEmArquivo } from '@/infra/sistema/logs/RegistradorDeLogsEmArquivo'
+export { RelogioDoSistema } from '@/infra/sistema/relogio/RelogioDoSistema'
 export { RegistradorDeUsoSqlite } from '@/infra/uso/RegistradorDeUsoSqlite'
 export type { Ferramenta } from '@/portas/agente/Ferramenta'
 export type { RepositorioDeSessao } from '@/portas/agente/RepositorioDeSessao'
