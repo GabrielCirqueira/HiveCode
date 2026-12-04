@@ -49,4 +49,3 @@ describe('FerramentaEscreverArquivo', () => {
     ).rejects.toBeInstanceOf(ArquivoForaDoProjeto)
   })
 })
-

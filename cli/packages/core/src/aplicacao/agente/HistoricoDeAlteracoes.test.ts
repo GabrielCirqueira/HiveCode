@@ -44,4 +44,3 @@ describe('HistoricoDeAlteracoes', () => {
     expect(historico.listar('s1')).toHaveLength(0)
   })
 })
-

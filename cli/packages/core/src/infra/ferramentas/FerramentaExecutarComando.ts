@@ -106,4 +106,3 @@ export class FerramentaExecutarComando implements Ferramenta<ArgumentosExecutarC
     return { tipo: 'sucesso', saida: formatado }
   }
 }
-

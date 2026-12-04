@@ -1,5 +1,17 @@
 export { HistoricoDeAlteracoes } from './aplicacao/agente/HistoricoDeAlteracoes'
 export {
+  type DependenciasDoLoop,
+  LIMITE_DE_PASSOS,
+  LoopDoAgente,
+  type OpcoesDeExecucaoDoLoop,
+  type ResultadoDoLoop,
+} from './aplicacao/agente/LoopDoAgente'
+export { RegistroDeFerramentas } from './aplicacao/agente/RegistroDeFerramentas'
+export {
+  AvaliadorDePermissao,
+  type OpcoesDoAvaliadorDePermissao,
+} from './aplicacao/permissoes/AvaliadorDePermissao'
+export {
   type DependenciasDoPool,
   type EntradaDeProvedorNoPool,
   LIMITE_MAXIMO_DE_TENTATIVAS,
@@ -48,7 +60,15 @@ export {
   ocultarSegredosEmEvento,
   ocultarSegredosEmMensagem,
 } from './dominio/ocultarSegredosEmEstruturas'
-export type { DecisaoDeAprovacao, PedidoDeAprovacao } from './dominio/Permissao'
+export type {
+  AcaoDePermissao,
+  ConsultaDePermissao,
+  DecisaoDeAprovacao,
+  PedidoDeAprovacao,
+  RegraDePermissao,
+  ResultadoDePermissao,
+  TipoDeAlvoDePermissao,
+} from './dominio/Permissao'
 export type {
   RegistroDeUso,
   ResultadoDoUso,

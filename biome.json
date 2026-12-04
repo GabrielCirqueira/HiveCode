@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "ignore": ["node_modules", "vendor", "public/build", "dist", "*.php"]
+    "ignore": ["node_modules", "vendor", "public/build", "dist", "*.php", "cli"]
   },
   "formatter": {
     "enabled": true,

@@ -49,8 +49,8 @@
 - [x] **34. Ferramenta editarArquivo**
 - [x] **35. Ferramenta escreverArquivo e desfazer**
 - [x] **36. Ferramenta executarComando**
-- [ ] **37. Permissões**
-- [ ] **38. Loop do agente**
+- [x] **37. Permissões**
+- [x] **38. Loop do agente**
 - [ ] **39. Eventos tipados do agente**
 - [ ] **40. Logs e diagnóstico sem segredos**
 

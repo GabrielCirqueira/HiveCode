@@ -46,7 +46,7 @@
 | 34 | Ferramenta editarArquivo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 35 | Ferramenta escreverArquivo e desfazer | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 36 | Ferramenta executarComando | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 37 | Permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 38 | Loop do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 37 | Permissões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 38 | Loop do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Eventos tipados do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 40 | Logs e diagnóstico sem segredos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

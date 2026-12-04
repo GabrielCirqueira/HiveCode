@@ -20,4 +20,3 @@ build: ## Compilar binário único do Hivecode
 
 progresso: ## Sincronizar ROADMAP.md com documentation/progresso/
 	cd .. && python3 scripts/update_roadmap.py
-

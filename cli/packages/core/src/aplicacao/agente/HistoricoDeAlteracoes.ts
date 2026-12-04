@@ -73,4 +73,3 @@ export class HistoricoDeAlteracoes {
     return { caminho: alteracao.caminho, acao: 'removido' }
   }
 }
-

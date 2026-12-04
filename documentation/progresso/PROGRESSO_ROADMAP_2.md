@@ -84,11 +84,15 @@
 - **Implementação**: Implementados `ExecutorDeComandosLocal` (diretório de trabalho fixo, limite de saída em bytes, timeout e cancelamento via `AbortSignal` encerrando todo o grupo de processos com `SIGTERM`/`SIGKILL` sem processos órfãos) e `FerramentaExecutarComando` (validação Zod, redação de segredos em stdout/stderr, falhas esperadas para timeout/interrupção e aviso de truncamento).
 - **Arquivos**: `cli/packages/core/src/infra/sistema/ExecutorDeComandosLocal.ts`, `cli/packages/core/src/infra/sistema/ExecutorDeComandosLocal.test.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaExecutarComando.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaExecutarComando.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 37 — Permissões
-- **Status**: Pendente
+### ✅ Tópico 37 — Permissões
+- **Status**: Concluído
+- **Implementação**: Expandidos os tipos de domínio em `Permissao.ts` e implementados `corresponderPadraoDePermissao` (precedência por especificidade de caminho/comando e desempate seguro) e `AvaliadorDePermissao` (regras `permitir`/`negar`/`perguntar`, modo automático opcional que nunca ignora `negar`, emissão de `AprovacaoSolicitada` e memorização de `permitir_sempre` na sessão via porta `SolicitadorDeAprovacao`).
+- **Arquivos**: `cli/packages/core/src/dominio/Permissao.ts`, `cli/packages/core/src/aplicacao/permissoes/corresponderPadraoDePermissao.ts`, `cli/packages/core/src/aplicacao/permissoes/AvaliadorDePermissao.ts`, `cli/packages/core/src/aplicacao/permissoes/AvaliadorDePermissao.test.ts`
 
-### ⏳ Tópico 38 — Loop do agente
-- **Status**: Pendente
+### ✅ Tópico 38 — Loop do agente
+- **Status**: Concluído
+- **Implementação**: Implementados `RegistroDeFerramentas` (gerando JSON Schema automaticamente a partir de Zod v4 via `z.toJSONSchema`), `executarChamadaDeFerramenta` (validação Zod de argumentos, checagem de permissão, eventos `FerramentaIniciada`/`FerramentaConcluida`, retorno de falhas esperadas e `ArquivoForaDoProjeto` ao modelo) e `LoopDoAgente` (dependências no construtor, teto de passos `LIMITE_DE_PASSOS`, redação de segredos e testes completos com cliente falso).
+- **Arquivos**: `cli/packages/core/src/aplicacao/agente/RegistroDeFerramentas.ts`, `cli/packages/core/src/aplicacao/agente/executarChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 39 — Eventos tipados do agente
 - **Status**: Pendente
