@@ -1,6 +1,12 @@
 import type { BarramentoDeEventos, PedidoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { useTerminalDimensions } from '@opentui/react'
+import {
+  type ControleDasConversasPorAba,
+  type CriadorDeAbaBackend,
+  type EnviadorDeEntradaPorAba,
+  useConversasPorAba,
+} from '@tui/abas/useConversasPorAba'
 import { DESCRICAO_DAS_ACOES, type MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import {
   type LinhaDeAjudaDeAtalho,
@@ -14,11 +20,6 @@ import {
   type SugestorDeArquivos,
   useEntradaAvancada,
 } from '@tui/entrada/useEntradaAvancada'
-import {
-  type ControleDaConversa,
-  type EnviadorDeEntrada,
-  useEstadoDaConversa,
-} from '@tui/estado/useEstadoDaConversa'
 import {
   calcularLayoutDoTerminal,
   type LayoutDoTerminal,
@@ -46,18 +47,20 @@ export type PropriedadesDaAplicacaoTui = {
   readonly provedorInicial: string
   readonly modeloInicial: string
   readonly tituloInicialDaSessao: string
+  readonly abaInicialId: string
   readonly temaInicial?: NomeDoTema
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
   readonly atalhosPersonalizados?: unknown
   readonly fonteDoPainel?: FonteDoPainelLateral
   readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
-  readonly aoEnviarEntrada: EnviadorDeEntrada
+  readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
+  readonly aoCriarAbaBackend: CriadorDeAbaBackend
   readonly aoEncerrar: () => void
 }
 
 export type ControleDaTui = {
-  readonly conversa: ControleDaConversa
+  readonly conversa: ControleDasConversasPorAba
   readonly entrada: ControleDaEntrada
   readonly sobreposicoes: ControleDeSobreposicoes
   readonly painel: ControleDoPainelLateral
@@ -87,13 +90,15 @@ function useMapaDeAtalhos(
 }
 
 function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly ComandoSugerivel[]) {
-  const conversa = useEstadoDaConversa({
+  const conversa = useConversasPorAba({
     barramento: props.barramento,
     provedorInicial: props.provedorInicial,
     modeloInicial: props.modeloInicial,
     tituloInicialDaSessao: props.tituloInicialDaSessao,
+    abaInicialId: props.abaInicialId,
     nomeDoTemaInicial: props.temaInicial ?? props.capacidades.temaSugerido,
     aoEnviarEntrada: props.aoEnviarEntrada,
+    aoCriarAbaBackend: props.aoCriarAbaBackend,
     aoEncerrar: props.aoEncerrar,
   })
   const entrada = useEntradaAvancada({

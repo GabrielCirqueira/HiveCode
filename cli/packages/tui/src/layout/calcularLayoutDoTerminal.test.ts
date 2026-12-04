@@ -11,6 +11,7 @@ describe('calcularLayoutDoTerminal', () => {
     expect(amplo.larguraConversa + amplo.larguraPainel).toBe(120)
     expect(
       amplo.alturaCabecalho +
+        amplo.alturaAbas +
         amplo.alturaConversa +
         amplo.alturaEntrada +
         amplo.alturaSugestoes +
@@ -34,6 +35,7 @@ describe('calcularLayoutDoTerminal', () => {
     expect(compacto.alturaCabecalho).toBe(1)
     expect(
       compacto.alturaCabecalho +
+        compacto.alturaAbas +
         compacto.alturaConversa +
         compacto.alturaEntrada +
         compacto.alturaSugestoes +

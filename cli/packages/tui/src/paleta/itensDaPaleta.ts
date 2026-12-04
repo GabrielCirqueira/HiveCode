@@ -30,6 +30,10 @@ const ACAO_DO_COMANDO: Readonly<Record<string, AcaoDeAtalho>> = {
 
 const ACOES_EXCLUSIVAS_DA_TUI: readonly { readonly acao: AcaoDeAtalho; readonly rotulo: string }[] =
   [
+    { acao: 'criar_aba', rotulo: 'Nova aba' },
+    { acao: 'fechar_aba', rotulo: 'Fechar aba' },
+    { acao: 'aba_seguinte', rotulo: 'Próxima aba' },
+    { acao: 'aba_anterior', rotulo: 'Aba anterior' },
     { acao: 'abrir_ajuda', rotulo: 'Atalhos de teclado' },
     { acao: 'alternar_diff', rotulo: 'Alternar modo do diff' },
     { acao: 'alternar_painel', rotulo: 'Alternar painel lateral' },

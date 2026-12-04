@@ -65,8 +65,8 @@
 | 52 | TUI: atalhos e paleta de comandos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 53 | TUI: painel lateral | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 54 | TUI: aprovação interativa de permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 55 | TUI: abas e várias sessões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 56 | Build binário e instalação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 55 | TUI: abas e várias sessões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 56 | Build binário e instalação | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 57 | Teste ponta a ponta com provedores reais | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 58 | Guia de instalação em /web (repositório do HiveCode) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 59 | Documentação e progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

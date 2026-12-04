@@ -1,5 +1,6 @@
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { AreaDeConversa } from '@tui/componentes/AreaDeConversa'
+import { BarraDeAbas } from '@tui/componentes/BarraDeAbas'
 import { BarraDeStatus } from '@tui/componentes/BarraDeStatus'
 import { CabecalhoTui } from '@tui/componentes/CabecalhoTui'
 import { DialogoDeAprovacao } from '@tui/componentes/DialogoDeAprovacao'
@@ -107,6 +108,12 @@ function MolduraDaAplicacao({
       backgroundColor={tema.paleta.fundoPrincipal}
     >
       <CabecalhoTui tituloDaSessao={conversa.estado.tituloDaSessao} tema={tema} layout={layout} />
+      <BarraDeAbas
+        abas={conversa.resumos}
+        ativaId={conversa.abas.ativaId}
+        tema={tema}
+        layout={layout}
+      />
       <AreaCentral controle={controle} referenciaRolagem={referenciaRolagem} />
       {entrada.estado.sugestoes.length > 0 ? (
         <ListaDeSugestoes

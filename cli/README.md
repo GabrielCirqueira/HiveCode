@@ -22,7 +22,7 @@ Você descreve o que quer em linguagem natural, e o Hivecode lê o projeto, edit
 | Permissões | Regras permitir, negar e perguntar por arquivo e comando |
 | Compactação de contexto | Resume o histórico antigo para gastar menos cota |
 | Sessões | Retome conversas anteriores |
-| Interface no terminal 🚧 | Temas, markdown, diff, painel, aprovação, abas e atalhos |
+| Interface no terminal | Temas, markdown, diff, painel, aprovação, abas e atalhos |
 | Uso local | Registra por provedor o que foi usado, sem guardar suas conversas |
 
 ## Requisitos
@@ -32,15 +32,21 @@ Você descreve o que quer em linguagem natural, e o Hivecode lê o projeto, edit
 - Para desenvolver: [Bun](https://bun.sh) 1.x
 - Pelo menos **uma chave de API** de um provedor compatível com o formato OpenAI
 
-## Instalação 🚧
+## Instalação
 
-Os binários serão publicados em GitHub Releases. O comando exato de instalação será divulgado na primeira versão e também estará na página de instalação do sistema HiveCode.
+Binários publicados em GitHub Releases (tags `hivecode-vX.Y.Z`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash
+```
+
+O script detecta o sistema, instala em `~/.local/bin/hivecode` e valida com `hivecode --version`.
 
 Para rodar a partir do código-fonte:
 
 ```bash
 git clone <url-do-repositorio> hivecode
-cd hivecode
+cd hivecode/cli
 bun install
 bun run verificar
 ```
@@ -122,7 +128,9 @@ Configuráveis via `atalhos.json` no projeto ou em `~/.config/hivecode/atalhos.j
 | `F1` | Ajuda de atalhos |
 | `Esc` | Interrompe a resposta / limpa a entrada |
 | `Ctrl+T` | Alterna tema claro e escuro |
-| `Ctrl+N` | Nova sessão |
+| `Ctrl+N` | Nova aba |
+| `Ctrl+W` | Fechar aba |
+| `Ctrl+]` / `Ctrl+[` | Próxima / anterior aba |
 | `Ctrl+L` | Trocar modelo |
 | `Ctrl+B` | Painel lateral (provedores, uso, arquivos) |
 | `s` / `a` / `n` | Aprovar permissão (uma vez / sempre / negar) |
@@ -142,7 +150,9 @@ Configuráveis via `atalhos.json` no projeto ou em `~/.config/hivecode/atalhos.j
 bun install
 bun run verificar     # tsc + biome + dependency-cruiser + knip + testes
 bun test
-make build
+make build            # binário do host
+make build-all        # linux/mac/windows para release
+make sincronizar-versao V=0.2.0
 ```
 
 Regras principais (aplicadas por lint, não por boa vontade):

@@ -23,8 +23,13 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
           provedorInicial="groq"
           modeloInicial="llama-3.3-70b"
           tituloInicialDaSessao="Sessão de teste"
+          abaInicialId="aba-teste"
           comandos={[{ nome: 'ajuda', descricao: 'Ajuda', uso: '/ajuda' }]}
           aoEnviarEntrada={async () => ({ tipo: 'continuar', respostaFinal: 'Pronto' })}
+          aoCriarAbaBackend={() => ({
+            id: `aba-${Date.now()}`,
+            titulo: 'Nova aba',
+          })}
           aoEncerrar={() => {
             encerrado = true
           }}

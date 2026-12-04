@@ -1,9 +1,9 @@
 import type { DecisaoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
+import type { ControleDasConversasPorAba } from '@tui/abas/useConversasPorAba'
 import type { AcaoDeAtalho, MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import { prepararEnvioDaEntrada } from '@tui/entrada/prepararEnvioDaEntrada'
 import type { ControleDaEntrada } from '@tui/entrada/useEntradaAvancada'
-import type { ControleDaConversa } from '@tui/estado/useEstadoDaConversa'
 import type { ItemDaPaleta } from '@tui/paleta/itensDaPaleta'
 import { criarAcoesDeAtalho, executarItemDaPaleta } from '@tui/teclado/criarAcoesDeAtalho'
 import type { ContextoDoTeclado } from '@tui/teclado/tratarTeclaDaTui'
@@ -13,7 +13,7 @@ import type { RefObject } from 'react'
 
 export type DependenciasDosAtalhosDaTui = {
   readonly mapa: MapaDeAtalhos
-  readonly conversa: ControleDaConversa
+  readonly conversa: ControleDasConversasPorAba
   readonly entrada: ControleDaEntrada
   readonly sobreposicoes: ControleDeSobreposicoes
   readonly itensDaPaleta: readonly ItemDaPaleta[]
@@ -53,6 +53,10 @@ function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes
     rolar: (delta) => deps.referenciaRolagem.current?.scrollBy(delta),
     abrirPaleta: deps.sobreposicoes.abrirPaleta,
     abrirAjuda: deps.sobreposicoes.abrirAjuda,
+    criarAba: deps.conversa.criarAba,
+    fecharAba: deps.conversa.fecharAbaAtiva,
+    abaSeguinte: deps.conversa.abaSeguinte,
+    abaAnterior: deps.conversa.abaAnterior,
   })
 }
 

@@ -375,9 +375,10 @@ Pegadinhas conhecidas:
 
 ## 17. Build e distribuição
 
-- `bun build --compile` gera binário único para Linux, macOS e Windows.
-- Versões em tags `hivecode-vX.Y.Z`, publicadas em GitHub Releases.
-- Script de instalação e atualização com URL pública.
+- `make build` gera o binário do host; `make build-all` cobre Linux/macOS/Windows (`bun build --compile --target=…`).
+- Tags `hivecode-vX.Y.Z` disparam `.github/workflows/cli-release.yml` (binários + checksums).
+- `cli/scripts/instalar.sh` baixa a última release e instala em `~/.local/bin`.
+- `make sincronizar-versao V=X.Y.Z` (ou o workflow na tag) alinha `package.json` e `VERSAO_DO_HIVECODE`.
 - `hivecode --version` e `hivecode doctor` ajudam no suporte.
 
 ---

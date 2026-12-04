@@ -1,10 +1,10 @@
 import type { BarramentoDeEventos } from '@hivecode/core'
 import { createCliRenderer } from '@opentui/core'
 import { createRoot } from '@opentui/react'
+import type { CriadorDeAbaBackend, EnviadorDeEntradaPorAba } from '@tui/abas/useConversasPorAba'
 import { AplicacaoTui } from '@tui/componentes/AplicacaoTui'
 import type { ComandoSugerivel } from '@tui/entrada/sugestoesDaEntrada'
 import type { SugestorDeArquivos } from '@tui/entrada/useEntradaAvancada'
-import type { EnviadorDeEntrada } from '@tui/estado/useEstadoDaConversa'
 import type { PonteDeAprovacaoDaTui } from '@tui/teclado/useAprovacaoDaTui'
 import type { FonteDoPainelLateral } from '@tui/teclado/usePainelLateral'
 import { detectarCapacidadesDoTerminal } from '@tui/temas/detectarTerminal'
@@ -16,6 +16,7 @@ export type OpcoesParaIniciarTui = {
   readonly provedorInicial: string
   readonly modeloInicial: string
   readonly tituloInicialDaSessao: string
+  readonly abaInicialId: string
   readonly temaInicial?: NomeDoTema
   readonly larguraInicial?: number
   readonly alturaInicial?: number
@@ -24,7 +25,8 @@ export type OpcoesParaIniciarTui = {
   readonly atalhosPersonalizados?: unknown
   readonly fonteDoPainel?: FonteDoPainelLateral
   readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
-  readonly aoEnviarEntrada: EnviadorDeEntrada
+  readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
+  readonly aoCriarAbaBackend: CriadorDeAbaBackend
 }
 
 function montarPropsDaAplicacao(
@@ -38,6 +40,7 @@ function montarPropsDaAplicacao(
     provedorInicial: opcoes.provedorInicial,
     modeloInicial: opcoes.modeloInicial,
     tituloInicialDaSessao: opcoes.tituloInicialDaSessao,
+    abaInicialId: opcoes.abaInicialId,
     ...(opcoes.temaInicial !== undefined ? { temaInicial: opcoes.temaInicial } : {}),
     ...(opcoes.comandos !== undefined ? { comandos: opcoes.comandos } : {}),
     ...(opcoes.sugerirArquivos !== undefined ? { sugerirArquivos: opcoes.sugerirArquivos } : {}),
@@ -47,6 +50,7 @@ function montarPropsDaAplicacao(
     ...(opcoes.fonteDoPainel !== undefined ? { fonteDoPainel: opcoes.fonteDoPainel } : {}),
     ...(opcoes.ponteDeAprovacao !== undefined ? { ponteDeAprovacao: opcoes.ponteDeAprovacao } : {}),
     aoEnviarEntrada: opcoes.aoEnviarEntrada,
+    aoCriarAbaBackend: opcoes.aoCriarAbaBackend,
     aoEncerrar: encerrar,
   }
 }

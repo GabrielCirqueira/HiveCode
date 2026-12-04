@@ -1,5 +1,9 @@
 export const ACOES_DE_ATALHO = [
   'nova_sessao',
+  'criar_aba',
+  'fechar_aba',
+  'aba_seguinte',
+  'aba_anterior',
   'trocar_modelo',
   'abrir_paleta',
   'abrir_ajuda',
@@ -17,7 +21,11 @@ export type AcaoDeAtalho = (typeof ACOES_DE_ATALHO)[number]
 export type MapaDeAtalhos = Readonly<Record<AcaoDeAtalho, readonly string[]>>
 
 export const ATALHOS_PADRAO: MapaDeAtalhos = {
-  nova_sessao: ['ctrl+n'],
+  nova_sessao: [],
+  criar_aba: ['ctrl+n'],
+  fechar_aba: ['ctrl+w'],
+  aba_seguinte: ['ctrl+]'],
+  aba_anterior: ['ctrl+['],
   trocar_modelo: ['ctrl+l'],
   abrir_paleta: ['ctrl+k'],
   abrir_ajuda: ['f1'],
@@ -31,7 +39,11 @@ export const ATALHOS_PADRAO: MapaDeAtalhos = {
 }
 
 export const DESCRICAO_DAS_ACOES: Readonly<Record<AcaoDeAtalho, string>> = {
-  nova_sessao: 'Iniciar uma nova sessão',
+  nova_sessao: 'Reiniciar a sessão da aba atual',
+  criar_aba: 'Abrir uma nova aba',
+  fechar_aba: 'Fechar a aba atual',
+  aba_seguinte: 'Ir para a próxima aba',
+  aba_anterior: 'Ir para a aba anterior',
   trocar_modelo: 'Trocar provedor ou modelo',
   abrir_paleta: 'Abrir a paleta de comandos',
   abrir_ajuda: 'Mostrar esta ajuda de atalhos',

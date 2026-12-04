@@ -32,6 +32,7 @@ export {
   type ResumoDeArquivosAlterados,
   resumirArquivosAlterados,
 } from '@tui/diff/gerarDiffDeArquivo'
+export type { ResultadoDeEnvioDaTui } from '@tui/estado/aplicarResultadoDeEnvio'
 export {
   type AcaoDaInterface,
   criarEstadoInicialDaInterface,
@@ -41,7 +42,6 @@ export {
   reduzirEstadoDaInterface,
   type TipoDeItemDeConversa,
 } from '@tui/estado/EstadoDaInterface'
-export type { ResultadoDeEnvioDaTui } from '@tui/estado/useEstadoDaConversa'
 export { iniciarTui, type OpcoesParaIniciarTui } from '@tui/iniciarTui'
 export {
   calcularLayoutDoTerminal,

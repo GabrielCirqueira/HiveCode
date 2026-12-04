@@ -54,20 +54,24 @@ describe('executarModoTui', () => {
       const codigo = await executarModoTui(aplicacao, async (opcoes) => {
         opcoesRecebidas = opcoes
         const sinal = () => new AbortController().signal
-        resultados.push(await opcoes.aoEnviarEntrada('/tema claro', sinal()))
-        resultados.push(await opcoes.aoEnviarEntrada('/tema', sinal()))
-        resultados.push(await opcoes.aoEnviarEntrada('/modelo groq llama-4', sinal()))
-        resultados.push(await opcoes.aoEnviarEntrada('olá agente', sinal()))
-        resultados.push(await opcoes.aoEnviarEntrada('/limpar', sinal()))
-        resultados.push(await opcoes.aoEnviarEntrada('/nova', sinal()))
-        resultados.push(await opcoes.aoEnviarEntrada('/sair', sinal()))
+        const abaId = opcoes.abaInicialId
+        resultados.push(await opcoes.aoEnviarEntrada(abaId, '/tema claro', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada(abaId, '/tema', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada(abaId, '/modelo groq llama-4', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada(abaId, 'olá agente', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada(abaId, '/limpar', sinal()))
+        resultados.push(await opcoes.aoEnviarEntrada(abaId, '/nova', sinal()))
+        const nova = opcoes.aoCriarAbaBackend()
+        resultados.push(await opcoes.aoEnviarEntrada(nova.id, '/sair', sinal()))
       })
 
       expect(codigo).toBe(0)
       expect(opcoesRecebidas?.provedorInicial).toBe('groq')
       expect(opcoesRecebidas?.modeloInicial).toBe('llama-3.3-70b')
+      expect(opcoesRecebidas?.abaInicialId.length).toBeGreaterThan(0)
       expect(opcoesRecebidas?.comandos?.some((item) => item.nome === 'nova')).toBe(true)
       expect(typeof opcoesRecebidas?.sugerirArquivos).toBe('function')
+      expect(typeof opcoesRecebidas?.aoCriarAbaBackend).toBe('function')
       expect(resultados[0]).toEqual({
         tipo: 'continuar',
         tema: 'claro',

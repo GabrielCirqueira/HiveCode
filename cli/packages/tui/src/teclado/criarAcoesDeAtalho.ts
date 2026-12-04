@@ -12,6 +12,10 @@ export type DependenciasDasAcoes = {
   readonly rolar: (delta: number) => void
   readonly abrirPaleta: () => void
   readonly abrirAjuda: () => void
+  readonly criarAba: () => void
+  readonly fecharAba: () => void
+  readonly abaSeguinte: () => void
+  readonly abaAnterior: () => void
 }
 
 const PASSO_DE_ROLAGEM_DA_PAGINA = 6
@@ -21,6 +25,10 @@ export function criarAcoesDeAtalho(
 ): Readonly<Record<AcaoDeAtalho, () => void>> {
   return {
     nova_sessao: () => deps.enviarComando('/nova'),
+    criar_aba: deps.criarAba,
+    fechar_aba: deps.fecharAba,
+    aba_seguinte: deps.abaSeguinte,
+    aba_anterior: deps.abaAnterior,
     trocar_modelo: () => deps.preencherEntrada('/modelo '),
     abrir_paleta: deps.abrirPaleta,
     abrir_ajuda: deps.abrirAjuda,

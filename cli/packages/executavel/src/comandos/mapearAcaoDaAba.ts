@@ -1,0 +1,102 @@
+import type { EstadoDaAbaBackend } from '@executavel/abas/EstadoDaAbaBackend'
+import type { GestorDeAbas } from '@executavel/abas/GestorDeAbas'
+import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
+import type { AcaoDeComandoDeBarra } from '@hivecode/core'
+import type { ResultadoDeEnvioDaTui } from '@hivecode/tui'
+
+type ContextoDaAcao = {
+  readonly aplicacao: AplicacaoMontada
+  readonly gestor: GestorDeAbas
+  readonly abaId: string
+}
+
+async function mapearAcaoDaAba(
+  acao: AcaoDeComandoDeBarra,
+  contexto: ContextoDaAcao,
+): Promise<ResultadoDeEnvioDaTui> {
+  const { aplicacao, gestor, abaId } = contexto
+  const estado = gestor.obter(abaId)
+  switch (acao.tipo) {
+    case 'encerrar':
+      return { tipo: 'encerrar' }
+    case 'limpar_contexto':
+      estado.historico = []
+      return { tipo: 'continuar', limpar: true, textoSistema: acao.texto }
+    case 'nova_sessao': {
+      const reiniciada = gestor.reiniciar(abaId)
+      return {
+        tipo: 'continuar',
+        limpar: true,
+        tituloDaSessao: reiniciada.sessao.titulo,
+        textoSistema: acao.texto,
+      }
+    }
+    case 'trocar_modelo':
+      aplicacao.trocarModelo(acao.provedorId, acao.modelo)
+      return {
+        tipo: 'continuar',
+        provedorAtivo: acao.provedorId,
+        ...(acao.modelo !== undefined ? { modeloAtivo: acao.modelo } : {}),
+        textoSistema: acao.texto,
+      }
+    case 'retomar_sessao': {
+      const carregada = await aplicacao.sessaoAtiva.retomar(acao.sessaoId)
+      if (carregada) {
+        estado.sessao = carregada
+        estado.historico = carregada.mensagens
+      }
+      return {
+        tipo: 'continuar',
+        limpar: true,
+        tituloDaSessao: estado.sessao.titulo,
+        textoSistema: acao.texto,
+      }
+    }
+    case 'trocar_tema':
+      return {
+        tipo: 'continuar',
+        ...(acao.tema !== undefined ? { tema: acao.tema } : { alternarTema: true }),
+        textoSistema: acao.texto,
+      }
+    case 'mensagem':
+      return { tipo: 'continuar', textoSistema: acao.texto }
+  }
+}
+
+export async function executarEntradaDaAba(
+  entrada: string,
+  sinal: AbortSignal,
+  contexto: ContextoDaAcao,
+): Promise<ResultadoDeEnvioDaTui> {
+  const estado: EstadoDaAbaBackend = contexto.gestor.obter(contexto.abaId)
+  if (contexto.aplicacao.comandosDeBarra.ehComandoDeBarra(entrada)) {
+    const comando = contexto.aplicacao.criarContextoDeComando(estado.sessao.id)
+    const acao = await contexto.aplicacao.comandosDeBarra.executar(entrada, comando)
+    return await mapearAcaoDaAba(acao, contexto)
+  }
+  contexto.aplicacao.criarContextoDeComando(estado.sessao.id)
+  try {
+    const resultado = await contexto.aplicacao.loop.executar(entrada, {
+      historicoAnterior: estado.historico,
+      sinalDeCancelamento: sinal,
+    })
+    if (sinal.aborted) {
+      return { tipo: 'continuar' }
+    }
+    estado.historico = resultado.historico
+    estado.sessao = await contexto.aplicacao.sessaoAtiva.registrarHistorico(
+      estado.sessao,
+      resultado.historico,
+    )
+    return {
+      tipo: 'continuar',
+      respostaFinal: resultado.respostaFinal,
+      tituloDaSessao: estado.sessao.titulo,
+    }
+  } catch (erro) {
+    if (sinal.aborted) {
+      return { tipo: 'continuar' }
+    }
+    throw erro
+  }
+}

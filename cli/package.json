@@ -16,6 +16,7 @@
     "verificar:testes": "bun test",
     "verificar": "bun run verificar:tipos && bun run verificar:lint && bun run verificar:camadas && bun run verificar:codigo-morto && bun run verificar:testes",
     "formatar": "bunx biome check --write .",
+    "sincronizar-versao": "bun run scripts/sincronizar-versao.ts",
     "prepare": "bunx --bun husky || true"
   },
   "devDependencies": {

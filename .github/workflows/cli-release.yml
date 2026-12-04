@@ -1,0 +1,55 @@
+name: Hivecode CLI Release
+
+on:
+  push:
+    tags:
+      - 'hivecode-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+
+      - name: Sincronizar versão da tag
+        run: bun run scripts/sincronizar-versao.ts "${{ github.ref_name }}"
+
+      - name: Verificar
+        run: bun run verificar
+
+      - name: Compilar binários
+        run: make build-all
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum hivecode-* > checksums.txt
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "${{ github.ref_name }}" \
+            --notes "Binários do Hivecode ${{ github.ref_name }}." \
+            dist/hivecode-linux-x64 \
+            dist/hivecode-linux-arm64 \
+            dist/hivecode-darwin-x64 \
+            dist/hivecode-darwin-arm64 \
+            dist/hivecode-windows-x64.exe \
+            dist/checksums.txt

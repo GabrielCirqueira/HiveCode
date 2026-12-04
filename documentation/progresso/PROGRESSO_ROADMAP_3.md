@@ -74,11 +74,15 @@
 - **Implementação**: `criarPonteDeAprovacao` implementa `SolicitadorDeAprovacao` e conecta o loop ao diálogo da TUI. `DialogoDeAprovacao` mostra ação/alvo/detalhe com atalhos `[s]` uma vez, `[a]` sempre, `[n]`/Esc negar. A ponte é injetada em `montarAplicacao` no caminho TUI de `executarModoInterativo`.
 - **Arquivos**: `cli/packages/executavel/src/composicao/criarPonteDeAprovacao.ts`, `cli/packages/executavel/src/comandos/executarModoInterativo.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/teclado/useAprovacaoDaTui.ts`, `cli/packages/tui/src/teclado/tratarTeclaDaTui.ts`
 
-### ⏳ Tópico 55 — TUI: abas e várias sessões
-- **Status**: Pendente
+### ✅ Tópico 55 — TUI: abas e várias sessões
+- **Status**: Concluído
+- **Implementação**: Barra de abas com estado por sessão (`EstadoDasAbas` + `useConversasPorAba`), atalhos `Ctrl+N`/`Ctrl+W`/`Ctrl+]`/`Ctrl+[`, `/nova` reinicia a aba atual, e `GestorDeAbas` no executável com histórico/sessão isolados por aba e eventos roteados via `executandoId`.
+- **Arquivos**: `cli/packages/tui/src/abas/*`, `cli/packages/tui/src/componentes/BarraDeAbas.tsx`, `cli/packages/tui/src/atalhos/MapaDeAtalhos.ts`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/executavel/src/abas/*`, `cli/packages/executavel/src/comandos/mapearAcaoDaAba.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`
 
-### ⏳ Tópico 56 — Build binário e instalação
-- **Status**: Pendente
+### ✅ Tópico 56 — Build binário e instalação
+- **Status**: Concluído
+- **Implementação**: `make build`/`build-all` com alvos Linux/macOS/Windows, `scripts/instalar.sh` para baixar a release `hivecode-v*`, `scripts/sincronizar-versao.ts` alinhando `package.json` e `VERSAO_DO_HIVECODE`, e workflow `.github/workflows/cli-release.yml` publicando binários e checksums na tag.
+- **Arquivos**: `cli/Makefile`, `cli/scripts/instalar.sh`, `cli/scripts/sincronizar-versao.ts`, `.github/workflows/cli-release.yml`, `cli/README.md`
 
 ### ⏳ Tópico 57 — Teste ponta a ponta com provedores reais
 - **Status**: Pendente

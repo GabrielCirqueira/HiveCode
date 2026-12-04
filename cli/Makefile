@@ -1,6 +1,9 @@
 SHELL := /bin/bash
 
-.PHONY: help verificar testar formatar build progresso
+ENTRY := packages/executavel/src/principal.ts
+DIST := dist
+
+.PHONY: help verificar testar formatar build build-linux build-macos build-windows build-all progresso sincronizar-versao
 
 help: ## Listar comandos disponíveis do Hivecode
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -14,9 +17,28 @@ testar: ## Executar testes automatizados
 formatar: ## Formatar e corrigir lint com Biome
 	bun run formatar
 
-build: ## Compilar binário único do Hivecode
-	mkdir -p dist
-	bun build packages/executavel/src/principal.ts --compile --outfile dist/hivecode
+sincronizar-versao: ## Sincronizar package.json e VERSAO_DO_HIVECODE (make sincronizar-versao V=0.2.0)
+	bun run scripts/sincronizar-versao.ts $(V)
+
+build: ## Compilar binário do host atual
+	mkdir -p $(DIST)
+	bun build $(ENTRY) --compile --outfile $(DIST)/hivecode
+
+build-linux: ## Compilar binários Linux x64 e arm64
+	mkdir -p $(DIST)
+	bun build $(ENTRY) --compile --target=bun-linux-x64 --outfile $(DIST)/hivecode-linux-x64
+	bun build $(ENTRY) --compile --target=bun-linux-arm64 --outfile $(DIST)/hivecode-linux-arm64
+
+build-macos: ## Compilar binários macOS x64 e arm64
+	mkdir -p $(DIST)
+	bun build $(ENTRY) --compile --target=bun-darwin-x64 --outfile $(DIST)/hivecode-darwin-x64
+	bun build $(ENTRY) --compile --target=bun-darwin-arm64 --outfile $(DIST)/hivecode-darwin-arm64
+
+build-windows: ## Compilar binário Windows x64
+	mkdir -p $(DIST)
+	bun build $(ENTRY) --compile --target=bun-windows-x64 --outfile $(DIST)/hivecode-windows-x64.exe
+
+build-all: build-linux build-macos build-windows ## Compilar todos os alvos de release
 
 progresso: ## Sincronizar ROADMAP.md com documentation/progresso/
 	cd .. && python3 scripts/update_roadmap.py
