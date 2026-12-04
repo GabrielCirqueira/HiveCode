@@ -117,4 +117,3 @@ describe('FerramentaEditarArquivo', () => {
     expect(semMudanca.tipo).toBe('falha_esperada')
   })
 })
-

@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync } from 'node:fs'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
 import type { SistemaDeArquivos } from '../../portas/SistemaDeArquivos'
 import { resolverCaminhoSeguro } from './resolverCaminhoSeguro'
@@ -41,6 +41,14 @@ export class SistemaDeArquivosLocal implements SistemaDeArquivos {
     const caminhoSeguro = resolverCaminhoSeguro(this.raizDoProjeto, caminhoRelativo)
     mkdirSync(dirname(caminhoSeguro), { recursive: true })
     await writeFile(caminhoSeguro, conteudo, 'utf8')
+  }
+
+  async remover(caminhoRelativo: string): Promise<void> {
+    const caminhoSeguro = resolverCaminhoSeguro(this.raizDoProjeto, caminhoRelativo)
+    if (!existsSync(caminhoSeguro)) {
+      return
+    }
+    await unlink(caminhoSeguro)
   }
 
   async existe(caminhoRelativo: string): Promise<boolean> {

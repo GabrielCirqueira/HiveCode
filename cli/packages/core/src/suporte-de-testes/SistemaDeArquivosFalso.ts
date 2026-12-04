@@ -32,6 +32,11 @@ export class SistemaDeArquivosFalso implements SistemaDeArquivos {
     this.arquivos.set(caminho, conteudo)
   }
 
+  async remover(caminhoRelativo: string): Promise<void> {
+    const caminho = normalizarCaminhoSeguro(caminhoRelativo)
+    this.arquivos.delete(caminho)
+  }
+
   async existe(caminhoRelativo: string): Promise<boolean> {
     const caminho = normalizarCaminhoSeguro(caminhoRelativo)
     return this.arquivos.has(caminho)

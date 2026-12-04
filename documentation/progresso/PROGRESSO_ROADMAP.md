@@ -44,8 +44,8 @@
 | 32 | Sandbox de caminhos e ferramentas de leitura | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 33 | Ferramentas de busca | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 34 | Ferramenta editarArquivo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 35 | Ferramenta escreverArquivo e desfazer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 36 | Ferramenta executarComando | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 35 | Ferramenta escreverArquivo e desfazer | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 36 | Ferramenta executarComando | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 37 | Permissões | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 38 | Loop do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 39 | Eventos tipados do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

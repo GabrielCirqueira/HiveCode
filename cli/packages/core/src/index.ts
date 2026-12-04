@@ -1,9 +1,16 @@
+export { HistoricoDeAlteracoes } from './aplicacao/agente/HistoricoDeAlteracoes'
 export {
   type DependenciasDoPool,
   type EntradaDeProvedorNoPool,
   LIMITE_MAXIMO_DE_TENTATIVAS,
   PoolDeProvedores,
 } from './aplicacao/pool/PoolDeProvedores'
+export type {
+  AlteracaoDeArquivo,
+  ArquivoDesfeito,
+  EstadoAnteriorDeArquivo,
+  ResultadoDeDesfazer,
+} from './dominio/AlteracaoDeArquivo'
 export type { ChamadaDeFerramenta } from './dominio/ChamadaDeFerramenta'
 export type {
   ConfiguracaoDeProvedor,
@@ -76,6 +83,16 @@ export {
   type OpcoesFerramentaEditarArquivo,
 } from './infra/ferramentas/FerramentaEditarArquivo'
 export {
+  type ArgumentosEscreverArquivo,
+  FerramentaEscreverArquivo,
+  type OpcoesFerramentaEscreverArquivo,
+} from './infra/ferramentas/FerramentaEscreverArquivo'
+export {
+  type ArgumentosExecutarComando,
+  FerramentaExecutarComando,
+  type OpcoesFerramentaExecutarComando,
+} from './infra/ferramentas/FerramentaExecutarComando'
+export {
   type ArgumentosLerArquivo,
   FerramentaLerArquivo,
   type OpcoesFerramentaLerArquivo,
@@ -99,6 +116,7 @@ export {
 } from './infra/provedores/ClienteOpenAiCompativel'
 export { extrairResetDeCabecalhos } from './infra/provedores/extrairResetDeCabecalhos'
 export { RepositorioDeEstadoEmMemoria } from './infra/provedores/RepositorioDeEstadoEmMemoria'
+export { ExecutorDeComandosLocal } from './infra/sistema/ExecutorDeComandosLocal'
 export { resolverCaminhoSeguro } from './infra/sistema/resolverCaminhoSeguro'
 export { SistemaDeArquivosLocal } from './infra/sistema/SistemaDeArquivosLocal'
 export { RegistradorDeUsoSqlite } from './infra/uso/RegistradorDeUsoSqlite'

@@ -21,4 +21,3 @@ export function compilarGlob(padrao: string): RegExp {
   const ancora = limpo.includes('/') ? '^' : '(?:^|/)'
   return new RegExp(`${ancora}${corpo}$`)
 }
-

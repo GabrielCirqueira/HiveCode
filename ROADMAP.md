@@ -47,8 +47,8 @@
 - [x] **32. Sandbox de caminhos e ferramentas de leitura**
 - [x] **33. Ferramentas de busca**
 - [x] **34. Ferramenta editarArquivo**
-- [ ] **35. Ferramenta escreverArquivo e desfazer**
-- [ ] **36. Ferramenta executarComando**
+- [x] **35. Ferramenta escreverArquivo e desfazer**
+- [x] **36. Ferramenta executarComando**
 - [ ] **37. Permissões**
 - [ ] **38. Loop do agente**
 - [ ] **39. Eventos tipados do agente**

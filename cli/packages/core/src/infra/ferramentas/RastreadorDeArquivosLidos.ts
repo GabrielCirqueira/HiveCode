@@ -15,4 +15,3 @@ export class RastreadorDeArquivosLidos {
     this.lidos.clear()
   }
 }
-

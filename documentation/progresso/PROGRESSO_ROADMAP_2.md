@@ -74,11 +74,15 @@
 - **Implementação**: Implementados `RastreadorDeArquivosLidos` e `FerramentaEditarArquivo` com troca literal segura (sem corromper `$`), validação de leitura prévia na sessão, falhas esperadas didáticas para 0 ocorrências e múltiplas ocorrências, bloqueio de `.env`, gancho `aoAntesDeAlterar` para desfazer e propagação de `ArquivoForaDoProjeto` para caminhos fora da raiz.
 - **Arquivos**: `cli/packages/core/src/infra/ferramentas/RastreadorDeArquivosLidos.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaEditarArquivo.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaEditarArquivo.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 35 — Ferramenta escreverArquivo e desfazer
-- **Status**: Pendente
+### ✅ Tópico 35 — Ferramenta escreverArquivo e desfazer
+- **Status**: Concluído
+- **Implementação**: Adicionado `remover` na porta `SistemaDeArquivos` (e em `SistemaDeArquivosLocal`/`SistemaDeArquivosFalso`), criados os tipos `AlteracaoDeArquivo`/`EstadoAnteriorDeArquivo`/`ResultadoDeDesfazer`, o registro por sessão `HistoricoDeAlteracoes` (`desfazerUltima` e `desfazerTodas` em ordem LIFO, restaurando modificados e removendo criados) e `FerramentaEscreverArquivo` com bloqueio de `.env` e snapshot pré-escrita.
+- **Arquivos**: `cli/packages/core/src/dominio/AlteracaoDeArquivo.ts`, `cli/packages/core/src/portas/SistemaDeArquivos.ts`, `cli/packages/core/src/infra/sistema/SistemaDeArquivosLocal.ts`, `cli/packages/core/src/suporte-de-testes/SistemaDeArquivosFalso.ts`, `cli/packages/core/src/aplicacao/agente/HistoricoDeAlteracoes.ts`, `cli/packages/core/src/aplicacao/agente/HistoricoDeAlteracoes.test.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaEscreverArquivo.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaEscreverArquivo.test.ts`
 
-### ⏳ Tópico 36 — Ferramenta executarComando
-- **Status**: Pendente
+### ✅ Tópico 36 — Ferramenta executarComando
+- **Status**: Concluído
+- **Implementação**: Implementados `ExecutorDeComandosLocal` (diretório de trabalho fixo, limite de saída em bytes, timeout e cancelamento via `AbortSignal` encerrando todo o grupo de processos com `SIGTERM`/`SIGKILL` sem processos órfãos) e `FerramentaExecutarComando` (validação Zod, redação de segredos em stdout/stderr, falhas esperadas para timeout/interrupção e aviso de truncamento).
+- **Arquivos**: `cli/packages/core/src/infra/sistema/ExecutorDeComandosLocal.ts`, `cli/packages/core/src/infra/sistema/ExecutorDeComandosLocal.test.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaExecutarComando.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaExecutarComando.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 37 — Permissões
 - **Status**: Pendente
