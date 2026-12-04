@@ -1,13 +1,22 @@
+import type { ScrollBoxRenderable } from '@opentui/core'
+import { ConteudoMarkdown } from '@tui/componentes/ConteudoMarkdown'
+import { ResumoDeEdicoes } from '@tui/componentes/ResumoDeEdicoes'
+import { VisualizadorDeDiff } from '@tui/componentes/VisualizadorDeDiff'
+import type { AlteracaoVisualDeArquivo, ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
 import type { ItemDeConversa, TipoDeItemDeConversa } from '@tui/estado/EstadoDaInterface'
 import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
+import type { RefObject } from 'react'
 
 export type PropriedadesDaAreaDeConversa = {
   readonly itens: readonly ItemDeConversa[]
+  readonly alteracoesDeArquivos: readonly AlteracaoVisualDeArquivo[]
+  readonly modoDeDiff: ModoDeDiff
   readonly textoEmStreaming: string
   readonly ocupado: boolean
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
+  readonly referenciaRolagem?: RefObject<ScrollBoxRenderable | null>
 }
 
 type EstiloDeItem = {
@@ -35,6 +44,7 @@ function obterEstiloDoItem(tipo: TipoDeItemDeConversa, tema: TemaDoHivecode): Es
         fundo: paleta.fundoSuperficie,
       }
     case 'ferramenta':
+    case 'diff':
       return {
         rotulo: `${icones.ferramenta} Ferramenta`,
         corRotulo: paleta.ferramenta,
@@ -74,11 +84,25 @@ function BlocoDeBoasVindas({ tema }: { readonly tema: TemaDoHivecode }) {
 
 function CartaoDeItem({
   item,
+  modoDeDiff,
+  largura,
   tema,
 }: {
   readonly item: ItemDeConversa
+  readonly modoDeDiff: ModoDeDiff
+  readonly largura: number
   readonly tema: TemaDoHivecode
 }) {
+  if (item.tipo === 'diff' && item.alteracao) {
+    return (
+      <VisualizadorDeDiff
+        alteracao={item.alteracao}
+        modo={modoDeDiff}
+        larguraDisponivel={largura}
+        tema={tema}
+      />
+    )
+  }
   const estilo = obterEstiloDoItem(item.tipo, tema)
   return (
     <box
@@ -91,23 +115,31 @@ function CartaoDeItem({
       <text fg={estilo.corRotulo}>
         <strong>{estilo.rotulo}</strong>
       </text>
-      <text fg={estilo.corTexto}>{item.texto}</text>
+      {item.tipo === 'assistente' ? (
+        <ConteudoMarkdown conteudo={item.texto} tema={tema} />
+      ) : (
+        <text fg={estilo.corTexto}>{item.texto}</text>
+      )}
     </box>
   )
 }
 
 export function AreaDeConversa({
   itens,
+  alteracoesDeArquivos,
+  modoDeDiff,
   textoEmStreaming,
   ocupado,
   tema,
   layout,
+  referenciaRolagem,
 }: PropriedadesDaAreaDeConversa) {
   const { paleta, icones } = tema
   const vazio = itens.length === 0 && !ocupado && textoEmStreaming.length === 0
 
   return (
     <scrollbox
+      {...(referenciaRolagem ? { ref: referenciaRolagem } : {})}
       stickyScroll
       stickyStart="bottom"
       height={layout.alturaConversa}
@@ -118,8 +150,15 @@ export function AreaDeConversa({
       backgroundColor={paleta.fundoPrincipal}
     >
       {vazio ? <BlocoDeBoasVindas tema={tema} /> : null}
+      <ResumoDeEdicoes alteracoes={alteracoesDeArquivos} tema={tema} />
       {itens.map((item) => (
-        <CartaoDeItem key={item.id} item={item} tema={tema} />
+        <CartaoDeItem
+          key={item.id}
+          item={item}
+          modoDeDiff={modoDeDiff}
+          largura={layout.largura}
+          tema={tema}
+        />
       ))}
       {ocupado || textoEmStreaming.length > 0 ? (
         <box
@@ -131,9 +170,11 @@ export function AreaDeConversa({
           <text fg={paleta.melBrilho}>
             <strong>{icones.carregando} Hivecode</strong>
           </text>
-          <text fg={paleta.assistente}>
-            {textoEmStreaming.length > 0 ? textoEmStreaming : 'Pensando...'}
-          </text>
+          {textoEmStreaming.length > 0 ? (
+            <ConteudoMarkdown conteudo={textoEmStreaming} tema={tema} />
+          ) : (
+            <text fg={paleta.assistente}>Pensando...</text>
+          )}
         </box>
       ) : null}
     </scrollbox>

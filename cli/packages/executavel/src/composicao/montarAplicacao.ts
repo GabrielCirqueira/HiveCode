@@ -65,6 +65,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
       executorDeComandos: new ExecutorDeComandosLocal(),
       resolvedorDeChaves: infra.leitorDeChaves,
       historicoDeAlteracoes: infra.historicoDeAlteracoes,
+      barramentoDeEventos: infra.barramento,
       obterSessaoAtualId: params.obterSessaoAtualId,
     }),
     raizDoProjeto: infra.diretorioDoProjeto,

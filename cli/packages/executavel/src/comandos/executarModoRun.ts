@@ -40,6 +40,7 @@ export async function executarModoRun(opcoes: OpcoesDoModoRun): Promise<Resultad
       FerramentaConcluida: () => {},
       ProvedorTrocado: () => {},
       AprovacaoSolicitada: () => {},
+      ArquivoAlterado: () => {},
       ErroOcorrido: (e) => {
         opcoes.escreverSaida?.(`\n[aviso] ${e.mensagem}\n`)
       },

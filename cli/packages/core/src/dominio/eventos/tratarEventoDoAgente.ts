@@ -16,6 +16,9 @@ export type ConsumidorDeEventos<Retorno = void> = {
   readonly AprovacaoSolicitada: (
     evento: Extract<EventoDoAgente, { readonly tipo: 'AprovacaoSolicitada' }>,
   ) => Retorno
+  readonly ArquivoAlterado: (
+    evento: Extract<EventoDoAgente, { readonly tipo: 'ArquivoAlterado' }>,
+  ) => Retorno
   readonly ErroOcorrido: (
     evento: Extract<EventoDoAgente, { readonly tipo: 'ErroOcorrido' }>,
   ) => Retorno
@@ -40,6 +43,8 @@ export function tratarEventoDoAgente<Retorno>(
       return consumidor.ProvedorTrocado(evento)
     case 'AprovacaoSolicitada':
       return consumidor.AprovacaoSolicitada(evento)
+    case 'ArquivoAlterado':
+      return consumidor.ArquivoAlterado(evento)
     case 'ErroOcorrido':
       return consumidor.ErroOcorrido(evento)
     default:

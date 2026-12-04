@@ -48,6 +48,26 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       expect(cena.captureCharFrame()).toContain('Resposta em streaming')
 
       await act(async () => {
+        barramento.emitir({
+          tipo: 'ArquivoAlterado',
+          caminho: 'src/exemplo.ts',
+          conteudoAnterior: 'const a = 1\n',
+          conteudoNovo: 'const a = 2\n',
+          criado: false,
+        })
+      })
+      await cena.renderOnce()
+      const comDiff = cena.captureCharFrame()
+      expect(comDiff).toContain('src/exemplo.ts')
+      expect(comDiff).toContain('diff:unif')
+
+      await act(async () => {
+        cena.mockInput.pressKey('d', { ctrl: true })
+      })
+      await cena.renderOnce()
+      expect(cena.captureCharFrame()).toContain('diff:lado')
+
+      await act(async () => {
         cena.mockInput.pressKey('t', { ctrl: true })
       })
       await cena.renderOnce()

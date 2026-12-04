@@ -1,9 +1,37 @@
 import { type EventoDoAgente, tratarEventoDoAgente, VERSAO_DO_HIVECODE } from '@hivecode/core'
 
+export { AplicacaoTui, type PropriedadesDaAplicacaoTui } from '@tui/componentes/AplicacaoTui'
+export { BlocoDeCodigo, type PropriedadesDoBlocoDeCodigo } from '@tui/componentes/BlocoDeCodigo'
 export {
-  AplicacaoTui,
-  type PropriedadesDaAplicacaoTui,
-} from '@tui/componentes/AplicacaoTui'
+  ConteudoMarkdown,
+  type PropriedadesDoConteudoMarkdown,
+} from '@tui/componentes/ConteudoMarkdown'
+export {
+  type PropriedadesDoResumoDeEdicoes,
+  ResumoDeEdicoes,
+} from '@tui/componentes/ResumoDeEdicoes'
+export {
+  type PropriedadesDaTabelaMarkdown,
+  TabelaMarkdown,
+} from '@tui/componentes/TabelaMarkdown'
+export {
+  type PropriedadesDoVisualizadorDeDiff,
+  VisualizadorDeDiff,
+} from '@tui/componentes/VisualizadorDeDiff'
+export {
+  criarEstiloVisualDeDiff,
+  type EstiloVisualDeDiff,
+} from '@tui/diff/criarEstiloDeSintaxeDoTema'
+export {
+  type AlteracaoVisualDeArquivo,
+  type EntradaDeDiffDeArquivo,
+  gerarAlteracaoVisualDeArquivo,
+  inferirTipoDeArquivo,
+  type ModoDeDiff,
+  type ResumoDeArquivoAlterado,
+  type ResumoDeArquivosAlterados,
+  resumirArquivosAlterados,
+} from '@tui/diff/gerarDiffDeArquivo'
 export {
   type AcaoDaInterface,
   criarEstadoInicialDaInterface,
@@ -20,6 +48,21 @@ export {
   type DimensoesDoTerminal,
   type LayoutDoTerminal,
 } from '@tui/layout/calcularLayoutDoTerminal'
+export {
+  analisarInlineMarkdown,
+  type SegmentoInlineMarkdown,
+} from '@tui/markdown/analisarInlineMarkdown'
+export { analisarMarkdown, type BlocoDeMarkdown } from '@tui/markdown/analisarMarkdown'
+export {
+  destacarBlocoDeCodigo,
+  destacarLinhaDeCodigo,
+  type TipoDeTokenDeCodigo,
+  type TokenDeCodigo,
+} from '@tui/markdown/destacarCodigo'
+export {
+  formatarTabelaMarkdown,
+  type TabelaFormatada,
+} from '@tui/markdown/formatarTabelaMarkdown'
 export {
   detectarCapacidadesDoTerminal,
   detectarModoDeCor,
@@ -50,6 +93,7 @@ export function formatarEventoParaExibicao(evento: EventoDoAgente): string {
     FerramentaConcluida: (e) => `[ferramenta] ${e.nome} ${e.sucesso ? 'concluída' : 'falhou'}`,
     ProvedorTrocado: (e) => `[pool] provedor trocado de ${e.de} para ${e.para}`,
     AprovacaoSolicitada: (e) => `[aprovação] ${e.acao}: ${e.detalhe}`,
+    ArquivoAlterado: (e) => `[diff] ${e.caminho} (${e.criado ? 'criado' : 'editado'})`,
     ErroOcorrido: (e) => `[erro] ${e.mensagem}`,
   })
 }

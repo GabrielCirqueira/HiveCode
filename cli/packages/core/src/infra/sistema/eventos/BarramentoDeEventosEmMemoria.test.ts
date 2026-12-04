@@ -18,6 +18,7 @@ describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
           FerramentaConcluida: (e) => `fim:${e.nome}:${e.sucesso}`,
           ProvedorTrocado: (e) => `troca:${e.de}->${e.para}`,
           AprovacaoSolicitada: (e) => `aprovar:${e.acao}:${e.detalhe}`,
+          ArquivoAlterado: (e) => `arquivo:${e.caminho}:${e.conteudoNovo}`,
           ErroOcorrido: (e) => `erro:${e.mensagem}`,
         }),
       )
@@ -29,6 +30,13 @@ describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
       { tipo: 'FerramentaConcluida', nome: 'lerArquivo', sucesso: true },
       { tipo: 'ProvedorTrocado', de: 'groq', para: 'cerebras' },
       { tipo: 'AprovacaoSolicitada', acao: 'executarComando', detalhe: 'echo segredo-evento-8888' },
+      {
+        tipo: 'ArquivoAlterado',
+        caminho: 'src/a.ts',
+        conteudoAnterior: 'const a = 1',
+        conteudoNovo: 'const a = "segredo-evento-8888"',
+        criado: false,
+      },
       { tipo: 'ErroOcorrido', mensagem: 'falhou com segredo-evento-8888' },
     ]
     for (const evento of eventos) {
@@ -41,13 +49,14 @@ describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
       'fim:lerArquivo:true',
       'troca:groq->cerebras',
       'aprovar:executarComando:echo [REDIGIDO]',
+      'arquivo:src/a.ts:const a = "[REDIGIDO]"',
       'erro:falhou com [REDIGIDO]',
     ])
 
     cancelar()
     expect(barramento.quantidadeDeOuvintes()).toBe(0)
     barramento.emitir({ tipo: 'TextoRecebido', trecho: 'nao recebido' })
-    expect(formatados).toHaveLength(6)
+    expect(formatados).toHaveLength(7)
   })
 
   it('isola_falha_de_um_ouvinte_sem_impedir_os_demais', () => {

@@ -1,3 +1,4 @@
+import type { ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
 import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 
@@ -6,6 +7,7 @@ export type PropriedadesDaBarraDeStatus = {
   readonly modeloAtivo: string
   readonly ocupado: boolean
   readonly ferramentaAtual?: string
+  readonly modoDeDiff: ModoDeDiff
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
 }
@@ -26,12 +28,14 @@ export function BarraDeStatus({
   modeloAtivo,
   ocupado,
   ferramentaAtual,
+  modoDeDiff,
   tema,
   layout,
 }: PropriedadesDaBarraDeStatus) {
   const { paleta, icones } = tema
   const sep = ` ${icones.separador} `
   const statusTexto = formatarEstadoAtual(ocupado, ferramentaAtual, tema)
+  const rotuloDiff = modoDeDiff === 'lado_a_lado' ? 'diff:lado' : 'diff:unif'
 
   return (
     <box
@@ -50,7 +54,8 @@ export function BarraDeStatus({
       </text>
       <text fg={paleta.textoSecundario}>
         {icones.tema} {tema.nome}
-        {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}/ajuda${sep}Ctrl+C sair` : ''}
+        {layout.modoCompacto ? '' : `${sep}${rotuloDiff}`}
+        {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}Ctrl+D diff` : ''}
       </text>
     </box>
   )

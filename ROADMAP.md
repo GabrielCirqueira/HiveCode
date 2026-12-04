@@ -41,8 +41,8 @@
 - [x] **46. Executável e raiz de composição**
 - [x] **47. TUI: base e layout**
 - [x] **48. TUI: identidade visual e temas**
-- [ ] **49. TUI: markdown e blocos de código**
-- [ ] **50. TUI: diff das edições**
+- [x] **49. TUI: markdown e blocos de código**
+- [x] **50. TUI: diff das edições**
 - [ ] **51. TUI: entrada avançada**
 - [ ] **52. TUI: atalhos e paleta de comandos**
 - [ ] **53. TUI: painel lateral**

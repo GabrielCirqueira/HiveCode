@@ -13,6 +13,13 @@ const EsquemaEscreverArquivo = z.object({
 
 export type ArgumentosEscreverArquivo = z.infer<typeof EsquemaEscreverArquivo>
 
+type NotificacaoDeEscritaDeArquivo = {
+  readonly caminho: string
+  readonly conteudoAnterior: string
+  readonly conteudoNovo: string
+  readonly criado: boolean
+}
+
 export type OpcoesFerramentaEscreverArquivo = {
   readonly sistemaDeArquivos: SistemaDeArquivos
   readonly aoAntesDeAlterar?: (
@@ -20,6 +27,7 @@ export type OpcoesFerramentaEscreverArquivo = {
     estadoAnterior: EstadoAnteriorDeArquivo,
   ) => void | Promise<void>
   readonly aoEscreverArquivo?: (caminho: string) => void
+  readonly aoAlterarArquivo?: (alteracao: NotificacaoDeEscritaDeArquivo) => void
 }
 
 export class FerramentaEscreverArquivo implements Ferramenta<ArgumentosEscreverArquivo> {
@@ -33,11 +41,15 @@ export class FerramentaEscreverArquivo implements Ferramenta<ArgumentosEscreverA
     | ((caminho: string, estadoAnterior: EstadoAnteriorDeArquivo) => void | Promise<void>)
     | undefined
   private readonly aoEscreverArquivo: ((caminho: string) => void) | undefined
+  private readonly aoAlterarArquivo:
+    | ((alteracao: NotificacaoDeEscritaDeArquivo) => void)
+    | undefined
 
   constructor(opcoes: OpcoesFerramentaEscreverArquivo) {
     this.sistemaDeArquivos = opcoes.sistemaDeArquivos
     this.aoAntesDeAlterar = opcoes.aoAntesDeAlterar
     this.aoEscreverArquivo = opcoes.aoEscreverArquivo
+    this.aoAlterarArquivo = opcoes.aoAlterarArquivo
   }
 
   async executar(argumentos: ArgumentosEscreverArquivo): Promise<ResultadoDaFerramenta> {
@@ -54,6 +66,12 @@ export class FerramentaEscreverArquivo implements Ferramenta<ArgumentosEscreverA
     await this.aoAntesDeAlterar?.(argumentos.caminho, estadoAnterior)
     await this.sistemaDeArquivos.escreverTexto(argumentos.caminho, argumentos.conteudo)
     this.aoEscreverArquivo?.(argumentos.caminho)
+    this.aoAlterarArquivo?.({
+      caminho: argumentos.caminho,
+      conteudoAnterior: estadoAnterior.existia ? estadoAnterior.conteudo : '',
+      conteudoNovo: argumentos.conteudo,
+      criado: !existia,
+    })
     const acao = existia ? 'substituído' : 'criado'
     return {
       tipo: 'sucesso',

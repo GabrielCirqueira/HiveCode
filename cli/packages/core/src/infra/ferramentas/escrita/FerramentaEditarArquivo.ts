@@ -13,10 +13,18 @@ const EsquemaEditarArquivo = z.object({
 
 export type ArgumentosEditarArquivo = z.infer<typeof EsquemaEditarArquivo>
 
+type NotificacaoDeArquivoAlterado = {
+  readonly caminho: string
+  readonly conteudoAnterior: string
+  readonly conteudoNovo: string
+  readonly criado: boolean
+}
+
 export type OpcoesFerramentaEditarArquivo = {
   readonly sistemaDeArquivos: SistemaDeArquivos
   readonly foiLidoNaSessao: (caminho: string) => boolean
   readonly aoAntesDeAlterar?: (caminho: string, conteudoAnterior: string) => void | Promise<void>
+  readonly aoAlterarArquivo?: (alteracao: NotificacaoDeArquivoAlterado) => void
 }
 
 function contarOcorrenciasExatas(conteudo: string, trecho: string): number {
@@ -52,11 +60,13 @@ export class FerramentaEditarArquivo implements Ferramenta<ArgumentosEditarArqui
   private readonly aoAntesDeAlterar:
     | ((caminho: string, conteudoAnterior: string) => void | Promise<void>)
     | undefined
+  private readonly aoAlterarArquivo: ((alteracao: NotificacaoDeArquivoAlterado) => void) | undefined
 
   constructor(opcoes: OpcoesFerramentaEditarArquivo) {
     this.sistemaDeArquivos = opcoes.sistemaDeArquivos
     this.foiLidoNaSessao = opcoes.foiLidoNaSessao
     this.aoAntesDeAlterar = opcoes.aoAntesDeAlterar
+    this.aoAlterarArquivo = opcoes.aoAlterarArquivo
   }
 
   async executar(argumentos: ArgumentosEditarArquivo): Promise<ResultadoDaFerramenta> {
@@ -121,6 +131,12 @@ export class FerramentaEditarArquivo implements Ferramenta<ArgumentosEditarArqui
       argumentos.textoNovo,
     )
     await this.sistemaDeArquivos.escreverTexto(argumentos.caminho, conteudoAtualizado)
+    this.aoAlterarArquivo?.({
+      caminho: argumentos.caminho,
+      conteudoAnterior: conteudoAtual,
+      conteudoNovo: conteudoAtualizado,
+      criado: false,
+    })
     return {
       tipo: 'sucesso',
       saida: `Arquivo "${argumentos.caminho}" editado com sucesso.`,

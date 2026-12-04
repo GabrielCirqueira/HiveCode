@@ -34,6 +34,7 @@ export type ControleDaConversa = {
   readonly enviarEntrada: (entrada: string) => void
   readonly alternarTema: () => void
   readonly definirTema: (tema: NomeDoTema) => void
+  readonly alternarModoDeDiff: () => void
 }
 
 function aplicarTemaEContexto(
@@ -125,5 +126,9 @@ export function useEstadoDaConversa(parametros: ParametrosDoHookDeConversa): Con
     despachar({ tipo: 'DefinirTema', tema })
   }, [])
 
-  return { estado, enviarEntrada, alternarTema, definirTema }
+  const alternarModoDeDiff = useCallback(() => {
+    despachar({ tipo: 'AlternarModoDeDiff' })
+  }, [])
+
+  return { estado, enviarEntrada, alternarTema, definirTema, alternarModoDeDiff }
 }

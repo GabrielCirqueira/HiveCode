@@ -1,4 +1,5 @@
 import {
+  type BarramentoDeEventos,
   type ExecutorDeComandos,
   FerramentaBuscarArquivos,
   FerramentaBuscarTexto,
@@ -19,6 +20,7 @@ export type DependenciasDasFerramentas = {
   readonly executorDeComandos: ExecutorDeComandos
   readonly resolvedorDeChaves: ResolvedorDeChaves
   readonly historicoDeAlteracoes: HistoricoDeAlteracoes
+  readonly barramentoDeEventos?: BarramentoDeEventos
   readonly obterSessaoAtualId: () => string
 }
 
@@ -49,6 +51,9 @@ export function criarFerramentasDaAplicacao(
             conteudo: anterior,
           })
         },
+        aoAlterarArquivo: (alteracao) => {
+          dependencias.barramentoDeEventos?.emitir({ tipo: 'ArquivoAlterado', ...alteracao })
+        },
       }),
     )
     .registrar(
@@ -62,6 +67,9 @@ export function criarFerramentasDaAplicacao(
           )
         },
         aoEscreverArquivo: (caminho) => rastreador.registrarLeitura(caminho),
+        aoAlterarArquivo: (alteracao) => {
+          dependencias.barramentoDeEventos?.emitir({ tipo: 'ArquivoAlterado', ...alteracao })
+        },
       }),
     )
     .registrar(new FerramentaExecutarComando({ executorDeComandos, resolvedorDeChaves }))

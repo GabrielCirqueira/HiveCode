@@ -59,8 +59,8 @@
 | 46 | Executável e raiz de composição | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 47 | TUI: base e layout | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 48 | TUI: identidade visual e temas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 49 | TUI: markdown e blocos de código | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
-| 50 | TUI: diff das edições | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
+| 49 | TUI: markdown e blocos de código | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 50 | TUI: diff das edições | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 51 | TUI: entrada avançada | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 52 | TUI: atalhos e paleta de comandos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |
 | 53 | TUI: painel lateral | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_3.md) |

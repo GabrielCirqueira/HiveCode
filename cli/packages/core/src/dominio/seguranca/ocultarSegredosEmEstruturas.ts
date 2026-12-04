@@ -57,6 +57,14 @@ export function ocultarSegredosEmEvento(
         acao: evento.acao,
         detalhe: ocultarSegredos(evento.detalhe, segredos),
       }
+    case 'ArquivoAlterado':
+      return {
+        tipo: 'ArquivoAlterado',
+        caminho: evento.caminho,
+        conteudoAnterior: ocultarSegredos(evento.conteudoAnterior, segredos),
+        conteudoNovo: ocultarSegredos(evento.conteudoNovo, segredos),
+        criado: evento.criado,
+      }
     case 'ErroOcorrido':
       return { tipo: 'ErroOcorrido', mensagem: ocultarSegredos(evento.mensagem, segredos) }
   }
