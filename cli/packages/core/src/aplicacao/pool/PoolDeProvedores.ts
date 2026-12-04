@@ -1,0 +1,186 @@
+import type { ConfiguracaoDeProvedor } from '../../dominio/Configuracao'
+import type { PedidoDeConversa, RespostaDeConversa } from '../../dominio/Conversa'
+import type { EstadoDoProvedor, ResumoDeEstadoDoProvedor } from '../../dominio/EstadoDoProvedor'
+import { NenhumProvedorDisponivel } from '../../dominio/erros/NenhumProvedorDisponivel'
+import type { BarramentoDeEventos } from '../../portas/BarramentoDeEventos'
+import type { ClienteDeProvedor } from '../../portas/ClienteDeProvedor'
+import type { RegistradorDeUso } from '../../portas/RegistradorDeUso'
+import type { Relogio } from '../../portas/Relogio'
+import type { RepositorioDeEstadoDosProvedores } from '../../portas/RepositorioDeEstadoDosProvedores'
+import { ehEsperaExpirada, encontrarProximoResetMaisCedo } from './calcularEsperaAteReset'
+import { classificarFalhaDeProvedor } from './classificarFalhaDeProvedor'
+import { registrarUsoDoPool } from './registrarUsoDoPool'
+
+export const LIMITE_MAXIMO_DE_TENTATIVAS = 5
+
+export type EntradaDeProvedorNoPool = {
+  readonly configuracao: ConfiguracaoDeProvedor
+  readonly cliente: ClienteDeProvedor
+}
+
+export type DependenciasDoPool = {
+  readonly entradas: readonly EntradaDeProvedorNoPool[]
+  readonly repositorioDeEstado: RepositorioDeEstadoDosProvedores
+  readonly relogio: Relogio
+  readonly barramentoDeEventos?: BarramentoDeEventos
+  readonly registradorDeUso?: RegistradorDeUso
+  readonly limiteDeTentativas?: number
+}
+
+const ESTADO_DISPONIVEL: EstadoDoProvedor = { situacao: 'disponivel' }
+
+export class PoolDeProvedores implements ClienteDeProvedor {
+  readonly id = 'pool-de-provedores'
+  private readonly entradasOrdenadas: readonly EntradaDeProvedorNoPool[]
+  private readonly repositorioDeEstado: RepositorioDeEstadoDosProvedores
+  private readonly relogio: Relogio
+  private readonly barramentoDeEventos: BarramentoDeEventos | undefined
+  private readonly registradorDeUso: RegistradorDeUso | undefined
+  private readonly limiteDeTentativas: number
+
+  constructor(dependencias: DependenciasDoPool) {
+    this.entradasOrdenadas = [...dependencias.entradas].sort(
+      (a, b) => a.configuracao.prioridade - b.configuracao.prioridade,
+    )
+    this.repositorioDeEstado = dependencias.repositorioDeEstado
+    this.relogio = dependencias.relogio
+    this.barramentoDeEventos = dependencias.barramentoDeEventos
+    this.registradorDeUso = dependencias.registradorDeUso
+    this.limiteDeTentativas = Math.max(
+      1,
+      dependencias.limiteDeTentativas ?? LIMITE_MAXIMO_DE_TENTATIVAS,
+    )
+  }
+
+  async conversar(pedido: PedidoDeConversa): Promise<RespostaDeConversa> {
+    const elegiveis = await this.selecionarElegiveis()
+    const teto = Math.min(elegiveis.length, this.limiteDeTentativas)
+    let provedorAnteriorId: string | undefined
+
+    for (let tentativa = 0; tentativa < teto; tentativa++) {
+      const entrada = elegiveis[tentativa]
+      if (!entrada) {
+        break
+      }
+      if (provedorAnteriorId !== undefined) {
+        this.barramentoDeEventos?.emitir({
+          tipo: 'ProvedorTrocado',
+          de: provedorAnteriorId,
+          para: entrada.configuracao.id,
+        })
+      }
+      const resposta = await this.tentarEntrada(entrada, pedido)
+      if (resposta) {
+        return resposta
+      }
+      provedorAnteriorId = entrada.configuracao.id
+    }
+
+    throw await this.criarErroDePoolEsgotado()
+  }
+
+  async listarEstados(): Promise<readonly ResumoDeEstadoDoProvedor[]> {
+    const agoraEmMs = this.relogio.agoraEmMilissegundos()
+    const resumos: ResumoDeEstadoDoProvedor[] = []
+    for (const entrada of this.entradasOrdenadas) {
+      const estado = await this.obterEstadoAtualizado(entrada.configuracao.id, agoraEmMs)
+      resumos.push({
+        provedorId: entrada.configuracao.id,
+        modelo: entrada.configuracao.modelo,
+        prioridade: entrada.configuracao.prioridade,
+        ligado: entrada.configuracao.ligado,
+        estado,
+      })
+    }
+    return resumos
+  }
+
+  private async selecionarElegiveis(): Promise<readonly EntradaDeProvedorNoPool[]> {
+    const agoraEmMs = this.relogio.agoraEmMilissegundos()
+    const elegiveis: EntradaDeProvedorNoPool[] = []
+    for (const entrada of this.entradasOrdenadas) {
+      if (!entrada.configuracao.ligado) {
+        continue
+      }
+      const estado = await this.obterEstadoAtualizado(entrada.configuracao.id, agoraEmMs)
+      if (estado.situacao === 'disponivel') {
+        elegiveis.push(entrada)
+      }
+    }
+    return elegiveis
+  }
+
+  private async obterEstadoAtualizado(
+    provedorId: string,
+    agoraEmMs: number,
+  ): Promise<EstadoDoProvedor> {
+    const estado = await this.repositorioDeEstado.obter(provedorId)
+    if (ehEsperaExpirada(estado, agoraEmMs)) {
+      await this.repositorioDeEstado.salvar(provedorId, ESTADO_DISPONIVEL)
+      return ESTADO_DISPONIVEL
+    }
+    return estado
+  }
+
+  private async tentarEntrada(
+    entrada: EntradaDeProvedorNoPool,
+    pedido: PedidoDeConversa,
+  ): Promise<RespostaDeConversa | undefined> {
+    try {
+      const resposta = await entrada.cliente.conversar(pedido)
+      await registrarUsoDoPool(this.registradorDeUso, this.relogio, {
+        configuracao: entrada.configuracao,
+        resultado: 'ok',
+        resposta,
+      })
+      return resposta
+    } catch (erro) {
+      await this.tratarErroDaTentativa(entrada.configuracao, erro)
+      return undefined
+    }
+  }
+
+  private async tratarErroDaTentativa(
+    configuracao: ConfiguracaoDeProvedor,
+    erro: unknown,
+  ): Promise<void> {
+    const decisao = classificarFalhaDeProvedor(
+      configuracao,
+      erro,
+      this.relogio.agoraEmMilissegundos(),
+    )
+    if (decisao.tipo === 'propagar') {
+      await registrarUsoDoPool(this.registradorDeUso, this.relogio, {
+        configuracao,
+        resultado: 'erro',
+      })
+      throw erro
+    }
+    await this.repositorioDeEstado.salvar(configuracao.id, decisao.novoEstado)
+    if (decisao.mensagemDeErroAoUsuario !== undefined) {
+      this.barramentoDeEventos?.emitir({
+        tipo: 'ErroOcorrido',
+        mensagem: decisao.mensagemDeErroAoUsuario,
+      })
+    }
+    const dadosRegistro =
+      decisao.resetEmUtc !== undefined
+        ? { configuracao, resultado: decisao.resultadoDoUso, resetEmUtc: decisao.resetEmUtc }
+        : { configuracao, resultado: decisao.resultadoDoUso }
+    await registrarUsoDoPool(this.registradorDeUso, this.relogio, dadosRegistro)
+  }
+
+  private async criarErroDePoolEsgotado(): Promise<NenhumProvedorDisponivel> {
+    const agoraEmMs = this.relogio.agoraEmMilissegundos()
+    const estadosAtivos: EstadoDoProvedor[] = []
+    for (const entrada of this.entradasOrdenadas) {
+      if (!entrada.configuracao.ligado) {
+        continue
+      }
+      estadosAtivos.push(await this.repositorioDeEstado.obter(entrada.configuracao.id))
+    }
+    return NenhumProvedorDisponivel.comProximoReset(
+      encontrarProximoResetMaisCedo(estadosAtivos, agoraEmMs),
+    )
+  }
+}

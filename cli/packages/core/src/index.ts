@@ -1,3 +1,9 @@
+export {
+  type DependenciasDoPool,
+  type EntradaDeProvedorNoPool,
+  LIMITE_MAXIMO_DE_TENTATIVAS,
+  PoolDeProvedores,
+} from './aplicacao/pool/PoolDeProvedores'
 export type { ChamadaDeFerramenta } from './dominio/ChamadaDeFerramenta'
 export type {
   ConfiguracaoDeProvedor,
@@ -16,6 +22,7 @@ export type {
   RespostaDeConversa,
   UsoDeTokens,
 } from './dominio/Conversa'
+export type { EstadoDoProvedor, ResumoDeEstadoDoProvedor } from './dominio/EstadoDoProvedor'
 export type { EventoDoAgente } from './dominio/EventoDoAgente'
 export { ArquivoForaDoProjeto } from './dominio/erros/ArquivoForaDoProjeto'
 export { ChaveDeProvedorInvalida } from './dominio/erros/ChaveDeProvedorInvalida'
@@ -55,6 +62,7 @@ export {
   type OpcoesDoClienteOpenAi,
 } from './infra/provedores/ClienteOpenAiCompativel'
 export { extrairResetDeCabecalhos } from './infra/provedores/extrairResetDeCabecalhos'
+export { RepositorioDeEstadoEmMemoria } from './infra/provedores/RepositorioDeEstadoEmMemoria'
 export type { BarramentoDeEventos, OuvinteDeEvento } from './portas/BarramentoDeEventos'
 export type { ClienteDeProvedor } from './portas/ClienteDeProvedor'
 export type { ExecutorDeComandos } from './portas/ExecutorDeComandos'
@@ -62,6 +70,7 @@ export type { Ferramenta } from './portas/Ferramenta'
 export type { FonteDeConfiguracao } from './portas/FonteDeConfiguracao'
 export type { RegistradorDeUso } from './portas/RegistradorDeUso'
 export type { Relogio } from './portas/Relogio'
+export type { RepositorioDeEstadoDosProvedores } from './portas/RepositorioDeEstadoDosProvedores'
 export type { RepositorioDeSessao } from './portas/RepositorioDeSessao'
 export type { ResolvedorDeChaves } from './portas/ResolvedorDeChaves'
 export type { SistemaDeArquivos } from './portas/SistemaDeArquivos'

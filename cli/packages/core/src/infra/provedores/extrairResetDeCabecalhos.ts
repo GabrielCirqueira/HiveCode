@@ -74,4 +74,3 @@ export function extrairResetDeCabecalhos(
   }
   return maiorResetMs !== undefined ? new Date(maiorResetMs).toISOString() : undefined
 }
-

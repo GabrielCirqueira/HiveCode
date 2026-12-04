@@ -66,4 +66,3 @@ export class ErroDeComunicacaoComProvedor extends ErroDoHivecode {
     })
   }
 }
-

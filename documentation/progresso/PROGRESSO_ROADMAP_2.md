@@ -44,11 +44,15 @@
 - **Implementação**: Adicionado callback `aoReceberTrecho` em `PedidoDeConversa` e implementado `AcumuladorDeFluxoSse` consumindo `text/event-stream` incrementalmente, emitindo trechos de texto em tempo real, remontando `tool_calls` fragmentados e intercalados por índice com validação Zod e tratando quedas de conexão ou eventos truncados no meio da resposta como erro temporário tipado.
 - **Arquivos**: `cli/packages/core/src/dominio/Conversa.ts`, `cli/packages/core/src/infra/provedores/AcumuladorDeFluxoSse.ts`, `cli/packages/core/src/infra/provedores/ClienteOpenAiCompativel.ts`, `cli/packages/core/src/infra/provedores/ClienteOpenAiCompativel.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 29 — Pool de provedores: escolha e prioridade
-- **Status**: Pendente
+### ✅ Tópico 29 — Pool de provedores: escolha e prioridade
+- **Status**: Concluído
+- **Implementação**: Implementado `PoolDeProvedores` na camada `aplicacao/pool` como decorator da porta `ClienteDeProvedor`, ordenando entradas por prioridade crescente, ignorando provedores desligados, respeitando o teto de tentativas (`LIMITE_MAXIMO_DE_TENTATIVAS`), emitindo `ProvedorTrocado` em fallback e registrando uso sem derrubar o fluxo se o registrador falhar.
+- **Arquivos**: `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.ts`, `cli/packages/core/src/aplicacao/pool/registrarUsoDoPool.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.test.ts`
 
-### ⏳ Tópico 30 — Pool: cooldown, reset em UTC e chave inválida
-- **Status**: Pendente
+### ✅ Tópico 30 — Pool: cooldown, reset em UTC e chave inválida
+- **Status**: Concluído
+- **Implementação**: Criados o tipo `EstadoDoProvedor`, a porta `RepositorioDeEstadoDosProvedores` (com `RepositorioDeEstadoEmMemoria` e fake para testes), os cálculos de espera e expiração em UTC (`calcularEsperaAteReset`) e a classificação de falhas (`classificarFalhaDeProvedor`): 429 entra em cooldown até o reset em UTC (ou `esgotado` para `credito_unico`), chave inválida marca `inoperante` com evento `ErroOcorrido`, falha temporária aplica cooldown curto e pool indisponível lança `NenhumProvedorDisponivel` informando o próximo reset mais cedo.
+- **Arquivos**: `cli/packages/core/src/dominio/EstadoDoProvedor.ts`, `cli/packages/core/src/portas/RepositorioDeEstadoDosProvedores.ts`, `cli/packages/core/src/infra/provedores/RepositorioDeEstadoEmMemoria.ts`, `cli/packages/core/src/infra/provedores/RepositorioDeEstadoEmMemoria.test.ts`, `cli/packages/core/src/suporte-de-testes/RepositorioDeEstadoDosProvedoresFalso.ts`, `cli/packages/core/src/aplicacao/pool/calcularEsperaAteReset.ts`, `cli/packages/core/src/aplicacao/pool/classificarFalhaDeProvedor.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 31 — Registro de uso local em SQLite
 - **Status**: Pendente

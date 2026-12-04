@@ -41,8 +41,8 @@
 - [x] **26. Chaves via .env do próprio projeto**
 - [x] **27. Cliente OpenAI-compatível**
 - [x] **28. Streaming SSE e chamadas de ferramenta em partes**
-- [ ] **29. Pool de provedores: escolha e prioridade**
-- [ ] **30. Pool: cooldown, reset em UTC e chave inválida**
+- [x] **29. Pool de provedores: escolha e prioridade**
+- [x] **30. Pool: cooldown, reset em UTC e chave inválida**
 - [ ] **31. Registro de uso local em SQLite**
 - [ ] **32. Sandbox de caminhos e ferramentas de leitura**
 - [ ] **33. Ferramentas de busca**

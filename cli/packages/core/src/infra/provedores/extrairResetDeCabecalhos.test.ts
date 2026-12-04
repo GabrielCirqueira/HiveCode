@@ -37,4 +37,3 @@ describe('extrairResetDeCabecalhos', () => {
     expect(extrairResetDeCabecalhos(cabecalhos, agoraEmMs)).toBeUndefined()
   })
 })
-
