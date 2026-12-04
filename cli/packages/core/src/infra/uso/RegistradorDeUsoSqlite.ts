@@ -189,4 +189,3 @@ export class RegistradorDeUsoSqlite implements RegistradorDeUso {
     return banco
   }
 }
-

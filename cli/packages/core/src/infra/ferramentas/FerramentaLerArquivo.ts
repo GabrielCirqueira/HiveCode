@@ -113,4 +113,3 @@ export class FerramentaLerArquivo implements Ferramenta<ArgumentosLerArquivo> {
     }
   }
 }
-

@@ -11,4 +11,3 @@ export function truncarSaidaDaFerramenta(
   const aviso = `\n\n[SAÍDA TRUNCADA: exibidos ${limiteEmCaracteres} de ${saida.length} caracteres. Solicite uma faixa menor de linhas ou um filtro mais específico.]`
   return `${trecho}${aviso}`
 }
-

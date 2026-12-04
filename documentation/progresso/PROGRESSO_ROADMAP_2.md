@@ -64,11 +64,15 @@
 - **Implementação**: Implementados o sandbox `resolverCaminhoSeguro` e `SistemaDeArquivosLocal` (bloqueando `..`, links simbólicos e caminhos fora da raiz com `ArquivoForaDoProjeto`), o truncador de saída (`truncarSaidaDaFerramenta`), o filtro `filtroGitignore`, `FerramentaLerArquivo` (faixa de linhas 1-based, bloqueio de `.env`, redação de segredos e truncamento com aviso) e `FerramentaListarArquivos` (respeitando `.gitignore` e truncando com aviso ao modelo).
 - **Arquivos**: `cli/packages/core/src/infra/sistema/resolverCaminhoSeguro.ts`, `cli/packages/core/src/infra/sistema/SistemaDeArquivosLocal.ts`, `cli/packages/core/src/infra/sistema/SistemaDeArquivosLocal.test.ts`, `cli/packages/core/src/infra/ferramentas/truncarSaidaDaFerramenta.ts`, `cli/packages/core/src/infra/ferramentas/filtroGitignore.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaLerArquivo.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaListarArquivos.ts`, `cli/packages/core/src/infra/ferramentas/FerramentasDeLeitura.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 33 — Ferramentas de busca
-- **Status**: Pendente
+### ✅ Tópico 33 — Ferramentas de busca
+- **Status**: Concluído
+- **Implementação**: Criados os helpers `padraoGlob` e `filtroDeArquivosDoProjeto`, a ferramenta `FerramentaBuscarTexto` (busca por regex ordenada, filtro glob opcional, respeito a `.gitignore`, exclusão de `.env`, redação de segredos e limite de resultados) e `FerramentaBuscarArquivos` (busca de arquivos por glob respeitando `.gitignore` e limite de resultados com truncamento avisado).
+- **Arquivos**: `cli/packages/core/src/infra/ferramentas/padraoGlob.ts`, `cli/packages/core/src/infra/ferramentas/filtroDeArquivosDoProjeto.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaBuscarTexto.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaBuscarArquivos.ts`, `cli/packages/core/src/infra/ferramentas/FerramentasDeBusca.test.ts`
 
-### ⏳ Tópico 34 — Ferramenta editarArquivo
-- **Status**: Pendente
+### ✅ Tópico 34 — Ferramenta editarArquivo
+- **Status**: Concluído
+- **Implementação**: Implementados `RastreadorDeArquivosLidos` e `FerramentaEditarArquivo` com troca literal segura (sem corromper `$`), validação de leitura prévia na sessão, falhas esperadas didáticas para 0 ocorrências e múltiplas ocorrências, bloqueio de `.env`, gancho `aoAntesDeAlterar` para desfazer e propagação de `ArquivoForaDoProjeto` para caminhos fora da raiz.
+- **Arquivos**: `cli/packages/core/src/infra/ferramentas/RastreadorDeArquivosLidos.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaEditarArquivo.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaEditarArquivo.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 35 — Ferramenta escreverArquivo e desfazer
 - **Status**: Pendente

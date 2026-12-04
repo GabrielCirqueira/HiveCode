@@ -60,4 +60,3 @@ export function resolverCaminhoSeguro(raizDoProjeto: string, caminhoInformado: s
   garantirSemLinkSimbolico(raizReal, relativo, caminhoInformado)
   return destino
 }
-

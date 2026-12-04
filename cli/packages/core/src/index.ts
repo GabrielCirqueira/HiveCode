@@ -61,6 +61,21 @@ export {
   type OpcoesDoLeitorDeChaves,
 } from './infra/configuracao/LeitorDeChavesDeAmbiente'
 export {
+  type ArgumentosBuscarArquivos,
+  FerramentaBuscarArquivos,
+  type OpcoesFerramentaBuscarArquivos,
+} from './infra/ferramentas/FerramentaBuscarArquivos'
+export {
+  type ArgumentosBuscarTexto,
+  FerramentaBuscarTexto,
+  type OpcoesFerramentaBuscarTexto,
+} from './infra/ferramentas/FerramentaBuscarTexto'
+export {
+  type ArgumentosEditarArquivo,
+  FerramentaEditarArquivo,
+  type OpcoesFerramentaEditarArquivo,
+} from './infra/ferramentas/FerramentaEditarArquivo'
+export {
   type ArgumentosLerArquivo,
   FerramentaLerArquivo,
   type OpcoesFerramentaLerArquivo,
@@ -71,6 +86,8 @@ export {
   type OpcoesFerramentaListarArquivos,
 } from './infra/ferramentas/FerramentaListarArquivos'
 export { criarFiltroGitignore } from './infra/ferramentas/filtroGitignore'
+export { compilarGlob } from './infra/ferramentas/padraoGlob'
+export { RastreadorDeArquivosLidos } from './infra/ferramentas/RastreadorDeArquivosLidos'
 export {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,

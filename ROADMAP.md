@@ -45,8 +45,8 @@
 - [x] **30. Pool: cooldown, reset em UTC e chave inválida**
 - [x] **31. Registro de uso local em SQLite**
 - [x] **32. Sandbox de caminhos e ferramentas de leitura**
-- [ ] **33. Ferramentas de busca**
-- [ ] **34. Ferramenta editarArquivo**
+- [x] **33. Ferramentas de busca**
+- [x] **34. Ferramenta editarArquivo**
 - [ ] **35. Ferramenta escreverArquivo e desfazer**
 - [ ] **36. Ferramenta executarComando**
 - [ ] **37. Permissões**

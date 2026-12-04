@@ -60,4 +60,3 @@ export class SistemaDeArquivosLocal implements SistemaDeArquivos {
     return arquivos.sort()
   }
 }
-

@@ -67,4 +67,3 @@ export function criarFiltroGitignore(conteudoGitignore: string): (caminho: strin
     return ignorado
   }
 }
-
