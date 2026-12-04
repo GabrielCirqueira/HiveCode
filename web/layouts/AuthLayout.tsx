@@ -18,7 +18,7 @@ export function AuthLayout() {
               <Code2 size={16} color="currentColor" strokeWidth={2.5} />
             </Center>
             <Text as="span" fontWeight="bold" fontSize="xl" fontFamily="heading">
-              Catalyst
+              HiveCode
             </Text>
           </HStack>
         </RouterLink>

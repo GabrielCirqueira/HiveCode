@@ -46,7 +46,7 @@ export const Header = memo(function Header({ onAbrirModal }: HeaderProps) {
                 letterSpacing="tight"
                 fontFamily="heading"
               >
-                Catalyst{' '}
+                HiveCode{' '}
                 <Text as="span" color="catalist.brand.700">
                   Skeleton
                 </Text>

@@ -13,7 +13,7 @@ ENGINE="$ROOT_DIR/scripts/gerar-paleta-brand.mjs"
 OUT="$ROOT_DIR/web/config/theme/theme.ts"
 WEB="$ROOT_DIR/web"
 STEPS='auto 50 100 200 300 400 500 600 700 800 900 950'
-DEFAULT_NAME='skeleton'
+DEFAULT_NAME='hivecode'
 
 if ! command -v node >/dev/null 2>&1; then
   echo -e "${RED}Node.js não encontrado.${NC}"

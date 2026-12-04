@@ -26,7 +26,7 @@ export const Footer = memo(function Footer() {
                 letterSpacing="tight"
                 fontFamily="heading"
               >
-                Catalyst{' '}
+                HiveCode{' '}
                 <Text as="span" color="catalist.brand.700">
                   Skeleton
                 </Text>

@@ -154,7 +154,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               letterSpacing="tight"
               lineHeight="1"
             >
-              Catalyst{' '}
+              HiveCode{' '}
               <Text as="span" color="catalist.brand.700">
                 Skeleton
               </Text>
@@ -679,7 +679,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
             <Text as="span" color="catalist.grey.600" userSelect="none">
               $
             </Text>
-            <Text as="span">git clone catalyst-skeleton && ./setup.sh</Text>
+            <Text as="span">git clone hivecode && ./setup.sh</Text>
           </HStack>
 
           <HStack gap="3" wrap="wrap" justify="center">

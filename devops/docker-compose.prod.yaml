@@ -1,11 +1,11 @@
-name: catalyst-skeleton-prod
+name: hivecode-prod
 
 services:
   symfony:
     build:
       context: ..
       dockerfile: devops/php/Dockerfile.prod
-    container_name: skeleton_symfony_prod
+    container_name: hivecode_symfony_prod
     restart: unless-stopped
     environment:
       APP_ENV: prod
@@ -27,7 +27,7 @@ services:
 
   database:
     image: mysql:8.3
-    container_name: skeleton_database_prod
+    container_name: hivecode_database_prod
     restart: unless-stopped
     env_file: ../.env
     environment:

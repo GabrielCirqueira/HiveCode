@@ -146,7 +146,7 @@ export function ModalAuth({ isOpen, onClose }: ModalAuthProps) {
               <Center boxSize="7" rounded="lg" bg="catalist.brand.500" color="catalist.grey.0">
                 <Code2 size={16} color="currentColor" strokeWidth={2.5} />
               </Center>
-              <Dialog.Title>Catalyst Skeleton</Dialog.Title>
+              <Dialog.Title>HiveCode</Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body pb="6">
