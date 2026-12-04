@@ -48,5 +48,5 @@
 | 36 | Ferramenta executarComando | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 37 | Permissões | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 38 | Loop do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 39 | Eventos tipados do agente | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 40 | Logs e diagnóstico sem segredos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 39 | Eventos tipados do agente | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 40 | Logs e diagnóstico sem segredos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |

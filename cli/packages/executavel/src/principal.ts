@@ -1,5 +1,7 @@
-import { VERSAO_DO_HIVECODE } from '@hivecode/core'
-import { obterTituloDaInterface } from '@hivecode/tui'
+import { executarComandoCli } from './executarComandoCli'
 
-const titulo = obterTituloDaInterface()
-process.stdout.write(`${titulo} (${VERSAO_DO_HIVECODE})\n`)
+const resultado = executarComandoCli(process.argv.slice(2))
+process.stdout.write(resultado.saida)
+if (resultado.codigoDeSaida !== 0) {
+  process.exitCode = resultado.codigoDeSaida
+}

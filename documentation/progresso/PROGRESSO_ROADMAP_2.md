@@ -94,8 +94,12 @@
 - **Implementação**: Implementados `RegistroDeFerramentas` (gerando JSON Schema automaticamente a partir de Zod v4 via `z.toJSONSchema`), `executarChamadaDeFerramenta` (validação Zod de argumentos, checagem de permissão, eventos `FerramentaIniciada`/`FerramentaConcluida`, retorno de falhas esperadas e `ArquivoForaDoProjeto` ao modelo) e `LoopDoAgente` (dependências no construtor, teto de passos `LIMITE_DE_PASSOS`, redação de segredos e testes completos com cliente falso).
 - **Arquivos**: `cli/packages/core/src/aplicacao/agente/RegistroDeFerramentas.ts`, `cli/packages/core/src/aplicacao/agente/executarChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.test.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 39 — Eventos tipados do agente
-- **Status**: Pendente
+### ✅ Tópico 39 — Eventos tipados do agente
+- **Status**: Concluído
+- **Implementação**: Criados o consumidor exaustivo `tratarEventoDoAgente` (garantia de exaustividade em tempo de compilação sobre todas as variantes de `EventoDoAgente`), a implementação `BarramentoDeEventosEmMemoria` (redação automática de segredos via `ocultarSegredosEmEvento`, múltiplos ouvintes, cancelamento de inscrição e isolamento de falha por ouvinte) e `formatarEventoParaExibicao` em `@hivecode/tui` consumindo a API pública de `@hivecode/core`.
+- **Arquivos**: `cli/packages/core/src/dominio/tratarEventoDoAgente.ts`, `cli/packages/core/src/infra/sistema/BarramentoDeEventosEmMemoria.ts`, `cli/packages/core/src/infra/sistema/BarramentoDeEventosEmMemoria.test.ts`, `cli/packages/tui/src/index.ts`
 
-### ⏳ Tópico 40 — Logs e diagnóstico sem segredos
-- **Status**: Pendente
+### ✅ Tópico 40 — Logs e diagnóstico sem segredos
+- **Status**: Concluído
+- **Implementação**: Criados o domínio de logs (`Log.ts` com níveis `depuracao`/`info`/`aviso`/`erro`, filtro de segredos e omissão de campos de conversa), a porta `RegistradorDeLogs` (e fake `RegistradorDeLogsFalso`), `RegistradorDeLogsEmArquivo` (JSONL com rotação por tamanho/limite de arquivos e correlação por sessão via `comSessao`), `localizarUltimoLog`/`lerUltimoLog` e o subcomando `hivecode logs` (`--caminho` e `--abrir`) em `@hivecode/executavel`.
+- **Arquivos**: `cli/packages/core/src/dominio/Log.ts`, `cli/packages/core/src/portas/RegistradorDeLogs.ts`, `cli/packages/core/src/suporte-de-testes/RegistradorDeLogsFalso.ts`, `cli/packages/core/src/infra/sistema/RegistradorDeLogsEmArquivo.ts`, `cli/packages/core/src/infra/sistema/RegistradorDeLogsEmArquivo.test.ts`, `cli/packages/core/src/infra/sistema/localizarUltimoLog.ts`, `cli/packages/executavel/src/executarComandoCli.ts`, `cli/packages/executavel/src/executarComandoCli.test.ts`, `cli/packages/executavel/src/principal.ts`, `cli/packages/core/src/index.ts`

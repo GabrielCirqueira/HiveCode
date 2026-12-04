@@ -51,8 +51,8 @@
 - [x] **36. Ferramenta executarComando**
 - [x] **37. Permissões**
 - [x] **38. Loop do agente**
-- [ ] **39. Eventos tipados do agente**
-- [ ] **40. Logs e diagnóstico sem segredos**
+- [x] **39. Eventos tipados do agente**
+- [x] **40. Logs e diagnóstico sem segredos**
 
 ## Detalhamento
 
