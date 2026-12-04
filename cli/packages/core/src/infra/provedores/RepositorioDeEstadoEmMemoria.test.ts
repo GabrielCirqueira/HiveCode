@@ -24,4 +24,3 @@ describe('RepositorioDeEstadoEmMemoria', () => {
     expect((await repositorio.listarTodos()).size).toBe(0)
   })
 })
-

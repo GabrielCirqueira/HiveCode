@@ -11,4 +11,3 @@ export type ResumoDeEstadoDoProvedor = {
   readonly ligado: boolean
   readonly estado: EstadoDoProvedor
 }
-

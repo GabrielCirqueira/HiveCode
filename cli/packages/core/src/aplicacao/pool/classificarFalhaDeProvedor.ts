@@ -61,4 +61,3 @@ export function classificarFalhaDeProvedor(
   }
   return { tipo: 'propagar' }
 }
-

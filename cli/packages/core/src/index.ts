@@ -42,7 +42,11 @@ export {
   ocultarSegredosEmMensagem,
 } from './dominio/ocultarSegredosEmEstruturas'
 export type { DecisaoDeAprovacao, PedidoDeAprovacao } from './dominio/Permissao'
-export type { RegistroDeUso, ResultadoDoUso } from './dominio/RegistroDeUso'
+export type {
+  RegistroDeUso,
+  ResultadoDoUso,
+  ResumoDeUsoPorProvedor,
+} from './dominio/RegistroDeUso'
 export type { ResultadoDaFerramenta } from './dominio/ResultadoDaFerramenta'
 export type { ResumoDeSessao, Sessao } from './dominio/Sessao'
 export { analisarArquivoEnv } from './infra/configuracao/analisarArquivoEnv'
@@ -56,6 +60,21 @@ export {
   LeitorDeChavesDeAmbiente,
   type OpcoesDoLeitorDeChaves,
 } from './infra/configuracao/LeitorDeChavesDeAmbiente'
+export {
+  type ArgumentosLerArquivo,
+  FerramentaLerArquivo,
+  type OpcoesFerramentaLerArquivo,
+} from './infra/ferramentas/FerramentaLerArquivo'
+export {
+  type ArgumentosListarArquivos,
+  FerramentaListarArquivos,
+  type OpcoesFerramentaListarArquivos,
+} from './infra/ferramentas/FerramentaListarArquivos'
+export { criarFiltroGitignore } from './infra/ferramentas/filtroGitignore'
+export {
+  TAMANHO_MAXIMO_DA_SAIDA,
+  truncarSaidaDaFerramenta,
+} from './infra/ferramentas/truncarSaidaDaFerramenta'
 export { AcumuladorDeFluxoSse } from './infra/provedores/AcumuladorDeFluxoSse'
 export {
   ClienteOpenAiCompativel,
@@ -63,6 +82,9 @@ export {
 } from './infra/provedores/ClienteOpenAiCompativel'
 export { extrairResetDeCabecalhos } from './infra/provedores/extrairResetDeCabecalhos'
 export { RepositorioDeEstadoEmMemoria } from './infra/provedores/RepositorioDeEstadoEmMemoria'
+export { resolverCaminhoSeguro } from './infra/sistema/resolverCaminhoSeguro'
+export { SistemaDeArquivosLocal } from './infra/sistema/SistemaDeArquivosLocal'
+export { RegistradorDeUsoSqlite } from './infra/uso/RegistradorDeUsoSqlite'
 export type { BarramentoDeEventos, OuvinteDeEvento } from './portas/BarramentoDeEventos'
 export type { ClienteDeProvedor } from './portas/ClienteDeProvedor'
 export type { ExecutorDeComandos } from './portas/ExecutorDeComandos'

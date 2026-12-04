@@ -43,4 +43,3 @@ export async function registrarUsoDoPool(
     return false
   }
 }
-

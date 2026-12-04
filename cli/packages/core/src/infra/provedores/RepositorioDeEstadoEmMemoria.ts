@@ -22,4 +22,3 @@ export class RepositorioDeEstadoEmMemoria implements RepositorioDeEstadoDosProve
     return new Map(this.estados)
   }
 }
-

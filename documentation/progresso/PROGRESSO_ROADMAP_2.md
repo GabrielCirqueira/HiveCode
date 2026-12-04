@@ -54,11 +54,15 @@
 - **Implementação**: Criados o tipo `EstadoDoProvedor`, a porta `RepositorioDeEstadoDosProvedores` (com `RepositorioDeEstadoEmMemoria` e fake para testes), os cálculos de espera e expiração em UTC (`calcularEsperaAteReset`) e a classificação de falhas (`classificarFalhaDeProvedor`): 429 entra em cooldown até o reset em UTC (ou `esgotado` para `credito_unico`), chave inválida marca `inoperante` com evento `ErroOcorrido`, falha temporária aplica cooldown curto e pool indisponível lança `NenhumProvedorDisponivel` informando o próximo reset mais cedo.
 - **Arquivos**: `cli/packages/core/src/dominio/EstadoDoProvedor.ts`, `cli/packages/core/src/portas/RepositorioDeEstadoDosProvedores.ts`, `cli/packages/core/src/infra/provedores/RepositorioDeEstadoEmMemoria.ts`, `cli/packages/core/src/infra/provedores/RepositorioDeEstadoEmMemoria.test.ts`, `cli/packages/core/src/suporte-de-testes/RepositorioDeEstadoDosProvedoresFalso.ts`, `cli/packages/core/src/aplicacao/pool/calcularEsperaAteReset.ts`, `cli/packages/core/src/aplicacao/pool/classificarFalhaDeProvedor.ts`, `cli/packages/core/src/index.ts`
 
-### ⏳ Tópico 31 — Registro de uso local em SQLite
-- **Status**: Pendente
+### ✅ Tópico 31 — Registro de uso local em SQLite
+- **Status**: Concluído
+- **Implementação**: Implementado `RegistradorDeUsoSqlite` usando `bun:sqlite`, gravando apenas metadados (provedor, modelo, resultado, tokens, horário UTC e reset) sem conteúdo de conversa, com consultas `listarRecentes` e `resumirPorProvedor`, e tratamento seguro que nunca derruba o loop em caso de falha de disco/SQLite.
+- **Arquivos**: `cli/packages/core/src/dominio/RegistroDeUso.ts`, `cli/packages/core/src/infra/uso/RegistradorDeUsoSqlite.ts`, `cli/packages/core/src/infra/uso/RegistradorDeUsoSqlite.test.ts`
 
-### ⏳ Tópico 32 — Sandbox de caminhos e ferramentas de leitura
-- **Status**: Pendente
+### ✅ Tópico 32 — Sandbox de caminhos e ferramentas de leitura
+- **Status**: Concluído
+- **Implementação**: Implementados o sandbox `resolverCaminhoSeguro` e `SistemaDeArquivosLocal` (bloqueando `..`, links simbólicos e caminhos fora da raiz com `ArquivoForaDoProjeto`), o truncador de saída (`truncarSaidaDaFerramenta`), o filtro `filtroGitignore`, `FerramentaLerArquivo` (faixa de linhas 1-based, bloqueio de `.env`, redação de segredos e truncamento com aviso) e `FerramentaListarArquivos` (respeitando `.gitignore` e truncando com aviso ao modelo).
+- **Arquivos**: `cli/packages/core/src/infra/sistema/resolverCaminhoSeguro.ts`, `cli/packages/core/src/infra/sistema/SistemaDeArquivosLocal.ts`, `cli/packages/core/src/infra/sistema/SistemaDeArquivosLocal.test.ts`, `cli/packages/core/src/infra/ferramentas/truncarSaidaDaFerramenta.ts`, `cli/packages/core/src/infra/ferramentas/filtroGitignore.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaLerArquivo.ts`, `cli/packages/core/src/infra/ferramentas/FerramentaListarArquivos.ts`, `cli/packages/core/src/infra/ferramentas/FerramentasDeLeitura.test.ts`, `cli/packages/core/src/index.ts`
 
 ### ⏳ Tópico 33 — Ferramentas de busca
 - **Status**: Pendente

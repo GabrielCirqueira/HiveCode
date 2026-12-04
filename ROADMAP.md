@@ -43,8 +43,8 @@
 - [x] **28. Streaming SSE e chamadas de ferramenta em partes**
 - [x] **29. Pool de provedores: escolha e prioridade**
 - [x] **30. Pool: cooldown, reset em UTC e chave inválida**
-- [ ] **31. Registro de uso local em SQLite**
-- [ ] **32. Sandbox de caminhos e ferramentas de leitura**
+- [x] **31. Registro de uso local em SQLite**
+- [x] **32. Sandbox de caminhos e ferramentas de leitura**
 - [ ] **33. Ferramentas de busca**
 - [ ] **34. Ferramenta editarArquivo**
 - [ ] **35. Ferramenta escreverArquivo e desfazer**

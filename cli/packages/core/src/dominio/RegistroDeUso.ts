@@ -9,3 +9,15 @@ export type RegistroDeUso = {
   readonly ocorridoEmUtc: string
   readonly resetEmUtc?: string
 }
+
+export type ResumoDeUsoPorProvedor = {
+  readonly provedorId: string
+  readonly totalDeRequisicoes: number
+  readonly sucesso: number
+  readonly limite: number
+  readonly chaveInvalida: number
+  readonly erro: number
+  readonly tokensDeEntrada: number
+  readonly tokensDeSaida: number
+  readonly ultimoResetEmUtc?: string
+}

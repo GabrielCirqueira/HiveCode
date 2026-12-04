@@ -28,4 +28,3 @@ export class RepositorioDeEstadoDosProvedoresFalso implements RepositorioDeEstad
     return new Map(this.estados)
   }
 }
-

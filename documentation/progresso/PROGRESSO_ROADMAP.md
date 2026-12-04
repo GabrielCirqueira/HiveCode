@@ -40,8 +40,8 @@
 | 28 | Streaming SSE e chamadas de ferramenta em partes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 29 | Pool de provedores: escolha e prioridade | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 30 | Pool: cooldown, reset em UTC e chave inválida | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
-| 31 | Registro de uso local em SQLite | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
-| 32 | Sandbox de caminhos e ferramentas de leitura | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
+| 31 | Registro de uso local em SQLite | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
+| 32 | Sandbox de caminhos e ferramentas de leitura | ✅ Concluído | [ver](PROGRESSO_ROADMAP_2.md) |
 | 33 | Ferramentas de busca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 34 | Ferramenta editarArquivo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |
 | 35 | Ferramenta escreverArquivo e desfazer | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_2.md) |

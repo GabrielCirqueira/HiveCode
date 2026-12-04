@@ -5,4 +5,3 @@ export interface RepositorioDeEstadoDosProvedores {
   salvar(provedorId: string, estado: EstadoDoProvedor): Promise<void>
   listarTodos(): Promise<ReadonlyMap<string, EstadoDoProvedor>>
 }
-
