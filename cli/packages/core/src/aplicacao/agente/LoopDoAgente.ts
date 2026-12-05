@@ -40,6 +40,7 @@ export type OpcoesDeExecucaoDoLoop = {
   readonly historicoAnterior?: readonly Mensagem[]
   readonly sinalDeCancelamento?: AbortSignal
   readonly preferenciaDeProvedorId?: string
+  readonly limiteDePassos?: number
   readonly aoAtualizarHistorico?: (mensagens: readonly Mensagem[]) => void
 }
 
@@ -67,17 +68,12 @@ export class LoopDoAgente {
     const segredos = this.dependencias.resolvedorDeChaves?.listarSegredosConhecidos() ?? []
     const historico = await this.prepararHistorico(entrada, opcoes.historicoAnterior, segredos)
     opcoes.aoAtualizarHistorico?.([...historico])
-    const contexto: ContextoDeExecucao =
-      opcoes.sinalDeCancelamento === undefined
-        ? { raizDoProjeto: this.dependencias.raizDoProjeto }
-        : {
-            raizDoProjeto: this.dependencias.raizDoProjeto,
-            sinalDeCancelamento: opcoes.sinalDeCancelamento,
-          }
+    const contexto = this.criarContextoDeExecucao(opcoes.sinalDeCancelamento)
     const estado = criarEstadoDaExecucaoDoLoop()
     let provedor = opcoes.preferenciaDeProvedorId
+    const limiteEfetivo = Math.min(100, Math.max(1, opcoes.limiteDePassos ?? this.limiteDePassos))
 
-    for (let passo = 0; passo < this.limiteDePassos; passo++) {
+    for (let passo = 0; passo < limiteEfetivo; passo++) {
       const resposta = await this.pedirResposta(
         historico,
         segredos,
@@ -104,7 +100,13 @@ export class LoopDoAgente {
       }
     }
 
-    throw LimiteDePassosExcedido.criar(this.limiteDePassos)
+    throw LimiteDePassosExcedido.criar(limiteEfetivo)
+  }
+
+  private criarContextoDeExecucao(sinalDeCancelamento?: AbortSignal): ContextoDeExecucao {
+    return sinalDeCancelamento === undefined
+      ? { raizDoProjeto: this.dependencias.raizDoProjeto }
+      : { raizDoProjeto: this.dependencias.raizDoProjeto, sinalDeCancelamento }
   }
 
   private async processarRespostaDoPasso(

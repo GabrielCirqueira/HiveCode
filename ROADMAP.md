@@ -54,7 +54,7 @@
 - [x] **75. Diff por trechos com contexto**
 - [x] **76. Ambiente filtrado nos comandos e proteção de segredos**
 - [x] **77. Correções do relatório externo**
-- [ ] **78. Instalador com checksum, Windows e CI reprodutível**
+- [x] **78. Instalador com checksum, Windows e CI reprodutível**
 - [ ] **79. Roteiro de fumaça preenchido e testes de regressão**
 - [ ] **80. Documentação, versão e release**
 

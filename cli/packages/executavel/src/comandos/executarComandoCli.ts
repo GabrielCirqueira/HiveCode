@@ -1,4 +1,5 @@
 import { analisarArgumentosDeRetomada } from '@executavel/comandos/analisarArgumentosDeRetomada'
+import { executarAtualizar } from '@executavel/comandos/executarAtualizar'
 import { executarComandoSessoes } from '@executavel/comandos/executarComandoSessoes'
 import { executarDoctor } from '@executavel/comandos/executarDoctor'
 import {
@@ -43,6 +44,7 @@ const TEXTO_DE_AJUDA = [
   '  hivecode sessoes exportar <id> [arquivo.md]',
   '  hivecode run "pedido"        Executa um único pedido sem interface',
   '  hivecode doctor [--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
+  '  hivecode atualizar [--verificar]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',
   '  hivecode --version           Exibe a versão atual',
 ].join('\n')
@@ -149,6 +151,11 @@ async function despacharSubcomando(
       return executarComandoLogs(resto, dependencias)
     case 'doctor':
       return await executarSubcomandoDoctor(resto, dependencias)
+    case 'atualizar':
+      return await executarAtualizar({
+        apenasVerificar: resto.includes('--verificar'),
+        ...(dependencias.buscarHttp ? { buscarHttp: dependencias.buscarHttp } : {}),
+      })
     case 'run':
       return await executarSubcomandoRun(resto, dependencias)
     case 'sessoes':

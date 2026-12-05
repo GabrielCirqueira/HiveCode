@@ -17,6 +17,7 @@ import {
   type ContextoDeComandoDeBarra,
   carregarCapacidadesDeArquivo,
   carregarConfiguracaoDeProjeto,
+  carregarConfiguracaoDeUsuario,
   carregarPromptDeSistema,
   construirAmbienteSeguro,
   criarRegistroPadraoDeComandosDeBarra,
@@ -96,6 +97,8 @@ function criarVerificadorDoLoop(
 async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAgente> {
   const { infra, configuracao, opcoes } = params
   const configProjeto = carregarConfiguracaoDeProjeto(infra.diretorioDoProjeto)
+  const configUsuario = carregarConfiguracaoDeUsuario(infra.diretorioHome)
+  const limiteDePassos = configProjeto.limiteDePassos ?? configUsuario.limiteDePassos
   const executor = criarExecutorSeguro(configuracao, configProjeto.ambiente?.permitir ?? [])
   const verificador = criarVerificadorDoLoop(infra, executor, configProjeto.verificacao)
   return new LoopDoAgente({
@@ -130,9 +133,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
       limiteDeContextoEmTokens: obterMenorLimiteDeContexto(configuracao.provedores),
     }),
     ...(verificador ? { verificadorDeProjeto: verificador } : {}),
-    ...(configProjeto.limiteDePassos !== undefined
-      ? { limiteDePassos: configProjeto.limiteDePassos }
-      : {}),
+    ...(limiteDePassos !== undefined ? { limiteDePassos } : {}),
   })
 }
 

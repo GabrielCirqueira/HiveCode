@@ -6,11 +6,9 @@
       "project": ["scripts/**/*.ts"]
     },
     "packages/core": {
-      "entry": ["src/index.ts"],
       "project": ["src/**/*.ts"]
     },
     "packages/tui": {
-      "entry": ["src/index.ts"],
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/executavel": {

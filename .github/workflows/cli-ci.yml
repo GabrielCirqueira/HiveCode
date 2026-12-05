@@ -25,7 +25,15 @@ jobs:
       - name: Configurar Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: cli/.bun-version
+
+      - name: Cache de dependências Bun
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('cli/bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
 
       - name: Instalar dependências
         run: bun install --frozen-lockfile
@@ -33,3 +41,10 @@ jobs:
       - name: Verificar qualidade e testes
         run: bun run verificar
 
+      - name: Validar instalador shell com shellcheck
+        run: shellcheck scripts/instalar.sh
+
+      - name: Compilar binário e teste de fumaça
+        run: |
+          make build
+          ./dist/hivecode --version

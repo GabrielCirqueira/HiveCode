@@ -21,7 +21,7 @@ jobs:
       - name: Configurar Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version-file: cli/.bun-version
 
       - name: Instalar dependências
         run: bun install --frozen-lockfile
@@ -38,7 +38,7 @@ jobs:
       - name: Checksums
         run: |
           cd dist
-          sha256sum hivecode-* > checksums.txt
+          sha256sum hivecode-* > SHA256SUMS
 
       - name: Publicar release
         env:
@@ -52,4 +52,4 @@ jobs:
             dist/hivecode-darwin-x64 \
             dist/hivecode-darwin-arm64 \
             dist/hivecode-windows-x64.exe \
-            dist/checksums.txt
+            dist/SHA256SUMS
