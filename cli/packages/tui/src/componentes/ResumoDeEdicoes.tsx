@@ -7,9 +7,14 @@ import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 export type PropriedadesDoResumoDeEdicoes = {
   readonly alteracoes: readonly AlteracaoVisualDeArquivo[]
   readonly tema: TemaDoHivecode
+  readonly statusDaVerificacao?: { readonly passou: boolean; readonly resumo: string }
 }
 
-export function ResumoDeEdicoes({ alteracoes, tema }: PropriedadesDoResumoDeEdicoes) {
+export function ResumoDeEdicoes({
+  alteracoes,
+  tema,
+  statusDaVerificacao,
+}: PropriedadesDoResumoDeEdicoes) {
   if (alteracoes.length === 0) {
     return null
   }
@@ -42,6 +47,11 @@ export function ResumoDeEdicoes({ alteracoes, tema }: PropriedadesDoResumoDeEdic
           <span fg={paleta.erro}>-{arquivo.removidas}</span>
         </text>
       ))}
+      {statusDaVerificacao ? (
+        <text fg={statusDaVerificacao.passou ? paleta.sucesso : paleta.erro}>
+          {statusDaVerificacao.passou ? icones.sucesso : icones.erro} {statusDaVerificacao.resumo}
+        </text>
+      ) : null}
     </box>
   )
 }

@@ -3,6 +3,10 @@ import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ehArquivoEnvBloqueado } from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
 import { encontrarLinhaMaisParecida } from '@/infra/ferramentas/suporte/sugerirCaminhosParecidos'
+import {
+  detectarDependenciasAusentesNoArquivo,
+  formatarAvisoDeDependenciasAusentes,
+} from '@/infra/ferramentas/suporte/verificarDependenciasDoArquivo'
 import type { Ferramenta } from '@/portas/agente/Ferramenta'
 import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
@@ -140,9 +144,15 @@ export class FerramentaEditarArquivo implements Ferramenta<ArgumentosEditarArqui
       conteudoNovo: conteudoAtualizado,
       criado: false,
     })
+    const ausentes = await detectarDependenciasAusentesNoArquivo(
+      this.sistemaDeArquivos,
+      argumentos.caminho,
+      conteudoAtualizado,
+    )
+    const aviso = formatarAvisoDeDependenciasAusentes(ausentes)
     return {
       tipo: 'sucesso',
-      saida: `Arquivo "${argumentos.caminho}" editado com sucesso.`,
+      saida: `Arquivo "${argumentos.caminho}" editado com sucesso.${aviso}`,
     }
   }
 }

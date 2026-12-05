@@ -3,6 +3,10 @@ import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { EstadoAnteriorDeArquivo } from '@/dominio/ferramentas/AlteracaoDeArquivo'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ehArquivoEnvBloqueado } from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
+import {
+  detectarDependenciasAusentesNoArquivo,
+  formatarAvisoDeDependenciasAusentes,
+} from '@/infra/ferramentas/suporte/verificarDependenciasDoArquivo'
 import type { Ferramenta } from '@/portas/agente/Ferramenta'
 import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
@@ -72,10 +76,16 @@ export class FerramentaEscreverArquivo implements Ferramenta<ArgumentosEscreverA
       conteudoNovo: argumentos.conteudo,
       criado: !existia,
     })
+    const ausentes = await detectarDependenciasAusentesNoArquivo(
+      this.sistemaDeArquivos,
+      argumentos.caminho,
+      argumentos.conteudo,
+    )
+    const aviso = formatarAvisoDeDependenciasAusentes(ausentes)
     const acao = existia ? 'substituído' : 'criado'
     return {
       tipo: 'sucesso',
-      saida: `Arquivo "${argumentos.caminho}" ${acao} com sucesso.`,
+      saida: `Arquivo "${argumentos.caminho}" ${acao} com sucesso.${aviso}`,
     }
   }
 

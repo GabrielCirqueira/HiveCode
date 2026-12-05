@@ -16,6 +16,7 @@ import {
   type ConfiguracaoDoHivecode,
   type ContextoDeComandoDeBarra,
   carregarCapacidadesDeArquivo,
+  carregarConfiguracaoDeProjeto,
   carregarPromptDeSistema,
   criarRegistroPadraoDeComandosDeBarra,
   ExecutorDeComandosLocal,
@@ -26,6 +27,7 @@ import {
   type SessaoAtiva,
   type SistemaDeArquivos,
   type SolicitadorDeAprovacao,
+  VerificadorDeProjeto,
 } from '@hivecode/core'
 
 export type OpcoesDeMontagem = {
@@ -63,6 +65,16 @@ type ParametrosDoLoop = {
 
 async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAgente> {
   const { infra, configuracao, opcoes } = params
+  const executorDeComandos = new ExecutorDeComandosLocal()
+  const configProjeto = carregarConfiguracaoDeProjeto(infra.diretorioDoProjeto)
+  const verificadorDeProjeto = configProjeto.verificacao
+    ? new VerificadorDeProjeto({
+        configuracao: configProjeto.verificacao,
+        executorDeComandos,
+        barramentoDeEventos: infra.barramento,
+        segredos: infra.leitorDeChaves.listarSegredosConhecidos(),
+      })
+    : undefined
   return new LoopDoAgente({
     cliente: {
       id: 'cliente-ativo',
@@ -70,7 +82,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
     },
     registroDeFerramentas: criarFerramentasDaAplicacao({
       sistemaDeArquivos: infra.sistemaDeArquivos,
-      executorDeComandos: new ExecutorDeComandosLocal(),
+      executorDeComandos,
       resolvedorDeChaves: infra.leitorDeChaves,
       historicoDeAlteracoes: infra.historicoDeAlteracoes,
       barramentoDeEventos: infra.barramento,
@@ -93,6 +105,10 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
     compactadorDeHistorico: new CompactadorDeHistorico({
       limiteDeContextoEmTokens: obterMenorLimiteDeContexto(configuracao.provedores),
     }),
+    ...(verificadorDeProjeto ? { verificadorDeProjeto } : {}),
+    ...(configProjeto.limiteDePassos !== undefined
+      ? { limiteDePassos: configProjeto.limiteDePassos }
+      : {}),
   })
 }
 

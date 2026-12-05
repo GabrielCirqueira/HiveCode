@@ -29,6 +29,11 @@ export {
   LIMITE_MAXIMO_DE_TENTATIVAS,
   PoolDeProvedores,
 } from '@/aplicacao/pool/PoolDeProvedores'
+export {
+  type OpcoesDoVerificadorDeProjeto,
+  type ResultadoDaVerificacao,
+  VerificadorDeProjeto,
+} from '@/aplicacao/verificacao/VerificadorDeProjeto'
 export type {
   AcaoDeComandoDeBarra,
   ComandoDeBarra,
@@ -81,6 +86,12 @@ export type {
   ResultadoDeComando,
 } from '@/dominio/ferramentas/ContextoDeExecucao'
 export type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
+export type {
+  ConfiguracaoDeAmbienteDeProjeto,
+  ConfiguracaoDeProjeto,
+  ConfiguracaoDeVerificacao,
+  MomentoDeVerificacao,
+} from '@/dominio/projeto/ConfiguracaoDeProjeto'
 export {
   aplicarCapacidadesNaConfiguracao,
   type CapacidadeDeProvedor,
@@ -117,6 +128,10 @@ export {
   obterCaminhoPadraoDeCapacidades,
   salvarCapacidadesEmArquivo,
 } from '@/infra/configuracao/arquivo/capacidadesEmArquivo'
+export {
+  carregarConfiguracaoDeProjeto,
+  validarConfiguracaoDeProjeto,
+} from '@/infra/configuracao/arquivo/configuracaoDeProjetoEmArquivo'
 export { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
 export { FonteDeConfiguracaoEmArquivo } from '@/infra/configuracao/arquivo/FonteDeConfiguracaoEmArquivo'
 export { FerramentaBuscarArquivos } from '@/infra/ferramentas/busca/FerramentaBuscarArquivos'

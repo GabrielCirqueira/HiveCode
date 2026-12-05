@@ -78,7 +78,7 @@
 | 64 | Pool com provedor fixo na sessão e estimativa de tokens | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 65 | Provedor, modelo e motivo da troca nos eventos e na barra de status | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 66 | Chamadas repetidas, falhas seguidas e erros de ferramenta úteis | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 67 | Verificação automática depois de editar e dependências inexistentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 67 | Verificação automática depois de editar e dependências inexistentes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 68 | Linha de atividade única e grupos recolhidos de ferramentas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 69 | Ctrl+C seguro e salvamento contínuo da sessão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 70 | Seleção com mouse e cópia automática | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
