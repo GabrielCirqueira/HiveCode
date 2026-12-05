@@ -55,6 +55,7 @@ export type PropriedadesDaAplicacaoTui = {
   readonly atalhosPersonalizados?: unknown
   readonly fonteDoPainel?: FonteDoPainelLateral
   readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
+  readonly obterAgoraEmMs?: () => number
   readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
   readonly aoCriarAbaBackend: CriadorDeAbaBackend
   readonly aoEncerrar: () => void
@@ -144,6 +145,7 @@ export function useControleDaTui(
     alternarPainel: painel.alternar,
     aguardandoAprovacao: aprovacao.pedido !== undefined,
     aoDecidirAprovacao: aprovacao.decidir,
+    ...(props.obterAgoraEmMs !== undefined ? { obterAgoraEmMs: props.obterAgoraEmMs } : {}),
   })
 
   return {

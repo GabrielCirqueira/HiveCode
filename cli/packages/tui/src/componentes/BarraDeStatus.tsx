@@ -1,4 +1,5 @@
 import type { ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
+import type { AvisoDeStatus } from '@tui/estado/TiposDaInterface'
 import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 
@@ -7,6 +8,8 @@ export type PropriedadesDaBarraDeStatus = {
   readonly modeloAtivo: string
   readonly ocupado: boolean
   readonly ferramentaAtual?: string
+  readonly avisoDeStatus?: AvisoDeStatus
+  readonly agoraEmMs?: number
   readonly modoDeDiff: ModoDeDiff
   readonly painelAberto?: boolean
   readonly tema: TemaDoHivecode
@@ -36,6 +39,8 @@ export function BarraDeStatus({
   modeloAtivo,
   ocupado,
   ferramentaAtual,
+  avisoDeStatus,
+  agoraEmMs,
   modoDeDiff,
   painelAberto = false,
   tema,
@@ -43,7 +48,11 @@ export function BarraDeStatus({
 }: PropriedadesDaBarraDeStatus) {
   const { paleta, icones } = tema
   const sep = ` ${icones.separador} `
-  const statusTexto = formatarEstadoAtual(ocupado, ferramentaAtual, tema)
+  const avisoAtivo =
+    avisoDeStatus && (agoraEmMs ?? Date.now()) <= avisoDeStatus.expiraEmMs
+      ? avisoDeStatus.texto
+      : undefined
+  const statusTexto = avisoAtivo ?? formatarEstadoAtual(ocupado, ferramentaAtual, tema)
   const rotuloDiff = modoDeDiff === 'lado_a_lado' ? 'diff:lado' : 'diff:unif'
   const rotuloPainel = painelAberto ? 'painel:on' : 'painel:off'
   const textoEsquerdoCompleto = layout.modoCompacto

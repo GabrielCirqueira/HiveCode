@@ -9,10 +9,7 @@ import { expandirArquivos } from '@/aplicacao/agente/expandirArquivos'
 import type { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
 import type { CompactadorDeHistorico } from '@/aplicacao/contexto/CompactadorDeHistorico'
 import type { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
-import type {
-  ResultadoDaVerificacao,
-  VerificadorDeProjeto,
-} from '@/aplicacao/verificacao/VerificadorDeProjeto'
+import type { VerificadorDeProjeto } from '@/aplicacao/verificacao/VerificadorDeProjeto'
 import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
 import type { Mensagem } from '@/dominio/conversa/Mensagem'
 import { LimiteDePassosExcedido } from '@/dominio/erros/LimiteDePassosExcedido'
@@ -43,15 +40,10 @@ export type OpcoesDeExecucaoDoLoop = {
   readonly historicoAnterior?: readonly Mensagem[]
   readonly sinalDeCancelamento?: AbortSignal
   readonly preferenciaDeProvedorId?: string
+  readonly aoAtualizarHistorico?: (mensagens: readonly Mensagem[]) => void
 }
 
-export type ResultadoDoLoop = {
-  readonly respostaFinal: string
-  readonly passosExecutados: number
-  readonly historico: readonly Mensagem[]
-  readonly ultimoProvedorId?: string
-  readonly resultadoDaVerificacao?: ResultadoDaVerificacao
-}
+export type ResultadoDoLoop = ReturnType<typeof montarResultadoDoLoop>
 
 type ContextoDoPasso = {
   readonly resposta: RespostaDeConversa
@@ -61,6 +53,7 @@ type ContextoDoPasso = {
   readonly segredos: readonly string[]
   readonly estado: EstadoDaExecucaoDoLoop
   readonly provedor?: string
+  readonly aoAtualizarHistorico?: (mensagens: readonly Mensagem[]) => void
 }
 
 export class LoopDoAgente {
@@ -73,7 +66,14 @@ export class LoopDoAgente {
   async executar(entrada: string, opcoes: OpcoesDeExecucaoDoLoop = {}): Promise<ResultadoDoLoop> {
     const segredos = this.dependencias.resolvedorDeChaves?.listarSegredosConhecidos() ?? []
     const historico = await this.prepararHistorico(entrada, opcoes.historicoAnterior, segredos)
-    const contexto = this.criarContextoDeExecucao(opcoes.sinalDeCancelamento)
+    opcoes.aoAtualizarHistorico?.([...historico])
+    const contexto: ContextoDeExecucao =
+      opcoes.sinalDeCancelamento === undefined
+        ? { raizDoProjeto: this.dependencias.raizDoProjeto }
+        : {
+            raizDoProjeto: this.dependencias.raizDoProjeto,
+            sinalDeCancelamento: opcoes.sinalDeCancelamento,
+          }
     const estado = criarEstadoDaExecucaoDoLoop()
     let provedor = opcoes.preferenciaDeProvedorId
 
@@ -86,6 +86,7 @@ export class LoopDoAgente {
       )
       provedor = resposta.provedorId ?? provedor
       this.anexarRespostaDoAssistente(historico, resposta)
+      opcoes.aoAtualizarHistorico?.([...historico])
       const concluido = await this.processarRespostaDoPasso({
         resposta,
         passo,
@@ -94,6 +95,9 @@ export class LoopDoAgente {
         segredos,
         estado,
         ...(provedor !== undefined ? { provedor } : {}),
+        ...(opcoes.aoAtualizarHistorico
+          ? { aoAtualizarHistorico: opcoes.aoAtualizarHistorico }
+          : {}),
       })
       if (concluido !== undefined) {
         return concluido
@@ -119,6 +123,7 @@ export class LoopDoAgente {
       ...(barramentoDeEventos ? { barramentoDeEventos } : {}),
       segredos: ctx.segredos,
       estado: ctx.estado,
+      ...(ctx.aoAtualizarHistorico ? { aoAtualizarHistorico: ctx.aoAtualizarHistorico } : {}),
     })
     if (parada !== undefined && ctx.passo > 0) {
       barramentoDeEventos?.emitir({ tipo: 'ErroOcorrido', mensagem: parada })
@@ -156,20 +161,14 @@ export class LoopDoAgente {
     if (!mensagens.some((m) => m.papel === 'sistema') && this.dependencias.promptDeSistema) {
       mensagens.unshift({ papel: 'sistema', conteudo: this.dependencias.promptDeSistema })
     }
-    const entradaExpandida = this.dependencias.sistemaDeArquivos
+    const expandida = this.dependencias.sistemaDeArquivos
       ? await expandirArquivos(entrada, {
           sistemaDeArquivos: this.dependencias.sistemaDeArquivos,
           segredos,
         })
       : entrada
-    mensagens.push({ papel: 'usuario', conteudo: ocultarSegredos(entradaExpandida, segredos) })
+    mensagens.push({ papel: 'usuario', conteudo: ocultarSegredos(expandida, segredos) })
     return mensagens
-  }
-
-  private criarContextoDeExecucao(sinalDeCancelamento?: AbortSignal): ContextoDeExecucao {
-    return sinalDeCancelamento === undefined
-      ? { raizDoProjeto: this.dependencias.raizDoProjeto }
-      : { raizDoProjeto: this.dependencias.raizDoProjeto, sinalDeCancelamento }
   }
 
   private async pedirResposta(
@@ -179,22 +178,22 @@ export class LoopDoAgente {
     preferenciaDeProvedorId?: string,
   ): Promise<RespostaDeConversa> {
     const definicoes = this.dependencias.registroDeFerramentas.listarDefinicoes()
-    const mensagensParaEnvio = this.dependencias.compactadorDeHistorico
+    const mensagens = this.dependencias.compactadorDeHistorico
       ? (await this.dependencias.compactadorDeHistorico.compactar(historico)).mensagens
       : [...historico]
+    const barramento = this.dependencias.barramentoDeEventos
     const base: PedidoDeConversa = {
-      mensagens: mensagensParaEnvio,
+      mensagens,
       ...(definicoes.length > 0 ? { ferramentas: definicoes } : {}),
       ...(sinalDeCancelamento !== undefined ? { sinalDeCancelamento } : {}),
       ...(preferenciaDeProvedorId !== undefined ? { preferenciaDeProvedorId } : {}),
-      ...(this.dependencias.barramentoDeEventos
+      ...(barramento
         ? {
-            aoReceberTrecho: (trecho: string) => {
-              this.dependencias.barramentoDeEventos?.emitir({
+            aoReceberTrecho: (trecho: string) =>
+              barramento.emitir({
                 tipo: 'TextoRecebido',
                 trecho: ocultarSegredos(trecho, segredos),
-              })
-            },
+              }),
           }
         : {}),
     }

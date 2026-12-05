@@ -8,6 +8,8 @@ const TITULO_INICIAL_PADRAO = 'Nova sessão'
 
 export class SessaoAtiva {
   private readonly provedorFixoPorSessao = new Map<string, string>()
+  private readonly filaDeSalvamento = new Map<string, Promise<void>>()
+  private erroDeSalvamentoAvisado = false
 
   constructor(
     private readonly repositorioDeSessao: RepositorioDeSessao,
@@ -37,19 +39,48 @@ export class SessaoAtiva {
     }
   }
 
-  async registrarHistorico(sessao: Sessao, mensagens: readonly Mensagem[]): Promise<Sessao> {
+  private montarSessaoAtualizada(sessao: Sessao, mensagens: readonly Mensagem[]): Sessao {
     const precisaDeTitulo =
       sessao.titulo.trim().length === 0 || sessao.titulo.trim() === TITULO_INICIAL_PADRAO
     const titulo = precisaDeTitulo ? gerarTituloDeSessao(mensagens) : sessao.titulo
-    const atualizada: Sessao = {
+    return {
       id: sessao.id,
       titulo,
       criadaEmUtc: sessao.criadaEmUtc,
       atualizadaEmUtc: this.relogio.agoraEmIsoUtc(),
       mensagens: [...mensagens],
     }
+  }
+
+  async registrarHistorico(sessao: Sessao, mensagens: readonly Mensagem[]): Promise<Sessao> {
+    const atualizada = this.montarSessaoAtualizada(sessao, mensagens)
     await this.repositorioDeSessao.salvar(atualizada)
     return atualizada
+  }
+
+  registrarHistoricoEmFila(
+    sessao: Sessao,
+    mensagens: readonly Mensagem[],
+    aoFalhar?: (erro: unknown) => void,
+  ): Sessao {
+    const atualizada = this.montarSessaoAtualizada(sessao, mensagens)
+    const anterior = this.filaDeSalvamento.get(sessao.id) ?? Promise.resolve()
+    const proxima = anterior
+      .then(async () => {
+        await this.repositorioDeSessao.salvar(atualizada)
+      })
+      .catch((erro: unknown) => {
+        if (!this.erroDeSalvamentoAvisado) {
+          this.erroDeSalvamentoAvisado = true
+          aoFalhar?.(erro)
+        }
+      })
+    this.filaDeSalvamento.set(sessao.id, proxima)
+    return atualizada
+  }
+
+  async aguardarSalvamentosPendentes(): Promise<void> {
+    await Promise.all([...this.filaDeSalvamento.values()])
   }
 
   async retomar(id: string): Promise<Sessao | undefined> {

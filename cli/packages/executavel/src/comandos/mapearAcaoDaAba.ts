@@ -89,6 +89,19 @@ export async function executarEntradaDaAba(
     const resultado = await contexto.aplicacao.loop.executar(entrada, {
       historicoAnterior: estado.historico,
       sinalDeCancelamento: sinal,
+      aoAtualizarHistorico: (mensagens) => {
+        estado.historico = mensagens
+        estado.sessao = contexto.aplicacao.sessaoAtiva.registrarHistoricoEmFila(
+          estado.sessao,
+          mensagens,
+          (erro) => {
+            contexto.aplicacao.barramento.emitir({
+              tipo: 'ErroOcorrido',
+              mensagem: `Aviso: falha ao salvar sessão continuamente (${String(erro)}).`,
+            })
+          },
+        )
+      },
     })
     if (sinal.aborted) {
       return { tipo: 'continuar' }

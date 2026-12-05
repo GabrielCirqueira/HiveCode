@@ -26,6 +26,8 @@ export type OpcoesParaIniciarTui = {
   readonly atalhosPersonalizados?: unknown
   readonly fonteDoPainel?: FonteDoPainelLateral
   readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
+  readonly obterAgoraEmMs?: () => number
+  readonly aoRegistrarEncerramento?: (encerrar: () => void) => void
   readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
   readonly aoCriarAbaBackend: CriadorDeAbaBackend
 }
@@ -53,6 +55,7 @@ function montarPropsDaAplicacao(
       : {}),
     ...(opcoes.fonteDoPainel !== undefined ? { fonteDoPainel: opcoes.fonteDoPainel } : {}),
     ...(opcoes.ponteDeAprovacao !== undefined ? { ponteDeAprovacao: opcoes.ponteDeAprovacao } : {}),
+    ...(opcoes.obterAgoraEmMs !== undefined ? { obterAgoraEmMs: opcoes.obterAgoraEmMs } : {}),
     aoEnviarEntrada: opcoes.aoEnviarEntrada,
     aoCriarAbaBackend: opcoes.aoCriarAbaBackend,
     aoEncerrar: encerrar,
@@ -76,6 +79,7 @@ export async function iniciarTui(opcoes: OpcoesParaIniciarTui): Promise<void> {
       renderer.destroy()
       resolver()
     }
+    opcoes.aoRegistrarEncerramento?.(encerrar)
     createRoot(renderer).render(
       <AplicacaoTui {...montarPropsDaAplicacao(opcoes, capacidades, encerrar)} />,
     )

@@ -93,8 +93,13 @@ export function criarEstadoInicialDaInterface(
   }
 }
 
+function limparSaidaArmada(estado: EstadoDaInterface): EstadoDaInterface {
+  const { saidaArmadaAte: _s, ...resto } = estado
+  return resto
+}
+
 function limparConversaDaInterface(estado: EstadoDaInterface): EstadoDaInterface {
-  const { grupoEmAndamento: _g, ...semGrupo } = estado
+  const { grupoEmAndamento: _g, saidaArmadaAte: _s, ...semGrupo } = estado
   return limparAtividadeAtual({
     ...semGrupo,
     itens: [],
@@ -104,14 +109,51 @@ function limparConversaDaInterface(estado: EstadoDaInterface): EstadoDaInterface
   })
 }
 
+function reduzirAcaoDeExibicao(
+  estado: EstadoDaInterface,
+  acao: AcaoDaInterface,
+): EstadoDaInterface | undefined {
+  switch (acao.tipo) {
+    case 'DefinirTema':
+      return { ...estado, nomeDoTema: acao.tema }
+    case 'AlternarTema':
+      return { ...estado, nomeDoTema: alternarNomeDoTema(estado.nomeDoTema) }
+    case 'AlternarModoDeDiff':
+      return {
+        ...estado,
+        modoDeDiff: estado.modoDeDiff === 'unificado' ? 'lado_a_lado' : 'unificado',
+      }
+    case 'AlternarDetalhesUltimoGrupo':
+      return alternarExpandidoDoUltimoGrupo(estado)
+    case 'AlternarDetalhesTodosGrupos':
+      return alternarExpandidoDeTodosGrupos(estado)
+    case 'ArmarSaida':
+      return {
+        ...estado,
+        saidaArmadaAte: acao.ateEmMs,
+        avisoDeStatus: { texto: acao.aviso, expiraEmMs: acao.ateEmMs },
+      }
+    case 'LimparArmacaoDeSaida':
+      return limparSaidaArmada(estado)
+    case 'MostrarAvisoDeStatus':
+      return { ...estado, avisoDeStatus: { texto: acao.texto, expiraEmMs: acao.expiraEmMs } }
+    default:
+      return undefined
+  }
+}
+
 export function reduzirEstadoDaInterface(
   estado: EstadoDaInterface,
   acao: AcaoDaInterface,
 ): EstadoDaInterface {
+  const exibicao = reduzirAcaoDeExibicao(estado, acao)
+  if (exibicao) {
+    return exibicao
+  }
   switch (acao.tipo) {
     case 'EnviarEntradaDoUsuario':
       return {
-        ...adicionarItemNaInterface(estado, 'usuario', acao.texto),
+        ...adicionarItemNaInterface(limparSaidaArmada(estado), 'usuario', acao.texto),
         ocupado: true,
         textoEmStreaming: '',
       }
@@ -136,18 +178,7 @@ export function reduzirEstadoDaInterface(
         modeloAtivo: acao.modeloAtivo ?? estado.modeloAtivo,
         tituloDaSessao: acao.tituloDaSessao ?? estado.tituloDaSessao,
       }
-    case 'DefinirTema':
-      return { ...estado, nomeDoTema: acao.tema }
-    case 'AlternarTema':
-      return { ...estado, nomeDoTema: alternarNomeDoTema(estado.nomeDoTema) }
-    case 'AlternarModoDeDiff':
-      return {
-        ...estado,
-        modoDeDiff: estado.modoDeDiff === 'unificado' ? 'lado_a_lado' : 'unificado',
-      }
-    case 'AlternarDetalhesUltimoGrupo':
-      return alternarExpandidoDoUltimoGrupo(estado)
-    case 'AlternarDetalhesTodosGrupos':
-      return alternarExpandidoDeTodosGrupos(estado)
+    default:
+      return estado
   }
 }

@@ -32,6 +32,7 @@ export type ContextoDeLoteDeChamadas = {
   readonly barramentoDeEventos?: BarramentoDeEventos
   readonly segredos: readonly string[]
   readonly estado: EstadoDaExecucaoDoLoop
+  readonly aoAtualizarHistorico?: (mensagens: readonly Mensagem[]) => void
 }
 
 export function criarEstadoDaExecucaoDoLoop(): EstadoDaExecucaoDoLoop {
@@ -77,6 +78,7 @@ export async function executarLoteDeChamadas(
       registroDeRepeticoes: ctx.estado.repeticoes,
     })
     ctx.historico.push(resultado.mensagem)
+    ctx.aoAtualizarHistorico?.([...ctx.historico])
     atualizarEstadoAposChamada(ctx.estado, chamada.nome, resultado.sucesso, resultado.motivoFalha)
     houveLimiteDeRepeticao = houveLimiteDeRepeticao || Boolean(resultado.atingiuLimiteDeRepeticao)
     if (ctx.estado.falhasSeguidas >= LIMITE_DE_FALHAS_SEGUIDAS) {

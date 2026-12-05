@@ -10,6 +10,7 @@ export type DependenciasDasAcoes = {
   readonly alternarDetalhes: () => void
   readonly alternarTodosDetalhes: () => void
   readonly interromper: () => void
+  readonly interromperOuSair: () => void
   readonly encerrar: () => void
   readonly rolar: (delta: number) => void
   readonly abrirPaleta: () => void
@@ -37,6 +38,7 @@ export function criarAcoesDeAtalho(
     rolar_cima: () => deps.rolar(-PASSO_DE_ROLAGEM_DA_PAGINA),
     rolar_baixo: () => deps.rolar(PASSO_DE_ROLAGEM_DA_PAGINA),
     interromper: deps.interromper,
+    interromper_ou_sair: deps.interromperOuSair,
     alternar_tema: deps.alternarTema,
     alternar_diff: deps.alternarModoDeDiff,
     alternar_painel: deps.alternarPainel,

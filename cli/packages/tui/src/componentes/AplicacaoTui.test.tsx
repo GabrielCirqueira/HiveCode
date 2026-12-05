@@ -34,7 +34,7 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
             encerrado = true
           }}
         />,
-        { width: 90, height: 20 },
+        { width: 90, height: 20, exitOnCtrlC: false },
       )
     })
 
@@ -75,7 +75,7 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       expect(comDiff).toContain('diff:unif')
 
       await act(async () => {
-        cena.mockInput.pressKey('d', { ctrl: true })
+        cena.mockInput.pressKey('g', { ctrl: true })
       })
       await cena.renderOnce()
       expect(cena.captureCharFrame()).toContain('diff:lado')
@@ -105,6 +105,13 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       const compacto = cena.captureCharFrame()
       expect(compacto).toContain('Hivecode 0.1.0')
       expect(compacto).not.toContain('Ctrl+T tema')
+
+      await act(async () => {
+        cena.mockInput.pressKey('c', { ctrl: true })
+      })
+      await cena.renderOnce()
+      expect(encerrado).toBe(false)
+      expect(cena.captureCharFrame()).toContain('Ctrl+C')
 
       await act(async () => {
         cena.mockInput.pressKey('c', { ctrl: true })

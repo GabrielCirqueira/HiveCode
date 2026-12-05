@@ -87,6 +87,7 @@ function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) 
       modoDeDiff={estado.modoDeDiff}
       painelAberto={painel.aberto}
       {...(estado.ferramentaAtual !== undefined ? { ferramentaAtual: estado.ferramentaAtual } : {})}
+      {...(estado.avisoDeStatus !== undefined ? { avisoDeStatus: estado.avisoDeStatus } : {})}
       tema={tema}
       layout={layout}
     />

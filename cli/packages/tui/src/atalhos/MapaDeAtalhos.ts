@@ -10,6 +10,7 @@ export const ACOES_DE_ATALHO = [
   'rolar_cima',
   'rolar_baixo',
   'interromper',
+  'interromper_ou_sair',
   'alternar_tema',
   'alternar_diff',
   'alternar_painel',
@@ -34,12 +35,13 @@ export const ATALHOS_PADRAO: MapaDeAtalhos = {
   rolar_cima: ['pageup'],
   rolar_baixo: ['pagedown'],
   interromper: ['esc'],
+  interromper_ou_sair: ['ctrl+c'],
   alternar_tema: ['ctrl+t'],
-  alternar_diff: ['ctrl+d'],
+  alternar_diff: ['ctrl+g'],
   alternar_painel: ['ctrl+b'],
   alternar_detalhes: ['ctrl+o'],
   alternar_todos_detalhes: ['ctrl+shift+o'],
-  encerrar: ['ctrl+c'],
+  encerrar: ['ctrl+d'],
 }
 
 export const DESCRICAO_DAS_ACOES: Readonly<Record<AcaoDeAtalho, string>> = {
@@ -54,10 +56,11 @@ export const DESCRICAO_DAS_ACOES: Readonly<Record<AcaoDeAtalho, string>> = {
   rolar_cima: 'Rolar a conversa para cima',
   rolar_baixo: 'Rolar a conversa para baixo',
   interromper: 'Interromper a resposta atual',
+  interromper_ou_sair: 'Copiar seleção, interromper, limpar ou 2x sair',
   alternar_tema: 'Alternar tema claro e escuro',
   alternar_diff: 'Alternar diff unificado e lado a lado',
   alternar_painel: 'Mostrar ou ocultar o painel lateral',
   alternar_detalhes: 'Expandir ou recolher o último grupo de ferramentas',
   alternar_todos_detalhes: 'Expandir ou recolher todos os grupos de ferramentas',
-  encerrar: 'Encerrar o Hivecode',
+  encerrar: 'Encerrar o Hivecode (com entrada vazia)',
 }

@@ -1,4 +1,13 @@
-import { criarGestorDeAbas, obterAbaInicial } from '@executavel/abas/GestorDeAbas'
+import {
+  criarGestorDeAbas,
+  type GestorDeAbas,
+  obterAbaInicial,
+} from '@executavel/abas/GestorDeAbas'
+import {
+  criarEncerradorSeguro,
+  type MotivoDeEncerramento,
+  SEQUENCIA_RESTAURAR_TERMINAL,
+} from '@executavel/comandos/encerrarComSeguranca'
 import { executarEntradaDaAba } from '@executavel/comandos/mapearAcaoDaAba'
 import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAtalhosPersonalizados'
 import type { PonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
@@ -7,15 +16,22 @@ import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerir
 import { carregarConfiguracaoDeUsuario } from '@hivecode/core'
 import { iniciarTui, type OpcoesParaIniciarTui } from '@hivecode/tui'
 
+type ContextoDoEncerrador = {
+  readonly aplicacao: AplicacaoMontada
+  readonly gestor: GestorDeAbas
+  readonly obterAbaAtivaId: () => string
+  readonly interromper: () => void
+  readonly modoReal: boolean
+}
+
 function obterProvedorInicial(aplicacao: AplicacaoMontada): {
   readonly id: string
   readonly modelo: string
 } {
   const primeiro = aplicacao.configuracao.provedores.find((item) => item.ligado)
-  if (!primeiro) {
-    return { id: 'nenhum', modelo: 'indisponível' }
-  }
-  return { id: primeiro.id, modelo: primeiro.modelo }
+  return primeiro
+    ? { id: primeiro.id, modelo: primeiro.modelo }
+    : { id: 'nenhum', modelo: 'indisponível' }
 }
 
 function criarFonteDoPainel(aplicacao: AplicacaoMontada, obterSessaoId: () => string) {
@@ -26,22 +42,84 @@ function criarFonteDoPainel(aplicacao: AplicacaoMontada, obterSessaoId: () => st
   }
 }
 
-export async function executarModoTui(
+function instalarSinaisDeEncerramento(
+  encerrar: (motivo: MotivoDeEncerramento) => Promise<number>,
+): () => void {
+  const pares: readonly (readonly [
+    NodeJS.Signals | 'uncaughtException' | 'unhandledRejection',
+    MotivoDeEncerramento,
+  ])[] = [
+    ['SIGINT', 'SIGINT'],
+    ['SIGTERM', 'SIGTERM'],
+    ['SIGHUP', 'SIGHUP'],
+    ['uncaughtException', 'uncaughtException'],
+    ['unhandledRejection', 'unhandledRejection'],
+  ]
+  const ouvintes = pares.map(([evento, motivo]) => {
+    const fn = () => void encerrar(motivo)
+    process.on(evento, fn)
+    return [evento, fn] as const
+  })
+  return () => {
+    for (const [evento, fn] of ouvintes) {
+      process.off(evento, fn)
+    }
+  }
+}
+
+function obterSessaoParaRetomar(gestor: GestorDeAbas, abaAtivaId: string): string | undefined {
+  try {
+    const estado = gestor.obter(abaAtivaId)
+    return estado.historico.length > 0 ? estado.sessao.id : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function criarEncerradorDaSessao(ctx: ContextoDoEncerrador) {
+  return criarEncerradorSeguro({
+    interromperExecucao: ctx.interromper,
+    salvarSessoes: async () => {
+      await ctx.aplicacao.sessaoAtiva.aguardarSalvamentosPendentes()
+    },
+    restaurarTerminal: () => {
+      if (process.stdout.isTTY) {
+        process.stdout.write(SEQUENCIA_RESTAURAR_TERMINAL)
+      }
+    },
+    obterSessaoParaRetomar: () => obterSessaoParaRetomar(ctx.gestor, ctx.obterAbaAtivaId()),
+    escreverSaida: (texto) => {
+      if (ctx.modoReal) {
+        process.stdout.write(texto)
+      }
+    },
+    encerrarAplicacao: () => {
+      if (ctx.modoReal) {
+        ctx.aplicacao.encerrar()
+      }
+    },
+    finalizarProcesso: (codigo) => process.exit(codigo),
+  })
+}
+
+function montarOpcoesDaTui(
   aplicacao: AplicacaoMontada,
-  iniciador?: (opcoes: OpcoesParaIniciarTui) => Promise<void>,
-  ponteDeAprovacao?: PonteDeAprovacao,
-): Promise<number> {
-  const iniciar = iniciador ?? iniciarTui
+  gestor: GestorDeAbas,
+  controles: {
+    readonly obterAbaAtiva: () => string
+    readonly definirAbaAtiva: (id: string) => void
+    readonly registrarEncerramento: (fn: () => void) => void
+    readonly ponteDeAprovacao?: PonteDeAprovacao
+  },
+): OpcoesParaIniciarTui {
   const provedorInicial = obterProvedorInicial(aplicacao)
-  const gestor = criarGestorDeAbas(aplicacao)
   const inicial = obterAbaInicial(gestor)
-  let abaAtivaId = inicial.id
   const atalhosPersonalizados = carregarAtalhosPersonalizados(
     aplicacao.diretorioDoProjeto,
     aplicacao.diretorioHome,
   )
   const configuracaoUsuario = carregarConfiguracaoDeUsuario(aplicacao.diretorioHome)
-  await iniciar({
+  return {
     barramento: aplicacao.barramento,
     ambiente: process.env,
     provedorInicial: provedorInicial.id,
@@ -51,16 +129,58 @@ export async function executarModoTui(
     modoDeFerramentasInicial: configuracaoUsuario.modoDeFerramentas,
     comandos: aplicacao.comandosDeBarra.listar(),
     sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
-    fonteDoPainel: criarFonteDoPainel(aplicacao, () => gestor.obter(abaAtivaId).sessao.id),
-    ...(ponteDeAprovacao !== undefined ? { ponteDeAprovacao } : {}),
+    fonteDoPainel: criarFonteDoPainel(
+      aplicacao,
+      () => gestor.obter(controles.obterAbaAtiva()).sessao.id,
+    ),
+    aoRegistrarEncerramento: controles.registrarEncerramento,
+    ...(controles.ponteDeAprovacao !== undefined
+      ? { ponteDeAprovacao: controles.ponteDeAprovacao }
+      : {}),
     ...(atalhosPersonalizados !== undefined ? { atalhosPersonalizados } : {}),
     ...(process.stdout.columns ? { larguraInicial: process.stdout.columns } : {}),
     ...(process.stdout.rows ? { alturaInicial: process.stdout.rows } : {}),
     aoCriarAbaBackend: () => gestor.criar(),
     aoEnviarEntrada: async (abaId, entrada, sinal) => {
-      abaAtivaId = abaId
+      controles.definirAbaAtiva(abaId)
       return await executarEntradaDaAba(entrada, sinal, { aplicacao, gestor, abaId })
     },
+  }
+}
+
+export async function executarModoTui(
+  aplicacao: AplicacaoMontada,
+  iniciador?: (opcoes: OpcoesParaIniciarTui) => Promise<void>,
+  ponteDeAprovacao?: PonteDeAprovacao,
+): Promise<number> {
+  const iniciar = iniciador ?? iniciarTui
+  const gestor = criarGestorDeAbas(aplicacao)
+  let abaAtivaId = obterAbaInicial(gestor).id
+  let encerrarTui: (() => void) | undefined
+  const modoReal = iniciador === undefined
+  const encerrarComSeguranca = criarEncerradorDaSessao({
+    aplicacao,
+    gestor,
+    obterAbaAtivaId: () => abaAtivaId,
+    interromper: () => encerrarTui?.(),
+    modoReal,
   })
-  return 0
+  const removerSinais = modoReal ? instalarSinaisDeEncerramento(encerrarComSeguranca) : () => {}
+  try {
+    await iniciar(
+      montarOpcoesDaTui(aplicacao, gestor, {
+        obterAbaAtiva: () => abaAtivaId,
+        definirAbaAtiva: (id) => {
+          abaAtivaId = id
+        },
+        registrarEncerramento: (fn) => {
+          encerrarTui = fn
+        },
+        ...(ponteDeAprovacao !== undefined ? { ponteDeAprovacao } : {}),
+      }),
+    )
+    return await encerrarComSeguranca('normal')
+  } finally {
+    removerSinais()
+  }
 }

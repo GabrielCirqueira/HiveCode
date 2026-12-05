@@ -50,6 +50,9 @@ export function montarControleDasConversas(
       despachar(abas.ativaId, { tipo: 'AlternarDetalhesUltimoGrupo' }),
     alternarDetalhesTodosGrupos: () =>
       despachar(abas.ativaId, { tipo: 'AlternarDetalhesTodosGrupos' }),
+    armarSaida: (ateEmMs, aviso) => despachar(abas.ativaId, { tipo: 'ArmarSaida', ateEmMs, aviso }),
+    mostrarAvisoDeStatus: (texto, expiraEmMs) =>
+      despachar(abas.ativaId, { tipo: 'MostrarAvisoDeStatus', texto, expiraEmMs }),
     criarAba: () =>
       criarAbaNaConversa(parametros, estados[abasRef.current.ativaId]?.nomeDoTema, mutadores),
     fecharAbaAtiva: () =>

@@ -21,6 +21,11 @@ export type ItemDeConversa = {
   readonly grupo?: GrupoDePasso
 }
 
+export type AvisoDeStatus = {
+  readonly texto: string
+  readonly expiraEmMs: number
+}
+
 export type EstadoDaInterface = {
   readonly itens: readonly ItemDeConversa[]
   readonly alteracoesDeArquivos: readonly AlteracaoVisualDeArquivo[]
@@ -36,6 +41,8 @@ export type EstadoDaInterface = {
   readonly ferramentaAtual?: string
   readonly atividade?: AtividadeAtual
   readonly grupoEmAndamento?: GrupoDePasso
+  readonly saidaArmadaAte?: number
+  readonly avisoDeStatus?: AvisoDeStatus
 }
 
 export type OpcoesIniciaisDaInterface = {
@@ -64,3 +71,6 @@ export type AcaoDaInterface =
   | { readonly tipo: 'AlternarModoDeDiff' }
   | { readonly tipo: 'AlternarDetalhesUltimoGrupo' }
   | { readonly tipo: 'AlternarDetalhesTodosGrupos' }
+  | { readonly tipo: 'ArmarSaida'; readonly ateEmMs: number; readonly aviso: string }
+  | { readonly tipo: 'LimparArmacaoDeSaida' }
+  | { readonly tipo: 'MostrarAvisoDeStatus'; readonly texto: string; readonly expiraEmMs: number }

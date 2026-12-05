@@ -6,6 +6,7 @@ import { prepararEnvioDaEntrada } from '@tui/entrada/prepararEnvioDaEntrada'
 import type { ControleDaEntrada } from '@tui/entrada/useEntradaAvancada'
 import type { ItemDaPaleta } from '@tui/paleta/itensDaPaleta'
 import { criarAcoesDeAtalho, executarItemDaPaleta } from '@tui/teclado/criarAcoesDeAtalho'
+import { decidirAcaoDoCtrlC } from '@tui/teclado/decidirAcaoDoCtrlC'
 import type { ContextoDoTeclado } from '@tui/teclado/tratarTeclaDaTui'
 import type { ControleDeSobreposicoes } from '@tui/teclado/useSobreposicoes'
 import { useTecladoDaTui } from '@tui/teclado/useTecladoDaTui'
@@ -22,6 +23,9 @@ export type DependenciasDosAtalhosDaTui = {
   readonly alternarPainel: () => void
   readonly aguardandoAprovacao: boolean
   readonly aoDecidirAprovacao: (decisao: DecisaoDeAprovacao) => void
+  readonly obterAgoraEmMs?: () => number
+  readonly temSelecao?: () => boolean
+  readonly aoCopiarSelecao?: () => void
 }
 
 type AcoesDaTui = Readonly<Record<AcaoDeAtalho, () => void>>
@@ -42,6 +46,37 @@ function criarApoioDasAcoes(deps: DependenciasDosAtalhosDaTui): ApoioDasAcoes {
   }
 }
 
+function executarCtrlC(deps: DependenciasDosAtalhosDaTui): void {
+  const agoraEmMs = (deps.obterAgoraEmMs ?? Date.now)()
+  const entradaAtual = deps.entrada.obterEstado().texto
+  const decisao = decidirAcaoDoCtrlC({
+    temSelecao: deps.temSelecao?.() ?? false,
+    ocupado: deps.conversa.estado.ocupado,
+    entradaVazia: entradaAtual.length === 0,
+    ...(deps.conversa.estado.saidaArmadaAte !== undefined
+      ? { saidaArmadaAte: deps.conversa.estado.saidaArmadaAte }
+      : {}),
+    agoraEmMs,
+  })
+  switch (decisao.tipo) {
+    case 'copiar_selecao':
+      deps.aoCopiarSelecao?.()
+      return
+    case 'interromper':
+      deps.conversa.interromper()
+      return
+    case 'limpar_entrada':
+      deps.entrada.despachar({ tipo: 'Limpar' })
+      return
+    case 'armar_saida':
+      deps.conversa.armarSaida(decisao.armadaAte, decisao.aviso)
+      return
+    case 'sair':
+      deps.aoEncerrar()
+      return
+  }
+}
+
 function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes): AcoesDaTui {
   return criarAcoesDeAtalho({
     ...apoio,
@@ -51,7 +86,12 @@ function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes
     alternarDetalhes: deps.conversa.alternarDetalhesUltimoGrupo,
     alternarTodosDetalhes: deps.conversa.alternarDetalhesTodosGrupos,
     interromper: deps.conversa.interromper,
-    encerrar: deps.aoEncerrar,
+    interromperOuSair: () => executarCtrlC(deps),
+    encerrar: () => {
+      if (deps.entrada.obterEstado().texto.length === 0) {
+        deps.aoEncerrar()
+      }
+    },
     rolar: (delta) => deps.referenciaRolagem.current?.scrollBy(delta),
     abrirPaleta: deps.sobreposicoes.abrirPaleta,
     abrirAjuda: deps.sobreposicoes.abrirAjuda,

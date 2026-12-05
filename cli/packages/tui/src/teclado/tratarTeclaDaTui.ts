@@ -29,8 +29,9 @@ export type ContextoDoTeclado = {
 }
 
 function tratarTeclaDaAjuda(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
-  if (resolverAcaoDeAtalho(contexto.mapa, tecla) === 'encerrar') {
-    contexto.aoExecutarAcao('encerrar')
+  const acao = resolverAcaoDeAtalho(contexto.mapa, tecla)
+  if (acao === 'encerrar' || acao === 'interromper_ou_sair') {
+    contexto.aoExecutarAcao(acao)
     return
   }
   contexto.aoFecharSobreposicao()
@@ -62,8 +63,8 @@ function tratarNavegacaoDaPaleta(tecla: TeclaDoTerminal, contexto: ContextoDoTec
 
 function tratarTeclaDaPaleta(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
   const acaoGlobal = resolverAcaoDeAtalho(contexto.mapa, tecla)
-  if (acaoGlobal === 'encerrar') {
-    contexto.aoExecutarAcao('encerrar')
+  if (acaoGlobal === 'encerrar' || acaoGlobal === 'interromper_ou_sair') {
+    contexto.aoExecutarAcao(acaoGlobal)
     return
   }
   if (acaoGlobal === 'abrir_paleta' || tecla.name === 'escape') {
@@ -74,8 +75,9 @@ function tratarTeclaDaPaleta(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado
 }
 
 function tratarTeclaDeAprovacao(tecla: TeclaDoTerminal, contexto: ContextoDoTeclado): void {
-  if (resolverAcaoDeAtalho(contexto.mapa, tecla) === 'encerrar') {
-    contexto.aoExecutarAcao('encerrar')
+  const acao = resolverAcaoDeAtalho(contexto.mapa, tecla)
+  if (acao === 'encerrar' || acao === 'interromper_ou_sair') {
+    contexto.aoExecutarAcao(acao)
     return
   }
   const teclaUnica = tecla.name.toLowerCase()
