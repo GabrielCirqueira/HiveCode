@@ -1,6 +1,7 @@
 import type { RegistroDeFalhaInterna } from '@/aplicacao/pool/analisarFalhasDoPedido'
 import { classificarFalhaDeProvedor } from '@/aplicacao/pool/classificarFalhaDeProvedor'
 import { registrarUsoDoPool } from '@/aplicacao/pool/registrarUsoDoPool'
+import { RequisicaoCancelada } from '@/dominio/erros/RequisicaoCancelada'
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
 import type { RegistradorDeUso } from '@/portas/provedores/RegistradorDeUso'
@@ -15,12 +16,40 @@ export type ContextoDeFalhaNoPool = {
   readonly relogio: Relogio
   readonly barramentoDeEventos?: BarramentoDeEventos
   readonly registradorDeUso?: RegistradorDeUso
+  readonly sinalDeCancelamento?: AbortSignal
+}
+
+function montarRegistroDeFalha(
+  configuracao: ConfiguracaoDeProvedor,
+  decisao: Extract<
+    ReturnType<typeof classificarFalhaDeProvedor>,
+    { readonly tipo: 'fazer_fallback' }
+  >,
+  erro: unknown,
+): RegistroDeFalhaInterna {
+  return {
+    falha: {
+      provedorId: configuracao.id,
+      motivo: decisao.motivoCurto,
+      ...(decisao.statusHttp !== undefined ? { status: decisao.statusHttp } : {}),
+    },
+    motivoDeTroca: decisao.motivoDeTroca,
+    modeloFalho: configuracao.modelo,
+    ...(decisao.voltaEmSegundos !== undefined ? { voltaEmSegundos: decisao.voltaEmSegundos } : {}),
+    ...(decisao.chaveDeErro400 !== undefined ? { chaveDeErro400: decisao.chaveDeErro400 } : {}),
+    erroOriginal: erro,
+  }
 }
 
 export async function tratarErroDeTentativaNoPool(
   contexto: ContextoDeFalhaNoPool,
 ): Promise<RegistroDeFalhaInterna> {
   const { configuracao, erro, relogio, registradorDeUso } = contexto
+  if (erro instanceof RequisicaoCancelada || contexto.sinalDeCancelamento?.aborted) {
+    throw erro instanceof RequisicaoCancelada
+      ? erro
+      : RequisicaoCancelada.peloUsuario(configuracao.id)
+  }
   const decisao = classificarFalhaDeProvedor(
     configuracao,
     erro,
@@ -46,16 +75,5 @@ export async function tratarErroDeTentativaNoPool(
     ...(decisao.statusHttp !== undefined ? { statusHttp: decisao.statusHttp } : {}),
     ...(decisao.resetEmUtc !== undefined ? { resetEmUtc: decisao.resetEmUtc } : {}),
   })
-  return {
-    falha: {
-      provedorId: configuracao.id,
-      motivo: decisao.motivoCurto,
-      ...(decisao.statusHttp !== undefined ? { status: decisao.statusHttp } : {}),
-    },
-    motivoDeTroca: decisao.motivoDeTroca,
-    modeloFalho: configuracao.modelo,
-    ...(decisao.voltaEmSegundos !== undefined ? { voltaEmSegundos: decisao.voltaEmSegundos } : {}),
-    ...(decisao.chaveDeErro400 !== undefined ? { chaveDeErro400: decisao.chaveDeErro400 } : {}),
-    erroOriginal: erro,
-  }
+  return montarRegistroDeFalha(configuracao, decisao, erro)
 }

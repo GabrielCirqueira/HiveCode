@@ -58,4 +58,21 @@ describe('mapa de atalhos e paleta', () => {
     )
     expect(filtrarItensDaPaleta(itens, 'modelo')[0]?.rotulo).toBe('/modelo')
   })
+
+  it('detecta_conflitos_rejeita_combinacoes_vazias_e_limita_entradas_de_atalhos', () => {
+    const grande: Record<string, string> = {}
+    for (let i = 0; i < 120; i++) {
+      grande[`acao_${i}`] = 'ctrl+x'
+    }
+    const resGrande = mesclarMapaDeAtalhos(grande)
+    expect(resGrande.avisos.some((a) => a.includes('truncado'))).toBe(true)
+
+    const conflito = mesclarMapaDeAtalhos({
+      abrir_paleta: 'ctrl+t',
+      alternar_tema: 'ctrl+t',
+      interromper: [''],
+    })
+    expect(conflito.avisos.some((a) => a.includes('Conflito'))).toBe(true)
+    expect(conflito.avisos.some((a) => a.includes('inválida'))).toBe(true)
+  })
 })

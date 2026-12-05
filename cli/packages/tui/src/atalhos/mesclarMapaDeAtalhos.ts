@@ -12,6 +12,8 @@ import {
 } from '@tui/atalhos/MapaDeAtalhos'
 import type { TeclaDoTerminal } from '@tui/entrada/interpretarTeclaDaEntrada'
 
+const LIMITE_DE_ENTRADAS_DE_ATALHO = 100
+
 export type ResultadoDaMesclagemDeAtalhos = {
   readonly mapa: MapaDeAtalhos
   readonly avisos: readonly string[]
@@ -29,15 +31,31 @@ function ehAcaoConhecida(nome: string): nome is AcaoDeAtalho {
 
 function lerCombinacoes(valor: unknown): readonly string[] | undefined {
   const lista = typeof valor === 'string' ? [valor] : valor
-  if (!Array.isArray(lista) || lista.length === 0) {
+  if (!Array.isArray(lista) || lista.length === 0 || lista.length > 10) {
     return undefined
   }
   const normalizadas = lista.map((item) =>
-    typeof item === 'string' ? normalizarCombinacao(item) : undefined,
+    typeof item === 'string' && item.trim().length > 0 ? normalizarCombinacao(item) : undefined,
   )
   return normalizadas.every((item) => item !== undefined)
-    ? (normalizadas as readonly string[])
+    ? Array.from(new Set(normalizadas as readonly string[]))
     : undefined
+}
+
+function detectarConflitos(mapa: MapaDeAtalhos, avisos: string[]): void {
+  const donoPorTecla = new Map<string, AcaoDeAtalho>()
+  for (const acao of ACOES_DE_ATALHO) {
+    for (const combinacao of mapa[acao]) {
+      const anterior = donoPorTecla.get(combinacao)
+      if (anterior && anterior !== acao) {
+        avisos.push(
+          `Conflito de atalho "${combinacao}" entre "${anterior}" e "${acao}" (mantendo "${anterior}").`,
+        )
+      } else {
+        donoPorTecla.set(combinacao, acao)
+      }
+    }
+  }
 }
 
 export function mesclarMapaDeAtalhos(personalizado: unknown): ResultadoDaMesclagemDeAtalhos {
@@ -49,7 +67,11 @@ export function mesclarMapaDeAtalhos(personalizado: unknown): ResultadoDaMesclag
   }
   const mapa: Record<AcaoDeAtalho, readonly string[]> = { ...ATALHOS_PADRAO }
   const avisos: string[] = []
-  for (const [nome, valor] of Object.entries(personalizado)) {
+  const entradas = Object.entries(personalizado).slice(0, LIMITE_DE_ENTRADAS_DE_ATALHO)
+  if (Object.keys(personalizado).length > LIMITE_DE_ENTRADAS_DE_ATALHO) {
+    avisos.push(`Arquivo de atalhos truncado para ${LIMITE_DE_ENTRADAS_DE_ATALHO} entradas.`)
+  }
+  for (const [nome, valor] of entradas) {
     if (!ehAcaoConhecida(nome)) {
       avisos.push(`Atalho ignorado: ação "${nome}" não existe.`)
       continue
@@ -61,6 +83,7 @@ export function mesclarMapaDeAtalhos(personalizado: unknown): ResultadoDaMesclag
     }
     mapa[nome] = combinacoes
   }
+  detectarConflitos(mapa, avisos)
   return { mapa, avisos }
 }
 

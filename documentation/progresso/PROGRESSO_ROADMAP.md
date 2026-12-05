@@ -88,7 +88,7 @@
 | 74 | Markdown: cabeçalhos, inline em tabelas e streaming parcial | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 75 | Diff por trechos com contexto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 76 | Ambiente filtrado nos comandos e proteção de segredos | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 77 | Correções do relatório externo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 77 | Correções do relatório externo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 78 | Instalador com checksum, Windows e CI reprodutível | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Roteiro de fumaça preenchido e testes de regressão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 80 | Documentação, versão e release | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

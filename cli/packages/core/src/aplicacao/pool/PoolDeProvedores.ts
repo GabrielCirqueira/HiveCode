@@ -14,7 +14,7 @@ import {
   selecionarEntradasElegiveis,
 } from '@/aplicacao/pool/filtrarElegiveisDoPool'
 import { JanelaDeTokensPorMinuto } from '@/aplicacao/pool/JanelaDeTokensPorMinuto'
-import { registrarUsoDoPool } from '@/aplicacao/pool/registrarUsoDoPool'
+import { registrarSucessoDoPool } from '@/aplicacao/pool/registrarUsoDoPool'
 import { tratarErroDeTentativaNoPool } from '@/aplicacao/pool/tratarErroDeTentativaNoPool'
 import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
 import type { FalhaDeTentativaDeProvedor } from '@/dominio/erros/NenhumProvedorDisponivel'
@@ -172,40 +172,31 @@ export class PoolDeProvedores implements ClienteDeProvedor {
     tokensEstimados: number,
     falhas: RegistroDeFalhaInterna[],
   ): Promise<RespostaDeConversa | undefined> {
+    const deps = this.dependencias
     try {
-      const resposta = await entrada.cliente.conversar(pedido)
-      const comProvedor: RespostaDeConversa =
-        resposta.provedorId !== undefined
-          ? resposta
-          : { ...resposta, provedorId: entrada.configuracao.id }
-      const tokensUsados = comProvedor.uso
-        ? comProvedor.uso.entrada + comProvedor.uso.saida
-        : tokensEstimados
-      const { relogio, registradorDeUso } = this.dependencias
-      this.janelaDeTokens.registrar(
-        entrada.configuracao.id,
-        tokensUsados,
-        relogio.agoraEmMilissegundos(),
-      )
-      await registrarUsoDoPool(registradorDeUso, relogio, {
+      return await registrarSucessoDoPool({
         configuracao: entrada.configuracao,
-        resultado: 'ok',
-        resposta: comProvedor,
+        resposta: await entrada.cliente.conversar(pedido),
+        tokensEstimados,
+        janelaDeTokens: this.janelaDeTokens,
+        relogio: deps.relogio,
+        ...(deps.registradorDeUso ? { registrador: deps.registradorDeUso } : {}),
       })
-      return comProvedor
     } catch (erro) {
-      const { repositorioDeEstado, relogio, barramentoDeEventos, registradorDeUso } =
-        this.dependencias
-      const registro = await tratarErroDeTentativaNoPool({
-        configuracao: entrada.configuracao,
-        erro,
-        esperaErroDeProvedorEmMs: this.esperaErroDeProvedorEmMs,
-        repositorioDeEstado,
-        relogio,
-        ...(barramentoDeEventos ? { barramentoDeEventos } : {}),
-        ...(registradorDeUso ? { registradorDeUso } : {}),
-      })
-      falhas.push(registro)
+      falhas.push(
+        await tratarErroDeTentativaNoPool({
+          configuracao: entrada.configuracao,
+          erro,
+          esperaErroDeProvedorEmMs: this.esperaErroDeProvedorEmMs,
+          repositorioDeEstado: deps.repositorioDeEstado,
+          relogio: deps.relogio,
+          ...(deps.barramentoDeEventos ? { barramentoDeEventos: deps.barramentoDeEventos } : {}),
+          ...(deps.registradorDeUso ? { registradorDeUso: deps.registradorDeUso } : {}),
+          ...(pedido.sinalDeCancelamento
+            ? { sinalDeCancelamento: pedido.sinalDeCancelamento }
+            : {}),
+        }),
+      )
       return undefined
     }
   }

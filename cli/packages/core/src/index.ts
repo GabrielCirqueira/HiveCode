@@ -71,6 +71,7 @@ export {
   type FalhaDeTentativaDeProvedor,
   NenhumProvedorDisponivel,
 } from '@/dominio/erros/NenhumProvedorDisponivel'
+export { RequisicaoCancelada } from '@/dominio/erros/RequisicaoCancelada'
 export type {
   EventoDoAgente,
   MotivoDeTrocaDeProvedor,

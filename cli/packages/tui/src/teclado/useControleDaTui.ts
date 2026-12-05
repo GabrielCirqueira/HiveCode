@@ -34,11 +34,17 @@ function useMapaDeAtalhos(
     () => mesclarMapaDeAtalhos(atalhosPersonalizados),
     [atalhosPersonalizados],
   )
+  const avisosEmitidosRef = useRef(new Set<string>())
+  const registrarRef = useRef(registrarAviso)
+  registrarRef.current = registrarAviso
   useEffect(() => {
     for (const aviso of resultado.avisos) {
-      registrarAviso(aviso)
+      if (!avisosEmitidosRef.current.has(aviso)) {
+        avisosEmitidosRef.current.add(aviso)
+        registrarRef.current(aviso)
+      }
     }
-  }, [resultado, registrarAviso])
+  }, [resultado])
   return resultado.mapa
 }
 

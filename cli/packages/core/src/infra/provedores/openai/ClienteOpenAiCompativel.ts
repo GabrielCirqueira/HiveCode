@@ -3,6 +3,7 @@ import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida
 import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
 import { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
 import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
+import { RequisicaoCancelada } from '@/dominio/erros/RequisicaoCancelada'
 import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import { AcumuladorDeFluxoSse } from '@/infra/provedores/openai/AcumuladorDeFluxoSse'
 import { extrairRespostaDeJsonOpenAi } from '@/infra/provedores/openai/esquemaRespostaOpenAi'
@@ -164,10 +165,7 @@ export class ClienteOpenAiCompativel implements ClienteDeProvedor {
       return erro
     }
     if (sinalExterno?.aborted) {
-      return ErroDeComunicacaoComProvedor.fluxoInterrompido(
-        this.id,
-        'requisição cancelada pelo usuário',
-      )
+      return RequisicaoCancelada.peloUsuario(this.id)
     }
     const motivoBruto = erro instanceof Error ? erro.message : 'erro desconhecido de rede'
     const motivoSeguro = ocultarSegredos(motivoBruto, [this.chaveDeApi])

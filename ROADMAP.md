@@ -53,7 +53,7 @@
 - [x] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
 - [x] **75. Diff por trechos com contexto**
 - [x] **76. Ambiente filtrado nos comandos e proteção de segredos**
-- [ ] **77. Correções do relatório externo**
+- [x] **77. Correções do relatório externo**
 - [ ] **78. Instalador com checksum, Windows e CI reprodutível**
 - [ ] **79. Roteiro de fumaça preenchido e testes de regressão**
 - [ ] **80. Documentação, versão e release**

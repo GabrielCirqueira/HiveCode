@@ -48,19 +48,22 @@ export function useEntradaAvancada(parametros: ParametrosDaEntradaAvancada): Con
       return
     }
     let cancelado = false
-    void sugerirArquivos(gatilho.consulta)
-      .then((caminhos) => {
-        if (!cancelado) {
-          despachar({ tipo: 'DefinirSugestoes', sugestoes: montarSugestoesDeArquivo(caminhos) })
-        }
-      })
-      .catch(() => {
-        if (!cancelado) {
-          despachar({ tipo: 'FecharSugestoes' })
-        }
-      })
+    const temporizador = setTimeout(() => {
+      void sugerirArquivos(gatilho.consulta)
+        .then((caminhos) => {
+          if (!cancelado) {
+            despachar({ tipo: 'DefinirSugestoes', sugestoes: montarSugestoesDeArquivo(caminhos) })
+          }
+        })
+        .catch(() => {
+          if (!cancelado) {
+            despachar({ tipo: 'FecharSugestoes' })
+          }
+        })
+    }, 80)
     return () => {
       cancelado = true
+      clearTimeout(temporizador)
     }
   }, [estado.texto, estado.cursor, comandos, sugerirArquivos, despachar])
 

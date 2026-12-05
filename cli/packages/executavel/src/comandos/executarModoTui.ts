@@ -133,7 +133,10 @@ function montarOpcoesDaTui(
     ...(itensIniciais !== undefined ? { itensIniciais } : {}),
     ...lerPreferenciasDaTui(aplicacao),
     comandos: aplicacao.comandosDeBarra.listar(),
-    sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
+    sugerirArquivos: criarSugestorDeArquivosDoProjeto(
+      aplicacao.sistemaDeArquivos,
+      aplicacao.diretorioDoProjeto,
+    ),
     fonteDoPainel: criarFonteDoPainel(
       aplicacao,
       () => gestor.obter(controles.obterAbaAtiva()).sessao.id,

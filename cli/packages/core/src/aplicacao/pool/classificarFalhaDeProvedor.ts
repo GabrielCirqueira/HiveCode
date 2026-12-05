@@ -7,6 +7,7 @@ import {
 import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
 import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
 import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
+import { RequisicaoCancelada } from '@/dominio/erros/RequisicaoCancelada'
 import type { MotivoDeTrocaDeProvedor } from '@/dominio/eventos/EventoDoAgente'
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
@@ -155,6 +156,9 @@ export function classificarFalhaDeProvedor(
   agoraEmMs: number,
   esperaErroEmMs = COOLDOWN_ERRO_DE_PROVEDOR_EM_MS,
 ): DecisaoDeFalhaDeProvedor {
+  if (erro instanceof RequisicaoCancelada) {
+    return { tipo: 'propagar' }
+  }
   if (erro instanceof LimiteDoProvedorAtingido) {
     return classificarLimite(configuracao, erro, agoraEmMs)
   }
