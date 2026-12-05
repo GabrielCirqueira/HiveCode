@@ -3,52 +3,42 @@ import { mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
+import { extrairPreviaDaSessao } from '@/dominio/conversa/formatarSessaoEmMarkdown'
 import { gerarTituloDeSessao } from '@/dominio/conversa/gerarTituloDeSessao'
 import type { Mensagem } from '@/dominio/conversa/Mensagem'
 import type { ResumoDeSessao, Sessao } from '@/dominio/conversa/Sessao'
 import { ocultarSegredosEmMensagem } from '@/dominio/seguranca/ocultarSegredosEmEstruturas'
+import { migrarBancoDeSessoes } from '@/infra/sessoes/migrarBancoDeSessoes'
 import type { RepositorioDeSessao } from '@/portas/agente/RepositorioDeSessao'
 import type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
 
-const SQL_CRIAR_TABELA = `
-CREATE TABLE IF NOT EXISTS sessoes (
-  id TEXT PRIMARY KEY,
-  titulo TEXT NOT NULL,
-  criada_em_utc TEXT NOT NULL,
-  atualizada_em_utc TEXT NOT NULL,
-  mensagens_json TEXT NOT NULL,
-  quantidade_de_mensagens INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_sessoes_atualizada_em
-  ON sessoes (atualizada_em_utc DESC);
-`
-
 const SQL_SALVAR_SESSAO = `
 INSERT INTO sessoes (
-  id,
-  titulo,
-  criada_em_utc,
-  atualizada_em_utc,
-  mensagens_json,
-  quantidade_de_mensagens
-) VALUES (?, ?, ?, ?, ?, ?)
+  id, titulo, criada_em_utc, atualizada_em_utc, mensagens_json,
+  quantidade_de_mensagens, diretorio, provedor_fixo, modelo_fixo, total_de_tokens, previa
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET
   titulo = excluded.titulo,
   atualizada_em_utc = excluded.atualizada_em_utc,
   mensagens_json = excluded.mensagens_json,
-  quantidade_de_mensagens = excluded.quantidade_de_mensagens
+  quantidade_de_mensagens = excluded.quantidade_de_mensagens,
+  diretorio = COALESCE(excluded.diretorio, sessoes.diretorio),
+  provedor_fixo = excluded.provedor_fixo,
+  modelo_fixo = excluded.modelo_fixo,
+  total_de_tokens = excluded.total_de_tokens,
+  previa = excluded.previa
 `
 
 const SQL_BUSCAR_POR_ID = `
-SELECT id, titulo, criada_em_utc, atualizada_em_utc, mensagens_json
-FROM sessoes
-WHERE id = ?
+SELECT id, titulo, criada_em_utc, atualizada_em_utc, mensagens_json,
+       diretorio, provedor_fixo, modelo_fixo, total_de_tokens
+FROM sessoes WHERE id = ?
 `
 
 const SQL_LISTAR_SESSOES = `
-SELECT id, titulo, criada_em_utc, atualizada_em_utc, quantidade_de_mensagens
-FROM sessoes
-ORDER BY atualizada_em_utc DESC, id ASC
+SELECT id, titulo, criada_em_utc, atualizada_em_utc, quantidade_de_mensagens,
+       diretorio, provedor_fixo, modelo_fixo, total_de_tokens, previa
+FROM sessoes ORDER BY atualizada_em_utc DESC, id ASC
 `
 
 const SQL_REMOVER_SESSAO = 'DELETE FROM sessoes WHERE id = ?'
@@ -76,6 +66,10 @@ type LinhaDeSessao = {
   readonly criada_em_utc: string
   readonly atualizada_em_utc: string
   readonly mensagens_json: string
+  readonly diretorio: string | null
+  readonly provedor_fixo: string | null
+  readonly modelo_fixo: string | null
+  readonly total_de_tokens: number
 }
 
 type LinhaDeResumo = {
@@ -84,37 +78,41 @@ type LinhaDeResumo = {
   readonly criada_em_utc: string
   readonly atualizada_em_utc: string
   readonly quantidade_de_mensagens: number
+  readonly diretorio: string | null
+  readonly provedor_fixo: string | null
+  readonly modelo_fixo: string | null
+  readonly total_de_tokens: number
+  readonly previa: string
 }
 
-function normalizarChamadaPersistida(
-  chamada: z.infer<typeof EsquemaDeChamadaPersistida>,
-): NonNullable<Mensagem['chamadasDeFerramenta']>[number] {
-  return {
-    id: chamada.id,
-    nome: chamada.nome,
-    argumentos: chamada.argumentos,
-    ...(chamada.metadadosDoProvedor !== undefined
-      ? { metadadosDoProvedor: chamada.metadadosDoProvedor }
-      : {}),
-  }
-}
-
-function normalizarMensagemPersistida(item: z.infer<typeof EsquemaDeMensagemPersistida>): Mensagem {
-  return {
+function deserializarMensagens(json: string): readonly Mensagem[] {
+  const validado = EsquemaDeMensagensPersistidas.parse(JSON.parse(json))
+  return validado.map((item) => ({
     papel: item.papel,
     conteudo: item.conteudo,
     ...(item.chamadaId !== undefined ? { chamadaId: item.chamadaId } : {}),
     ...(item.provedorId !== undefined ? { provedorId: item.provedorId } : {}),
     ...(item.chamadasDeFerramenta !== undefined
-      ? { chamadasDeFerramenta: item.chamadasDeFerramenta.map(normalizarChamadaPersistida) }
+      ? {
+          chamadasDeFerramenta: item.chamadasDeFerramenta.map((c) => ({
+            id: c.id,
+            nome: c.nome,
+            argumentos: c.argumentos,
+            ...(c.metadadosDoProvedor !== undefined
+              ? { metadadosDoProvedor: c.metadadosDoProvedor }
+              : {}),
+          })),
+        }
       : {}),
-  }
+  }))
 }
 
-function deserializarMensagens(json: string): readonly Mensagem[] {
-  const bruto: unknown = JSON.parse(json)
-  const validado = EsquemaDeMensagensPersistidas.parse(bruto)
-  return validado.map(normalizarMensagemPersistida)
+function estimarTokensSimples(mensagens: readonly Mensagem[]): number {
+  let caracteres = 0
+  for (const msg of mensagens) {
+    caracteres += msg.conteudo.length
+  }
+  return Math.ceil(caracteres / 4)
 }
 
 export function obterCaminhoPadraoDoBancoDeSessoes(diretorioHome?: string): string {
@@ -132,13 +130,12 @@ export class RepositorioDeSessaoSqlite implements RepositorioDeSessao {
 
   async salvar(sessao: Sessao): Promise<void> {
     const segredos = this.resolvedorDeChaves?.listarSegredosConhecidos() ?? []
-    const mensagensSeguras = sessao.mensagens.map((mensagem) =>
-      ocultarSegredosEmMensagem(mensagem, segredos),
-    )
+    const mensagensSeguras = sessao.mensagens.map((m) => ocultarSegredosEmMensagem(m, segredos))
     const titulo =
       sessao.titulo.trim().length > 0 ? sessao.titulo.trim() : gerarTituloDeSessao(mensagensSeguras)
-    const banco = this.obterBanco()
-    banco
+    const tokens = sessao.totalDeTokens ?? estimarTokensSimples(mensagensSeguras)
+    const previa = extrairPreviaDaSessao(mensagensSeguras)
+    this.obterBanco()
       .query(SQL_SALVAR_SESSAO)
       .run(
         sessao.id,
@@ -147,12 +144,16 @@ export class RepositorioDeSessaoSqlite implements RepositorioDeSessao {
         sessao.atualizadaEmUtc,
         JSON.stringify(mensagensSeguras),
         mensagensSeguras.length,
+        sessao.diretorio ?? null,
+        sessao.provedorFixo ?? null,
+        sessao.modeloFixo ?? null,
+        tokens,
+        previa,
       )
   }
 
   async buscarPorId(id: string): Promise<Sessao | undefined> {
-    const banco = this.obterBanco()
-    const linha = banco.query(SQL_BUSCAR_POR_ID).get(id) as LinhaDeSessao | null
+    const linha = this.obterBanco().query(SQL_BUSCAR_POR_ID).get(id) as LinhaDeSessao | null
     if (!linha) {
       return undefined
     }
@@ -162,24 +163,31 @@ export class RepositorioDeSessaoSqlite implements RepositorioDeSessao {
       criadaEmUtc: linha.criada_em_utc,
       atualizadaEmUtc: linha.atualizada_em_utc,
       mensagens: deserializarMensagens(linha.mensagens_json),
+      ...(linha.diretorio !== null ? { diretorio: linha.diretorio } : {}),
+      ...(linha.provedor_fixo !== null ? { provedorFixo: linha.provedor_fixo } : {}),
+      ...(linha.modelo_fixo !== null ? { modeloFixo: linha.modelo_fixo } : {}),
+      totalDeTokens: linha.total_de_tokens,
     }
   }
 
   async listar(): Promise<readonly ResumoDeSessao[]> {
-    const banco = this.obterBanco()
-    const linhas = banco.query(SQL_LISTAR_SESSOES).all() as LinhaDeResumo[]
+    const linhas = this.obterBanco().query(SQL_LISTAR_SESSOES).all() as LinhaDeResumo[]
     return linhas.map((linha) => ({
       id: linha.id,
       titulo: linha.titulo,
       criadaEmUtc: linha.criada_em_utc,
       atualizadaEmUtc: linha.atualizada_em_utc,
       quantidadeDeMensagens: linha.quantidade_de_mensagens,
+      ...(linha.diretorio !== null ? { diretorio: linha.diretorio } : {}),
+      ...(linha.provedor_fixo !== null ? { provedorFixo: linha.provedor_fixo } : {}),
+      ...(linha.modelo_fixo !== null ? { modeloFixo: linha.modelo_fixo } : {}),
+      totalDeTokens: linha.total_de_tokens,
+      ...(linha.previa.length > 0 ? { previa: linha.previa } : {}),
     }))
   }
 
   async remover(id: string): Promise<void> {
-    const banco = this.obterBanco()
-    banco.query(SQL_REMOVER_SESSAO).run(id)
+    this.obterBanco().query(SQL_REMOVER_SESSAO).run(id)
   }
 
   fechar(): void {
@@ -198,7 +206,7 @@ export class RepositorioDeSessaoSqlite implements RepositorioDeSessao {
       mkdirSync(dirname(this.caminhoDoBanco), { recursive: true })
     }
     const banco = new Database(this.caminhoDoBanco)
-    banco.exec(SQL_CRIAR_TABELA)
+    migrarBancoDeSessoes(banco)
     this.banco = banco
     return banco
   }

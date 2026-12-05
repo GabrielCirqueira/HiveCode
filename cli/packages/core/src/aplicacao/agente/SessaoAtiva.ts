@@ -1,3 +1,4 @@
+import { resolverSessaoPorPrefixo } from '@/dominio/conversa/formatarSessaoEmMarkdown'
 import { gerarTituloDeSessao } from '@/dominio/conversa/gerarTituloDeSessao'
 import type { Mensagem } from '@/dominio/conversa/Mensagem'
 import type { ResumoDeSessao, Sessao } from '@/dominio/conversa/Sessao'
@@ -28,7 +29,11 @@ export class SessaoAtiva {
     return this.provedorFixoPorSessao.get(sessaoId)
   }
 
-  criarNova(id: string, tituloInicial = TITULO_INICIAL_PADRAO): Sessao {
+  criarNova(
+    id: string,
+    tituloInicial = TITULO_INICIAL_PADRAO,
+    opcoes: { readonly diretorio?: string } = {},
+  ): Sessao {
     const agora = this.relogio.agoraEmIsoUtc()
     return {
       id,
@@ -36,6 +41,7 @@ export class SessaoAtiva {
       criadaEmUtc: agora,
       atualizadaEmUtc: agora,
       mensagens: [],
+      ...(opcoes.diretorio !== undefined ? { diretorio: opcoes.diretorio } : {}),
     }
   }
 
@@ -43,13 +49,40 @@ export class SessaoAtiva {
     const precisaDeTitulo =
       sessao.titulo.trim().length === 0 || sessao.titulo.trim() === TITULO_INICIAL_PADRAO
     const titulo = precisaDeTitulo ? gerarTituloDeSessao(mensagens) : sessao.titulo
+    const provedorFixo = this.provedorFixoPorSessao.get(sessao.id) ?? sessao.provedorFixo
     return {
       id: sessao.id,
       titulo,
       criadaEmUtc: sessao.criadaEmUtc,
       atualizadaEmUtc: this.relogio.agoraEmIsoUtc(),
       mensagens: [...mensagens],
+      ...(sessao.diretorio !== undefined ? { diretorio: sessao.diretorio } : {}),
+      ...(provedorFixo !== undefined ? { provedorFixo } : {}),
+      ...(sessao.modeloFixo !== undefined ? { modeloFixo: sessao.modeloFixo } : {}),
     }
+  }
+
+  async renomear(sessao: Sessao, novoTitulo: string): Promise<Sessao> {
+    const atualizada: Sessao = {
+      ...sessao,
+      titulo: novoTitulo.trim(),
+      atualizadaEmUtc: this.relogio.agoraEmIsoUtc(),
+    }
+    await this.repositorioDeSessao.salvar(atualizada)
+    return atualizada
+  }
+
+  async retomarPorPrefixo(termo: string): Promise<Sessao | undefined> {
+    const direta = await this.repositorioDeSessao.buscarPorId(termo)
+    if (direta) {
+      return direta
+    }
+    const resumos = await this.repositorioDeSessao.listar()
+    const resolucao = resolverSessaoPorPrefixo(resumos, termo)
+    if (resolucao.tipo !== 'encontrada') {
+      return undefined
+    }
+    return await this.repositorioDeSessao.buscarPorId(resolucao.resumo.id)
   }
 
   async registrarHistorico(sessao: Sessao, mensagens: readonly Mensagem[]): Promise<Sessao> {

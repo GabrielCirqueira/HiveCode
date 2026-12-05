@@ -1,4 +1,4 @@
-import type { DecisaoDeAprovacao } from '@hivecode/core'
+import type { DecisaoDeAprovacao, ResumoDeSessao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import type { ControleDasConversasPorAba } from '@tui/abas/useConversasPorAba'
 import type { AcaoDeAtalho, MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
@@ -18,6 +18,8 @@ export type DependenciasDosAtalhosDaTui = {
   readonly entrada: ControleDaEntrada
   readonly sobreposicoes: ControleDeSobreposicoes
   readonly itensDaPaleta: readonly ItemDaPaleta[]
+  readonly sessoesFiltradas?: readonly ResumoDeSessao[]
+  readonly aoAbrirSessoes?: () => void
   readonly referenciaRolagem: RefObject<ScrollBoxRenderable | null>
   readonly aoEncerrar: () => void
   readonly alternarPainel: () => void
@@ -95,6 +97,10 @@ function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes
     },
     rolar: (delta) => deps.referenciaRolagem.current?.scrollBy(delta),
     abrirPaleta: deps.sobreposicoes.abrirPaleta,
+    abrirSessoes: () => {
+      deps.aoAbrirSessoes?.()
+      deps.sobreposicoes.abrirSessoes()
+    },
     abrirAjuda: deps.sobreposicoes.abrirAjuda,
     criarAba: deps.conversa.criarAba,
     fecharAba: deps.conversa.fecharAbaAtiva,
@@ -136,10 +142,19 @@ function criarContextoDoTeclado(
     aguardandoAprovacao: deps.aguardandoAprovacao,
     obterEntrada: deps.entrada.obterEstado,
     totalDeItensDaPaleta: deps.itensDaPaleta.length,
+    totalDeSessoes: deps.sessoesFiltradas?.length ?? 0,
     aoEntrada: deps.entrada.despachar,
     aoEnviar: () => enviarEntradaAtual(deps),
     aoPaleta: deps.sobreposicoes.despacharPaleta,
     aoConfirmarPaleta: () => confirmarItemSelecionado(deps, acoes, apoio),
+    aoSeletorDeSessoes: deps.sobreposicoes.despacharSeletorDeSessoes,
+    aoConfirmarSessao: () => {
+      const escolhida = deps.sessoesFiltradas?.[deps.sobreposicoes.seletorDeSessoes.indice]
+      deps.sobreposicoes.fechar()
+      if (escolhida) {
+        apoio.enviarComando(`/sessoes ${escolhida.id}`)
+      }
+    },
     aoExecutarAcao: (acao) => acoes[acao](),
     aoFecharSobreposicao: deps.sobreposicoes.fechar,
     aoDecidirAprovacao: deps.aoDecidirAprovacao,

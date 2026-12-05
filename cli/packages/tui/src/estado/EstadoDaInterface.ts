@@ -78,8 +78,9 @@ function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): Est
 export function criarEstadoInicialDaInterface(
   opcoes: OpcoesIniciaisDaInterface,
 ): EstadoDaInterface {
+  const itens = opcoes.itensIniciais ? [...opcoes.itensIniciais] : []
   return {
-    itens: [],
+    itens,
     alteracoesDeArquivos: [],
     modoDeDiff: 'unificado',
     modoDeFerramentas: opcoes.modoDeFerramentasInicial ?? 'resumido',
@@ -89,7 +90,7 @@ export function criarEstadoInicialDaInterface(
     modeloAtivo: opcoes.modeloInicial,
     tituloDaSessao: opcoes.tituloInicialDaSessao,
     nomeDoTema: opcoes.nomeDoTemaInicial,
-    proximoId: 1,
+    proximoId: itens.length + 1,
   }
 }
 
@@ -171,6 +172,12 @@ export function reduzirEstadoDaInterface(
       return finalizarStreaming(estado)
     case 'LimparConversa':
       return limparConversaDaInterface(estado)
+    case 'CarregarItens':
+      return {
+        ...limparConversaDaInterface(estado),
+        itens: [...acao.itens],
+        proximoId: acao.itens.length + 1,
+      }
     case 'AtualizarContexto':
       return {
         ...estado,

@@ -1,8 +1,10 @@
+import { writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { EstadoDaAbaBackend } from '@executavel/abas/EstadoDaAbaBackend'
 import type { GestorDeAbas } from '@executavel/abas/GestorDeAbas'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
-import type { AcaoDeComandoDeBarra } from '@hivecode/core'
-import type { ResultadoDeEnvioDaTui } from '@hivecode/tui'
+import { type AcaoDeComandoDeBarra, exportarSessaoParaMarkdown } from '@hivecode/core'
+import { hidratarItensDaSessao, type ResultadoDeEnvioDaTui } from '@hivecode/tui'
 
 type ContextoDaAcao = {
   readonly aplicacao: AplicacaoMontada
@@ -16,15 +18,20 @@ async function retomarSessaoNaAba(
   contexto: ContextoDaAcao,
 ): Promise<ResultadoDeEnvioDaTui> {
   const estado = contexto.gestor.obter(contexto.abaId)
-  const carregada = await contexto.aplicacao.sessaoAtiva.retomar(sessaoId)
-  if (carregada) {
-    estado.sessao = carregada
-    estado.historico = carregada.mensagens
+  const carregada = await contexto.aplicacao.sessaoAtiva.retomarPorPrefixo(sessaoId)
+  if (!carregada) {
+    return { tipo: 'continuar', textoSistema: `Sessão "${sessaoId}" não encontrada.` }
+  }
+  estado.sessao = carregada
+  estado.historico = carregada.mensagens
+  if (carregada.provedorFixo) {
+    contexto.aplicacao.sessaoAtiva.definirProvedorFixo(carregada.id, carregada.provedorFixo)
   }
   return {
     tipo: 'continuar',
-    limpar: true,
+    itensCarregados: hidratarItensDaSessao(carregada.mensagens),
     tituloDaSessao: estado.sessao.titulo,
+    ...(carregada.provedorFixo ? { provedorAtivo: carregada.provedorFixo } : {}),
     textoSistema: texto,
   }
 }
@@ -42,6 +49,40 @@ function copiarUltimasRespostas(
     return { tipo: 'continuar', textoSistema: 'Nenhuma resposta do assistente para copiar.' }
   }
   return { tipo: 'continuar', textoParaCopiar: respostas.join('\n\n---\n\n'), textoSistema: texto }
+}
+
+async function gerenciarSessaoNaAba(
+  acao: Extract<
+    AcaoDeComandoDeBarra,
+    { readonly tipo: 'renomear_sessao' | 'apagar_sessao' | 'exportar_sessao' }
+  >,
+  contexto: ContextoDaAcao,
+): Promise<ResultadoDeEnvioDaTui> {
+  const estado = contexto.gestor.obter(contexto.abaId)
+  if (acao.tipo === 'renomear_sessao') {
+    estado.sessao = await contexto.aplicacao.sessaoAtiva.renomear(estado.sessao, acao.titulo)
+    return { tipo: 'continuar', tituloDaSessao: estado.sessao.titulo, textoSistema: acao.texto }
+  }
+  if (acao.tipo === 'apagar_sessao') {
+    if (!acao.confirmado) {
+      return { tipo: 'continuar', textoSistema: acao.texto }
+    }
+    await contexto.aplicacao.sessaoAtiva.apagar(estado.sessao.id)
+    const reiniciada = contexto.gestor.reiniciar(contexto.abaId)
+    return {
+      tipo: 'continuar',
+      limpar: true,
+      tituloDaSessao: reiniciada.sessao.titulo,
+      textoSistema: acao.texto,
+    }
+  }
+  const markdown = exportarSessaoParaMarkdown(estado.sessao)
+  const destino = resolve(
+    contexto.aplicacao.diretorioDoProjeto,
+    acao.caminho ?? `${estado.sessao.id}.md`,
+  )
+  writeFileSync(destino, markdown, 'utf8')
+  return { tipo: 'continuar', textoSistema: `Sessão exportada para "${destino}".` }
 }
 
 async function mapearAcaoDaAba(
@@ -85,6 +126,10 @@ async function mapearAcaoDaAba(
       return { tipo: 'continuar', alternarDetalhes: true, textoSistema: acao.texto }
     case 'copiar_respostas':
       return copiarUltimasRespostas(estado, acao.quantidade, acao.texto)
+    case 'renomear_sessao':
+    case 'apagar_sessao':
+    case 'exportar_sessao':
+      return await gerenciarSessaoNaAba(acao, contexto)
     case 'mensagem':
       return { tipo: 'continuar', textoSistema: acao.texto }
   }

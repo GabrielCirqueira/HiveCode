@@ -70,7 +70,7 @@ describe('RegistroDeComandosDeBarra', () => {
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(12)
+    expect(registro.listar()).toHaveLength(15)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -150,6 +150,23 @@ describe('RegistroDeComandosDeBarra', () => {
       tipo: 'copiar_respostas',
       quantidade: 2,
       texto: 'Copiando últimas 2 respostas do assistente.',
+    })
+
+    const renomear = await registro.executar('/renomear Novo nome', contexto)
+    expect(renomear.tipo).toBe('renomear_sessao')
+
+    const apagar = await registro.executar('/apagar confirmar', contexto)
+    expect(apagar).toEqual({
+      tipo: 'apagar_sessao',
+      confirmado: true,
+      texto: 'Sessão atual removida. Nova sessão iniciada.',
+    })
+
+    const exportar = await registro.executar('/exportar conversa.md', contexto)
+    expect(exportar).toEqual({
+      tipo: 'exportar_sessao',
+      caminho: 'conversa.md',
+      texto: 'Sessão exportada para "conversa.md".',
     })
 
     const sair = await registro.executar('/sair', contexto)

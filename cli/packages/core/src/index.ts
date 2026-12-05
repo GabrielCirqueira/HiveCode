@@ -53,6 +53,10 @@ export type {
   RespostaDeConversa,
   UsoDeTokens,
 } from '@/dominio/conversa/Conversa'
+export {
+  exportarSessaoParaMarkdown,
+  resolverSessaoPorPrefixo,
+} from '@/dominio/conversa/formatarSessaoEmMarkdown'
 export { gerarTituloDeSessao } from '@/dominio/conversa/gerarTituloDeSessao'
 export type { Mensagem, PapelDaMensagem } from '@/dominio/conversa/Mensagem'
 export type { ResumoDeSessao, Sessao } from '@/dominio/conversa/Sessao'

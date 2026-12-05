@@ -9,6 +9,7 @@ import { LinhaDeAtividade } from '@tui/componentes/LinhaDeAtividade'
 import { ListaDeSugestoes } from '@tui/componentes/ListaDeSugestoes'
 import { PainelLateral } from '@tui/componentes/PainelLateral'
 import { PaletaDeComandos } from '@tui/componentes/PaletaDeComandos'
+import { SeletorDeSessoes } from '@tui/componentes/SeletorDeSessoes'
 import { TelaDeAjuda } from '@tui/componentes/TelaDeAjuda'
 import {
   type ControleDaTui,
@@ -30,6 +31,18 @@ function SobreposicaoAtiva({ controle }: { readonly controle: ControleDaTui }) {
         consulta={sobreposicoes.paleta.consulta}
         itens={controle.itensDaPaleta}
         indiceSelecionado={sobreposicoes.paleta.indice}
+        tema={tema}
+        layout={layout}
+      />
+    )
+  }
+  if (sobreposicoes.sobreposicao === 'sessoes') {
+    return (
+      <SeletorDeSessoes
+        consulta={sobreposicoes.seletorDeSessoes.consulta}
+        somenteDiretorioAtual={sobreposicoes.seletorDeSessoes.somenteDiretorioAtual}
+        sessoes={controle.sessoesFiltradas}
+        indiceSelecionado={sobreposicoes.seletorDeSessoes.indice}
         tema={tema}
         layout={layout}
       />

@@ -1,4 +1,4 @@
-import type { AcaoDaInterface } from '@tui/estado/EstadoDaInterface'
+import type { AcaoDaInterface, ItemDeConversa } from '@tui/estado/EstadoDaInterface'
 import type { NomeDoTema } from '@tui/temas/TemaDoHivecode'
 
 type ResultadoDeContinuacaoDaTui = {
@@ -6,6 +6,7 @@ type ResultadoDeContinuacaoDaTui = {
   readonly textoSistema?: string
   readonly respostaFinal?: string
   readonly limpar?: boolean
+  readonly itensCarregados?: readonly ItemDeConversa[]
   readonly provedorAtivo?: string
   readonly modeloAtivo?: string
   readonly tituloDaSessao?: string
@@ -50,7 +51,9 @@ export function aplicarResultadoDeEnvio(
     aoEncerrar()
     return
   }
-  if (resultado.limpar) {
+  if (resultado.itensCarregados !== undefined) {
+    despachar({ tipo: 'CarregarItens', itens: resultado.itensCarregados })
+  } else if (resultado.limpar) {
     despachar({ tipo: 'LimparConversa' })
   }
   if (resultado.alternarDetalhes) {

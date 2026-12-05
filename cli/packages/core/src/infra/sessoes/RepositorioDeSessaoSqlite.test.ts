@@ -1,7 +1,12 @@
+import { Database } from 'bun:sqlite'
 import { describe, expect, it } from 'bun:test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import {
+  exportarSessaoParaMarkdown,
+  resolverSessaoPorPrefixo,
+} from '@/dominio/conversa/formatarSessaoEmMarkdown'
 import {
   obterCaminhoPadraoDoBancoDeSessoes,
   RepositorioDeSessaoSqlite,
@@ -83,5 +88,60 @@ describe('RepositorioDeSessaoSqlite', () => {
     expect(obterCaminhoPadraoDoBancoDeSessoes('/home/dev')).toBe(
       '/home/dev/.local/share/hivecode/sessoes.sqlite',
     )
+  })
+
+  it('migra_banco_legado_sem_perder_dados_e_suporta_prefixo_e_exportacao', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'hivecode-migracao-'))
+    const caminhoBanco = join(pasta, 'sessoes.sqlite')
+    const legado = new Database(caminhoBanco)
+    legado.exec(`
+      CREATE TABLE sessoes (
+        id TEXT PRIMARY KEY,
+        titulo TEXT NOT NULL,
+        criada_em_utc TEXT NOT NULL,
+        atualizada_em_utc TEXT NOT NULL,
+        mensagens_json TEXT NOT NULL,
+        quantidade_de_mensagens INTEGER NOT NULL
+      );
+      INSERT INTO sessoes VALUES (
+        'abc12345', 'Conversa antiga', '2026-01-01T00:00:00.000Z',
+        '2026-01-01T00:05:00.000Z', '[{"papel":"usuario","conteudo":"oi"}]', 1
+      );
+    `)
+    legado.close()
+
+    const repo = new RepositorioDeSessaoSqlite(caminhoBanco)
+    try {
+      const antiga = await repo.buscarPorId('abc12345')
+      expect(antiga?.titulo).toBe('Conversa antiga')
+      expect(antiga?.mensagens).toHaveLength(1)
+
+      await repo.salvar({
+        id: 'def67890',
+        titulo: 'Nova',
+        criadaEmUtc: '2026-01-02T00:00:00.000Z',
+        atualizadaEmUtc: '2026-01-02T00:05:00.000Z',
+        diretorio: '/tmp/proj',
+        provedorFixo: 'groq',
+        mensagens: [
+          { papel: 'usuario', conteudo: 'Explique o erro' },
+          { papel: 'assistente', conteudo: 'Falta importar X.' },
+        ],
+      })
+      const lista = await repo.listar()
+      expect(lista).toHaveLength(2)
+      expect(lista[0]?.diretorio).toBe('/tmp/proj')
+      expect(lista[0]?.previa).toBe('Falta importar X.')
+      expect(resolverSessaoPorPrefixo(lista, 'abc').tipo).toBe('encontrada')
+
+      const nova = await repo.buscarPorId('def67890')
+      expect(nova?.provedorFixo).toBe('groq')
+      const md = nova ? exportarSessaoParaMarkdown(nova) : ''
+      expect(md).toContain('# Nova')
+      expect(md).toContain('Explique o erro')
+    } finally {
+      repo.fechar()
+      rmSync(pasta, { recursive: true, force: true })
+    }
   })
 })

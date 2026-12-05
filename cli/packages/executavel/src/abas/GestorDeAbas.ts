@@ -3,6 +3,7 @@ import {
   type EstadoDaAbaBackend,
 } from '@executavel/abas/EstadoDaAbaBackend'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
+import type { Sessao } from '@hivecode/core'
 
 export type ResumoDeAbaBackend = {
   readonly id: string
@@ -16,16 +17,27 @@ export type GestorDeAbas = {
   readonly listar: () => readonly ResumoDeAbaBackend[]
 }
 
-export function criarGestorDeAbas(aplicacao: AplicacaoMontada): GestorDeAbas {
+export function criarGestorDeAbas(
+  aplicacao: AplicacaoMontada,
+  sessaoInicial?: Sessao,
+): GestorDeAbas {
   const abas = new Map<string, EstadoDaAbaBackend>()
 
   const criar = (): ResumoDeAbaBackend => {
-    const sessao = aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}-${abas.size}`)
+    const sessao = aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}-${abas.size}`, undefined, {
+      diretorio: aplicacao.diretorioDoProjeto,
+    })
     abas.set(sessao.id, criarEstadoDaAbaBackend(sessao))
     return { id: sessao.id, titulo: sessao.titulo }
   }
 
-  criar()
+  if (sessaoInicial) {
+    const estado = criarEstadoDaAbaBackend(sessaoInicial)
+    estado.historico = sessaoInicial.mensagens
+    abas.set(sessaoInicial.id, estado)
+  } else {
+    criar()
+  }
 
   return {
     obter: (id) => {
@@ -37,7 +49,11 @@ export function criarGestorDeAbas(aplicacao: AplicacaoMontada): GestorDeAbas {
     },
     criar,
     reiniciar: (id) => {
-      const sessao = aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}-${abas.size}`)
+      const sessao = aplicacao.sessaoAtiva.criarNova(
+        `sessao-${Date.now()}-${abas.size}`,
+        undefined,
+        { diretorio: aplicacao.diretorioDoProjeto },
+      )
       const estado = criarEstadoDaAbaBackend(sessao)
       abas.set(id, estado)
       return estado

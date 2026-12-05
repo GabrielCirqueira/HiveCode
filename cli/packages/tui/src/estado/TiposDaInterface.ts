@@ -51,6 +51,7 @@ export type OpcoesIniciaisDaInterface = {
   readonly tituloInicialDaSessao: string
   readonly nomeDoTemaInicial: NomeDoTema
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
+  readonly itensIniciais?: readonly ItemDeConversa[]
 }
 
 export type AcaoDaInterface =
@@ -60,6 +61,7 @@ export type AcaoDaInterface =
   | { readonly tipo: 'RegistrarMensagemDeSistema'; readonly texto: string }
   | { readonly tipo: 'FinalizarTurno' }
   | { readonly tipo: 'LimparConversa' }
+  | { readonly tipo: 'CarregarItens'; readonly itens: readonly ItemDeConversa[] }
   | {
       readonly tipo: 'AtualizarContexto'
       readonly provedorAtivo?: string

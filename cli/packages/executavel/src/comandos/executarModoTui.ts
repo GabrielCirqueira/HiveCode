@@ -13,8 +13,8 @@ import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAt
 import type { PonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
-import { carregarConfiguracaoDeUsuario } from '@hivecode/core'
-import { iniciarTui, type OpcoesParaIniciarTui } from '@hivecode/tui'
+import { carregarConfiguracaoDeUsuario, type Sessao } from '@hivecode/core'
+import { hidratarItensDaSessao, iniciarTui, type OpcoesParaIniciarTui } from '@hivecode/tui'
 
 type ContextoDoEncerrador = {
   readonly aplicacao: AplicacaoMontada
@@ -110,6 +110,7 @@ function montarOpcoesDaTui(
     readonly definirAbaAtiva: (id: string) => void
     readonly registrarEncerramento: (fn: () => void) => void
     readonly ponteDeAprovacao?: PonteDeAprovacao
+    readonly sessaoInicial?: Sessao
   },
 ): OpcoesParaIniciarTui {
   const provedorInicial = obterProvedorInicial(aplicacao)
@@ -119,13 +120,19 @@ function montarOpcoesDaTui(
     aplicacao.diretorioHome,
   )
   const configuracaoUsuario = carregarConfiguracaoDeUsuario(aplicacao.diretorioHome)
+  const itensIniciais = controles.sessaoInicial
+    ? hidratarItensDaSessao(controles.sessaoInicial.mensagens)
+    : undefined
   return {
     barramento: aplicacao.barramento,
     ambiente: process.env,
-    provedorInicial: provedorInicial.id,
-    modeloInicial: provedorInicial.modelo,
+    provedorInicial: controles.sessaoInicial?.provedorFixo ?? provedorInicial.id,
+    modeloInicial: controles.sessaoInicial?.modeloFixo ?? provedorInicial.modelo,
     tituloInicialDaSessao: inicial.titulo,
     abaInicialId: inicial.id,
+    diretorioDoProjeto: aplicacao.diretorioDoProjeto,
+    listarSessoes: () => aplicacao.sessaoAtiva.listar(),
+    ...(itensIniciais !== undefined ? { itensIniciais } : {}),
     modoDeFerramentasInicial: configuracaoUsuario.modoDeFerramentas,
     copiarAoSelecionar: configuracaoUsuario.copiarAoSelecionar,
     mouse: configuracaoUsuario.mouse,
@@ -154,9 +161,10 @@ export async function executarModoTui(
   aplicacao: AplicacaoMontada,
   iniciador?: (opcoes: OpcoesParaIniciarTui) => Promise<void>,
   ponteDeAprovacao?: PonteDeAprovacao,
+  sessaoInicial?: Sessao,
 ): Promise<number> {
   const iniciar = iniciador ?? iniciarTui
-  const gestor = criarGestorDeAbas(aplicacao)
+  const gestor = criarGestorDeAbas(aplicacao, sessaoInicial)
   let abaAtivaId = obterAbaInicial(gestor).id
   let encerrarTui: (() => void) | undefined
   const modoReal = iniciador === undefined
@@ -179,6 +187,7 @@ export async function executarModoTui(
           encerrarTui = fn
         },
         ...(ponteDeAprovacao !== undefined ? { ponteDeAprovacao } : {}),
+        ...(sessaoInicial !== undefined ? { sessaoInicial } : {}),
       }),
     )
     return await encerrarComSeguranca('normal')

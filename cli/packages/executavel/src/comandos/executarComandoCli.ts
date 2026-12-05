@@ -1,3 +1,5 @@
+import { analisarArgumentosDeRetomada } from '@executavel/comandos/analisarArgumentosDeRetomada'
+import { executarComandoSessoes } from '@executavel/comandos/executarComandoSessoes'
 import { executarDoctor } from '@executavel/comandos/executarDoctor'
 import {
   executarModoInterativo,
@@ -34,6 +36,11 @@ const TEXTO_DE_AJUDA = [
   '',
   'Uso:',
   '  hivecode                     Inicia o modo interativo',
+  '  hivecode --continuar | -c    Retoma a sessão mais recente do diretório atual',
+  '  hivecode --retomar <id> | -r Retoma uma sessão pelo ID ou prefixo único',
+  '  hivecode sessoes [--todas] [--json]',
+  '  hivecode sessoes apagar <id>',
+  '  hivecode sessoes exportar <id> [arquivo.md]',
   '  hivecode run "pedido"        Executa um único pedido sem interface',
   '  hivecode doctor [--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',
@@ -126,28 +133,52 @@ async function executarSubcomandoRun(
   })
 }
 
+async function despacharSubcomando(
+  comando: string | undefined,
+  resto: readonly string[],
+  dependencias: DependenciasDoCli,
+): Promise<ResultadoDoCli | undefined> {
+  switch (comando) {
+    case '--version':
+    case '-v':
+      return { codigoDeSaida: 0, saida: `hivecode ${VERSAO_DO_HIVECODE}\n` }
+    case '--help':
+    case '-h':
+      return { codigoDeSaida: 0, saida: `${TEXTO_DE_AJUDA}\n` }
+    case 'logs':
+      return executarComandoLogs(resto, dependencias)
+    case 'doctor':
+      return await executarSubcomandoDoctor(resto, dependencias)
+    case 'run':
+      return await executarSubcomandoRun(resto, dependencias)
+    case 'sessoes':
+      return await executarComandoSessoes({
+        argumentos: resto,
+        diretorioDoProjeto: dependencias.diretorioDoProjeto ?? process.cwd(),
+        ...(dependencias.diretorioHome !== undefined
+          ? { diretorioHome: dependencias.diretorioHome }
+          : {}),
+      })
+    default:
+      return undefined
+  }
+}
+
 export async function executarComandoCli(
   argumentos: readonly string[],
   dependencias: DependenciasDoCli = {},
 ): Promise<ResultadoDoCli> {
-  const comando = argumentos[0]
-  if (comando === '--version' || comando === '-v') {
-    return { codigoDeSaida: 0, saida: `hivecode ${VERSAO_DO_HIVECODE}\n` }
-  }
-  if (comando === '--help' || comando === '-h') {
-    return { codigoDeSaida: 0, saida: `${TEXTO_DE_AJUDA}\n` }
-  }
-  if (comando === 'logs') {
-    return executarComandoLogs(argumentos.slice(1), dependencias)
-  }
-  if (comando === 'doctor') {
-    return await executarSubcomandoDoctor(argumentos.slice(1), dependencias)
-  }
-  if (comando === 'run') {
-    return await executarSubcomandoRun(argumentos.slice(1), dependencias)
+  const resultadoDireto = await despacharSubcomando(
+    argumentos[0],
+    argumentos.slice(1),
+    dependencias,
+  )
+  if (resultadoDireto) {
+    return resultadoDireto
   }
   const codigoDeSaida = await executarModoInterativo({
     montagem: extrairOpcoesDeMontagem(dependencias),
+    retomada: analisarArgumentosDeRetomada(argumentos),
     ...(dependencias.criarAplicacao ? { criarAplicacao: dependencias.criarAplicacao } : {}),
     ...(dependencias.lerLinha ? { lerLinha: dependencias.lerLinha } : {}),
     ...(dependencias.escreverSaida ? { escreverSaida: dependencias.escreverSaida } : {}),

@@ -1,82 +1,27 @@
-import type { BarramentoDeEventos, ModoDeFerramentas, PedidoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { useTerminalDimensions } from '@opentui/react'
-import {
-  type ControleDasConversasPorAba,
-  type CriadorDeAbaBackend,
-  type EnviadorDeEntradaPorAba,
-  useConversasPorAba,
-} from '@tui/abas/useConversasPorAba'
-import type { AmbienteDeCopia } from '@tui/areaDeTransferencia/construirSequenciaOsc52'
+import { useConversasPorAba } from '@tui/abas/useConversasPorAba'
 import { DESCRICAO_DAS_ACOES, type MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
-import {
-  type LinhaDeAjudaDeAtalho,
-  listarAtalhosParaAjuda,
-  mesclarMapaDeAtalhos,
-} from '@tui/atalhos/mesclarMapaDeAtalhos'
+import { listarAtalhosParaAjuda, mesclarMapaDeAtalhos } from '@tui/atalhos/mesclarMapaDeAtalhos'
 import { contarLinhasDoTexto } from '@tui/entrada/EstadoDaEntrada'
 import type { ComandoSugerivel } from '@tui/entrada/sugestoesDaEntrada'
-import {
-  type ControleDaEntrada,
-  type SugestorDeArquivos,
-  useEntradaAvancada,
-} from '@tui/entrada/useEntradaAvancada'
+import { type ControleDaEntrada, useEntradaAvancada } from '@tui/entrada/useEntradaAvancada'
 import {
   calcularLayoutDoTerminal,
   type LayoutDoTerminal,
 } from '@tui/layout/calcularLayoutDoTerminal'
-import {
-  filtrarItensDaPaleta,
-  type ItemDaPaleta,
-  montarItensDaPaleta,
-} from '@tui/paleta/itensDaPaleta'
+import { filtrarItensDaPaleta, montarItensDaPaleta } from '@tui/paleta/itensDaPaleta'
 import { useSelecaoECopia } from '@tui/selecao/useSelecaoECopia'
-import { type PonteDeAprovacaoDaTui, useAprovacaoDaTui } from '@tui/teclado/useAprovacaoDaTui'
+import { useSessoesNaTui } from '@tui/sessoes/useSessoesNaTui'
+import type { ControleDaTui, PropriedadesDaAplicacaoTui } from '@tui/teclado/tiposDoControleDaTui'
+import { useAprovacaoDaTui } from '@tui/teclado/useAprovacaoDaTui'
 import { useAtalhosDaTui } from '@tui/teclado/useAtalhosDaTui'
-import {
-  type ControleDoPainelLateral,
-  type FonteDoPainelLateral,
-  usePainelLateral,
-} from '@tui/teclado/usePainelLateral'
-import { type ControleDeSobreposicoes, useSobreposicoes } from '@tui/teclado/useSobreposicoes'
+import { usePainelLateral } from '@tui/teclado/usePainelLateral'
+import { useSobreposicoes } from '@tui/teclado/useSobreposicoes'
 import { obterTema } from '@tui/temas/obterTema'
-import type { CapacidadesDoTerminal, NomeDoTema, TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
-export type PropriedadesDaAplicacaoTui = {
-  readonly barramento: BarramentoDeEventos
-  readonly capacidades: CapacidadesDoTerminal
-  readonly ambiente?: AmbienteDeCopia
-  readonly provedorInicial: string
-  readonly modeloInicial: string
-  readonly tituloInicialDaSessao: string
-  readonly abaInicialId: string
-  readonly temaInicial?: NomeDoTema
-  readonly modoDeFerramentasInicial?: ModoDeFerramentas
-  readonly copiarAoSelecionar?: boolean
-  readonly comandos?: readonly ComandoSugerivel[]
-  readonly sugerirArquivos?: SugestorDeArquivos
-  readonly atalhosPersonalizados?: unknown
-  readonly fonteDoPainel?: FonteDoPainelLateral
-  readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
-  readonly obterAgoraEmMs?: () => number
-  readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
-  readonly aoCriarAbaBackend: CriadorDeAbaBackend
-  readonly aoEncerrar: () => void
-}
-
-export type ControleDaTui = {
-  readonly conversa: ControleDasConversasPorAba
-  readonly entrada: ControleDaEntrada
-  readonly sobreposicoes: ControleDeSobreposicoes
-  readonly painel: ControleDoPainelLateral
-  readonly pedidoDeAprovacao: PedidoDeAprovacao | undefined
-  readonly tema: TemaDoHivecode
-  readonly layout: LayoutDoTerminal
-  readonly itensDaPaleta: readonly ItemDaPaleta[]
-  readonly ajudaDeAtalhos: readonly LinhaDeAjudaDeAtalho[]
-  readonly copiarTexto: (texto: string) => void
-}
+export type { ControleDaTui, PropriedadesDaAplicacaoTui }
 
 const SEM_COMANDOS: readonly ComandoSugerivel[] = []
 
@@ -105,6 +50,7 @@ function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly Co
     tituloInicialDaSessao: props.tituloInicialDaSessao,
     abaInicialId: props.abaInicialId,
     nomeDoTemaInicial: props.temaInicial ?? props.capacidades.temaSugerido,
+    ...(props.itensIniciais !== undefined ? { itensIniciais: props.itensIniciais } : {}),
     ...(props.modoDeFerramentasInicial !== undefined
       ? { modoDeFerramentasInicial: props.modoDeFerramentasInicial }
       : {}),
@@ -152,43 +98,57 @@ export function useControleDaTui(
 ): ControleDaTui {
   const comandos = props.comandos ?? SEM_COMANDOS
   const dimensoes = useTerminalDimensions()
-  const nucleo = useNucleoDaTui(props, comandos)
-  const { conversa, entrada, sobreposicoes, mapa, painel, aprovacao, selecao } = nucleo
+  const n = useNucleoDaTui(props, comandos)
   const itensDaPaleta = useMemo(
     () =>
       filtrarItensDaPaleta(
-        montarItensDaPaleta(comandos, mapa, DESCRICAO_DAS_ACOES),
-        sobreposicoes.paleta.consulta,
+        montarItensDaPaleta(comandos, n.mapa, DESCRICAO_DAS_ACOES),
+        n.sobreposicoes.paleta.consulta,
       ),
-    [comandos, mapa, sobreposicoes.paleta.consulta],
+    [comandos, n.mapa, n.sobreposicoes.paleta.consulta],
   )
-
-  useAtalhosDaTui({
-    mapa,
-    conversa,
-    entrada,
-    sobreposicoes,
+  const { carregarSessoes, sessoesFiltradas } = useSessoesNaTui(
+    props.listarSessoes,
+    n.sobreposicoes.seletorDeSessoes,
+    props.diretorioDoProjeto,
+  )
+  const opcoesAtalhos = {
+    mapa: n.mapa,
+    conversa: n.conversa,
+    entrada: n.entrada,
+    sobreposicoes: n.sobreposicoes,
     itensDaPaleta,
+    sessoesFiltradas,
+    aoAbrirSessoes: carregarSessoes,
     referenciaRolagem,
     aoEncerrar: props.aoEncerrar,
-    alternarPainel: painel.alternar,
-    aguardandoAprovacao: aprovacao.pedido !== undefined,
-    aoDecidirAprovacao: aprovacao.decidir,
-    temSelecao: selecao.temSelecao,
-    aoCopiarSelecao: selecao.copiarSelecao,
+    alternarPainel: n.painel.alternar,
+    aguardandoAprovacao: n.aprovacao.pedido !== undefined,
+    aoDecidirAprovacao: n.aprovacao.decidir,
+    temSelecao: n.selecao.temSelecao,
+    aoCopiarSelecao: n.selecao.copiarSelecao,
     ...(props.obterAgoraEmMs !== undefined ? { obterAgoraEmMs: props.obterAgoraEmMs } : {}),
-  })
+  }
+  useAtalhosDaTui(opcoesAtalhos)
+  return montarRetornoDoControle(props, dimensoes, n, { itensDaPaleta, sessoesFiltradas })
+}
 
+function montarRetornoDoControle(
+  props: PropriedadesDaAplicacaoTui,
+  dimensoes: { readonly width: number; readonly height: number },
+  n: ReturnType<typeof useNucleoDaTui>,
+  listas: Pick<ControleDaTui, 'itensDaPaleta' | 'sessoesFiltradas'>,
+): ControleDaTui {
   return {
-    conversa,
-    entrada,
-    sobreposicoes,
-    painel,
-    pedidoDeAprovacao: aprovacao.pedido,
-    itensDaPaleta,
-    copiarTexto: selecao.copiarTexto,
-    tema: obterTema(conversa.estado.nomeDoTema, props.capacidades),
-    ajudaDeAtalhos: listarAtalhosParaAjuda(mapa),
-    layout: montarLayoutAtual(props, dimensoes, entrada, painel.aberto),
+    conversa: n.conversa,
+    entrada: n.entrada,
+    sobreposicoes: n.sobreposicoes,
+    painel: n.painel,
+    pedidoDeAprovacao: n.aprovacao.pedido,
+    ...listas,
+    copiarTexto: n.selecao.copiarTexto,
+    tema: obterTema(n.conversa.estado.nomeDoTema, props.capacidades),
+    ajudaDeAtalhos: listarAtalhosParaAjuda(n.mapa),
+    layout: montarLayoutAtual(props, dimensoes, n.entrada, n.painel.aberto),
   }
 }

@@ -70,7 +70,7 @@ async function executarEncerramento(
   }
   const sessaoId = dependencias.obterSessaoParaRetomar()
   if (sessaoId) {
-    dependencias.escreverSaida(`\nPara retomar: hivecode --retomar ${sessaoId}\n`)
+    dependencias.escreverSaida(`\nPara retomar: hivecode --retomar ${sessaoId} (ou hivecode -c)\n`)
   }
   try {
     dependencias.encerrarAplicacao()

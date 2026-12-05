@@ -6,6 +6,10 @@ export type Sessao = {
   readonly criadaEmUtc: string
   readonly atualizadaEmUtc: string
   readonly mensagens: readonly Mensagem[]
+  readonly diretorio?: string
+  readonly provedorFixo?: string
+  readonly modeloFixo?: string
+  readonly totalDeTokens?: number
 }
 
 export type ResumoDeSessao = {
@@ -14,4 +18,9 @@ export type ResumoDeSessao = {
   readonly criadaEmUtc: string
   readonly atualizadaEmUtc: string
   readonly quantidadeDeMensagens: number
+  readonly diretorio?: string
+  readonly provedorFixo?: string
+  readonly modeloFixo?: string
+  readonly totalDeTokens?: number
+  readonly previa?: string
 }

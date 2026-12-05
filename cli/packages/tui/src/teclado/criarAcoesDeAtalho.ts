@@ -15,6 +15,7 @@ export type DependenciasDasAcoes = {
   readonly encerrar: () => void
   readonly rolar: (delta: number) => void
   readonly abrirPaleta: () => void
+  readonly abrirSessoes: () => void
   readonly abrirAjuda: () => void
   readonly criarAba: () => void
   readonly fecharAba: () => void
@@ -35,6 +36,7 @@ export function criarAcoesDeAtalho(
     aba_anterior: deps.abaAnterior,
     trocar_modelo: () => deps.preencherEntrada('/modelo '),
     abrir_paleta: deps.abrirPaleta,
+    abrir_sessoes: deps.abrirSessoes,
     abrir_ajuda: deps.abrirAjuda,
     rolar_cima: () => deps.rolar(-PASSO_DE_ROLAGEM_DA_PAGINA),
     rolar_baixo: () => deps.rolar(PASSO_DE_ROLAGEM_DA_PAGINA),

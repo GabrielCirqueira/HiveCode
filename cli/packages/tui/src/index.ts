@@ -47,6 +47,7 @@ export {
   reduzirEstadoDaInterface,
   type TipoDeItemDeConversa,
 } from '@tui/estado/EstadoDaInterface'
+export { hidratarItensDaSessao } from '@tui/estado/hidratarItensDaSessao'
 export { iniciarTui, type OpcoesParaIniciarTui } from '@tui/iniciarTui'
 export {
   calcularLayoutDoTerminal,

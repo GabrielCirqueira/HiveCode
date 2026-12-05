@@ -1,11 +1,14 @@
 import { comandoAjuda } from '@/aplicacao/comandos/comandoAjuda'
+import { comandoApagar } from '@/aplicacao/comandos/comandoApagar'
 import { comandoCopiar } from '@/aplicacao/comandos/comandoCopiar'
 import { comandoDesfazer } from '@/aplicacao/comandos/comandoDesfazer'
 import { comandoDetalhes } from '@/aplicacao/comandos/comandoDetalhes'
+import { comandoExportar } from '@/aplicacao/comandos/comandoExportar'
 import { comandoLimpar } from '@/aplicacao/comandos/comandoLimpar'
 import { comandoModelo } from '@/aplicacao/comandos/comandoModelo'
 import { comandoNova } from '@/aplicacao/comandos/comandoNova'
 import { comandoProvedores } from '@/aplicacao/comandos/comandoProvedores'
+import { comandoRenomear } from '@/aplicacao/comandos/comandoRenomear'
 import { comandoSair } from '@/aplicacao/comandos/comandoSair'
 import { comandoSessoes } from '@/aplicacao/comandos/comandoSessoes'
 import { comandoTema } from '@/aplicacao/comandos/comandoTema'
@@ -82,6 +85,9 @@ export function criarRegistroPadraoDeComandosDeBarra(): RegistroDeComandosDeBarr
     .registrar(comandoTema)
     .registrar(comandoDetalhes)
     .registrar(comandoCopiar)
+    .registrar(comandoRenomear)
+    .registrar(comandoApagar)
+    .registrar(comandoExportar)
     .registrar(comandoAjuda)
     .registrar(comandoSair)
 }

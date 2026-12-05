@@ -1,30 +1,26 @@
 import { createInterface } from 'node:readline/promises'
+import type { OpcoesDeRetomadaCli } from '@executavel/comandos/analisarArgumentosDeRetomada'
 import { executarModoTui } from '@executavel/comandos/executarModoTui'
+import { resolverRetomadaInicial } from '@executavel/comandos/executarRetomada'
+import {
+  type EstadoDaSessaoInterativa,
+  processarComandoDeBarraInterativo,
+} from '@executavel/comandos/processarComandoDeBarraInterativo'
 import { criarPonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import {
   type AplicacaoMontada,
   montarAplicacao,
   type OpcoesDeMontagem,
 } from '@executavel/composicao/montarAplicacao'
-import type {
-  DecisaoDeAprovacao,
-  Mensagem,
-  PedidoDeAprovacao,
-  Sessao,
-  SolicitadorDeAprovacao,
-} from '@hivecode/core'
+import type { DecisaoDeAprovacao, PedidoDeAprovacao, SolicitadorDeAprovacao } from '@hivecode/core'
 import { formatarEventoParaExibicao, obterTituloDaInterface } from '@hivecode/tui'
 
 export type OpcoesDoModoInterativo = {
   readonly montagem?: OpcoesDeMontagem
+  readonly retomada?: OpcoesDeRetomadaCli
   readonly criarAplicacao?: (opcoes: OpcoesDeMontagem) => Promise<AplicacaoMontada>
   readonly lerLinha?: (prompt: string) => Promise<string | null>
   readonly escreverSaida?: (texto: string) => void
-}
-
-type EstadoDaSessaoInterativa = {
-  sessao: Sessao
-  historico: readonly Mensagem[]
 }
 
 function criarSolicitadorTerminal(
@@ -39,49 +35,8 @@ function criarSolicitadorTerminal(
       if (normalizada === 'a') {
         return 'permitir_sempre'
       }
-      if (normalizada === 's' || normalizada === 'y') {
-        return 'permitir_uma_vez'
-      }
-      return 'negar'
+      return normalizada === 's' || normalizada === 'y' ? 'permitir_uma_vez' : 'negar'
     },
-  }
-}
-
-async function processarComandoDeBarra(
-  entrada: string,
-  aplicacao: AplicacaoMontada,
-  estado: EstadoDaSessaoInterativa,
-  escrever: (texto: string) => void,
-): Promise<boolean> {
-  const contexto = aplicacao.criarContextoDeComando(estado.sessao.id)
-  const acao = await aplicacao.comandosDeBarra.executar(entrada, contexto)
-  escrever(`${acao.texto}\n`)
-  switch (acao.tipo) {
-    case 'encerrar':
-      return true
-    case 'limpar_contexto':
-      estado.historico = []
-      return false
-    case 'nova_sessao':
-      estado.historico = []
-      estado.sessao = aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`)
-      return false
-    case 'trocar_modelo':
-      aplicacao.trocarModelo(acao.provedorId, acao.modelo)
-      return false
-    case 'retomar_sessao': {
-      const carregada = await aplicacao.sessaoAtiva.retomar(acao.sessaoId)
-      if (carregada) {
-        estado.sessao = carregada
-        estado.historico = carregada.mensagens
-      }
-      return false
-    }
-    case 'trocar_tema':
-    case 'alternar_detalhes':
-    case 'copiar_respostas':
-    case 'mensagem':
-      return false
   }
 }
 
@@ -109,37 +64,109 @@ async function processarEntrada(
   escrever: (texto: string) => void,
 ): Promise<boolean> {
   if (aplicacao.comandosDeBarra.ehComandoDeBarra(entrada)) {
-    return await processarComandoDeBarra(entrada, aplicacao, estado, escrever)
+    return await processarComandoDeBarraInterativo(entrada, aplicacao, estado, escrever)
   }
-  aplicacao.criarContextoDeComando(estado.sessao.id)
-  const resultado = await aplicacao.loop.executar(entrada, {
-    historicoAnterior: estado.historico,
-  })
-  estado.historico = resultado.historico
-  estado.sessao = await aplicacao.sessaoAtiva.registrarHistorico(estado.sessao, resultado.historico)
-  escrever(`${resultado.respostaFinal}\n`)
+  try {
+    const resultado = await aplicacao.loop.executar(entrada, {
+      historicoAnterior: estado.historico,
+    })
+    estado.historico = resultado.historico
+    estado.sessao = await aplicacao.sessaoAtiva.registrarHistorico(
+      estado.sessao,
+      resultado.historico,
+    )
+    escrever(`${resultado.respostaFinal}\n`)
+  } catch (erro: unknown) {
+    const mensagem = erro instanceof Error ? erro.message : String(erro)
+    escrever(`\nErro: ${mensagem}\n`)
+  }
   return false
 }
 
-async function executarLacoInterativo(
-  lerLinha: (prompt: string) => Promise<string | null>,
+async function iniciarTuiInterativa(opcoes: OpcoesDoModoInterativo): Promise<number> {
+  const ponte = criarPonteDeAprovacao()
+  const aplicacao = await (opcoes.criarAplicacao ?? montarAplicacao)({
+    solicitador: ponte,
+    ...opcoes.montagem,
+  })
+  const leitor = criarLeitorPadrao()
+  try {
+    const retomada = await resolverRetomadaInicial(
+      aplicacao,
+      opcoes.retomada ?? { continuarMaisRecente: false },
+      leitor.lerLinha,
+    )
+    leitor.fechar()
+    if (retomada.erro) {
+      process.stderr.write(`${retomada.erro}\n`)
+      return 1
+    }
+    if (retomada.aviso) {
+      process.stdout.write(`${retomada.aviso}\n`)
+    }
+    return await executarModoTui(aplicacao, undefined, ponte, retomada.sessao)
+  } finally {
+    leitor.fechar()
+    aplicacao.encerrar()
+  }
+}
+
+async function executarLacoRepl(
   aplicacao: AplicacaoMontada,
   estado: EstadoDaSessaoInterativa,
+  lerLinha: (prompt: string) => Promise<string | null>,
   escrever: (texto: string) => void,
-): Promise<void> {
+): Promise<number> {
+  escrever(
+    `${obterTituloDaInterface()} — pronto em ${aplicacao.tempoDeMontagemMs}ms. Digite /ajuda ou /sair.\n`,
+  )
   while (true) {
-    const linha = await lerLinha('> ')
+    const linha = await lerLinha('hivecode> ')
     if (linha === null) {
-      return
+      return 0
     }
     const entrada = linha.trim()
-    if (entrada.length === 0) {
-      continue
+    if (entrada.length > 0 && (await processarEntrada(entrada, aplicacao, estado, escrever))) {
+      return 0
     }
-    const encerrar = await processarEntrada(entrada, aplicacao, estado, escrever)
-    if (encerrar) {
-      return
+  }
+}
+
+async function iniciarReplInterativo(opcoes: OpcoesDoModoInterativo): Promise<number> {
+  const leitorPadrao = opcoes.lerLinha ? undefined : criarLeitorPadrao()
+  const lerLinha = opcoes.lerLinha ?? leitorPadrao?.lerLinha ?? (async () => null)
+  const escrever = opcoes.escreverSaida ?? ((texto: string) => process.stdout.write(texto))
+  const aplicacao = await (opcoes.criarAplicacao ?? montarAplicacao)({
+    solicitador: criarSolicitadorTerminal(lerLinha),
+    ...opcoes.montagem,
+  })
+  const cancelar = aplicacao.barramento.inscrever((evento) => {
+    const formatado = formatarEventoParaExibicao(evento)
+    escrever(evento.tipo === 'TextoRecebido' ? formatado : `\n${formatado}\n`)
+  })
+  try {
+    const retomada = opcoes.retomada
+      ? await resolverRetomadaInicial(aplicacao, opcoes.retomada)
+      : {}
+    if (retomada.erro) {
+      escrever(`${retomada.erro}\n`)
+      return 1
     }
+    const sessaoInicial =
+      retomada.sessao ??
+      aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`, undefined, {
+        diretorio: aplicacao.diretorioDoProjeto,
+      })
+    return await executarLacoRepl(
+      aplicacao,
+      { sessao: sessaoInicial, historico: sessaoInicial.mensagens },
+      lerLinha,
+      escrever,
+    )
+  } finally {
+    cancelar()
+    aplicacao.encerrar()
+    leitorPadrao?.fechar()
   }
 }
 
@@ -148,44 +175,5 @@ export async function executarModoInterativo(opcoes: OpcoesDoModoInterativo = {}
     !opcoes.lerLinha &&
     !opcoes.escreverSaida &&
     Boolean(process.stdin.isTTY && process.stdout.isTTY)
-  if (usarTui) {
-    const ponte = criarPonteDeAprovacao()
-    const fabrica = opcoes.criarAplicacao ?? montarAplicacao
-    const aplicacao = await fabrica({
-      solicitador: ponte,
-      ...opcoes.montagem,
-    })
-    try {
-      return await executarModoTui(aplicacao, undefined, ponte)
-    } finally {
-      aplicacao.encerrar()
-    }
-  }
-  const leitorPadrao = opcoes.lerLinha ? undefined : criarLeitorPadrao()
-  const lerLinha = opcoes.lerLinha ?? leitorPadrao?.lerLinha ?? (async () => null)
-  const escrever = opcoes.escreverSaida ?? ((texto: string) => process.stdout.write(texto))
-  const fabrica = opcoes.criarAplicacao ?? montarAplicacao
-  const aplicacao = await fabrica({
-    solicitador: criarSolicitadorTerminal(lerLinha),
-    ...opcoes.montagem,
-  })
-  const cancelar = aplicacao.barramento.inscrever((evento) => {
-    const formatado = formatarEventoParaExibicao(evento)
-    escrever(evento.tipo === 'TextoRecebido' ? formatado : `\n${formatado}\n`)
-  })
-  const estado: EstadoDaSessaoInterativa = {
-    sessao: aplicacao.sessaoAtiva.criarNova(`sessao-${Date.now()}`),
-    historico: [],
-  }
-  escrever(
-    `${obterTituloDaInterface()} — pronto em ${aplicacao.tempoDeMontagemMs}ms. Digite /ajuda ou /sair.\n`,
-  )
-  try {
-    await executarLacoInterativo(lerLinha, aplicacao, estado, escrever)
-    return 0
-  } finally {
-    cancelar()
-    aplicacao.encerrar()
-    leitorPadrao?.fechar()
-  }
+  return usarTui ? await iniciarTuiInterativa(opcoes) : await iniciarReplInterativo(opcoes)
 }

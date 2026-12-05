@@ -47,7 +47,7 @@
 - [x] **68. Linha de atividade única e grupos recolhidos de ferramentas**
 - [x] **69. Ctrl+C seguro e salvamento contínuo da sessão**
 - [x] **70. Seleção com mouse e cópia automática**
-- [ ] **71. Retomar e gerenciar conversas**
+- [x] **71. Retomar e gerenciar conversas**
 - [ ] **72. Animações e indicadores de progresso**
 - [ ] **73. Tema futurista e layout quadrado**
 - [ ] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
