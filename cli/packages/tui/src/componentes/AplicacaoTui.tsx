@@ -5,6 +5,7 @@ import { BarraDeStatus } from '@tui/componentes/BarraDeStatus'
 import { CabecalhoTui } from '@tui/componentes/CabecalhoTui'
 import { DialogoDeAprovacao } from '@tui/componentes/DialogoDeAprovacao'
 import { EntradaFixa } from '@tui/componentes/EntradaFixa'
+import { LinhaDeAtividade } from '@tui/componentes/LinhaDeAtividade'
 import { ListaDeSugestoes } from '@tui/componentes/ListaDeSugestoes'
 import { PainelLateral } from '@tui/componentes/PainelLateral'
 import { PaletaDeComandos } from '@tui/componentes/PaletaDeComandos'
@@ -115,6 +116,11 @@ function MolduraDaAplicacao({
         layout={layout}
       />
       <AreaCentral controle={controle} referenciaRolagem={referenciaRolagem} />
+      <LinhaDeAtividade
+        {...(conversa.estado.atividade ? { atividade: conversa.estado.atividade } : {})}
+        ocupado={conversa.estado.ocupado}
+        tema={tema}
+      />
       {entrada.estado.sugestoes.length > 0 ? (
         <ListaDeSugestoes
           sugestoes={entrada.estado.sugestoes}

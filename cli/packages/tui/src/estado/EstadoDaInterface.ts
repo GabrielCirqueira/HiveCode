@@ -1,8 +1,10 @@
 import {
   adicionarItemNaInterface,
   aplicarEventoNaInterface,
-  removerFerramentaAtual,
+  encerrarGrupoDeFerramentas,
+  limparAtividadeAtual,
 } from '@tui/estado/aplicarEventoNaInterface'
+import { formatarResumoDoGrupo } from '@tui/estado/reduzirAtividade'
 import type {
   AcaoDaInterface,
   EstadoDaInterface,
@@ -20,10 +22,50 @@ export type {
   TipoDeItemDeConversa,
 }
 
-function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): EstadoDaInterface {
-  const conteudo = (textoFinal ?? estado.textoEmStreaming).trim()
-  const base = removerFerramentaAtual({
+function alternarExpandidoDoUltimoGrupo(estado: EstadoDaInterface): EstadoDaInterface {
+  let indiceAlvo = -1
+  for (let i = estado.itens.length - 1; i >= 0; i--) {
+    if (estado.itens[i]?.tipo === 'grupo_ferramentas') {
+      indiceAlvo = i
+      break
+    }
+  }
+  if (indiceAlvo === -1) {
+    return estado
+  }
+  return {
     ...estado,
+    itens: estado.itens.map((item, idx) => {
+      if (idx !== indiceAlvo || !item.grupo) {
+        return item
+      }
+      const grupo = { ...item.grupo, expandido: !item.grupo.expandido }
+      return { ...item, grupo, texto: formatarResumoDoGrupo(grupo) }
+    }),
+  }
+}
+
+function alternarExpandidoDeTodosGrupos(estado: EstadoDaInterface): EstadoDaInterface {
+  const algumRecolhido = estado.itens.some(
+    (item) => item.tipo === 'grupo_ferramentas' && item.grupo && !item.grupo.expandido,
+  )
+  return {
+    ...estado,
+    itens: estado.itens.map((item) => {
+      if (item.tipo !== 'grupo_ferramentas' || !item.grupo) {
+        return item
+      }
+      const grupo = { ...item.grupo, expandido: algumRecolhido }
+      return { ...item, grupo, texto: formatarResumoDoGrupo(grupo) }
+    }),
+  }
+}
+
+function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): EstadoDaInterface {
+  const comGrupo = encerrarGrupoDeFerramentas(estado)
+  const conteudo = (textoFinal ?? comGrupo.textoEmStreaming).trim()
+  const base = limparAtividadeAtual({
+    ...comGrupo,
     textoEmStreaming: '',
     ocupado: false,
   })
@@ -40,6 +82,7 @@ export function criarEstadoInicialDaInterface(
     itens: [],
     alteracoesDeArquivos: [],
     modoDeDiff: 'unificado',
+    modoDeFerramentas: opcoes.modoDeFerramentasInicial ?? 'resumido',
     textoEmStreaming: '',
     ocupado: false,
     provedorAtivo: opcoes.provedorInicial,
@@ -48,6 +91,17 @@ export function criarEstadoInicialDaInterface(
     nomeDoTema: opcoes.nomeDoTemaInicial,
     proximoId: 1,
   }
+}
+
+function limparConversaDaInterface(estado: EstadoDaInterface): EstadoDaInterface {
+  const { grupoEmAndamento: _g, ...semGrupo } = estado
+  return limparAtividadeAtual({
+    ...semGrupo,
+    itens: [],
+    alteracoesDeArquivos: [],
+    textoEmStreaming: '',
+    ocupado: false,
+  })
 }
 
 export function reduzirEstadoDaInterface(
@@ -67,20 +121,14 @@ export function reduzirEstadoDaInterface(
       return finalizarStreaming(estado, acao.texto)
     case 'RegistrarMensagemDeSistema':
       return adicionarItemNaInterface(
-        removerFerramentaAtual({ ...estado, ocupado: false }),
+        limparAtividadeAtual({ ...estado, ocupado: false }),
         'sistema',
         acao.texto,
       )
     case 'FinalizarTurno':
       return finalizarStreaming(estado)
     case 'LimparConversa':
-      return removerFerramentaAtual({
-        ...estado,
-        itens: [],
-        alteracoesDeArquivos: [],
-        textoEmStreaming: '',
-        ocupado: false,
-      })
+      return limparConversaDaInterface(estado)
     case 'AtualizarContexto':
       return {
         ...estado,
@@ -97,5 +145,9 @@ export function reduzirEstadoDaInterface(
         ...estado,
         modoDeDiff: estado.modoDeDiff === 'unificado' ? 'lado_a_lado' : 'unificado',
       }
+    case 'AlternarDetalhesUltimoGrupo':
+      return alternarExpandidoDoUltimoGrupo(estado)
+    case 'AlternarDetalhesTodosGrupos':
+      return alternarExpandidoDeTodosGrupos(estado)
   }
 }

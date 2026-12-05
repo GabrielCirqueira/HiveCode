@@ -1,5 +1,6 @@
-import type { EventoDoAgente } from '@hivecode/core'
+import type { EventoDoAgente, ModoDeFerramentas } from '@hivecode/core'
 import type { AlteracaoVisualDeArquivo, ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
+import type { AtividadeAtual, GrupoDePasso } from '@tui/estado/reduzirAtividade'
 import type { NomeDoTema } from '@tui/temas/TemaDoHivecode'
 
 export type TipoDeItemDeConversa =
@@ -7,6 +8,7 @@ export type TipoDeItemDeConversa =
   | 'assistente'
   | 'sistema'
   | 'ferramenta'
+  | 'grupo_ferramentas'
   | 'diff'
   | 'erro'
 
@@ -16,12 +18,14 @@ export type ItemDeConversa = {
   readonly texto: string
   readonly titulo?: string
   readonly alteracao?: AlteracaoVisualDeArquivo
+  readonly grupo?: GrupoDePasso
 }
 
 export type EstadoDaInterface = {
   readonly itens: readonly ItemDeConversa[]
   readonly alteracoesDeArquivos: readonly AlteracaoVisualDeArquivo[]
   readonly modoDeDiff: ModoDeDiff
+  readonly modoDeFerramentas: ModoDeFerramentas
   readonly textoEmStreaming: string
   readonly ocupado: boolean
   readonly provedorAtivo: string
@@ -30,6 +34,8 @@ export type EstadoDaInterface = {
   readonly nomeDoTema: NomeDoTema
   readonly proximoId: number
   readonly ferramentaAtual?: string
+  readonly atividade?: AtividadeAtual
+  readonly grupoEmAndamento?: GrupoDePasso
 }
 
 export type OpcoesIniciaisDaInterface = {
@@ -37,6 +43,7 @@ export type OpcoesIniciaisDaInterface = {
   readonly modeloInicial: string
   readonly tituloInicialDaSessao: string
   readonly nomeDoTemaInicial: NomeDoTema
+  readonly modoDeFerramentasInicial?: ModoDeFerramentas
 }
 
 export type AcaoDaInterface =
@@ -55,3 +62,5 @@ export type AcaoDaInterface =
   | { readonly tipo: 'DefinirTema'; readonly tema: NomeDoTema }
   | { readonly tipo: 'AlternarTema' }
   | { readonly tipo: 'AlternarModoDeDiff' }
+  | { readonly tipo: 'AlternarDetalhesUltimoGrupo' }
+  | { readonly tipo: 'AlternarDetalhesTodosGrupos' }

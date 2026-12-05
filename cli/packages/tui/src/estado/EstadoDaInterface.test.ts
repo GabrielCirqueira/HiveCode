@@ -98,4 +98,65 @@ describe('reduzirEstadoDaInterface', () => {
     })
     expect(estado.textoEmStreaming).toBe('')
   })
+
+  it('agrupa_ferramentas_recolhidas_descarta_texto_intermediario_e_expande_com_detalhes', () => {
+    let estado = criarEstadoInicialDaInterface({
+      provedorInicial: 'groq',
+      modeloInicial: 'qwen',
+      tituloInicialDaSessao: 'Nova sessão',
+      nomeDoTemaInicial: 'escuro',
+    })
+    estado = reduzirEstadoDaInterface(estado, { tipo: 'EnviarEntradaDoUsuario', texto: 'analise' })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'TextoRecebido', trecho: 'Vou ler os arquivos...' },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaIniciada', nome: 'lerArquivo', alvo: 'src/a.ts' },
+    })
+    expect(estado.textoEmStreaming).toBe('')
+    expect(estado.atividade?.rotulo).toBe('Lendo')
+    expect(estado.atividade?.alvo).toBe('src/a.ts')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaConcluida', nome: 'lerArquivo', sucesso: true, alvo: 'src/a.ts' },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaIniciada', nome: 'listarArquivos', alvo: 'src' },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaConcluida', nome: 'listarArquivos', sucesso: true, alvo: 'src' },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: {
+        tipo: 'FerramentaConcluida',
+        nome: 'buscarTexto',
+        sucesso: false,
+        motivo: 'regex inválida',
+      },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'RegistrarRespostaDoAssistente',
+      texto: 'Análise final pronta.',
+    })
+
+    expect(estado.atividade).toBeUndefined()
+    expect(estado.itens.some((i) => i.texto.includes('Executando'))).toBe(false)
+    expect(estado.itens.some((i) => i.texto.includes('Vou ler os arquivos'))).toBe(false)
+    const grupoItem = estado.itens.find((i) => i.tipo === 'grupo_ferramentas')
+    expect(grupoItem?.texto).toContain('▸ Leu 1 arquivo · listou 1 pasta · 1 busca · 1 falha')
+    expect(estado.itens.some((i) => i.tipo === 'erro' && i.texto.includes('regex inválida'))).toBe(
+      true,
+    )
+
+    estado = reduzirEstadoDaInterface(estado, { tipo: 'AlternarDetalhesUltimoGrupo' })
+    const expandido = estado.itens.find((i) => i.tipo === 'grupo_ferramentas')
+    expect(expandido?.grupo?.expandido).toBe(true)
+    expect(expandido?.texto.startsWith('▾')).toBe(true)
+  })
 })

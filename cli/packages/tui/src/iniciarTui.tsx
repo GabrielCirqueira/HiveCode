@@ -1,4 +1,4 @@
-import type { BarramentoDeEventos } from '@hivecode/core'
+import type { BarramentoDeEventos, ModoDeFerramentas } from '@hivecode/core'
 import { createCliRenderer } from '@opentui/core'
 import { createRoot } from '@opentui/react'
 import type { CriadorDeAbaBackend, EnviadorDeEntradaPorAba } from '@tui/abas/useConversasPorAba'
@@ -18,6 +18,7 @@ export type OpcoesParaIniciarTui = {
   readonly tituloInicialDaSessao: string
   readonly abaInicialId: string
   readonly temaInicial?: NomeDoTema
+  readonly modoDeFerramentasInicial?: ModoDeFerramentas
   readonly larguraInicial?: number
   readonly alturaInicial?: number
   readonly comandos?: readonly ComandoSugerivel[]
@@ -42,6 +43,9 @@ function montarPropsDaAplicacao(
     tituloInicialDaSessao: opcoes.tituloInicialDaSessao,
     abaInicialId: opcoes.abaInicialId,
     ...(opcoes.temaInicial !== undefined ? { temaInicial: opcoes.temaInicial } : {}),
+    ...(opcoes.modoDeFerramentasInicial !== undefined
+      ? { modoDeFerramentasInicial: opcoes.modoDeFerramentasInicial }
+      : {}),
     ...(opcoes.comandos !== undefined ? { comandos: opcoes.comandos } : {}),
     ...(opcoes.sugerirArquivos !== undefined ? { sugerirArquivos: opcoes.sugerirArquivos } : {}),
     ...(opcoes.atalhosPersonalizados !== undefined

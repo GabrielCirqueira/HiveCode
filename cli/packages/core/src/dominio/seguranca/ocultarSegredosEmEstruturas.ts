@@ -53,11 +53,17 @@ export function ocultarSegredosEmEvento(
     case 'ProvedorEmUso':
       return evento
     case 'FerramentaIniciada':
-      return evento
-    case 'FerramentaConcluida':
-      return evento.motivo !== undefined
-        ? { ...evento, motivo: ocultarSegredos(evento.motivo, segredos) }
+      return evento.alvo !== undefined
+        ? { ...evento, alvo: ocultarSegredos(evento.alvo, segredos) }
         : evento
+    case 'FerramentaConcluida':
+      return {
+        ...evento,
+        ...(evento.alvo !== undefined ? { alvo: ocultarSegredos(evento.alvo, segredos) } : {}),
+        ...(evento.motivo !== undefined
+          ? { motivo: ocultarSegredos(evento.motivo, segredos) }
+          : {}),
+      }
     case 'ProvedorTrocado':
       return evento
     case 'AprovacaoSolicitada':

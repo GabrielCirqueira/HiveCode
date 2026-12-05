@@ -7,6 +7,12 @@ import {
   type AlteracaoVisualDeArquivo,
   gerarAlteracaoVisualDeArquivo,
 } from '@tui/diff/gerarDiffDeArquivo'
+import { descreverFerramenta } from '@tui/estado/categoriasDeFerramentas'
+import {
+  formatarResumoDoGrupo,
+  type GrupoDePasso,
+  registrarConclusaoNoGrupo,
+} from '@tui/estado/reduzirAtividade'
 import type {
   EstadoDaInterface,
   ItemDeConversa,
@@ -17,7 +23,11 @@ export function adicionarItemNaInterface(
   estado: EstadoDaInterface,
   tipo: TipoDeItemDeConversa,
   texto: string,
-  extras: { readonly titulo?: string; readonly alteracao?: AlteracaoVisualDeArquivo } = {},
+  extras: {
+    readonly titulo?: string
+    readonly alteracao?: AlteracaoVisualDeArquivo
+    readonly grupo?: GrupoDePasso
+  } = {},
 ): EstadoDaInterface {
   const item: ItemDeConversa = {
     id: `item-${estado.proximoId}`,
@@ -25,6 +35,7 @@ export function adicionarItemNaInterface(
     texto,
     ...(extras.titulo !== undefined ? { titulo: extras.titulo } : {}),
     ...(extras.alteracao !== undefined ? { alteracao: extras.alteracao } : {}),
+    ...(extras.grupo !== undefined ? { grupo: extras.grupo } : {}),
   }
   return {
     ...estado,
@@ -33,9 +44,22 @@ export function adicionarItemNaInterface(
   }
 }
 
-export function removerFerramentaAtual(estado: EstadoDaInterface): EstadoDaInterface {
-  const { ferramentaAtual: _descartada, ...restante } = estado
+export function limparAtividadeAtual(estado: EstadoDaInterface): EstadoDaInterface {
+  const { ferramentaAtual: _f, atividade: _a, ...restante } = estado
   return restante
+}
+
+export function encerrarGrupoDeFerramentas(estado: EstadoDaInterface): EstadoDaInterface {
+  const { grupoEmAndamento, ...semGrupo } = estado
+  if (!grupoEmAndamento || grupoEmAndamento.itens.length === 0) {
+    return semGrupo
+  }
+  return adicionarItemNaInterface(
+    semGrupo,
+    'grupo_ferramentas',
+    formatarResumoDoGrupo(grupoEmAndamento),
+    { grupo: grupoEmAndamento },
+  )
 }
 
 function registrarArquivoAlterado(
@@ -53,6 +77,74 @@ function registrarArquivoAlterado(
   }
 }
 
+function aplicarInicioDeFerramenta(
+  estado: EstadoDaInterface,
+  evento: Extract<EventoDoAgente, { readonly tipo: 'FerramentaIniciada' }>,
+): EstadoDaInterface {
+  const descritor = descreverFerramenta(evento.nome)
+  const atividade = {
+    rotulo: descritor.verbo,
+    ...(evento.alvo !== undefined ? { alvo: evento.alvo } : {}),
+    iniciadaEmMs: Date.now(),
+  }
+  if (estado.modoDeFerramentas === 'resumido') {
+    return {
+      ...estado,
+      textoEmStreaming: '',
+      ferramentaAtual: evento.nome,
+      atividade,
+    }
+  }
+  return {
+    ...adicionarItemNaInterface(estado, 'ferramenta', `Executando ${evento.nome}...`, {
+      titulo: evento.nome,
+    }),
+    ferramentaAtual: evento.nome,
+    atividade,
+  }
+}
+
+function formatarConclusaoCompleta(
+  evento: Extract<EventoDoAgente, { readonly tipo: 'FerramentaConcluida' }>,
+): string {
+  if (evento.sucesso) {
+    return `${evento.nome} concluída`
+  }
+  return evento.motivo ? `✗ ${evento.nome}: ${evento.motivo}` : `${evento.nome} falhou`
+}
+
+function aplicarConclusaoDeFerramenta(
+  estado: EstadoDaInterface,
+  evento: Extract<EventoDoAgente, { readonly tipo: 'FerramentaConcluida' }>,
+): EstadoDaInterface {
+  const duracaoMs = estado.atividade ? Math.max(0, Date.now() - estado.atividade.iniciadaEmMs) : 0
+  const limpo = limparAtividadeAtual(estado)
+  if (estado.modoDeFerramentas === 'completo') {
+    return adicionarItemNaInterface(limpo, 'ferramenta', formatarConclusaoCompleta(evento), {
+      titulo: evento.nome,
+    })
+  }
+  const grupoAtualizado = registrarConclusaoNoGrupo(
+    limpo.grupoEmAndamento,
+    `grupo-${limpo.proximoId}`,
+    {
+      ferramenta: evento.nome,
+      sucesso: evento.sucesso,
+      duracaoMs,
+      ...(evento.alvo !== undefined ? { alvo: evento.alvo } : {}),
+      ...(evento.motivo !== undefined ? { motivo: evento.motivo } : {}),
+    },
+  )
+  const comGrupo: EstadoDaInterface = { ...limpo, grupoEmAndamento: grupoAtualizado }
+  if (evento.sucesso) {
+    return comGrupo
+  }
+  const textoFalha = evento.motivo
+    ? `✗ ${evento.nome}: ${evento.motivo}`
+    : `✗ ${evento.nome} falhou`
+  return adicionarItemNaInterface(comGrupo, 'erro', textoFalha, { titulo: evento.nome })
+}
+
 export function aplicarEventoNaInterface(
   estado: EstadoDaInterface,
   evento: EventoDoAgente,
@@ -62,34 +154,10 @@ export function aplicarEventoNaInterface(
       ...estado,
       textoEmStreaming: `${estado.textoEmStreaming}${e.trecho}`,
     }),
-    RespostaReiniciada: () => ({
-      ...estado,
-      textoEmStreaming: '',
-    }),
-    ProvedorEmUso: (e) => ({
-      ...estado,
-      provedorAtivo: e.provedorId,
-      modeloAtivo: e.modelo,
-    }),
-    FerramentaIniciada: (e) => ({
-      ...adicionarItemNaInterface(estado, 'ferramenta', `Executando ${e.nome}...`, {
-        titulo: e.nome,
-      }),
-      ferramentaAtual: e.nome,
-    }),
-    FerramentaConcluida: (e) =>
-      removerFerramentaAtual(
-        adicionarItemNaInterface(
-          estado,
-          'ferramenta',
-          e.sucesso
-            ? `${e.nome} concluída`
-            : e.motivo
-              ? `✗ ${e.nome}: ${e.motivo}`
-              : `${e.nome} falhou`,
-          { titulo: e.nome },
-        ),
-      ),
+    RespostaReiniciada: () => ({ ...estado, textoEmStreaming: '' }),
+    ProvedorEmUso: (e) => ({ ...estado, provedorAtivo: e.provedorId, modeloAtivo: e.modelo }),
+    FerramentaIniciada: (e) => aplicarInicioDeFerramenta(estado, e),
+    FerramentaConcluida: (e) => aplicarConclusaoDeFerramenta(estado, e),
     ProvedorTrocado: (e) => ({
       ...adicionarItemNaInterface(estado, 'sistema', formatarMensagemDeTrocaDeProvedor(e)),
       provedorAtivo: e.para,
@@ -98,7 +166,6 @@ export function aplicarEventoNaInterface(
     AprovacaoSolicitada: (e) =>
       adicionarItemNaInterface(estado, 'sistema', `Aprovação solicitada (${e.acao}): ${e.detalhe}`),
     ArquivoAlterado: (e) => registrarArquivoAlterado(estado, e),
-    ErroOcorrido: (e) =>
-      removerFerramentaAtual(adicionarItemNaInterface(estado, 'erro', e.mensagem)),
+    ErroOcorrido: (e) => limparAtividadeAtual(adicionarItemNaInterface(estado, 'erro', e.mensagem)),
   })
 }

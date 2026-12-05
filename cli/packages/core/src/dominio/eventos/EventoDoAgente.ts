@@ -12,11 +12,12 @@ export type EventoDoAgente =
   | { readonly tipo: 'TextoRecebido'; readonly trecho: string }
   | { readonly tipo: 'RespostaReiniciada' }
   | { readonly tipo: 'ProvedorEmUso'; readonly provedorId: string; readonly modelo: string }
-  | { readonly tipo: 'FerramentaIniciada'; readonly nome: string }
+  | { readonly tipo: 'FerramentaIniciada'; readonly nome: string; readonly alvo?: string }
   | {
       readonly tipo: 'FerramentaConcluida'
       readonly nome: string
       readonly sucesso: boolean
+      readonly alvo?: string
       readonly motivo?: string
     }
   | {

@@ -1,4 +1,4 @@
-import type { BarramentoDeEventos, PedidoDeAprovacao } from '@hivecode/core'
+import type { BarramentoDeEventos, ModoDeFerramentas, PedidoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { useTerminalDimensions } from '@opentui/react'
 import {
@@ -49,6 +49,7 @@ export type PropriedadesDaAplicacaoTui = {
   readonly tituloInicialDaSessao: string
   readonly abaInicialId: string
   readonly temaInicial?: NomeDoTema
+  readonly modoDeFerramentasInicial?: ModoDeFerramentas
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
   readonly atalhosPersonalizados?: unknown
@@ -97,6 +98,9 @@ function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly Co
     tituloInicialDaSessao: props.tituloInicialDaSessao,
     abaInicialId: props.abaInicialId,
     nomeDoTemaInicial: props.temaInicial ?? props.capacidades.temaSugerido,
+    ...(props.modoDeFerramentasInicial !== undefined
+      ? { modoDeFerramentasInicial: props.modoDeFerramentasInicial }
+      : {}),
     aoEnviarEntrada: props.aoEnviarEntrada,
     aoCriarAbaBackend: props.aoCriarAbaBackend,
     aoEncerrar: props.aoEncerrar,

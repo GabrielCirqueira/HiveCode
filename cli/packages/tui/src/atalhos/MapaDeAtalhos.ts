@@ -13,6 +13,8 @@ export const ACOES_DE_ATALHO = [
   'alternar_tema',
   'alternar_diff',
   'alternar_painel',
+  'alternar_detalhes',
+  'alternar_todos_detalhes',
   'encerrar',
 ] as const
 
@@ -35,6 +37,8 @@ export const ATALHOS_PADRAO: MapaDeAtalhos = {
   alternar_tema: ['ctrl+t'],
   alternar_diff: ['ctrl+d'],
   alternar_painel: ['ctrl+b'],
+  alternar_detalhes: ['ctrl+o'],
+  alternar_todos_detalhes: ['ctrl+shift+o'],
   encerrar: ['ctrl+c'],
 }
 
@@ -53,5 +57,7 @@ export const DESCRICAO_DAS_ACOES: Readonly<Record<AcaoDeAtalho, string>> = {
   alternar_tema: 'Alternar tema claro e escuro',
   alternar_diff: 'Alternar diff unificado e lado a lado',
   alternar_painel: 'Mostrar ou ocultar o painel lateral',
+  alternar_detalhes: 'Expandir ou recolher o último grupo de ferramentas',
+  alternar_todos_detalhes: 'Expandir ou recolher todos os grupos de ferramentas',
   encerrar: 'Encerrar o Hivecode',
 }

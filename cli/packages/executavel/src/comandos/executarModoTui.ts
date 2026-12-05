@@ -4,6 +4,7 @@ import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAt
 import type { PonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
+import { carregarConfiguracaoDeUsuario } from '@hivecode/core'
 import { iniciarTui, type OpcoesParaIniciarTui } from '@hivecode/tui'
 
 function obterProvedorInicial(aplicacao: AplicacaoMontada): {
@@ -39,6 +40,7 @@ export async function executarModoTui(
     aplicacao.diretorioDoProjeto,
     aplicacao.diretorioHome,
   )
+  const configuracaoUsuario = carregarConfiguracaoDeUsuario(aplicacao.diretorioHome)
   await iniciar({
     barramento: aplicacao.barramento,
     ambiente: process.env,
@@ -46,6 +48,7 @@ export async function executarModoTui(
     modeloInicial: provedorInicial.modelo,
     tituloInicialDaSessao: inicial.titulo,
     abaInicialId: inicial.id,
+    modoDeFerramentasInicial: configuracaoUsuario.modoDeFerramentas,
     comandos: aplicacao.comandosDeBarra.listar(),
     sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
     fonteDoPainel: criarFonteDoPainel(aplicacao, () => gestor.obter(abaAtivaId).sessao.id),

@@ -1,6 +1,10 @@
-import type { z } from 'zod'
 import type { RegistroDeChamadasRepetidas } from '@/aplicacao/agente/RegistroDeChamadasRepetidas'
 import type { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
+import {
+  formatarErrosDeValidacao,
+  montarConsultaDePermissao,
+  resumirMotivoDeFerramenta,
+} from '@/aplicacao/agente/suporteDeChamadaDeFerramenta'
 import type { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
 import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
 import type { Mensagem } from '@/dominio/conversa/Mensagem'
@@ -8,11 +12,8 @@ import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { ContextoDeExecucao } from '@/dominio/ferramentas/ContextoDeExecucao'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
-import type { ConsultaDePermissao } from '@/dominio/seguranca/Permissao'
 import type { Ferramenta } from '@/portas/agente/Ferramenta'
 import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
-
-const LIMITE_MOTIVO_EVENTO = 160
 
 export type OpcoesDeExecucaoDeChamada = {
   readonly chamada: ChamadaDeFerramenta
@@ -31,48 +32,6 @@ export type ResultadoDeExecucaoDeChamada = {
   readonly atingiuLimiteDeRepeticao?: boolean
 }
 
-function resumirMotivo(motivo: string, segredos: readonly string[]): string {
-  const limpo = ocultarSegredos(motivo, segredos).replace(/\s+/g, ' ').trim()
-  return limpo.length > LIMITE_MOTIVO_EVENTO
-    ? `${limpo.slice(0, LIMITE_MOTIVO_EVENTO - 1)}…`
-    : limpo
-}
-
-function formatarErrosDeValidacao(problemas: readonly z.core.$ZodIssue[]): string {
-  return problemas
-    .map((item) => {
-      const campo = item.path.length > 0 ? item.path.join('.') : 'argumentos'
-      const esperado = 'expected' in item ? ` (esperado: ${String(item.expected)})` : ''
-      return `${campo}: ${item.message}${esperado}`
-    })
-    .join('; ')
-}
-
-function montarConsultaDePermissao(
-  nome: string,
-  argumentos: Readonly<Record<string, unknown>>,
-  segredos: readonly string[],
-): ConsultaDePermissao {
-  if (typeof argumentos.comando === 'string') {
-    const comandoSeguro = ocultarSegredos(argumentos.comando, segredos)
-    return {
-      ferramenta: nome,
-      tipoDeAlvo: 'comando',
-      alvo: argumentos.comando,
-      detalhe: comandoSeguro,
-    }
-  }
-  if (typeof argumentos.caminho === 'string') {
-    return {
-      ferramenta: nome,
-      tipoDeAlvo: 'caminho',
-      alvo: argumentos.caminho,
-      detalhe: argumentos.caminho,
-    }
-  }
-  return { ferramenta: nome, tipoDeAlvo: 'caminho', alvo: '.', detalhe: nome }
-}
-
 function montarRetorno(
   chamadaId: string,
   resultado: ResultadoDaFerramenta,
@@ -88,9 +47,24 @@ function montarRetorno(
       conteudo: ocultarSegredos(textoBruto, segredos),
     },
     sucesso,
-    ...(!sucesso ? { motivoFalha: resumirMotivo(resultado.motivo, segredos) } : {}),
+    ...(!sucesso ? { motivoFalha: resumirMotivoDeFerramenta(resultado.motivo, segredos) } : {}),
     ...(atingiuLimiteDeRepeticao ? { atingiuLimiteDeRepeticao: true } : {}),
   }
+}
+
+function extrairAlvoSeguro(
+  argumentos: Readonly<Record<string, unknown>>,
+  segredos: readonly string[],
+): string | undefined {
+  const bruto =
+    typeof argumentos.caminho === 'string'
+      ? argumentos.caminho
+      : typeof argumentos.comando === 'string'
+        ? argumentos.comando
+        : typeof argumentos.padrao === 'string'
+          ? argumentos.padrao
+          : undefined
+  return bruto !== undefined ? ocultarSegredos(bruto, segredos).slice(0, 80) : undefined
 }
 
 async function rodarFerramentaComSeguranca(
@@ -98,16 +72,22 @@ async function rodarFerramentaComSeguranca(
   argumentosValidados: unknown,
   opcoes: OpcoesDeExecucaoDeChamada,
 ): Promise<ResultadoDaFerramenta> {
-  const { contextoDeExecucao, barramentoDeEventos, segredos } = opcoes
-  barramentoDeEventos?.emitir({ tipo: 'FerramentaIniciada', nome: ferramenta.nome })
+  const { contextoDeExecucao, barramentoDeEventos, segredos, chamada } = opcoes
+  const alvo = extrairAlvoSeguro(chamada.argumentos, segredos)
+  barramentoDeEventos?.emitir({
+    tipo: 'FerramentaIniciada',
+    nome: ferramenta.nome,
+    ...(alvo !== undefined ? { alvo } : {}),
+  })
   try {
     const resultado = await ferramenta.executar(argumentosValidados, contextoDeExecucao)
     barramentoDeEventos?.emitir({
       tipo: 'FerramentaConcluida',
       nome: ferramenta.nome,
       sucesso: resultado.tipo === 'sucesso',
+      ...(alvo !== undefined ? { alvo } : {}),
       ...(resultado.tipo === 'falha_esperada'
-        ? { motivo: resumirMotivo(resultado.motivo, segredos) }
+        ? { motivo: resumirMotivoDeFerramenta(resultado.motivo, segredos) }
         : {}),
     })
     return resultado
@@ -117,7 +97,8 @@ async function rodarFerramentaComSeguranca(
       tipo: 'FerramentaConcluida',
       nome: ferramenta.nome,
       sucesso: false,
-      motivo: resumirMotivo(motivo, segredos),
+      ...(alvo !== undefined ? { alvo } : {}),
+      motivo: resumirMotivoDeFerramenta(motivo, segredos),
     })
     if (erro instanceof ArquivoForaDoProjeto) {
       return { tipo: 'falha_esperada', motivo: erro.message }
@@ -143,7 +124,7 @@ function verificarRepeticaoAnterior(
       tipo: 'FerramentaConcluida',
       nome: chamada.nome,
       sucesso: false,
-      motivo: resumirMotivo(motivo, segredos),
+      motivo: resumirMotivoDeFerramenta(motivo, segredos),
     })
     return montarRetorno(
       chamada.id,

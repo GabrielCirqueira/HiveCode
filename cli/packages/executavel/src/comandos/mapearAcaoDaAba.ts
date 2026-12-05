@@ -10,6 +10,25 @@ type ContextoDaAcao = {
   readonly abaId: string
 }
 
+async function retomarSessaoNaAba(
+  sessaoId: string,
+  texto: string,
+  contexto: ContextoDaAcao,
+): Promise<ResultadoDeEnvioDaTui> {
+  const estado = contexto.gestor.obter(contexto.abaId)
+  const carregada = await contexto.aplicacao.sessaoAtiva.retomar(sessaoId)
+  if (carregada) {
+    estado.sessao = carregada
+    estado.historico = carregada.mensagens
+  }
+  return {
+    tipo: 'continuar',
+    limpar: true,
+    tituloDaSessao: estado.sessao.titulo,
+    textoSistema: texto,
+  }
+}
+
 async function mapearAcaoDaAba(
   acao: AcaoDeComandoDeBarra,
   contexto: ContextoDaAcao,
@@ -39,25 +58,16 @@ async function mapearAcaoDaAba(
         ...(acao.modelo !== undefined ? { modeloAtivo: acao.modelo } : {}),
         textoSistema: acao.texto,
       }
-    case 'retomar_sessao': {
-      const carregada = await aplicacao.sessaoAtiva.retomar(acao.sessaoId)
-      if (carregada) {
-        estado.sessao = carregada
-        estado.historico = carregada.mensagens
-      }
-      return {
-        tipo: 'continuar',
-        limpar: true,
-        tituloDaSessao: estado.sessao.titulo,
-        textoSistema: acao.texto,
-      }
-    }
+    case 'retomar_sessao':
+      return await retomarSessaoNaAba(acao.sessaoId, acao.texto, contexto)
     case 'trocar_tema':
       return {
         tipo: 'continuar',
         ...(acao.tema !== undefined ? { tema: acao.tema } : { alternarTema: true }),
         textoSistema: acao.texto,
       }
+    case 'alternar_detalhes':
+      return { tipo: 'continuar', alternarDetalhes: true, textoSistema: acao.texto }
     case 'mensagem':
       return { tipo: 'continuar', textoSistema: acao.texto }
   }

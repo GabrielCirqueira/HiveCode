@@ -70,7 +70,7 @@ describe('RegistroDeComandosDeBarra', () => {
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(10)
+    expect(registro.listar()).toHaveLength(11)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -138,6 +138,12 @@ describe('RegistroDeComandosDeBarra', () => {
     const ajuda = await registro.executar('/ajuda', contexto)
     expect(ajuda.texto).toContain('/provedores')
     expect(ajuda.texto).toContain('Ctrl+K')
+
+    const detalhes = await registro.executar('/detalhes', contexto)
+    expect(detalhes).toEqual({
+      tipo: 'alternar_detalhes',
+      texto: 'Exibição de detalhes de ferramentas alternada.',
+    })
 
     const sair = await registro.executar('/sair', contexto)
     expect(sair.tipo).toBe('encerrar')

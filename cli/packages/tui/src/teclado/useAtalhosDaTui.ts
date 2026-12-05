@@ -48,6 +48,8 @@ function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes
     alternarTema: deps.conversa.alternarTema,
     alternarModoDeDiff: deps.conversa.alternarModoDeDiff,
     alternarPainel: deps.alternarPainel,
+    alternarDetalhes: deps.conversa.alternarDetalhesUltimoGrupo,
+    alternarTodosDetalhes: deps.conversa.alternarDetalhesTodosGrupos,
     interromper: deps.conversa.interromper,
     encerrar: deps.aoEncerrar,
     rolar: (delta) => deps.referenciaRolagem.current?.scrollBy(delta),

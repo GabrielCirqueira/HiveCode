@@ -7,6 +7,8 @@ export type DependenciasDasAcoes = {
   readonly alternarTema: () => void
   readonly alternarModoDeDiff: () => void
   readonly alternarPainel: () => void
+  readonly alternarDetalhes: () => void
+  readonly alternarTodosDetalhes: () => void
   readonly interromper: () => void
   readonly encerrar: () => void
   readonly rolar: (delta: number) => void
@@ -38,6 +40,8 @@ export function criarAcoesDeAtalho(
     alternar_tema: deps.alternarTema,
     alternar_diff: deps.alternarModoDeDiff,
     alternar_painel: deps.alternarPainel,
+    alternar_detalhes: deps.alternarDetalhes,
+    alternar_todos_detalhes: deps.alternarTodosDetalhes,
     encerrar: deps.encerrar,
   }
 }

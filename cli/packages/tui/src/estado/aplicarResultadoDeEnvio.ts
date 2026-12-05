@@ -11,6 +11,7 @@ type ResultadoDeContinuacaoDaTui = {
   readonly tituloDaSessao?: string
   readonly tema?: NomeDoTema
   readonly alternarTema?: boolean
+  readonly alternarDetalhes?: boolean
 }
 
 export type ResultadoDeEnvioDaTui = ResultadoDeContinuacaoDaTui | { readonly tipo: 'encerrar' }
@@ -50,6 +51,9 @@ export function aplicarResultadoDeEnvio(
   }
   if (resultado.limpar) {
     despachar({ tipo: 'LimparConversa' })
+  }
+  if (resultado.alternarDetalhes) {
+    despachar({ tipo: 'AlternarDetalhesTodosGrupos' })
   }
   aplicarTemaEContexto(resultado, despachar)
   if (resultado.respostaFinal !== undefined) {

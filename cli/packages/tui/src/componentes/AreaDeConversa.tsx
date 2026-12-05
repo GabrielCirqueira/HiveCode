@@ -1,5 +1,6 @@
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { ConteudoMarkdown } from '@tui/componentes/ConteudoMarkdown'
+import { GrupoRecolhido } from '@tui/componentes/GrupoRecolhido'
 import { ResumoDeEdicoes } from '@tui/componentes/ResumoDeEdicoes'
 import { VisualizadorDeDiff } from '@tui/componentes/VisualizadorDeDiff'
 import type { AlteracaoVisualDeArquivo, ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
@@ -44,6 +45,7 @@ function obterEstiloDoItem(tipo: TipoDeItemDeConversa, tema: TemaDoHivecode): Es
         fundo: paleta.fundoSuperficie,
       }
     case 'ferramenta':
+    case 'grupo_ferramentas':
     case 'diff':
       return {
         rotulo: `${icones.ferramenta} Ferramenta`,
@@ -93,6 +95,9 @@ function CartaoDeItem({
   readonly largura: number
   readonly tema: TemaDoHivecode
 }) {
+  if (item.tipo === 'grupo_ferramentas' && item.grupo) {
+    return <GrupoRecolhido grupo={item.grupo} tema={tema} />
+  }
   if (item.tipo === 'diff' && item.alteracao) {
     return (
       <VisualizadorDeDiff

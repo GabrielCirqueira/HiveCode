@@ -40,6 +40,12 @@ export type {
   ContextoDeComandoDeBarra,
   ResumoDeComandoDeBarra,
 } from '@/dominio/comandos/ComandoDeBarra'
+export {
+  CONFIGURACAO_DE_USUARIO_PADRAO,
+  type ConfiguracaoDeUsuario,
+  type ModoDeAnimacoes,
+  type ModoDeFerramentas,
+} from '@/dominio/configuracao/ConfiguracaoDeUsuario'
 export type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
 export type {
   DefinicaoDeFerramenta,
@@ -132,6 +138,11 @@ export {
   carregarConfiguracaoDeProjeto,
   validarConfiguracaoDeProjeto,
 } from '@/infra/configuracao/arquivo/configuracaoDeProjetoEmArquivo'
+export {
+  carregarConfiguracaoDeUsuario,
+  obterCaminhoPadraoDeConfiguracaoDeUsuario,
+  salvarConfiguracaoDeUsuario,
+} from '@/infra/configuracao/arquivo/configuracaoDeUsuarioEmArquivo'
 export { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
 export { FonteDeConfiguracaoEmArquivo } from '@/infra/configuracao/arquivo/FonteDeConfiguracaoEmArquivo'
 export { FerramentaBuscarArquivos } from '@/infra/ferramentas/busca/FerramentaBuscarArquivos'

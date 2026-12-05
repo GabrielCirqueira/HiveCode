@@ -46,6 +46,10 @@ export function montarControleDasConversas(
     alternarTema: () => despachar(abas.ativaId, { tipo: 'AlternarTema' }),
     definirTema: (tema) => despachar(abas.ativaId, { tipo: 'DefinirTema', tema }),
     alternarModoDeDiff: () => despachar(abas.ativaId, { tipo: 'AlternarModoDeDiff' }),
+    alternarDetalhesUltimoGrupo: () =>
+      despachar(abas.ativaId, { tipo: 'AlternarDetalhesUltimoGrupo' }),
+    alternarDetalhesTodosGrupos: () =>
+      despachar(abas.ativaId, { tipo: 'AlternarDetalhesTodosGrupos' }),
     criarAba: () =>
       criarAbaNaConversa(parametros, estados[abasRef.current.ativaId]?.nomeDoTema, mutadores),
     fecharAbaAtiva: () =>

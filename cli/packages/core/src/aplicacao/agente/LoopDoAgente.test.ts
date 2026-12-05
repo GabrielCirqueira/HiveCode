@@ -76,11 +76,13 @@ describe('LoopDoAgente', () => {
     expect(barramento.eventosEmitidos).toContainEqual({
       tipo: 'FerramentaIniciada',
       nome: 'lerArquivo',
+      alvo: 'src/a.ts',
     })
     expect(barramento.eventosEmitidos).toContainEqual({
       tipo: 'FerramentaConcluida',
       nome: 'lerArquivo',
       sucesso: true,
+      alvo: 'src/a.ts',
     })
     expect(cliente.pedidosRecebidos[1]?.mensagens.at(-1)).toEqual({
       papel: 'ferramenta',

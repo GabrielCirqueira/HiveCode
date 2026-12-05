@@ -78,6 +78,7 @@ async function processarComandoDeBarra(
       return false
     }
     case 'trocar_tema':
+    case 'alternar_detalhes':
     case 'mensagem':
       return false
   }

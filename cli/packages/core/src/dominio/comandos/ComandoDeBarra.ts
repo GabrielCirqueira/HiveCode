@@ -15,6 +15,7 @@ export type AcaoDeComandoDeBarra =
     }
   | { readonly tipo: 'retomar_sessao'; readonly sessaoId: string; readonly texto: string }
   | { readonly tipo: 'trocar_tema'; readonly tema?: 'claro' | 'escuro'; readonly texto: string }
+  | { readonly tipo: 'alternar_detalhes'; readonly texto: string }
   | { readonly tipo: 'encerrar'; readonly texto: string }
 
 export type ResumoDeComandoDeBarra = {

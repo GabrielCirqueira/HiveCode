@@ -1,5 +1,6 @@
 import { comandoAjuda } from '@/aplicacao/comandos/comandoAjuda'
 import { comandoDesfazer } from '@/aplicacao/comandos/comandoDesfazer'
+import { comandoDetalhes } from '@/aplicacao/comandos/comandoDetalhes'
 import { comandoLimpar } from '@/aplicacao/comandos/comandoLimpar'
 import { comandoModelo } from '@/aplicacao/comandos/comandoModelo'
 import { comandoNova } from '@/aplicacao/comandos/comandoNova'
@@ -78,6 +79,7 @@ export function criarRegistroPadraoDeComandosDeBarra(): RegistroDeComandosDeBarr
     .registrar(comandoDesfazer)
     .registrar(comandoSessoes)
     .registrar(comandoTema)
+    .registrar(comandoDetalhes)
     .registrar(comandoAjuda)
     .registrar(comandoSair)
 }
