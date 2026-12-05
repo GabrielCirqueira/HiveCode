@@ -125,6 +125,7 @@ describe('ClienteOpenAiCompativel (servidor falso)', () => {
         },
       ],
       uso: { entrada: 120, saida: 35 },
+      provedorId: 'provedor-teste',
     })
   })
 
@@ -223,6 +224,7 @@ describe('ClienteOpenAiCompativel (servidor falso)', () => {
         { id: 'call_b', nome: 'buscarTexto', argumentos: { padrao: 'foo' } },
       ],
       uso: { entrada: 80, saida: 20 },
+      provedorId: 'provedor-teste',
     })
   })
 
@@ -304,6 +306,95 @@ describe('ClienteOpenAiCompativel (servidor falso)', () => {
     ).rejects.toMatchObject({
       name: 'ErroDeComunicacaoComProvedor',
       ehTemporario: true,
+    })
+  })
+
+  it('preserva_extra_content_no_mesmo_provedor_e_remove_ao_trocar_de_provedor', async () => {
+    const corposRecebidos: Record<string, unknown>[] = []
+    let chamadaNumero = 0
+    manipuladorAtual = async (requisicao) => {
+      const corpo = (await requisicao.json()) as Record<string, unknown>
+      corposRecebidos.push(corpo)
+      chamadaNumero++
+      if (chamadaNumero === 1) {
+        return Response.json({
+          choices: [
+            {
+              message: {
+                content: '',
+                tool_calls: [
+                  {
+                    id: 'call_gem_1',
+                    type: 'function',
+                    function: { name: 'eco', arguments: '{"texto":"ok"}' },
+                    extra_content: { google: { thought_signature: 'SIG_ABC_123' } },
+                  },
+                ],
+              },
+            },
+          ],
+        })
+      }
+      const mensagens = corpo.messages as Array<{
+        tool_calls?: Array<{ extra_content?: { google?: { thought_signature?: string } } }>
+      }>
+      const assinatura = mensagens[1]?.tool_calls?.[0]?.extra_content?.google?.thought_signature
+      if (chamadaNumero === 2 && assinatura !== 'SIG_ABC_123') {
+        return new Response('Function call is missing a thought_signature', { status: 400 })
+      }
+      return Response.json({ choices: [{ message: { content: 'concluído' } }] })
+    }
+
+    const gemini = criarCliente({ id: 'google-ai-studio' })
+    const primeira = await gemini.conversar({
+      mensagens: [{ papel: 'usuario', conteudo: 'chame eco' }],
+    })
+    expect(primeira.provedorId).toBe('google-ai-studio')
+    expect(primeira.chamadas[0]?.metadadosDoProvedor).toEqual({
+      google: { thought_signature: 'SIG_ABC_123' },
+    })
+
+    const historico = [
+      { papel: 'usuario' as const, conteudo: 'chame eco' },
+      {
+        papel: 'assistente' as const,
+        conteudo: '',
+        chamadasDeFerramenta: primeira.chamadas,
+        provedorId: 'google-ai-studio',
+      },
+      { papel: 'ferramenta' as const, chamadaId: 'call_gem_1', conteudo: 'ok' },
+    ]
+    const segunda = await gemini.conversar({ mensagens: historico })
+    expect(segunda.texto).toBe('concluído')
+
+    const groq = criarCliente({ id: 'groq' })
+    await groq.conversar({ mensagens: historico })
+    const corpoGroq = corposRecebidos[2] as {
+      messages: Array<{ tool_calls?: Array<Record<string, unknown>> }>
+    }
+    expect(corpoGroq.messages[1]?.tool_calls?.[0]?.extra_content).toBeUndefined()
+  })
+
+  it('acumula_extra_content_em_fragmento_separado_no_streaming_sse', async () => {
+    manipuladorAtual = () => {
+      const partes = [
+        'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_s1","function":{"name":"eco","arguments":"{\\"texto\\":"}}]}}]}\n\n',
+        'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\\"ok\\"}"}}]}}]}\n\n',
+        'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"extra_content":{"google":{"thought_signature":"SIG_STREAM_9"}}}]},"finish_reason":"tool_calls"}]}\n\n',
+        'data: [DONE]\n\n',
+      ]
+      return new Response(criarFluxoEmPartes(partes), {
+        headers: { 'Content-Type': 'text/event-stream' },
+      })
+    }
+
+    const gemini = criarCliente({ id: 'google-ai-studio' })
+    const resposta = await gemini.conversar({
+      mensagens: [{ papel: 'usuario', conteudo: 'teste' }],
+      aoReceberTrecho: () => {},
+    })
+    expect(resposta.chamadas[0]?.metadadosDoProvedor).toEqual({
+      google: { thought_signature: 'SIG_STREAM_9' },
     })
   })
 })

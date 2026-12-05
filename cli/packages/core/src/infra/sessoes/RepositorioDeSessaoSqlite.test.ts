@@ -29,8 +29,14 @@ describe('RepositorioDeSessaoSqlite', () => {
           {
             papel: 'assistente',
             conteudo: 'Vou verificar.',
+            provedorId: 'google-ai-studio',
             chamadasDeFerramenta: [
-              { id: 'c1', nome: 'lerArquivo', argumentos: { caminho: 'a.ts' } },
+              {
+                id: 'c1',
+                nome: 'lerArquivo',
+                argumentos: { caminho: 'a.ts' },
+                metadadosDoProvedor: { google: { thought_signature: 'SIG_PERSISTIDA' } },
+              },
             ],
           },
           { papel: 'ferramenta', chamadaId: 'c1', conteudo: 'ok' },
@@ -55,6 +61,10 @@ describe('RepositorioDeSessaoSqlite', () => {
         const retomada = await reaberto.buscarPorId('s1')
         expect(retomada?.mensagens[0]?.conteudo).not.toContain('segredo-sessao-1234')
         expect(retomada?.mensagens[1]?.chamadasDeFerramenta?.[0]?.nome).toBe('lerArquivo')
+        expect(retomada?.mensagens[1]?.provedorId).toBe('google-ai-studio')
+        expect(retomada?.mensagens[1]?.chamadasDeFerramenta?.[0]?.metadadosDoProvedor).toEqual({
+          google: { thought_signature: 'SIG_PERSISTIDA' },
+        })
         expect(retomada?.mensagens[2]?.chamadaId).toBe('c1')
 
         await reaberto.remover('s2')

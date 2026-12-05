@@ -35,6 +35,9 @@ function ocultarChamada(
     id: chamada.id,
     nome: chamada.nome,
     argumentos: ocultarRegistro(chamada.argumentos, segredos),
+    ...(chamada.metadadosDoProvedor !== undefined
+      ? { metadadosDoProvedor: chamada.metadadosDoProvedor }
+      : {}),
   }
 }
 
@@ -76,19 +79,17 @@ export function ocultarSegredosEmMensagem(
   mensagem: Mensagem,
   segredos: readonly string[],
 ): Mensagem {
-  const base: Mensagem = {
+  return {
     papel: mensagem.papel,
     conteudo: ocultarSegredos(mensagem.conteudo, segredos),
-  }
-  const comChamadaId =
-    mensagem.chamadaId !== undefined ? { ...base, chamadaId: mensagem.chamadaId } : base
-  if (mensagem.chamadasDeFerramenta === undefined) {
-    return comChamadaId
-  }
-  return {
-    ...comChamadaId,
-    chamadasDeFerramenta: mensagem.chamadasDeFerramenta.map((chamada) =>
-      ocultarChamada(chamada, segredos),
-    ),
+    ...(mensagem.chamadaId !== undefined ? { chamadaId: mensagem.chamadaId } : {}),
+    ...(mensagem.provedorId !== undefined ? { provedorId: mensagem.provedorId } : {}),
+    ...(mensagem.chamadasDeFerramenta !== undefined
+      ? {
+          chamadasDeFerramenta: mensagem.chamadasDeFerramenta.map((chamada) =>
+            ocultarChamada(chamada, segredos),
+          ),
+        }
+      : {}),
   }
 }

@@ -12,6 +12,7 @@ export type ConfiguracaoDeProvedor = {
   readonly privacidade: PoliticaDePrivacidade
   readonly ligado: boolean
   readonly limiteDeContexto?: number
+  readonly suportaFerramentas?: boolean
 }
 
 export type ConfiguracaoDoHivecode = {

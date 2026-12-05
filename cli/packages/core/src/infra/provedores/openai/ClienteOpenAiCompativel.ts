@@ -99,7 +99,7 @@ export class ClienteOpenAiCompativel implements ClienteDeProvedor {
     usarStream: boolean,
     sinal: AbortSignal,
   ): Promise<Response> {
-    const corpo = formatarPedidoOpenAi(this.modelo, pedido, usarStream)
+    const corpo = formatarPedidoOpenAi(this.modelo, pedido, usarStream, this.id)
     return await this.buscarHttp(this.urlDeConclusao, {
       method: 'POST',
       headers: {

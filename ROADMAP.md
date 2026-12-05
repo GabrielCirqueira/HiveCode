@@ -38,7 +38,7 @@
 ## Checklist
 
 - [x] **61. Fallback em 400, 404 e 422 e descarte de texto parcial**
-- [ ] **62. Compatibilidade do Gemini: `thought_signature` e `suportaFerramentas`**
+- [x] **62. Compatibilidade do Gemini: `thought_signature` e `suportaFerramentas`**
 - [ ] **63. `doctor --ferramentas` e catálogo de provedores atualizável**
 - [ ] **64. Pool com provedor fixo na sessão e estimativa de tokens**
 - [ ] **65. Provedor, modelo e motivo da troca nos eventos e na barra de status**

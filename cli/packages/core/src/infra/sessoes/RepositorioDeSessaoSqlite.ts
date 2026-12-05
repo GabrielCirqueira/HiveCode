@@ -57,6 +57,7 @@ const EsquemaDeChamadaPersistida = z.object({
   id: z.string(),
   nome: z.string(),
   argumentos: z.record(z.string(), z.unknown()),
+  metadadosDoProvedor: z.record(z.string(), z.unknown()).optional(),
 })
 
 const EsquemaDeMensagemPersistida = z.object({
@@ -64,6 +65,7 @@ const EsquemaDeMensagemPersistida = z.object({
   conteudo: z.string(),
   chamadaId: z.string().optional(),
   chamadasDeFerramenta: z.array(EsquemaDeChamadaPersistida).optional(),
+  provedorId: z.string().optional(),
 })
 
 const EsquemaDeMensagensPersistidas = z.array(EsquemaDeMensagemPersistida)
@@ -84,13 +86,29 @@ type LinhaDeResumo = {
   readonly quantidade_de_mensagens: number
 }
 
-function normalizarMensagemPersistida(item: z.infer<typeof EsquemaDeMensagemPersistida>): Mensagem {
-  const base: Mensagem = { papel: item.papel, conteudo: item.conteudo }
-  const comChamadaId = item.chamadaId !== undefined ? { ...base, chamadaId: item.chamadaId } : base
-  if (item.chamadasDeFerramenta === undefined) {
-    return comChamadaId
+function normalizarChamadaPersistida(
+  chamada: z.infer<typeof EsquemaDeChamadaPersistida>,
+): NonNullable<Mensagem['chamadasDeFerramenta']>[number] {
+  return {
+    id: chamada.id,
+    nome: chamada.nome,
+    argumentos: chamada.argumentos,
+    ...(chamada.metadadosDoProvedor !== undefined
+      ? { metadadosDoProvedor: chamada.metadadosDoProvedor }
+      : {}),
   }
-  return { ...comChamadaId, chamadasDeFerramenta: item.chamadasDeFerramenta }
+}
+
+function normalizarMensagemPersistida(item: z.infer<typeof EsquemaDeMensagemPersistida>): Mensagem {
+  return {
+    papel: item.papel,
+    conteudo: item.conteudo,
+    ...(item.chamadaId !== undefined ? { chamadaId: item.chamadaId } : {}),
+    ...(item.provedorId !== undefined ? { provedorId: item.provedorId } : {}),
+    ...(item.chamadasDeFerramenta !== undefined
+      ? { chamadasDeFerramenta: item.chamadasDeFerramenta.map(normalizarChamadaPersistida) }
+      : {}),
+  }
 }
 
 function deserializarMensagens(json: string): readonly Mensagem[] {

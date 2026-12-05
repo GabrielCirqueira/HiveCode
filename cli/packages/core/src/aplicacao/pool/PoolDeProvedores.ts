@@ -72,7 +72,8 @@ export class PoolDeProvedores implements ClienteDeProvedor {
   }
 
   async conversar(pedido: PedidoDeConversa): Promise<RespostaDeConversa> {
-    const elegiveis = await this.selecionarElegiveis()
+    const exigeFerramentas = (pedido.ferramentas?.length ?? 0) > 0
+    const { elegiveis, pulados } = await this.selecionarElegiveis(exigeFerramentas)
     const teto = Math.min(elegiveis.length, this.limiteDeTentativas)
     const falhas: RegistroDeFalhaInterna[] = []
     let provedorAnteriorId: string | undefined
@@ -95,7 +96,7 @@ export class PoolDeProvedores implements ClienteDeProvedor {
       provedorAnteriorId = entrada.configuracao.id
     }
 
-    throw await this.criarErroDePoolEsgotado(extrairFalhasPublicas(falhas))
+    throw await this.criarErroDePoolEsgotado([...pulados, ...extrairFalhasPublicas(falhas)])
   }
 
   async listarEstados(): Promise<readonly ResumoDeEstadoDoProvedor[]> {
@@ -123,11 +124,22 @@ export class PoolDeProvedores implements ClienteDeProvedor {
     })
   }
 
-  private async selecionarElegiveis(): Promise<readonly EntradaDeProvedorNoPool[]> {
+  private async selecionarElegiveis(exigeFerramentas: boolean): Promise<{
+    readonly elegiveis: readonly EntradaDeProvedorNoPool[]
+    readonly pulados: readonly FalhaDeTentativaDeProvedor[]
+  }> {
     const agoraEmMs = this.relogio.agoraEmMilissegundos()
     const elegiveis: EntradaDeProvedorNoPool[] = []
+    const pulados: FalhaDeTentativaDeProvedor[] = []
     for (const entrada of this.entradasOrdenadas) {
       if (!entrada.configuracao.ligado) {
+        continue
+      }
+      if (exigeFerramentas && entrada.configuracao.suportaFerramentas === false) {
+        pulados.push({
+          provedorId: entrada.configuracao.id,
+          motivo: 'sem_suporte_a_ferramentas',
+        })
         continue
       }
       const estado = await this.obterEstadoAtualizado(entrada.configuracao.id, agoraEmMs)
@@ -135,7 +147,7 @@ export class PoolDeProvedores implements ClienteDeProvedor {
         elegiveis.push(entrada)
       }
     }
-    return elegiveis
+    return { elegiveis, pulados }
   }
 
   private async obterEstadoAtualizado(
@@ -157,12 +169,16 @@ export class PoolDeProvedores implements ClienteDeProvedor {
   ): Promise<RespostaDeConversa | undefined> {
     try {
       const resposta = await entrada.cliente.conversar(pedido)
+      const respostaComProvedor: RespostaDeConversa =
+        resposta.provedorId !== undefined
+          ? resposta
+          : { ...resposta, provedorId: entrada.configuracao.id }
       await registrarUsoDoPool(this.registradorDeUso, this.relogio, {
         configuracao: entrada.configuracao,
         resultado: 'ok',
-        resposta,
+        resposta: respostaComProvedor,
       })
-      return resposta
+      return respostaComProvedor
     } catch (erro) {
       const registro = await tratarErroDeTentativaNoPool({
         configuracao: entrada.configuracao,

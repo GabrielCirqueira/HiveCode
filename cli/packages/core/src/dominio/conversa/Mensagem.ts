@@ -7,4 +7,5 @@ export type Mensagem = {
   readonly conteudo: string
   readonly chamadaId?: string
   readonly chamadasDeFerramenta?: readonly ChamadaDeFerramenta[]
+  readonly provedorId?: string
 }

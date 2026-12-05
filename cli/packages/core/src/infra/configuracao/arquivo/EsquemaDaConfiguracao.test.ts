@@ -36,6 +36,7 @@ describe('EsquemaDaConfiguracao e FonteDeConfiguracaoEmArquivo', () => {
         tipoDeCota: 'dia',
         privacidade: 'nao_treina',
         ligado: true,
+        suportaFerramentas: true,
         limiteDeContexto: 131072,
       },
     ])

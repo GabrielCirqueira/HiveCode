@@ -23,4 +23,5 @@ export type RespostaDeConversa = {
   readonly texto: string
   readonly chamadas: readonly ChamadaDeFerramenta[]
   readonly uso?: UsoDeTokens
+  readonly provedorId?: string
 }

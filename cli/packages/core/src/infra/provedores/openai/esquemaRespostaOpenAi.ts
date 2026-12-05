@@ -14,6 +14,7 @@ const EsquemaDeChamadaCompletaOpenAi = z.object({
     name: z.string().min(1),
     arguments: z.string(),
   }),
+  extra_content: z.record(z.string(), z.unknown()).optional(),
 })
 
 const EsquemaDeRespostaOpenAi = z.object({
@@ -48,6 +49,7 @@ export const EsquemaDeEventoSseOpenAi = z.object({
                       arguments: z.string().optional(),
                     })
                     .optional(),
+                  extra_content: z.record(z.string(), z.unknown()).optional(),
                 }),
               )
               .optional(),
@@ -127,12 +129,16 @@ export function extrairRespostaDeJsonOpenAi(
         provedorId,
         chamada.function.name,
       ),
+      ...(chamada.extra_content !== undefined
+        ? { metadadosDoProvedor: chamada.extra_content }
+        : {}),
     }),
   )
   const uso = extrairUsoDeTokens(validado.data.usage)
   const resposta: RespostaDeConversa = {
     texto: primeiraEscolha.message.content ?? '',
     chamadas,
+    provedorId,
   }
   return uso ? { ...resposta, uso } : resposta
 }

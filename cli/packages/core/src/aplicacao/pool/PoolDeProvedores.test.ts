@@ -487,4 +487,41 @@ describe('PoolDeProvedores', () => {
     expect(indiceReinicio).toBeGreaterThan(-1)
     expect(indiceTroca).toBeGreaterThan(indiceReinicio)
   })
+
+  it('pula_provedor_sem_suporte_a_ferramentas_quando_pedido_inclui_ferramentas', async () => {
+    const semFerramentas = new ClienteDeProvedorFalso('google-ai-studio').responderCom({
+      texto: 'chat simples',
+      chamadas: [],
+    })
+    const comFerramentas = new ClienteDeProvedorFalso('groq').responderCom({
+      texto: 'com ferramentas',
+      chamadas: [],
+    })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        {
+          configuracao: criarConfig('google-ai-studio', 1, { suportaFerramentas: false }),
+          cliente: semFerramentas,
+        },
+        {
+          configuracao: criarConfig('groq', 2, { suportaFerramentas: true }),
+          cliente: comFerramentas,
+        },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio: new RelogioFalso(),
+    })
+
+    const respostaFerramenta = await pool.conversar({
+      ...PEDIDO_SIMPLES,
+      ferramentas: [{ nome: 'eco', descricao: 'eco', parametrosJson: { type: 'object' } }],
+    })
+    expect(respostaFerramenta.texto).toBe('com ferramentas')
+    expect(semFerramentas.pedidosRecebidos).toHaveLength(0)
+
+    const respostaSimples = await pool.conversar(PEDIDO_SIMPLES)
+    expect(respostaSimples.texto).toBe('chat simples')
+    expect(semFerramentas.pedidosRecebidos).toHaveLength(1)
+  })
 })

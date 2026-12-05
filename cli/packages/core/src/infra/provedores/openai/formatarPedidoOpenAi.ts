@@ -9,8 +9,11 @@ const MAPA_DE_PAPEIS: Readonly<Record<PapelDaMensagem, string>> = {
   ferramenta: 'tool',
 }
 
-function formatarChamadaOpenAi(chamada: ChamadaDeFerramenta): Record<string, unknown> {
-  return {
+function formatarChamadaOpenAi(
+  chamada: ChamadaDeFerramenta,
+  incluirMetadados: boolean,
+): Record<string, unknown> {
+  const base: Record<string, unknown> = {
     id: chamada.id,
     type: 'function',
     function: {
@@ -18,9 +21,16 @@ function formatarChamadaOpenAi(chamada: ChamadaDeFerramenta): Record<string, unk
       arguments: JSON.stringify(chamada.argumentos),
     },
   }
+  if (incluirMetadados && chamada.metadadosDoProvedor !== undefined) {
+    base.extra_content = chamada.metadadosDoProvedor
+  }
+  return base
 }
 
-function formatarMensagemOpenAi(mensagem: Mensagem): Record<string, unknown> {
+function formatarMensagemOpenAi(
+  mensagem: Mensagem,
+  provedorDestinoId?: string,
+): Record<string, unknown> {
   const base: Record<string, unknown> = {
     role: MAPA_DE_PAPEIS[mensagem.papel],
     content: mensagem.conteudo,
@@ -29,7 +39,11 @@ function formatarMensagemOpenAi(mensagem: Mensagem): Record<string, unknown> {
     base.tool_call_id = mensagem.chamadaId
   }
   if (mensagem.chamadasDeFerramenta && mensagem.chamadasDeFerramenta.length > 0) {
-    base.tool_calls = mensagem.chamadasDeFerramenta.map(formatarChamadaOpenAi)
+    const mesmoProvedor =
+      provedorDestinoId !== undefined && mensagem.provedorId === provedorDestinoId
+    base.tool_calls = mensagem.chamadasDeFerramenta.map((chamada) =>
+      formatarChamadaOpenAi(chamada, mesmoProvedor),
+    )
   }
   return base
 }
@@ -49,10 +63,13 @@ export function formatarPedidoOpenAi(
   modelo: string,
   pedido: PedidoDeConversa,
   usarStream: boolean,
+  provedorDestinoId?: string,
 ): Record<string, unknown> {
   const corpo: Record<string, unknown> = {
     model: modelo,
-    messages: pedido.mensagens.map(formatarMensagemOpenAi),
+    messages: pedido.mensagens.map((mensagem) =>
+      formatarMensagemOpenAi(mensagem, provedorDestinoId),
+    ),
     stream: usarStream,
   }
   if (pedido.ferramentas && pedido.ferramentas.length > 0) {

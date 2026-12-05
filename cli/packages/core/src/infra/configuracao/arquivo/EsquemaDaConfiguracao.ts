@@ -25,6 +25,7 @@ const EsquemaDeProvedor = z.object({
   tipoDeCota: z.enum(['minuto', 'hora', 'dia', 'mes', 'credito_unico']),
   privacidade: z.enum(['nao_treina', 'pode_treinar']),
   ligado: z.boolean().optional(),
+  suportaFerramentas: z.boolean().optional(),
   limiteDeContexto: z
     .number()
     .int('limiteDeContexto deve ser inteiro')
@@ -67,6 +68,7 @@ function normalizarProvedor(provedor: DadosDeProvedorValidado): ConfiguracaoDePr
     tipoDeCota: provedor.tipoDeCota,
     privacidade: provedor.privacidade,
     ligado: provedor.ligado ?? ligadoPadrao,
+    suportaFerramentas: provedor.suportaFerramentas ?? true,
   }
   if (provedor.limiteDeContexto === undefined) {
     return base

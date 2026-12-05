@@ -8,11 +8,13 @@ import {
   extrairUsoDeTokens,
   interpretarArgumentosDeFerramenta,
 } from '@/infra/provedores/openai/esquemaRespostaOpenAi'
+import { mesclarMetadadosDoProvedor } from '@/infra/provedores/openai/mesclarMetadadosDoProvedor'
 
 type ChamadaEmConstrucao = {
   id: string
   nome: string
   argumentosBrutos: string
+  metadadosDoProvedor?: Record<string, unknown>
 }
 
 type EventoSseValidado = z.infer<typeof EsquemaDeEventoSseOpenAi>
@@ -147,6 +149,12 @@ export class AcumuladorDeFluxoSse {
     if (delta.function?.arguments) {
       existente.argumentosBrutos += delta.function.arguments
     }
+    if (delta.extra_content) {
+      existente.metadadosDoProvedor = mesclarMetadadosDoProvedor(
+        existente.metadadosDoProvedor,
+        delta.extra_content,
+      )
+    }
     this.chamadas.set(delta.index, existente)
   }
 
@@ -163,6 +171,7 @@ export class AcumuladorDeFluxoSse {
     const resposta: RespostaDeConversa = {
       texto: this.trechos.join(''),
       chamadas: chamadasOrdenadas,
+      provedorId: this.provedorId,
     }
     return this.uso ? { ...resposta, uso: this.uso } : resposta
   }
@@ -183,6 +192,9 @@ export class AcumuladorDeFluxoSse {
         this.provedorId,
         item.nome,
       ),
+      ...(item.metadadosDoProvedor !== undefined
+        ? { metadadosDoProvedor: item.metadadosDoProvedor }
+        : {}),
     }
   }
 }

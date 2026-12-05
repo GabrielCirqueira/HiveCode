@@ -198,6 +198,16 @@ Fluxo de um pedido:
 
 Regras:
 - Horários de reset ficam em **UTC** internamente; só a interface converte.
+
+### Compatibilidade de provedores
+
+| Provedor | API OpenAI | Streaming SSE | Ferramentas multi-rodada | Particularidades |
+|---|---|---|---|---|
+| `groq` | Sim | Sim | Sim | Limites baixos de TPM/TPD em cotas gratuitas; prefira modelos ativos (ex.: `qwen/qwen3.8-27b`). |
+| `mistral` | Sim | Sim | Sim | `codestral-latest` suporta `function_calling`; rate limit por segundo na cota gratuita. |
+| `openrouter` | Sim | Sim | Depende do modelo | `openrouter/free` roteia entre modelos gratuitos variados; prefira um id `:free` fixo quando precisar de consistência. |
+| `google-ai-studio` | Sim (`/v1beta/openai`) | Sim | Sim (com `extra_content`) | Modelos Gemini 3.x exigem ecoar `tool_calls[].extra_content.google.thought_signature` no mesmo provedor; metadados são removidos ao trocar de provedor. Use `suportaFerramentas: false` para limitar um provedor a chat sem ferramentas. |
+| `cerebras` | Sim | Sim | Sim | Cotas renovadas por minuto (`tipoDeCota: "minuto"`). |
 - Limites não são fixados no código: vêm da resposta do provedor e do `providers.json`.
 - O estado de espera fica numa porta, não em variável global.
 - Provedor que treina com dados fica **desligado por padrão**.

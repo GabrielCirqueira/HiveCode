@@ -125,14 +125,16 @@ export class LoopDoAgente {
   }
 
   private anexarRespostaDoAssistente(historico: Mensagem[], resposta: RespostaDeConversa): void {
+    const origem = resposta.provedorId !== undefined ? { provedorId: resposta.provedorId } : {}
     if (resposta.chamadas.length === 0) {
-      historico.push({ papel: 'assistente', conteudo: resposta.texto })
+      historico.push({ papel: 'assistente', conteudo: resposta.texto, ...origem })
       return
     }
     historico.push({
       papel: 'assistente',
       conteudo: resposta.texto,
       chamadasDeFerramenta: resposta.chamadas,
+      ...origem,
     })
   }
 
