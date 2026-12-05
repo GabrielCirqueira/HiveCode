@@ -56,10 +56,10 @@ describe('VisualizadorDeDiff e ResumoDeEdicoes (OpenTUI + React)', () => {
         <VisualizadorDeDiff
           alteracao={alteracao}
           modo="lado_a_lado"
-          larguraDisponivel={100}
+          larguraDisponivel={120}
           tema={tema}
         />,
-        { width: 100, height: 12 },
+        { width: 120, height: 12 },
       )
     })
 

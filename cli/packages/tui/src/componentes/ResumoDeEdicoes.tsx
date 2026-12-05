@@ -8,12 +8,14 @@ export type PropriedadesDoResumoDeEdicoes = {
   readonly alteracoes: readonly AlteracaoVisualDeArquivo[]
   readonly tema: TemaDoHivecode
   readonly statusDaVerificacao?: { readonly passou: boolean; readonly resumo: string }
+  readonly aoSelecionarArquivo?: (caminho: string) => void
 }
 
 export function ResumoDeEdicoes({
   alteracoes,
   tema,
   statusDaVerificacao,
+  aoSelecionarArquivo,
 }: PropriedadesDoResumoDeEdicoes) {
   if (alteracoes.length === 0) {
     return null
@@ -41,11 +43,18 @@ export function ResumoDeEdicoes({
         </strong>
       </text>
       {resumo.arquivos.map((arquivo) => (
-        <text key={arquivo.caminho} fg={paleta.textoSecundario}>
-          {icones.separador} {arquivo.caminho}{' '}
-          <span fg={paleta.sucesso}>+{arquivo.adicionadas}</span>{' '}
-          <span fg={paleta.erro}>-{arquivo.removidas}</span>
-        </text>
+        <box
+          key={arquivo.caminho}
+          {...(aoSelecionarArquivo
+            ? { onMouseDown: () => aoSelecionarArquivo(arquivo.caminho) }
+            : {})}
+        >
+          <text fg={paleta.textoSecundario}>
+            {icones.separador} {arquivo.caminho}{' '}
+            <span fg={paleta.sucesso}>+{arquivo.adicionadas}</span>{' '}
+            <span fg={paleta.erro}>-{arquivo.removidas}</span>
+          </text>
+        </box>
       ))}
       {statusDaVerificacao ? (
         <text fg={statusDaVerificacao.passou ? paleta.sucesso : paleta.erro}>

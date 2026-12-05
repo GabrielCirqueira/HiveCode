@@ -1,29 +1,41 @@
 import { criarEstiloVisualDeDiff } from '@tui/diff/criarEstiloDeSintaxeDoTema'
 import type { AlteracaoVisualDeArquivo, ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 export type PropriedadesDoVisualizadorDeDiff = {
   readonly alteracao: AlteracaoVisualDeArquivo
   readonly modo: ModoDeDiff
   readonly larguraDisponivel: number
   readonly tema: TemaDoHivecode
+  readonly expandidoExterno?: boolean
 }
 
-const LARGURA_MINIMA_LADO_A_LADO = 80
+const LARGURA_MINIMA_LADO_A_LADO = 120
+
+function descreverAcaoDoArquivo(alteracao: AlteracaoVisualDeArquivo): string {
+  if (alteracao.criado) {
+    return 'criado'
+  }
+  return alteracao.removido ? 'removido' : 'editado'
+}
 
 export function VisualizadorDeDiff({
   alteracao,
   modo,
   larguraDisponivel,
   tema,
+  expandidoExterno = false,
 }: PropriedadesDoVisualizadorDeDiff) {
+  const [expandidoLocal, definirExpandidoLocal] = useState(false)
+  const expandido = expandidoExterno || expandidoLocal
   const estilo = useMemo(() => criarEstiloVisualDeDiff(tema), [tema])
   const modoEfetivo: 'unified' | 'split' =
     modo === 'lado_a_lado' && larguraDisponivel >= LARGURA_MINIMA_LADO_A_LADO ? 'split' : 'unified'
   const rotuloModo = modoEfetivo === 'split' ? 'lado a lado' : 'unificado'
-  const acao = alteracao.criado ? 'criado' : 'editado'
+  const acao = descreverAcaoDoArquivo(alteracao)
   const { paleta, icones } = tema
+  const patch = expandido ? alteracao.patchCompleto : alteracao.patchUnificado
 
   return (
     <box
@@ -48,7 +60,7 @@ export function VisualizadorDeDiff({
         </text>
       </box>
       <diff
-        diff={alteracao.patchUnificado}
+        diff={patch}
         view={modoEfetivo}
         showLineNumbers
         syntaxStyle={estilo.syntaxStyle}
@@ -61,6 +73,15 @@ export function VisualizadorDeDiff({
         lineNumberFg={estilo.lineNumberFg}
         lineNumberBg={estilo.lineNumberBg}
       />
+      {alteracao.linhasOcultasTotais > 0 ? (
+        <box {...{ onMouseDown: () => definirExpandidoLocal((v) => !v) }}>
+          <text fg={paleta.textoSecundario}>
+            {expandido
+              ? '[recolher linhas inalteradas]'
+              : `⋯ ${alteracao.linhasOcultasTotais} linhas sem alteração [expandir]`}
+          </text>
+        </box>
+      ) : null}
     </box>
   )
 }

@@ -1,4 +1,13 @@
+import { ocultarSegredos } from '@hivecode/core'
 import { extrairOperacoesDeDiff, type OperacaoDeLinhaDeDiff } from '@tui/diff/calcularLinhasDeDiff'
+import {
+  CONTEXTO_PADRAO_DE_DIFF,
+  calcularSegmentosDeDiff,
+  formatarTrechosComoPatch,
+  LIMITE_LINHAS_ARQUIVO_CRIADO,
+  type SegmentoDeDiff,
+  type TrechoDeDiff,
+} from '@tui/diff/calcularTrechosDeDiff'
 
 export type ModoDeDiff = 'unificado' | 'lado_a_lado'
 
@@ -7,14 +16,19 @@ export type EntradaDeDiffDeArquivo = {
   readonly conteudoAnterior: string
   readonly conteudoNovo: string
   readonly criado: boolean
+  readonly segredos?: readonly string[]
 }
 
 export type AlteracaoVisualDeArquivo = {
   readonly caminho: string
   readonly patchUnificado: string
+  readonly patchCompleto: string
+  readonly segmentos: readonly SegmentoDeDiff[]
+  readonly linhasOcultasTotais: number
   readonly linhasAdicionadas: number
   readonly linhasRemovidas: number
   readonly criado: boolean
+  readonly removido: boolean
   readonly filetype?: string
 }
 
@@ -61,20 +75,15 @@ function dividirLinhas(conteudo: string): readonly string[] {
   return conteudo.replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n')
 }
 
-function formatarOperacoesComoPatch(
+function formatarOperacoesCompletas(
   caminho: string,
   operacoes: readonly OperacaoDeLinhaDeDiff[],
   totalAntigas: number,
   totalNovas: number,
 ): string {
   const corpo = operacoes.map((op) => {
-    if (op.tipo === 'adicionada') {
-      return `+${op.texto}`
-    }
-    if (op.tipo === 'removida') {
-      return `-${op.texto}`
-    }
-    return ` ${op.texto}`
+    const sinal = op.tipo === 'adicionada' ? '+' : op.tipo === 'removida' ? '-' : ' '
+    return `${sinal}${op.texto}`
   })
   const inicioAntigo = totalAntigas === 0 ? 0 : 1
   const inicioNovo = totalNovas === 0 ? 0 : 1
@@ -87,6 +96,23 @@ function formatarOperacoesComoPatch(
   ].join('\n')
 }
 
+function montarTrechosRecolhidosParaCriacao(novas: readonly string[]): {
+  readonly trechos: readonly TrechoDeDiff[]
+  readonly ocultas: number
+} {
+  const visiveis = novas.slice(0, LIMITE_LINHAS_ARQUIVO_CRIADO)
+  const ocultas = Math.max(0, novas.length - visiveis.length)
+  const trecho: TrechoDeDiff = {
+    id: 'trecho-criado',
+    inicioAntigo: 0,
+    totalAntigo: 0,
+    inicioNovo: visiveis.length > 0 ? 1 : 0,
+    totalNovo: visiveis.length,
+    linhas: visiveis.map((texto, idx) => ({ tipo: 'adicionada', texto, linhaNova: idx + 1 })),
+  }
+  return { trechos: [trecho], ocultas }
+}
+
 export function inferirTipoDeArquivo(caminho: string): string | undefined {
   const indicePonto = caminho.lastIndexOf('.')
   if (indicePonto === -1 || indicePonto === caminho.length - 1) {
@@ -96,27 +122,51 @@ export function inferirTipoDeArquivo(caminho: string): string | undefined {
   return EXTENSOES_PARA_LINGUAGEM[extensao]
 }
 
+function selecionarTrechosEContagem(
+  entrada: EntradaDeDiffDeArquivo,
+  novas: readonly string[],
+  segmentos: readonly SegmentoDeDiff[],
+): { readonly trechos: readonly TrechoDeDiff[]; readonly ocultas: number } {
+  if (entrada.criado && novas.length > LIMITE_LINHAS_ARQUIVO_CRIADO) {
+    return montarTrechosRecolhidosParaCriacao(novas)
+  }
+  const trechos = segmentos
+    .filter((s): s is Extract<SegmentoDeDiff, { readonly tipo: 'trecho' }> => s.tipo === 'trecho')
+    .map((s) => s.trecho)
+  const ocultas = segmentos
+    .filter((s): s is Extract<SegmentoDeDiff, { readonly tipo: 'oculto' }> => s.tipo === 'oculto')
+    .reduce((acc, s) => acc + s.quantidade, 0)
+  return { trechos, ocultas }
+}
+
 export function gerarAlteracaoVisualDeArquivo(
   entrada: EntradaDeDiffDeArquivo,
 ): AlteracaoVisualDeArquivo {
-  const antigas = dividirLinhas(entrada.conteudoAnterior)
-  const novas = dividirLinhas(entrada.conteudoNovo)
+  const segredos = entrada.segredos ?? []
+  const limpar = (t: string) => (segredos.length > 0 ? ocultarSegredos(t, segredos) : t)
+  const antigas = dividirLinhas(limpar(entrada.conteudoAnterior))
+  const novas = dividirLinhas(limpar(entrada.conteudoNovo))
   const operacoes = extrairOperacoesDeDiff(antigas, novas)
-  const linhasAdicionadas = operacoes.filter((op) => op.tipo === 'adicionada').length
-  const linhasRemovidas = operacoes.filter((op) => op.tipo === 'removida').length
+  const segmentos = calcularSegmentosDeDiff(operacoes, CONTEXTO_PADRAO_DE_DIFF)
+  const patchCompleto = formatarOperacoesCompletas(
+    entrada.caminho,
+    operacoes,
+    antigas.length,
+    novas.length,
+  )
+  const { trechos, ocultas } = selecionarTrechosEContagem(entrada, novas, segmentos)
   const filetype = inferirTipoDeArquivo(entrada.caminho)
-
   return {
     caminho: entrada.caminho,
-    patchUnificado: formatarOperacoesComoPatch(
-      entrada.caminho,
-      operacoes,
-      antigas.length,
-      novas.length,
-    ),
-    linhasAdicionadas,
-    linhasRemovidas,
+    patchUnificado:
+      trechos.length > 0 ? formatarTrechosComoPatch(entrada.caminho, trechos) : patchCompleto,
+    patchCompleto,
+    segmentos,
+    linhasOcultasTotais: ocultas,
+    linhasAdicionadas: operacoes.filter((op) => op.tipo === 'adicionada').length,
+    linhasRemovidas: operacoes.filter((op) => op.tipo === 'removida').length,
     criado: entrada.criado,
+    removido: !entrada.criado && antigas.length > 0 && novas.length === 0,
     ...(filetype !== undefined ? { filetype } : {}),
   }
 }

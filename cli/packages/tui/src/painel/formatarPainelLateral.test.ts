@@ -54,9 +54,13 @@ describe('formatarPainelLateral', () => {
         {
           caminho: 'src/a.ts',
           patchUnificado: '',
+          patchCompleto: '',
+          segmentos: [],
+          linhasOcultasTotais: 0,
           linhasAdicionadas: 2,
           linhasRemovidas: 1,
           criado: false,
+          removido: false,
         },
       ])[0]?.texto,
     ).toContain('~ src/a.ts')

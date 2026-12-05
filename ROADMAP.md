@@ -51,7 +51,7 @@
 - [x] **72. Animações e indicadores de progresso**
 - [x] **73. Tema futurista e layout quadrado**
 - [x] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
-- [ ] **75. Diff por trechos com contexto**
+- [x] **75. Diff por trechos com contexto**
 - [ ] **76. Ambiente filtrado nos comandos e proteção de segredos**
 - [ ] **77. Correções do relatório externo**
 - [ ] **78. Instalador com checksum, Windows e CI reprodutível**
