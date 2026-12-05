@@ -76,16 +76,25 @@ export {
   detectarTemaSugerido,
 } from '@tui/temas/detectarTerminal'
 export { obterIconesDoTerminal } from '@tui/temas/iconesDoTerminal'
-export { alternarNomeDoTema, obterTema } from '@tui/temas/obterTema'
+export {
+  alternarNomeDoTema,
+  normalizarNomeDoTema,
+  obterTema,
+} from '@tui/temas/obterTema'
 export type {
   AmbienteDoTerminal,
   CapacidadesDoTerminal,
+  CaracteresDeBorda,
   ConjuntoDeIcones,
   EstiloDeBordaDoTema,
+  EstiloDeRotulo,
+  FamiliaDoTema,
+  FormaDasBordas,
   ModoDeCorDoTerminal,
   NomeDoTema,
   PaletaDeCores,
   TemaDoHivecode,
+  VarianteDoTema,
 } from '@tui/temas/TemaDoHivecode'
 
 export function obterTituloDaInterface(): string {

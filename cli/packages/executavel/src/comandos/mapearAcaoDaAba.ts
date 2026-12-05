@@ -3,8 +3,16 @@ import { resolve } from 'node:path'
 import type { EstadoDaAbaBackend } from '@executavel/abas/EstadoDaAbaBackend'
 import type { GestorDeAbas } from '@executavel/abas/GestorDeAbas'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
-import { type AcaoDeComandoDeBarra, exportarSessaoParaMarkdown } from '@hivecode/core'
-import { hidratarItensDaSessao, type ResultadoDeEnvioDaTui } from '@hivecode/tui'
+import {
+  type AcaoDeComandoDeBarra,
+  exportarSessaoParaMarkdown,
+  salvarConfiguracaoDeUsuario,
+} from '@hivecode/core'
+import {
+  hidratarItensDaSessao,
+  normalizarNomeDoTema,
+  type ResultadoDeEnvioDaTui,
+} from '@hivecode/tui'
 
 type ContextoDaAcao = {
   readonly aplicacao: AplicacaoMontada
@@ -85,6 +93,22 @@ async function gerenciarSessaoNaAba(
   return { tipo: 'continuar', textoSistema: `Sessão exportada para "${destino}".` }
 }
 
+function aplicarTrocaDeTema(
+  tema: string | undefined,
+  texto: string,
+  diretorioHome?: string,
+): ResultadoDeEnvioDaTui {
+  const temaNormalizado = normalizarNomeDoTema(tema)
+  if (temaNormalizado) {
+    salvarConfiguracaoDeUsuario({ tema: temaNormalizado }, diretorioHome)
+  }
+  return {
+    tipo: 'continuar',
+    ...(temaNormalizado !== undefined ? { tema: temaNormalizado } : { alternarTema: true }),
+    textoSistema: texto,
+  }
+}
+
 async function mapearAcaoDaAba(
   acao: AcaoDeComandoDeBarra,
   contexto: ContextoDaAcao,
@@ -117,11 +141,7 @@ async function mapearAcaoDaAba(
     case 'retomar_sessao':
       return await retomarSessaoNaAba(acao.sessaoId, acao.texto, contexto)
     case 'trocar_tema':
-      return {
-        tipo: 'continuar',
-        ...(acao.tema !== undefined ? { tema: acao.tema } : { alternarTema: true }),
-        textoSistema: acao.texto,
-      }
+      return aplicarTrocaDeTema(acao.tema, acao.texto, aplicacao.diretorioHome)
     case 'alternar_detalhes':
       return { tipo: 'continuar', alternarDetalhes: true, textoSistema: acao.texto }
     case 'copiar_respostas':

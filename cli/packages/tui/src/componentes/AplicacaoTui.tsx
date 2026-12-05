@@ -124,7 +124,13 @@ function MolduraDaAplicacao({
       height={layout.altura}
       backgroundColor={tema.paleta.fundoPrincipal}
     >
-      <CabecalhoTui tituloDaSessao={conversa.estado.tituloDaSessao} tema={tema} layout={layout} />
+      <CabecalhoTui
+        tituloDaSessao={conversa.estado.tituloDaSessao}
+        provedorAtivo={conversa.estado.provedorAtivo}
+        modeloAtivo={conversa.estado.modeloAtivo}
+        tema={tema}
+        layout={layout}
+      />
       <BarraDeAbas
         abas={conversa.resumos}
         ativaId={conversa.abas.ativaId}

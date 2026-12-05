@@ -83,3 +83,28 @@ async function executarEncerramento(
   }
   return codigo
 }
+
+export function instalarSinaisDeEncerramento(
+  encerrar: (motivo: MotivoDeEncerramento) => Promise<number>,
+): () => void {
+  const pares: readonly (readonly [
+    NodeJS.Signals | 'uncaughtException' | 'unhandledRejection',
+    MotivoDeEncerramento,
+  ])[] = [
+    ['SIGINT', 'SIGINT'],
+    ['SIGTERM', 'SIGTERM'],
+    ['SIGHUP', 'SIGHUP'],
+    ['uncaughtException', 'uncaughtException'],
+    ['unhandledRejection', 'unhandledRejection'],
+  ]
+  const ouvintes = pares.map(([evento, motivo]) => {
+    const fn = () => void encerrar(motivo)
+    process.on(evento, fn)
+    return [evento, fn] as const
+  })
+  return () => {
+    for (const [evento, fn] of ouvintes) {
+      process.off(evento, fn)
+    }
+  }
+}

@@ -5,7 +5,7 @@ import {
 } from '@executavel/abas/GestorDeAbas'
 import {
   criarEncerradorSeguro,
-  type MotivoDeEncerramento,
+  instalarSinaisDeEncerramento,
   SEQUENCIA_RESTAURAR_TERMINAL,
 } from '@executavel/comandos/encerrarComSeguranca'
 import { executarEntradaDaAba } from '@executavel/comandos/mapearAcaoDaAba'
@@ -13,8 +13,17 @@ import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAt
 import type { PonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
-import { carregarConfiguracaoDeUsuario, type Sessao } from '@hivecode/core'
-import { hidratarItensDaSessao, iniciarTui, type OpcoesParaIniciarTui } from '@hivecode/tui'
+import {
+  carregarConfiguracaoDeUsuario,
+  type Sessao,
+  salvarConfiguracaoDeUsuario,
+} from '@hivecode/core'
+import {
+  hidratarItensDaSessao,
+  iniciarTui,
+  normalizarNomeDoTema,
+  type OpcoesParaIniciarTui,
+} from '@hivecode/tui'
 
 type ContextoDoEncerrador = {
   readonly aplicacao: AplicacaoMontada
@@ -39,31 +48,6 @@ function criarFonteDoPainel(aplicacao: AplicacaoMontada, obterSessaoId: () => st
     obterEstadosDosProvedores: () =>
       aplicacao.criarContextoDeComando(obterSessaoId()).listarEstadosDosProvedores(),
     obterResumoDeUso: () => aplicacao.criarContextoDeComando(obterSessaoId()).resumirUso(),
-  }
-}
-
-function instalarSinaisDeEncerramento(
-  encerrar: (motivo: MotivoDeEncerramento) => Promise<number>,
-): () => void {
-  const pares: readonly (readonly [
-    NodeJS.Signals | 'uncaughtException' | 'unhandledRejection',
-    MotivoDeEncerramento,
-  ])[] = [
-    ['SIGINT', 'SIGINT'],
-    ['SIGTERM', 'SIGTERM'],
-    ['SIGHUP', 'SIGHUP'],
-    ['uncaughtException', 'uncaughtException'],
-    ['unhandledRejection', 'unhandledRejection'],
-  ]
-  const ouvintes = pares.map(([evento, motivo]) => {
-    const fn = () => void encerrar(motivo)
-    process.on(evento, fn)
-    return [evento, fn] as const
-  })
-  return () => {
-    for (const [evento, fn] of ouvintes) {
-      process.off(evento, fn)
-    }
   }
 }
 
@@ -108,7 +92,10 @@ function lerPreferenciasDaTui(aplicacao: AplicacaoMontada) {
     aplicacao.diretorioDoProjeto,
     aplicacao.diretorioHome,
   )
+  const temaInicial = normalizarNomeDoTema(cfg.tema)
   return {
+    ...(temaInicial !== undefined ? { temaInicial } : {}),
+    aoSalvarTema: (tema: string) => salvarConfiguracaoDeUsuario({ tema }, aplicacao.diretorioHome),
     modoDeFerramentasInicial: cfg.modoDeFerramentas,
     animacoes: cfg.animacoes,
     copiarAoSelecionar: cfg.copiarAoSelecionar,

@@ -31,13 +31,13 @@ export function DialogoDeAprovacao({ pedido, tema, layout }: PropriedadesDoDialo
       flexDirection="column"
       border
       borderStyle={tema.estiloDeBorda}
-      borderColor={paleta.aviso}
+      borderColor={paleta.destaqueSecundario}
       backgroundColor={paleta.fundoSuperficie}
       paddingLeft={1}
       paddingRight={1}
     >
-      <text fg={paleta.aviso}>
-        <strong>{icones.aviso} Aprovação necessária</strong>
+      <text fg={paleta.destaqueSecundario}>
+        <strong>{icones.aviso} APROVAÇÃO NECESSÁRIA</strong>
       </text>
       <text fg={paleta.textoPrincipal}>
         Ferramenta: <strong>{pedido.acao}</strong>

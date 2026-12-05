@@ -31,8 +31,9 @@ function Secao({
   return (
     <box flexDirection="column" marginBottom={1}>
       <text fg={paleta.melBrilho}>
-        <strong>{titulo}</strong>
+        <strong>{titulo.toUpperCase()}</strong>
       </text>
+      <text fg={paleta.borda}>{tema.separador.repeat(18)}</text>
       {linhas.map((linha) => (
         <text key={linha.id} fg={linha.destaque ? paleta.mel : paleta.textoSecundario}>
           {linha.texto}

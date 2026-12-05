@@ -27,6 +27,7 @@ export type OpcoesParaIniciarTui = {
   readonly diretorioDoProjeto?: string
   readonly listarSessoes?: () => Promise<readonly ResumoDeSessao[]>
   readonly temaInicial?: NomeDoTema
+  readonly aoSalvarTema?: (tema: NomeDoTema) => void
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
   readonly animacoes?: ModoDeAnimacoes
   readonly limiteDePassos?: number

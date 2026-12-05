@@ -49,7 +49,7 @@
 - [x] **70. Seleção com mouse e cópia automática**
 - [x] **71. Retomar e gerenciar conversas**
 - [x] **72. Animações e indicadores de progresso**
-- [ ] **73. Tema futurista e layout quadrado**
+- [x] **73. Tema futurista e layout quadrado**
 - [ ] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
 - [ ] **75. Diff por trechos com contexto**
 - [ ] **76. Ambiente filtrado nos comandos e proteção de segredos**

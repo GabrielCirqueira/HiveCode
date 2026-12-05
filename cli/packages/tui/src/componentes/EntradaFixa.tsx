@@ -13,7 +13,7 @@ export type PropriedadesDaEntradaFixa = {
 function obterPlaceholder(ocupado: boolean): string {
   return ocupado
     ? 'Aguardando resposta... (Esc interrompe)'
-    : 'Digite um pedido, @arquivo ou /comando (Shift+Enter quebra linha)'
+    : 'INPUT · Digite um pedido, @arquivo ou /comando (Shift+Enter quebra · Ctrl+K comandos)'
 }
 
 export function EntradaFixa({ estado, ocupado, tema, layout }: PropriedadesDaEntradaFixa) {

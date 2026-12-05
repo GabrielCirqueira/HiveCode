@@ -131,9 +131,16 @@ describe('RegistroDeComandosDeBarra', () => {
       texto: 'Tema alterado para escuro.',
     })
 
+    const temaNeon = await registro.executar('/tema neon', contexto)
+    expect(temaNeon).toEqual({
+      tipo: 'trocar_tema',
+      tema: 'neon',
+      texto: 'Tema alterado para neon.',
+    })
+
     const temaInvalido = await registro.executar('/tema roxo', contexto)
     expect(temaInvalido.tipo).toBe('mensagem')
-    expect(temaInvalido.texto).toContain('/tema [claro|escuro]')
+    expect(temaInvalido.texto).toContain('/tema [neon|verde|gelo|honey|claro|escuro]')
 
     const ajuda = await registro.executar('/ajuda', contexto)
     expect(ajuda.texto).toContain('/provedores')

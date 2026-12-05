@@ -75,6 +75,13 @@ function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly Co
   const mapa = useMapaDeAtalhos(props.atalhosPersonalizados, conversa.registrarMensagemDeSistema)
   const painel = usePainelLateral(props.fonteDoPainel)
   const aprovacao = useAprovacaoDaTui(props.ponteDeAprovacao)
+  const temaMontadoRef = useRef(conversa.estado.nomeDoTema)
+  useEffect(() => {
+    if (temaMontadoRef.current !== conversa.estado.nomeDoTema) {
+      temaMontadoRef.current = conversa.estado.nomeDoTema
+      props.aoSalvarTema?.(conversa.estado.nomeDoTema)
+    }
+  }, [conversa.estado.nomeDoTema, props.aoSalvarTema])
   return { conversa, entrada, sobreposicoes, mapa, painel, aprovacao, selecao }
 }
 

@@ -70,8 +70,8 @@ function montarTextoEsquerdo(
 
 export function BarraDeStatus(props: PropriedadesDaBarraDeStatus) {
   const { modoDeDiff, painelAberto = false, modoDeAnimacoes = 'completas', tema, layout } = props
-  const { paleta, icones } = tema
-  const sep = ` ${icones.separador} `
+  const { paleta, icones, caracteresDeBorda } = tema
+  const sep = ` ${caracteresDeBorda.vertical} `
   const { texto: textoEsquerdo, mostrarSpinner } = montarTextoEsquerdo(props)
   const rotuloDiff = modoDeDiff === 'lado_a_lado' ? 'diff:lado' : 'diff:unif'
   const rotuloPainel = painelAberto ? 'painel:on' : 'painel:off'
@@ -94,7 +94,7 @@ export function BarraDeStatus(props: PropriedadesDaBarraDeStatus) {
       <text fg={paleta.textoSecundario}>
         {icones.tema} {tema.nome}
         {layout.modoCompacto ? '' : `${sep}${rotuloDiff}${sep}${rotuloPainel}`}
-        {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}Ctrl+B painel` : ''}
+        {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}Ctrl+K comandos` : ''}
       </text>
     </box>
   )

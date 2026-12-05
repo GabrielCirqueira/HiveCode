@@ -28,42 +28,47 @@ type EstiloDeItem = {
   readonly fundo: string
 }
 
+function formatarRotulo(simples: string, colchetes: string, tema: TemaDoHivecode): string {
+  return tema.estiloDeRotulo === 'colchetes' ? colchetes : simples
+}
+
 function obterEstiloDoItem(tipo: TipoDeItemDeConversa, tema: TemaDoHivecode): EstiloDeItem {
   const { paleta, icones } = tema
+  const semBloco = tema.estiloDeRotulo === 'colchetes'
   switch (tipo) {
     case 'usuario':
       return {
-        rotulo: `${icones.usuario} Você`,
+        rotulo: formatarRotulo(`${icones.usuario} Você`, '[VOCÊ]', tema),
         corRotulo: paleta.usuario,
         corTexto: paleta.textoPrincipal,
-        fundo: paleta.fundoElevado,
+        fundo: semBloco ? paleta.fundoPrincipal : paleta.fundoElevado,
       }
     case 'assistente':
       return {
-        rotulo: `${icones.assistente} Hivecode`,
+        rotulo: formatarRotulo(`${icones.assistente} Hivecode`, '[HIVE]', tema),
         corRotulo: paleta.melBrilho,
         corTexto: paleta.assistente,
-        fundo: paleta.fundoSuperficie,
+        fundo: semBloco ? paleta.fundoPrincipal : paleta.fundoSuperficie,
       }
     case 'ferramenta':
     case 'grupo_ferramentas':
     case 'diff':
       return {
-        rotulo: `${icones.ferramenta} Ferramenta`,
+        rotulo: formatarRotulo(`${icones.ferramenta} Ferramenta`, '[TOOL]', tema),
         corRotulo: paleta.ferramenta,
         corTexto: paleta.textoSecundario,
         fundo: paleta.fundoPrincipal,
       }
     case 'erro':
       return {
-        rotulo: `${icones.erro} Erro`,
+        rotulo: formatarRotulo(`${icones.erro} Erro`, '[ERRO]', tema),
         corRotulo: paleta.erro,
         corTexto: paleta.erro,
-        fundo: paleta.fundoSuperficie,
+        fundo: semBloco ? paleta.fundoPrincipal : paleta.fundoSuperficie,
       }
     case 'sistema':
       return {
-        rotulo: `${icones.marca} Sistema`,
+        rotulo: formatarRotulo(`${icones.marca} Sistema`, '[SISTEMA]', tema),
         corRotulo: paleta.mel,
         corTexto: paleta.textoSecundario,
         fundo: paleta.fundoPrincipal,
@@ -72,11 +77,13 @@ function obterEstiloDoItem(tipo: TipoDeItemDeConversa, tema: TemaDoHivecode): Es
 }
 
 function BlocoDeBoasVindas({ tema }: { readonly tema: TemaDoHivecode }) {
-  const { paleta, icones } = tema
+  const { paleta, icones, destaqueLateral } = tema
   return (
     <box flexDirection="column" padding={1} backgroundColor={paleta.fundoSuperficie}>
       <text fg={paleta.melBrilho}>
-        <strong>{icones.marca} Bem-vindo ao Hivecode</strong>
+        <strong>
+          {destaqueLateral} {icones.marca} Bem-vindo ao Hivecode
+        </strong>
       </text>
       <text fg={paleta.textoSecundario}>
         Digite sua mensagem abaixo, use @arquivo para anexar contexto ou /ajuda para comandos.
@@ -121,17 +128,21 @@ function CartaoDeItem({
       backgroundColor={estilo.fundo}
     >
       <text fg={estilo.corRotulo}>
-        <strong>{estilo.rotulo}</strong>
+        <strong>
+          {tema.destaqueLateral} {estilo.rotulo}
+        </strong>
       </text>
-      {item.tipo === 'assistente' ? (
-        <ConteudoMarkdown
-          conteudo={item.texto}
-          tema={tema}
-          {...(aoCopiarCodigo ? { aoCopiarCodigo } : {})}
-        />
-      ) : (
-        <text fg={estilo.corTexto}>{item.texto}</text>
-      )}
+      <box flexDirection="column" paddingLeft={2}>
+        {item.tipo === 'assistente' ? (
+          <ConteudoMarkdown
+            conteudo={item.texto}
+            tema={tema}
+            {...(aoCopiarCodigo ? { aoCopiarCodigo } : {})}
+          />
+        ) : (
+          <text fg={estilo.corTexto}>{item.texto}</text>
+        )}
+      </box>
     </box>
   )
 }
@@ -147,8 +158,10 @@ export function AreaDeConversa({
   referenciaRolagem,
   aoCopiarCodigo,
 }: PropriedadesDaAreaDeConversa) {
-  const { paleta, icones } = tema
+  const { paleta, icones, destaqueLateral } = tema
   const vazio = itens.length === 0 && !ocupado && textoEmStreaming.length === 0
+  const rotuloStreaming =
+    tema.estiloDeRotulo === 'colchetes' ? '[HIVE]' : `${icones.carregando} Hivecode`
 
   return (
     <scrollbox
@@ -176,20 +189,19 @@ export function AreaDeConversa({
         />
       ))}
       {ocupado || textoEmStreaming.length > 0 ? (
-        <box
-          flexDirection="column"
-          paddingLeft={1}
-          paddingRight={1}
-          backgroundColor={paleta.fundoSuperficie}
-        >
+        <box flexDirection="column" paddingLeft={1} paddingRight={1}>
           <text fg={paleta.melBrilho}>
-            <strong>{icones.carregando} Hivecode</strong>
+            <strong>
+              {destaqueLateral} {rotuloStreaming}
+            </strong>
           </text>
-          {textoEmStreaming.length > 0 ? (
-            <ConteudoMarkdown conteudo={textoEmStreaming} tema={tema} />
-          ) : (
-            <text fg={paleta.assistente}>Pensando...</text>
-          )}
+          <box flexDirection="column" paddingLeft={2}>
+            {textoEmStreaming.length > 0 ? (
+              <ConteudoMarkdown conteudo={textoEmStreaming} tema={tema} />
+            ) : (
+              <text fg={paleta.assistente}>Pensando...</text>
+            )}
+          </box>
         </box>
       ) : null}
     </scrollbox>

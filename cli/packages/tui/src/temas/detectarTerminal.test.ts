@@ -7,7 +7,10 @@ import {
 } from '@tui/temas/detectarTerminal'
 import { obterIconesDoTerminal } from '@tui/temas/iconesDoTerminal'
 import { alternarNomeDoTema, obterTema } from '@tui/temas/obterTema'
+import { PALETA_GELO_ESCURO } from '@tui/temas/paletaGelo'
 import { PALETA_HONEY_CLARO, PALETA_HONEY_ESCURO, PALETA_SEM_COR } from '@tui/temas/paletaHoney'
+import { PALETA_NEON_GRID_CLARO, PALETA_NEON_GRID_ESCURO } from '@tui/temas/paletaNeonGrid'
+import { PALETA_TERMINAL_VERDE_ESCURO } from '@tui/temas/paletaTerminalVerde'
 
 describe('deteccao de terminal, icones e temas honey/dark', () => {
   it('detecta_modo_de_cor_conforme_variaveis_do_terminal', () => {
@@ -51,13 +54,21 @@ describe('deteccao de terminal, icones e temas honey/dark', () => {
     )
     const escuro = obterTema('escuro', rico)
     const claro = obterTema('claro', rico)
-    expect(escuro.paleta).toEqual(PALETA_HONEY_ESCURO)
-    expect(claro.paleta).toEqual(PALETA_HONEY_CLARO)
-    expect(escuro.estiloDeBorda).toBe('rounded')
+    expect(escuro.paleta).toEqual(PALETA_NEON_GRID_ESCURO)
+    expect(claro.paleta).toEqual(PALETA_NEON_GRID_CLARO)
+    expect(escuro.formaDasBordas).toBe('reta')
+    expect(escuro.estiloDeBorda).toBe('single')
+    expect(escuro.caracteresDeBorda.cantoSE).toBe('┌')
+    expect(obterTema('verde', rico).paleta).toEqual(PALETA_TERMINAL_VERDE_ESCURO)
+    expect(obterTema('gelo', rico).paleta).toEqual(PALETA_GELO_ESCURO)
+    expect(obterTema('honey', rico).paleta).toEqual(PALETA_HONEY_ESCURO)
+    expect(obterTema('honey-claro', rico).paleta).toEqual(PALETA_HONEY_CLARO)
+    expect(obterTema('honey', rico).estiloDeBorda).toBe('rounded')
 
     const simples = detectarCapacidadesDoTerminal({ NO_COLOR: '1', TERM: 'dumb' })
     const semCor = obterTema('escuro', simples)
     expect(semCor.paleta).toEqual(PALETA_SEM_COR)
     expect(semCor.estiloDeBorda).toBe('single')
+    expect(semCor.caracteresDeBorda.cantoSE).toBe('+')
   })
 })

@@ -84,7 +84,7 @@
 | 70 | Seleção com mouse e cópia automática | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 71 | Retomar e gerenciar conversas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 72 | Animações e indicadores de progresso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 73 | Tema futurista e layout quadrado | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 73 | Tema futurista e layout quadrado | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 74 | Markdown: cabeçalhos, inline em tabelas e streaming parcial | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 75 | Diff por trechos com contexto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 76 | Ambiente filtrado nos comandos e proteção de segredos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
