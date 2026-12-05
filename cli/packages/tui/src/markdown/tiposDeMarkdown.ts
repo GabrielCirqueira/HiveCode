@@ -3,6 +3,7 @@ export type NivelDeTitulo = 1 | 2 | 3 | 4 | 5 | 6
 export type ItemDeListaMarkdown = {
   readonly texto: string
   readonly nivel: number
+  readonly numero?: number
   readonly marcada?: boolean
 }
 

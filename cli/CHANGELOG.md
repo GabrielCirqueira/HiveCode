@@ -2,6 +2,11 @@
 
 Todas as mudanças relevantes do Hivecode CLI são registradas neste arquivo.
 
+## [0.2.1] - 2026-12-05
+
+### Corrigido
+- **Cópia no WSL:** `clip.exe` passa a receber o texto em UTF-16 LE com BOM. Acentos e traços deixam de sair quebrados (CP850) ao colar.
+
 ## [0.2.0] - 2026-12-05
 
 ### Adicionado

@@ -8,7 +8,7 @@ export type { BlocoDeMarkdown, ItemDeListaMarkdown, NivelDeTitulo }
 
 const PADRAO_TITULO = /^(#{1,6})\s+(.+)$/
 const PADRAO_LISTA_NAO_ORDENADA = /^(\s*)[-*+]\s+(.+)$/
-const PADRAO_LISTA_ORDENADA = /^(\s*)\d+\.\s+(.+)$/
+const PADRAO_LISTA_ORDENADA = /^(\s*)(\d+)\.\s+(.+)$/
 const PADRAO_TAREFA = /^\[([ xX])\]\s+(.+)$/
 const PADRAO_SEPARADOR_TABELA = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/
 const PADRAO_SEPARADOR_HORIZONTAL = /^\s*(?:---+|\*\*\*+|___+)\s*$/
@@ -68,17 +68,33 @@ function lerTabela(linhas: readonly string[], inicio: number) {
   }
 }
 
-function extrairItemDeLista(espacos: string, bruto: string): ItemDeListaMarkdown {
+function extrairItemDeLista(espacos: string, bruto: string, numero?: number): ItemDeListaMarkdown {
   const nivel = Math.min(3, Math.floor(espacos.replace(/\t/g, '  ').length / 2))
   const tarefa = PADRAO_TAREFA.exec(bruto.trim())
   if (tarefa?.[1] && tarefa[2]) {
     return {
       texto: tarefa[2].trim(),
       nivel,
+      ...(numero !== undefined ? { numero } : {}),
       marcada: tarefa[1].toLowerCase() === 'x',
     }
   }
-  return { texto: bruto.trim(), nivel }
+  return {
+    texto: bruto.trim(),
+    nivel,
+    ...(numero !== undefined ? { numero } : {}),
+  }
+}
+
+function lerItemDeLista(linha: string, ordenada: boolean): ItemDeListaMarkdown | undefined {
+  const padrao = ordenada ? PADRAO_LISTA_ORDENADA : PADRAO_LISTA_NAO_ORDENADA
+  const ocorrencia = padrao.exec(linha)
+  const texto = ordenada ? ocorrencia?.[3] : ocorrencia?.[2]
+  if (!texto) {
+    return undefined
+  }
+  const numero = ordenada ? Number.parseInt(ocorrencia?.[2] ?? '', 10) : undefined
+  return extrairItemDeLista(ocorrencia?.[1] ?? '', texto, numero)
 }
 
 function lerLista(
@@ -86,15 +102,14 @@ function lerLista(
   inicio: number,
   ordenada: boolean,
 ): { readonly bloco: BlocoDeMarkdown; readonly proximo: number } {
-  const padrao = ordenada ? PADRAO_LISTA_ORDENADA : PADRAO_LISTA_NAO_ORDENADA
   const itens: ItemDeListaMarkdown[] = []
   let i = inicio
   while (i < linhas.length) {
-    const ocorrencia = padrao.exec(linhas[i] ?? '')
-    if (!ocorrencia?.[2]) {
+    const item = lerItemDeLista(linhas[i] ?? '', ordenada)
+    if (!item) {
       break
     }
-    itens.push(extrairItemDeLista(ocorrencia[1] ?? '', ocorrencia[2]))
+    itens.push(item)
     i += 1
   }
   return { bloco: { tipo: 'lista', ordenada, itens }, proximo: i }

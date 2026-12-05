@@ -11,3 +11,6 @@
 
 | ID | Melhoria / Tarefa | Status | Data | Detalhes |
 |---|---|---|---|---|
+| M1 | Cópia no WSL em UTF-16 para o clip.exe | ✅ Concluído | 05/12/2026 | [ver](MELHORIAS_1.md) |
+| M2 | Lista ordenada preserva o número original | ✅ Concluído | 05/12/2026 | [ver](MELHORIAS_1.md) |
+| M3 | Código inline sem espaços extras na TUI | ✅ Concluído | 05/12/2026 | [ver](MELHORIAS_1.md) |

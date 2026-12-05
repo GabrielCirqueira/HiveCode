@@ -39,6 +39,21 @@ function listarComandosNativosDeCopia(
   return lista
 }
 
+function ehClipDoWindows(comando: readonly string[]): boolean {
+  const nome = comando[0]?.split(/[/\\]/).pop()?.toLowerCase() ?? ''
+  return nome === 'clip.exe' || nome === 'clip'
+}
+
+export function codificarEntradaDeCopia(
+  comando: readonly string[],
+  entrada: string,
+): string | Uint8Array {
+  if (!ehClipDoWindows(comando)) {
+    return entrada
+  }
+  return Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(entrada, 'utf16le')])
+}
+
 async function executarComandoComBun(
   comando: readonly string[],
   entrada: string,
@@ -49,7 +64,7 @@ async function executarComandoComBun(
       stdout: 'ignore',
       stderr: 'ignore',
     })
-    processo.stdin.write(entrada)
+    processo.stdin.write(codificarEntradaDeCopia(comando, entrada))
     processo.stdin.end()
     return (await processo.exited) === 0
   } catch {

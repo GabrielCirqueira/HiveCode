@@ -35,6 +35,13 @@ describe('markdown, destaque de sintaxe e tabelas', () => {
     expect(titulos.map((t) => t.nivel)).toEqual([1, 4, 6])
     expect(titulos[1]?.texto).toBe('Visão Geral')
 
+    const listaOrdenada = blocos.find((b) => b.tipo === 'lista' && b.ordenada)
+    expect(listaOrdenada?.tipo).toBe('lista')
+    if (listaOrdenada?.tipo === 'lista') {
+      expect(listaOrdenada.itens.map((item) => item.numero)).toEqual([1, 2])
+      expect(listaOrdenada.itens.map((item) => item.texto)).toEqual(['passo um', 'passo dois'])
+    }
+
     const listaTarefas = blocos.find((b) => b.tipo === 'lista' && !b.ordenada)
     expect(listaTarefas?.tipo).toBe('lista')
     if (listaTarefas?.tipo === 'lista') {

@@ -27,7 +27,7 @@ function renderizarSegmento(segmento: SegmentoInlineMarkdown, chave: string, tem
     case 'codigo':
       return (
         <span key={chave} fg={tema.paleta.melBrilho} bg={tema.paleta.fundoElevado}>
-          {` ${segmento.texto} `}
+          {segmento.texto}
         </span>
       )
     case 'link':
@@ -89,7 +89,7 @@ function marcadorDeItem(
     }
     return item.marcada ? '[x] ' : '[ ] '
   }
-  return ordenada ? `${indice + 1}. ` : `${tema.icones.separador} `
+  return ordenada ? `${item.numero ?? indice + 1}. ` : `${tema.icones.separador} `
 }
 
 function ListaMarkdown({
