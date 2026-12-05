@@ -1,0 +1,8 @@
+{
+  "verificacao": {
+    "comandos": ["bun run verificar"],
+    "rodadasDeCorrecao": 2,
+    "timeoutSegundos": 30
+  },
+  "limiteDePassos": 20
+}

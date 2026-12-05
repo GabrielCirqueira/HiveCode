@@ -125,37 +125,30 @@ export class AcumuladorDeFluxoSse {
       this.trechos.push(trecho)
       aoReceberTrecho(trecho)
     }
-    for (const chamada of escolha.delta?.tool_calls ?? []) {
-      this.acumularChamada(chamada)
-    }
+    const chamadasDelta = escolha.delta?.tool_calls ?? []
+    chamadasDelta.forEach((chamada, posicao) => {
+      this.acumularChamada(chamada, posicao)
+    })
   }
 
   private acumularChamada(
     delta: NonNullable<
       NonNullable<NonNullable<EventoSseValidado['choices']>[number]['delta']>['tool_calls']
     >[number],
+    posicao: number,
   ): void {
-    const existente = this.chamadas.get(delta.index) ?? {
-      id: '',
-      nome: '',
-      argumentosBrutos: '',
-    }
-    if (delta.id) {
-      existente.id = delta.id
-    }
-    if (delta.function?.name) {
-      existente.nome += delta.function.name
-    }
-    if (delta.function?.arguments) {
-      existente.argumentosBrutos += delta.function.arguments
-    }
+    const indice = delta.index ?? posicao
+    const existente = this.chamadas.get(indice) ?? { id: '', nome: '', argumentosBrutos: '' }
+    if (delta.id) existente.id = delta.id
+    if (delta.function?.name) existente.nome += delta.function.name
+    if (delta.function?.arguments) existente.argumentosBrutos += delta.function.arguments
     if (delta.extra_content) {
       existente.metadadosDoProvedor = mesclarMetadadosDoProvedor(
         existente.metadadosDoProvedor,
         delta.extra_content,
       )
     }
-    this.chamadas.set(delta.index, existente)
+    this.chamadas.set(indice, existente)
   }
 
   private montarRespostaFinal(): RespostaDeConversa {

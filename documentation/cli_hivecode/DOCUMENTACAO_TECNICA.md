@@ -201,13 +201,15 @@ Regras:
 
 ### Compatibilidade de provedores
 
-| Provedor | API OpenAI | Streaming SSE | Ferramentas multi-rodada | Particularidades |
-|---|---|---|---|---|
-| `groq` | Sim | Sim | Sim | Limites baixos de TPM/TPD em cotas gratuitas; prefira modelos ativos (ex.: `qwen/qwen3.8-27b`). |
-| `mistral` | Sim | Sim | Sim | `codestral-latest` suporta `function_calling`; rate limit por segundo na cota gratuita. |
-| `openrouter` | Sim | Sim | Depende do modelo | `openrouter/free` roteia entre modelos gratuitos variados; prefira um id `:free` fixo quando precisar de consistência. |
-| `google-ai-studio` | Sim (`/v1beta/openai`) | Sim | Sim (com `extra_content`) | Modelos Gemini 3.x exigem ecoar `tool_calls[].extra_content.google.thought_signature` no mesmo provedor; metadados são removidos ao trocar de provedor. Use `suportaFerramentas: false` para limitar um provedor a chat sem ferramentas. |
-| `cerebras` | Sim | Sim | Sim | Cotas renovadas por minuto (`tipoDeCota: "minuto"`). |
+Resultados verificados com chaves reais via `make fumaca-real` em 2026-12-05 (`ROTEIRO_FUMACA.md`):
+
+| Provedor | Modelo verificado | API OpenAI | Streaming SSE | Ferramentas (2 rodadas) | Particularidades |
+|---|---|---|---|---|---|
+| `groq` | `qwen/qwen3.8-27b` | Sim | Sim | Sim | Cotas gratuitas com reset curto em 429 (UTC respeitado pelo pool); rápido (~2,3 s). |
+| `mistral` | `codestral-latest` | Sim | Sim | Sim | Suporte completo a `function_calling` e streaming (~1,0 s); rate limit por segundo na cota gratuita. |
+| `openrouter` | `openrouter/free` | Sim | Sim | Sim (depende do modelo roteado) | Roteia entre modelos gratuitos (latência variável, ~22 s); `x-ratelimit-reset` pode vir em epoch de milissegundos (normalizado). |
+| `google-ai-studio` | `gemini-3.5-flash-lite` | Sim (`/v1beta/openai`) | Sim | Sim (com `extra_content`) | Exige ecoar `tool_calls[].extra_content.google.thought_signature` no mesmo provedor e omite `index` em `delta.tool_calls[]` no SSE (suportado). Metadados são removidos ao trocar de provedor; `suportaFerramentas: false` limita o provedor a chat. |
+| `cerebras` | `qwen-3-235b-a22b-instruct-2507` | Sim | Sim | Sim (não retestado sem chave local) | Cotas renovadas por minuto (`tipoDeCota: "minuto"`). |
 - Limites não são fixados no código: vêm da resposta do provedor e do `providers.json`.
 - O estado de espera fica numa porta, não em variável global.
 - Provedor que treina com dados fica **desligado por padrão**.

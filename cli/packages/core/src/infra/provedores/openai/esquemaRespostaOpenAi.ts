@@ -4,8 +4,8 @@ import type { RespostaDeConversa, UsoDeTokens } from '@/dominio/conversa/Convers
 import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
 
 const EsquemaDeUsoOpenAi = z.object({
-  prompt_tokens: z.number().int().nonnegative().optional(),
-  completion_tokens: z.number().int().nonnegative().optional(),
+  prompt_tokens: z.number().int().nonnegative().nullable().optional(),
+  completion_tokens: z.number().int().nonnegative().nullable().optional(),
 })
 
 const EsquemaDeChamadaCompletaOpenAi = z.object({
@@ -41,7 +41,7 @@ export const EsquemaDeEventoSseOpenAi = z.object({
             tool_calls: z
               .array(
                 z.object({
-                  index: z.number().int().nonnegative(),
+                  index: z.number().int().nonnegative().optional(),
                   id: z.string().optional(),
                   function: z
                     .object({
@@ -70,7 +70,7 @@ export function extrairUsoDeTokens(
   if (!uso) {
     return undefined
   }
-  if (uso.prompt_tokens === undefined && uso.completion_tokens === undefined) {
+  if (uso.prompt_tokens == null && uso.completion_tokens == null) {
     return undefined
   }
   return {

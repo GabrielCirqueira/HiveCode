@@ -1,0 +1,8 @@
+{
+  "name": "projeto-exemplo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "verificar": "bun run src/verificar.ts"
+  }
+}
