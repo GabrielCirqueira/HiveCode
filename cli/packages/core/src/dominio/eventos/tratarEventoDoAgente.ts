@@ -4,6 +4,9 @@ export type ConsumidorDeEventos<Retorno = void> = {
   readonly TextoRecebido: (
     evento: Extract<EventoDoAgente, { readonly tipo: 'TextoRecebido' }>,
   ) => Retorno
+  readonly RespostaReiniciada: (
+    evento: Extract<EventoDoAgente, { readonly tipo: 'RespostaReiniciada' }>,
+  ) => Retorno
   readonly FerramentaIniciada: (
     evento: Extract<EventoDoAgente, { readonly tipo: 'FerramentaIniciada' }>,
   ) => Retorno
@@ -35,6 +38,8 @@ export function tratarEventoDoAgente<Retorno>(
   switch (evento.tipo) {
     case 'TextoRecebido':
       return consumidor.TextoRecebido(evento)
+    case 'RespostaReiniciada':
+      return consumidor.RespostaReiniciada(evento)
     case 'FerramentaIniciada':
       return consumidor.FerramentaIniciada(evento)
     case 'FerramentaConcluida':

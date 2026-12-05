@@ -3,7 +3,11 @@ import type { ClienteDeProvedor } from '@/portas/provedores/ClienteDeProvedor'
 
 type AcaoProgramada =
   | { readonly tipo: 'resposta'; readonly valor: RespostaDeConversa }
-  | { readonly tipo: 'erro'; readonly erro: Error }
+  | {
+      readonly tipo: 'erro'
+      readonly erro: Error
+      readonly trechosAntesDaFalha?: readonly string[]
+    }
 
 export class ClienteDeProvedorFalso implements ClienteDeProvedor {
   readonly id: string
@@ -19,8 +23,12 @@ export class ClienteDeProvedorFalso implements ClienteDeProvedor {
     return this
   }
 
-  falharCom(erro: Error): this {
-    this.fila.push({ tipo: 'erro', erro })
+  falharCom(erro: Error, trechosAntesDaFalha?: readonly string[]): this {
+    this.fila.push(
+      trechosAntesDaFalha !== undefined
+        ? { tipo: 'erro', erro, trechosAntesDaFalha }
+        : { tipo: 'erro', erro },
+    )
     return this
   }
 
@@ -31,6 +39,9 @@ export class ClienteDeProvedorFalso implements ClienteDeProvedor {
       return { texto: '', chamadas: [] }
     }
     if (proximo.tipo === 'erro') {
+      for (const trecho of proximo.trechosAntesDaFalha ?? []) {
+        pedido.aoReceberTrecho?.(trecho)
+      }
       throw proximo.erro
     }
     return proximo.valor

@@ -1,131 +1,23 @@
-import { type EventoDoAgente, tratarEventoDoAgente } from '@hivecode/core'
 import {
-  type AlteracaoVisualDeArquivo,
-  gerarAlteracaoVisualDeArquivo,
-  type ModoDeDiff,
-} from '@tui/diff/gerarDiffDeArquivo'
+  adicionarItemNaInterface,
+  aplicarEventoNaInterface,
+  removerFerramentaAtual,
+} from '@tui/estado/aplicarEventoNaInterface'
+import type {
+  AcaoDaInterface,
+  EstadoDaInterface,
+  ItemDeConversa,
+  OpcoesIniciaisDaInterface,
+  TipoDeItemDeConversa,
+} from '@tui/estado/TiposDaInterface'
 import { alternarNomeDoTema } from '@tui/temas/obterTema'
-import type { NomeDoTema } from '@tui/temas/TemaDoHivecode'
 
-export type TipoDeItemDeConversa =
-  | 'usuario'
-  | 'assistente'
-  | 'sistema'
-  | 'ferramenta'
-  | 'diff'
-  | 'erro'
-
-export type ItemDeConversa = {
-  readonly id: string
-  readonly tipo: TipoDeItemDeConversa
-  readonly texto: string
-  readonly titulo?: string
-  readonly alteracao?: AlteracaoVisualDeArquivo
-}
-
-export type EstadoDaInterface = {
-  readonly itens: readonly ItemDeConversa[]
-  readonly alteracoesDeArquivos: readonly AlteracaoVisualDeArquivo[]
-  readonly modoDeDiff: ModoDeDiff
-  readonly textoEmStreaming: string
-  readonly ocupado: boolean
-  readonly provedorAtivo: string
-  readonly modeloAtivo: string
-  readonly tituloDaSessao: string
-  readonly nomeDoTema: NomeDoTema
-  readonly proximoId: number
-  readonly ferramentaAtual?: string
-}
-
-export type OpcoesIniciaisDaInterface = {
-  readonly provedorInicial: string
-  readonly modeloInicial: string
-  readonly tituloInicialDaSessao: string
-  readonly nomeDoTemaInicial: NomeDoTema
-}
-
-export type AcaoDaInterface =
-  | { readonly tipo: 'EnviarEntradaDoUsuario'; readonly texto: string }
-  | { readonly tipo: 'AplicarEventoDoAgente'; readonly evento: EventoDoAgente }
-  | { readonly tipo: 'RegistrarRespostaDoAssistente'; readonly texto: string }
-  | { readonly tipo: 'RegistrarMensagemDeSistema'; readonly texto: string }
-  | { readonly tipo: 'FinalizarTurno' }
-  | { readonly tipo: 'LimparConversa' }
-  | {
-      readonly tipo: 'AtualizarContexto'
-      readonly provedorAtivo?: string
-      readonly modeloAtivo?: string
-      readonly tituloDaSessao?: string
-    }
-  | { readonly tipo: 'DefinirTema'; readonly tema: NomeDoTema }
-  | { readonly tipo: 'AlternarTema' }
-  | { readonly tipo: 'AlternarModoDeDiff' }
-
-function adicionarItem(
-  estado: EstadoDaInterface,
-  tipo: TipoDeItemDeConversa,
-  texto: string,
-  extras: { readonly titulo?: string; readonly alteracao?: AlteracaoVisualDeArquivo } = {},
-): EstadoDaInterface {
-  const item: ItemDeConversa = {
-    id: `item-${estado.proximoId}`,
-    tipo,
-    texto,
-    ...(extras.titulo !== undefined ? { titulo: extras.titulo } : {}),
-    ...(extras.alteracao !== undefined ? { alteracao: extras.alteracao } : {}),
-  }
-  return {
-    ...estado,
-    itens: [...estado.itens, item],
-    proximoId: estado.proximoId + 1,
-  }
-}
-
-function removerFerramentaAtual(estado: EstadoDaInterface): EstadoDaInterface {
-  const { ferramentaAtual: _descartada, ...restante } = estado
-  return restante
-}
-
-function registrarArquivoAlterado(
-  estado: EstadoDaInterface,
-  evento: Extract<EventoDoAgente, { readonly tipo: 'ArquivoAlterado' }>,
-): EstadoDaInterface {
-  const alteracao = gerarAlteracaoVisualDeArquivo(evento)
-  const comItem = adicionarItem(estado, 'diff', alteracao.caminho, {
-    titulo: alteracao.caminho,
-    alteracao,
-  })
-  return {
-    ...comItem,
-    alteracoesDeArquivos: [...comItem.alteracoesDeArquivos, alteracao],
-  }
-}
-
-function aplicarEvento(estado: EstadoDaInterface, evento: EventoDoAgente): EstadoDaInterface {
-  return tratarEventoDoAgente(evento, {
-    TextoRecebido: (e) => ({
-      ...estado,
-      textoEmStreaming: `${estado.textoEmStreaming}${e.trecho}`,
-    }),
-    FerramentaIniciada: (e) => ({
-      ...adicionarItem(estado, 'ferramenta', `Executando ${e.nome}...`, { titulo: e.nome }),
-      ferramentaAtual: e.nome,
-    }),
-    FerramentaConcluida: (e) =>
-      removerFerramentaAtual(
-        adicionarItem(estado, 'ferramenta', `${e.nome} ${e.sucesso ? 'concluída' : 'falhou'}`, {
-          titulo: e.nome,
-        }),
-      ),
-    ProvedorTrocado: (e) => ({
-      ...adicionarItem(estado, 'sistema', `Provedor alternado: ${e.de} → ${e.para}`),
-      provedorAtivo: e.para,
-    }),
-    AprovacaoSolicitada: (e) =>
-      adicionarItem(estado, 'sistema', `Aprovação solicitada (${e.acao}): ${e.detalhe}`),
-    ArquivoAlterado: (e) => registrarArquivoAlterado(estado, e),
-    ErroOcorrido: (e) => removerFerramentaAtual(adicionarItem(estado, 'erro', e.mensagem)),
-  })
+export type {
+  AcaoDaInterface,
+  EstadoDaInterface,
+  ItemDeConversa,
+  OpcoesIniciaisDaInterface,
+  TipoDeItemDeConversa,
 }
 
 function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): EstadoDaInterface {
@@ -138,7 +30,7 @@ function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): Est
   if (conteudo.length === 0) {
     return base
   }
-  return adicionarItem(base, 'assistente', conteudo)
+  return adicionarItemNaInterface(base, 'assistente', conteudo)
 }
 
 export function criarEstadoInicialDaInterface(
@@ -165,16 +57,16 @@ export function reduzirEstadoDaInterface(
   switch (acao.tipo) {
     case 'EnviarEntradaDoUsuario':
       return {
-        ...adicionarItem(estado, 'usuario', acao.texto),
+        ...adicionarItemNaInterface(estado, 'usuario', acao.texto),
         ocupado: true,
         textoEmStreaming: '',
       }
     case 'AplicarEventoDoAgente':
-      return aplicarEvento(estado, acao.evento)
+      return aplicarEventoNaInterface(estado, acao.evento)
     case 'RegistrarRespostaDoAssistente':
       return finalizarStreaming(estado, acao.texto)
     case 'RegistrarMensagemDeSistema':
-      return adicionarItem(
+      return adicionarItemNaInterface(
         removerFerramentaAtual({ ...estado, ocupado: false }),
         'sistema',
         acao.texto,

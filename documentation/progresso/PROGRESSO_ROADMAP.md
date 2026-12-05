@@ -72,7 +72,7 @@
 | 58 | Guia de instalação em /web (repositório do HiveCode) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 59 | Documentação e progresso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 60 | Polimento final | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
-| 61 | Fallback em 400, 404 e 422 e descarte de texto parcial | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 61 | Fallback em 400, 404 e 422 e descarte de texto parcial | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 62 | Compatibilidade do Gemini: `thought_signature` e `suportaFerramentas` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 63 | `doctor --ferramentas` e catálogo de provedores atualizável | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 64 | Pool com provedor fixo na sessão e estimativa de tokens | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

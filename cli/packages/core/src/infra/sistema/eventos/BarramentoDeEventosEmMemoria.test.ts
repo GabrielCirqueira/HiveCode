@@ -14,6 +14,7 @@ describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
       formatados.push(
         tratarEventoDoAgente(evento, {
           TextoRecebido: (e) => `texto:${e.trecho}`,
+          RespostaReiniciada: () => 'reinicio',
           FerramentaIniciada: (e) => `inicio:${e.nome}`,
           FerramentaConcluida: (e) => `fim:${e.nome}:${e.sucesso}`,
           ProvedorTrocado: (e) => `troca:${e.de}->${e.para}`,

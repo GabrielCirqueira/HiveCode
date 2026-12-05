@@ -7,6 +7,7 @@ import type { Relogio } from '@/portas/sistema/Relogio'
 export type DadosDeRegistroDoPool = {
   readonly configuracao: ConfiguracaoDeProvedor
   readonly resultado: ResultadoDoUso
+  readonly statusHttp?: number
   readonly resposta?: RespostaDeConversa
   readonly resetEmUtc?: string
 }
@@ -17,6 +18,7 @@ function montarRegistroDeUso(dados: DadosDeRegistroDoPool, relogio: Relogio): Re
     modelo: dados.configuracao.modelo,
     resultado: dados.resultado,
     ocorridoEmUtc: relogio.agoraEmIsoUtc(),
+    ...(dados.statusHttp !== undefined ? { statusHttp: dados.statusHttp } : {}),
   }
   const comTokens = dados.resposta?.uso
     ? {

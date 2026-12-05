@@ -247,8 +247,8 @@ describe('PoolDeProvedores', () => {
 
     expect((await poolOk.conversar(PEDIDO_SIMPLES)).texto).toBe('sucesso')
 
-    const cliente400 = new ClienteDeProvedorFalso('ruim').falharCom(
-      ErroDeComunicacaoComProvedor.respostaHttp('ruim', 400, 'modelo inexistente'),
+    const clienteInvalido = new ClienteDeProvedorFalso('ruim').falharCom(
+      ErroDeComunicacaoComProvedor.respostaInvalida('ruim', 'json quebrado'),
     )
     const clienteReserva = new ClienteDeProvedorFalso('reserva').responderCom({
       texto: 'nao chamado',
@@ -257,7 +257,7 @@ describe('PoolDeProvedores', () => {
 
     const poolErro = new PoolDeProvedores({
       entradas: [
-        { configuracao: criarConfig('ruim', 1), cliente: cliente400 },
+        { configuracao: criarConfig('ruim', 1), cliente: clienteInvalido },
         { configuracao: criarConfig('reserva', 2), cliente: clienteReserva },
       ],
       repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
@@ -302,6 +302,7 @@ describe('PoolDeProvedores', () => {
         provedorId: 'groq',
         modelo: 'modelo-groq',
         resultado: 'limite',
+        statusHttp: 429,
         ocorridoEmUtc: '2026-01-01T12:00:00.000Z',
         resetEmUtc: '2026-01-01T12:01:00.000Z',
       },
@@ -314,5 +315,176 @@ describe('PoolDeProvedores', () => {
         ocorridoEmUtc: '2026-01-01T12:00:00.000Z',
       },
     ])
+  })
+
+  it.each([
+    {
+      caso: '400_formato_incompativel',
+      status: 400,
+      detalhe: 'formato de ferramenta incompatível',
+      situacaoEsperada: 'em_espera',
+      emiteErro: false,
+    },
+    {
+      caso: '422_entidade_impropria',
+      status: 422,
+      detalhe: 'campo tools inválido',
+      situacaoEsperada: 'em_espera',
+      emiteErro: false,
+    },
+    {
+      caso: '404_modelo_removido',
+      status: 404,
+      detalhe: 'not found',
+      situacaoEsperada: 'inoperante',
+      emiteErro: true,
+    },
+    {
+      caso: '413_payload_grande',
+      status: 413,
+      detalhe: 'request entity too large',
+      situacaoEsperada: 'disponivel',
+      emiteErro: false,
+    },
+    {
+      caso: '400_contexto_excedido',
+      status: 400,
+      detalhe: 'maximum context length exceeded',
+      situacaoEsperada: 'disponivel',
+      emiteErro: false,
+    },
+  ])(
+    'faz_fallback_em_status_http_$caso',
+    async ({ status, detalhe, situacaoEsperada, emiteErro }) => {
+      const repositorio = new RepositorioDeEstadoDosProvedoresFalso()
+      const barramento = new BarramentoDeEventosFalso()
+      const registrador = new RegistradorDeUsoFalso()
+      const primario = new ClienteDeProvedorFalso('google-ai-studio').falharCom(
+        ErroDeComunicacaoComProvedor.respostaHttp('google-ai-studio', status, detalhe),
+      )
+      const secundario = new ClienteDeProvedorFalso('groq').responderCom({
+        texto: 'resposta do groq',
+        chamadas: [],
+      })
+
+      const pool = new PoolDeProvedores({
+        entradas: [
+          { configuracao: criarConfig('google-ai-studio', 1), cliente: primario },
+          { configuracao: criarConfig('groq', 2), cliente: secundario },
+        ],
+        repositorioDeEstado: repositorio,
+        relogio: new RelogioFalso(Date.UTC(2026, 0, 1, 12, 0, 0)),
+        barramentoDeEventos: barramento,
+        registradorDeUso: registrador,
+      })
+
+      const resposta = await pool.conversar(PEDIDO_SIMPLES)
+      expect(resposta.texto).toBe('resposta do groq')
+      const estado = await repositorio.obter('google-ai-studio')
+      expect(estado.situacao).toBe(situacaoEsperada)
+      if (status === 404 && estado.situacao === 'inoperante') {
+        expect(estado.motivo).toBe('modelo não encontrado: modelo-google-ai-studio')
+      }
+      expect(barramento.eventosEmitidos.some((e) => e.tipo === 'ErroOcorrido')).toBe(emiteErro)
+      expect(registrador.registros[0]?.statusHttp).toBe(status)
+    },
+  )
+
+  it('agrega_falhas_de_cada_provedor_quando_todos_falham', async () => {
+    const relogio = new RelogioFalso(Date.UTC(2026, 0, 1, 12, 0, 0))
+    const groq = new ClienteDeProvedorFalso('groq').falharCom(
+      LimiteDoProvedorAtingido.paraProvedor('groq', '2026-01-01T12:00:40.000Z'),
+    )
+    const google = new ClienteDeProvedorFalso('google-ai-studio').falharCom(
+      ErroDeComunicacaoComProvedor.respostaHttp(
+        'google-ai-studio',
+        400,
+        'formato de ferramenta incompatível',
+      ),
+    )
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: criarConfig('groq', 1), cliente: groq },
+        { configuracao: criarConfig('google-ai-studio', 2), cliente: google },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio,
+    })
+
+    let capturado: unknown
+    try {
+      await pool.conversar(PEDIDO_SIMPLES)
+    } catch (erro) {
+      capturado = erro
+    }
+
+    expect(capturado).toBeInstanceOf(NenhumProvedorDisponivel)
+    const erro = capturado as NenhumProvedorDisponivel
+    expect(erro.falhas).toHaveLength(2)
+    expect(erro.message).toContain('groq:')
+    expect(erro.message).toContain('google-ai-studio: HTTP 400 formato de ferramenta incompatível')
+  })
+
+  it('para_como_erro_unico_quando_provedores_devolvem_mesmo_400_equivalente', async () => {
+    const a = new ClienteDeProvedorFalso('a').falharCom(
+      ErroDeComunicacaoComProvedor.respostaHttp('a', 400, 'invalid JSON payload'),
+    )
+    const b = new ClienteDeProvedorFalso('b').falharCom(
+      ErroDeComunicacaoComProvedor.respostaHttp('b', 400, 'invalid   json payload'),
+    )
+    const c = new ClienteDeProvedorFalso('c').responderCom({
+      texto: 'nao deve rodar',
+      chamadas: [],
+    })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: criarConfig('a', 1), cliente: a },
+        { configuracao: criarConfig('b', 2), cliente: b },
+        { configuracao: criarConfig('c', 3), cliente: c },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio: new RelogioFalso(),
+    })
+
+    await expect(pool.conversar(PEDIDO_SIMPLES)).rejects.toBeInstanceOf(
+      ErroDeComunicacaoComProvedor,
+    )
+    expect(c.pedidosRecebidos).toHaveLength(0)
+  })
+
+  it('emite_RespostaReiniciada_antes_de_trocar_apos_falha_no_meio_do_streaming', async () => {
+    const barramento = new BarramentoDeEventosFalso()
+    const a = new ClienteDeProvedorFalso('a').falharCom(
+      ErroDeComunicacaoComProvedor.fluxoInterrompido('a', 'conexão encerrada'),
+      ['Parte ', 'interrompida'],
+    )
+    const b = new ClienteDeProvedorFalso('b').responderCom({
+      texto: 'Resposta completa',
+      chamadas: [],
+    })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: criarConfig('a', 1), cliente: a },
+        { configuracao: criarConfig('b', 2), cliente: b },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio: new RelogioFalso(),
+      barramentoDeEventos: barramento,
+    })
+
+    const resposta = await pool.conversar({
+      ...PEDIDO_SIMPLES,
+      aoReceberTrecho: (trecho) => barramento.emitir({ tipo: 'TextoRecebido', trecho }),
+    })
+
+    expect(resposta.texto).toBe('Resposta completa')
+    const tipos = barramento.eventosEmitidos.map((e) => e.tipo)
+    const indiceReinicio = tipos.indexOf('RespostaReiniciada')
+    const indiceTroca = tipos.indexOf('ProvedorTrocado')
+    expect(indiceReinicio).toBeGreaterThan(-1)
+    expect(indiceTroca).toBeGreaterThan(indiceReinicio)
   })
 })

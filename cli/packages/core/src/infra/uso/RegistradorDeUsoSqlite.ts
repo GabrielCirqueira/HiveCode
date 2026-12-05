@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS registros_de_uso (
   provedor_id TEXT NOT NULL,
   modelo TEXT NOT NULL,
   resultado TEXT NOT NULL,
+  status_http INTEGER,
   tokens_de_entrada INTEGER,
   tokens_de_saida INTEGER,
   ocorrido_em_utc TEXT NOT NULL,
@@ -28,11 +29,12 @@ INSERT INTO registros_de_uso (
   provedor_id,
   modelo,
   resultado,
+  status_http,
   tokens_de_entrada,
   tokens_de_saida,
   ocorrido_em_utc,
   reset_em_utc
-) VALUES (?, ?, ?, ?, ?, ?, ?)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 `
 
 const SQL_LISTAR_RECENTES = `
@@ -40,6 +42,7 @@ SELECT
   provedor_id,
   modelo,
   resultado,
+  status_http,
   tokens_de_entrada,
   tokens_de_saida,
   ocorrido_em_utc,
@@ -69,6 +72,7 @@ type LinhaDeRegistro = {
   readonly provedor_id: string
   readonly modelo: string
   readonly resultado: ResultadoDoUso
+  readonly status_http: number | null
   readonly tokens_de_entrada: number | null
   readonly tokens_de_saida: number | null
   readonly ocorrido_em_utc: string
@@ -88,19 +92,16 @@ type LinhaDeResumo = {
 }
 
 function mapearLinhaParaRegistro(linha: LinhaDeRegistro): RegistroDeUso {
-  const base: RegistroDeUso = {
+  return {
     provedorId: linha.provedor_id,
     modelo: linha.modelo,
     resultado: linha.resultado,
     ocorridoEmUtc: linha.ocorrido_em_utc,
+    ...(linha.status_http !== null ? { statusHttp: linha.status_http } : {}),
+    ...(linha.tokens_de_entrada !== null ? { tokensDeEntrada: linha.tokens_de_entrada } : {}),
+    ...(linha.tokens_de_saida !== null ? { tokensDeSaida: linha.tokens_de_saida } : {}),
+    ...(linha.reset_em_utc !== null ? { resetEmUtc: linha.reset_em_utc } : {}),
   }
-  const comEntrada =
-    linha.tokens_de_entrada !== null ? { ...base, tokensDeEntrada: linha.tokens_de_entrada } : base
-  const comSaida =
-    linha.tokens_de_saida !== null
-      ? { ...comEntrada, tokensDeSaida: linha.tokens_de_saida }
-      : comEntrada
-  return linha.reset_em_utc !== null ? { ...comSaida, resetEmUtc: linha.reset_em_utc } : comSaida
 }
 
 function mapearLinhaParaResumo(linha: LinhaDeResumo): ResumoDeUsoPorProvedor {
@@ -117,6 +118,15 @@ function mapearLinhaParaResumo(linha: LinhaDeResumo): ResumoDeUsoPorProvedor {
   return linha.ultimo_reset_em_utc !== null
     ? { ...base, ultimoResetEmUtc: linha.ultimo_reset_em_utc }
     : base
+}
+
+function garantirColunaStatusHttp(banco: Database): void {
+  const colunas = banco.query('PRAGMA table_info(registros_de_uso)').all() as Array<{
+    readonly name: string
+  }>
+  if (!colunas.some((coluna) => coluna.name === 'status_http')) {
+    banco.exec('ALTER TABLE registros_de_uso ADD COLUMN status_http INTEGER')
+  }
 }
 
 export class RegistradorDeUsoSqlite implements RegistradorDeUso {
@@ -136,6 +146,7 @@ export class RegistradorDeUsoSqlite implements RegistradorDeUso {
           registro.provedorId,
           registro.modelo,
           registro.resultado,
+          registro.statusHttp ?? null,
           registro.tokensDeEntrada ?? null,
           registro.tokensDeSaida ?? null,
           registro.ocorridoEmUtc,
@@ -185,6 +196,7 @@ export class RegistradorDeUsoSqlite implements RegistradorDeUso {
     }
     const banco = new Database(this.caminhoDoBanco)
     banco.exec(SQL_CRIAR_TABELA)
+    garantirColunaStatusHttp(banco)
     this.banco = banco
     return banco
   }

@@ -1,5 +1,6 @@
 export type EventoDoAgente =
   | { readonly tipo: 'TextoRecebido'; readonly trecho: string }
+  | { readonly tipo: 'RespostaReiniciada' }
   | { readonly tipo: 'FerramentaIniciada'; readonly nome: string }
   | { readonly tipo: 'FerramentaConcluida'; readonly nome: string; readonly sucesso: boolean }
   | { readonly tipo: 'ProvedorTrocado'; readonly de: string; readonly para: string }

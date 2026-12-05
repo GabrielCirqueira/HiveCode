@@ -52,7 +52,10 @@ export { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoC
 export { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
 export { LimiteDePassosExcedido } from '@/dominio/erros/LimiteDePassosExcedido'
 export { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
-export { NenhumProvedorDisponivel } from '@/dominio/erros/NenhumProvedorDisponivel'
+export {
+  type FalhaDeTentativaDeProvedor,
+  NenhumProvedorDisponivel,
+} from '@/dominio/erros/NenhumProvedorDisponivel'
 export type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
 export type { EntradaDeLog, NivelDeLog } from '@/dominio/eventos/Log'
 export {

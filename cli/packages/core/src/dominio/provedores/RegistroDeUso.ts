@@ -4,6 +4,7 @@ export type RegistroDeUso = {
   readonly provedorId: string
   readonly modelo: string
   readonly resultado: ResultadoDoUso
+  readonly statusHttp?: number
   readonly tokensDeEntrada?: number
   readonly tokensDeSaida?: number
   readonly ocorridoEmUtc: string

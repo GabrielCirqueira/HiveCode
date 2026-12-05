@@ -5,17 +5,20 @@ export type OpcoesDeErroDeComunicacao = {
   readonly mensagem: string
   readonly ehTemporario: boolean
   readonly statusHttp?: number
+  readonly detalheHttp?: string
 }
 
 export class ErroDeComunicacaoComProvedor extends ErroDoHivecode {
   readonly provedorId: string
   readonly statusHttp: number | undefined
+  readonly detalheHttp: string | undefined
   readonly ehTemporario: boolean
 
   private constructor(opcoes: OpcoesDeErroDeComunicacao) {
     super('ERRO_DE_COMUNICACAO_COM_PROVEDOR', opcoes.mensagem)
     this.provedorId = opcoes.provedorId
     this.statusHttp = opcoes.statusHttp
+    this.detalheHttp = opcoes.detalheHttp
     this.ehTemporario = opcoes.ehTemporario
   }
 
@@ -41,10 +44,12 @@ export class ErroDeComunicacaoComProvedor extends ErroDoHivecode {
     detalhe: string,
   ): ErroDeComunicacaoComProvedor {
     const ehTemporario = statusHttp >= 500 || statusHttp === 408
-    const resumo = detalhe.trim().length > 0 ? `: ${detalhe.trim()}` : ''
+    const detalheLimpo = detalhe.trim()
+    const resumo = detalheLimpo.length > 0 ? `: ${detalheLimpo}` : ''
     return new ErroDeComunicacaoComProvedor({
       provedorId,
       statusHttp,
+      ...(detalheLimpo.length > 0 ? { detalheHttp: detalheLimpo } : {}),
       ehTemporario,
       mensagem: `O provedor "${provedorId}" respondeu com HTTP ${statusHttp}${resumo}. Confira o modelo e a configuração do provedor.`,
     })

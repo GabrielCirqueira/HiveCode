@@ -61,4 +61,24 @@ describe('reduzirEstadoDaInterface', () => {
     estado = reduzirEstadoDaInterface(estado, { tipo: 'LimparConversa' })
     expect(estado.itens).toHaveLength(0)
   })
+
+  it('descarta_texto_em_streaming_ao_receber_RespostaReiniciada', () => {
+    let estado = criarEstadoInicialDaInterface({
+      provedorInicial: 'groq',
+      modeloInicial: 'qwen',
+      tituloInicialDaSessao: 'Nova sessão',
+      nomeDoTemaInicial: 'escuro',
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'TextoRecebido', trecho: 'Texto parcial ' },
+    })
+    expect(estado.textoEmStreaming).toBe('Texto parcial ')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'RespostaReiniciada' },
+    })
+    expect(estado.textoEmStreaming).toBe('')
+  })
 })

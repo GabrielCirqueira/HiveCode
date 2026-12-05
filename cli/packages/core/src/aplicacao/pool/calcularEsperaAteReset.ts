@@ -2,6 +2,7 @@ import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
 
 const COOLDOWN_PADRAO_EM_MS = 60_000
 const COOLDOWN_FALHA_TEMPORARIA_EM_MS = 15_000
+export const COOLDOWN_ERRO_DE_PROVEDOR_EM_MS = 600_000
 
 export function calcularResetEmUtcParaLimite(
   agoraEmMs: number,
@@ -18,6 +19,13 @@ export function calcularResetEmUtcParaLimite(
 
 export function calcularResetParaFalhaTemporaria(agoraEmMs: number): string {
   return new Date(agoraEmMs + COOLDOWN_FALHA_TEMPORARIA_EM_MS).toISOString()
+}
+
+export function calcularResetParaErroDeProvedor(
+  agoraEmMs: number,
+  esperaEmMs = COOLDOWN_ERRO_DE_PROVEDOR_EM_MS,
+): string {
+  return new Date(agoraEmMs + Math.max(1_000, esperaEmMs)).toISOString()
 }
 
 export function ehEsperaExpirada(estado: EstadoDoProvedor, agoraEmMs: number): boolean {

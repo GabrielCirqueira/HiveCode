@@ -89,6 +89,7 @@ export function obterTituloDaInterface(): string {
 export function formatarEventoParaExibicao(evento: EventoDoAgente): string {
   return tratarEventoDoAgente(evento, {
     TextoRecebido: (e) => e.trecho,
+    RespostaReiniciada: () => '[pool] resposta reiniciada',
     FerramentaIniciada: (e) => `[ferramenta] iniciando ${e.nome}`,
     FerramentaConcluida: (e) => `[ferramenta] ${e.nome} ${e.sucesso ? 'concluída' : 'falhou'}`,
     ProvedorTrocado: (e) => `[pool] provedor trocado de ${e.de} para ${e.para}`,

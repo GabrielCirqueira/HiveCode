@@ -4,8 +4,10 @@
 
 ---
 
-### ⏳ Tópico 61 — Fallback em 400, 404 e 422 e descarte de texto parcial
-- **Status**: Pendente
+### ✅ Tópico 61 — Fallback em 400, 404 e 422 e descarte de texto parcial
+- **Status**: Concluído
+- **Implementação**: Expandida a classificação em `classificarFalhaDeProvedor` por grupo de status HTTP (404 marca o provedor como `inoperante` com aviso único e motivo "modelo não encontrado"; 400/422 entram em `em_espera` configurável de 10 min ou pulam apenas a requisição como `tokens_excedidos` quando o erro indica limite de contexto; 413 trata como `tokens_excedidos`), adicionada agregação de falhas em `NenhumProvedorDisponivel`, interrupção imediata quando provedores devolvem o mesmo 400 equivalente (`analisarFalhasDoPedido`), persistência de `statusHttp` em `RegistroDeUso` / `RegistradorDeUsoSqlite`, e novo evento `RespostaReiniciada` emitido antes da troca de provedor para descartar texto parcial no streaming (TUI e modo `run`).
+- **Arquivos**: `cli/packages/core/src/dominio/erros/ErroDeComunicacaoComProvedor.ts`, `cli/packages/core/src/dominio/erros/NenhumProvedorDisponivel.ts`, `cli/packages/core/src/dominio/provedores/RegistroDeUso.ts`, `cli/packages/core/src/dominio/eventos/EventoDoAgente.ts`, `cli/packages/core/src/dominio/eventos/tratarEventoDoAgente.ts`, `cli/packages/core/src/dominio/seguranca/ocultarSegredosEmEstruturas.ts`, `cli/packages/core/src/aplicacao/pool/calcularEsperaAteReset.ts`, `cli/packages/core/src/aplicacao/pool/classificarFalhaDeProvedor.ts`, `cli/packages/core/src/aplicacao/pool/analisarFalhasDoPedido.ts`, `cli/packages/core/src/aplicacao/pool/tratarErroDeTentativaNoPool.ts`, `cli/packages/core/src/aplicacao/pool/registrarUsoDoPool.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.ts`, `cli/packages/core/src/infra/uso/RegistradorDeUsoSqlite.ts`, `cli/packages/tui/src/estado/TiposDaInterface.ts`, `cli/packages/tui/src/estado/aplicarEventoNaInterface.ts`, `cli/packages/tui/src/estado/EstadoDaInterface.ts`, `cli/packages/executavel/src/comandos/executarModoRun.ts`
 
 ### ⏳ Tópico 62 — Compatibilidade do Gemini: `thought_signature` e `suportaFerramentas`
 - **Status**: Pendente

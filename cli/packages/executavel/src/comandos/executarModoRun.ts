@@ -36,6 +36,10 @@ export async function executarModoRun(opcoes: OpcoesDoModoRun): Promise<Resultad
         trechos.push(e.trecho)
         opcoes.escreverSaida?.(e.trecho)
       },
+      RespostaReiniciada: () => {
+        trechos.length = 0
+        recebeuStreaming = false
+      },
       FerramentaIniciada: () => {},
       FerramentaConcluida: () => {},
       ProvedorTrocado: () => {},
