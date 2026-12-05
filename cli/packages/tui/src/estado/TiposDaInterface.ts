@@ -41,6 +41,8 @@ export type EstadoDaInterface = {
   readonly ferramentaAtual?: string
   readonly atividade?: AtividadeAtual
   readonly grupoEmAndamento?: GrupoDePasso
+  readonly turnoIniciadoEmMs?: number
+  readonly passoAtual: number
   readonly saidaArmadaAte?: number
   readonly avisoDeStatus?: AvisoDeStatus
 }

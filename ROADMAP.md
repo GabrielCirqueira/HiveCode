@@ -48,7 +48,7 @@
 - [x] **69. Ctrl+C seguro e salvamento contínuo da sessão**
 - [x] **70. Seleção com mouse e cópia automática**
 - [x] **71. Retomar e gerenciar conversas**
-- [ ] **72. Animações e indicadores de progresso**
+- [x] **72. Animações e indicadores de progresso**
 - [ ] **73. Tema futurista e layout quadrado**
 - [ ] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
 - [ ] **75. Diff por trechos com contexto**

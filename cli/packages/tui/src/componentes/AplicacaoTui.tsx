@@ -102,6 +102,7 @@ function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) 
       painelAberto={painel.aberto}
       {...(estado.ferramentaAtual !== undefined ? { ferramentaAtual: estado.ferramentaAtual } : {})}
       {...(estado.avisoDeStatus !== undefined ? { avisoDeStatus: estado.avisoDeStatus } : {})}
+      modoDeAnimacoes={controle.modoDeAnimacoes}
       tema={tema}
       layout={layout}
     />
@@ -133,7 +134,14 @@ function MolduraDaAplicacao({
       <AreaCentral controle={controle} referenciaRolagem={referenciaRolagem} />
       <LinhaDeAtividade
         {...(conversa.estado.atividade ? { atividade: conversa.estado.atividade } : {})}
+        {...(conversa.estado.turnoIniciadoEmMs !== undefined
+          ? { turnoIniciadoEmMs: conversa.estado.turnoIniciadoEmMs }
+          : {})}
         ocupado={conversa.estado.ocupado}
+        modoDeAnimacoes={controle.modoDeAnimacoes}
+        tokensEstimados={Math.ceil(conversa.estado.textoEmStreaming.length / 4)}
+        passoAtual={conversa.estado.passoAtual}
+        limiteDePassos={controle.limiteDePassos}
         tema={tema}
       />
       {entrada.estado.sugestoes.length > 0 ? (

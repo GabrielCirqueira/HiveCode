@@ -53,6 +53,7 @@ export type EstiloDeBordaDoTema = 'rounded' | 'single'
 export type TemaDoHivecode = {
   readonly nome: NomeDoTema
   readonly modoDeCor: ModoDeCorDoTerminal
+  readonly suportaUnicode: boolean
   readonly paleta: PaletaDeCores
   readonly icones: ConjuntoDeIcones
   readonly estiloDeBorda: EstiloDeBordaDoTema

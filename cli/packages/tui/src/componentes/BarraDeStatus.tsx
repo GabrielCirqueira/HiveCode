@@ -1,3 +1,5 @@
+import type { ModoDeAnimacoes } from '@hivecode/core'
+import { Spinner } from '@tui/animacao/ComponentesDeAnimacao'
 import type { ModoDeDiff } from '@tui/diff/gerarDiffDeArquivo'
 import type { AvisoDeStatus } from '@tui/estado/TiposDaInterface'
 import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
@@ -9,6 +11,7 @@ export type PropriedadesDaBarraDeStatus = {
   readonly ocupado: boolean
   readonly ferramentaAtual?: string
   readonly avisoDeStatus?: AvisoDeStatus
+  readonly modoDeAnimacoes?: ModoDeAnimacoes
   readonly agoraEmMs?: number
   readonly modoDeDiff: ModoDeDiff
   readonly painelAberto?: boolean
@@ -34,32 +37,44 @@ function formatarEstadoAtual(
   return ocupado ? `${tema.icones.carregando} respondendo` : `${tema.icones.sucesso} pronto`
 }
 
-export function BarraDeStatus({
-  provedorAtivo,
-  modeloAtivo,
-  ocupado,
-  ferramentaAtual,
-  avisoDeStatus,
-  agoraEmMs,
-  modoDeDiff,
-  painelAberto = false,
-  tema,
-  layout,
-}: PropriedadesDaBarraDeStatus) {
-  const { paleta, icones } = tema
+function montarTextoEsquerdo(
+  props: Pick<
+    PropriedadesDaBarraDeStatus,
+    | 'provedorAtivo'
+    | 'modeloAtivo'
+    | 'ocupado'
+    | 'ferramentaAtual'
+    | 'avisoDeStatus'
+    | 'agoraEmMs'
+    | 'tema'
+    | 'layout'
+  >,
+): { readonly texto: string; readonly mostrarSpinner: boolean } {
+  const { paleta: _p, icones } = props.tema
   const sep = ` ${icones.separador} `
   const avisoAtivo =
-    avisoDeStatus && (agoraEmMs ?? Date.now()) <= avisoDeStatus.expiraEmMs
-      ? avisoDeStatus.texto
+    props.avisoDeStatus && (props.agoraEmMs ?? Date.now()) <= props.avisoDeStatus.expiraEmMs
+      ? props.avisoDeStatus.texto
       : undefined
-  const statusTexto = avisoAtivo ?? formatarEstadoAtual(ocupado, ferramentaAtual, tema)
+  const statusTexto =
+    avisoAtivo ?? formatarEstadoAtual(props.ocupado, props.ferramentaAtual, props.tema)
+  const completo = props.layout.modoCompacto
+    ? `${icones.provedor} ${props.provedorAtivo}${sep}${statusTexto}`
+    : `${icones.provedor} ${props.provedorAtivo}${sep}${props.modeloAtivo}${sep}${statusTexto}`
+  const limite = Math.max(20, Math.floor(props.layout.largura * 0.6))
+  return {
+    texto: truncarTexto(completo, limite),
+    mostrarSpinner: props.ocupado && !avisoAtivo,
+  }
+}
+
+export function BarraDeStatus(props: PropriedadesDaBarraDeStatus) {
+  const { modoDeDiff, painelAberto = false, modoDeAnimacoes = 'completas', tema, layout } = props
+  const { paleta, icones } = tema
+  const sep = ` ${icones.separador} `
+  const { texto: textoEsquerdo, mostrarSpinner } = montarTextoEsquerdo(props)
   const rotuloDiff = modoDeDiff === 'lado_a_lado' ? 'diff:lado' : 'diff:unif'
   const rotuloPainel = painelAberto ? 'painel:on' : 'painel:off'
-  const textoEsquerdoCompleto = layout.modoCompacto
-    ? `${icones.provedor} ${provedorAtivo}${sep}${statusTexto}`
-    : `${icones.provedor} ${provedorAtivo}${sep}${modeloAtivo}${sep}${statusTexto}`
-  const limiteEsquerdo = Math.max(20, Math.floor(layout.largura * 0.6))
-  const textoEsquerdo = truncarTexto(textoEsquerdoCompleto, limiteEsquerdo)
 
   return (
     <box
@@ -71,7 +86,11 @@ export function BarraDeStatus({
       paddingRight={1}
       backgroundColor={paleta.fundoSuperficie}
     >
-      <text fg={paleta.mel}>{textoEsquerdo}</text>
+      <text fg={paleta.mel}>
+        {mostrarSpinner ? <Spinner ativo modo={modoDeAnimacoes} tema={tema} /> : null}
+        {mostrarSpinner ? ' ' : ''}
+        {textoEsquerdo}
+      </text>
       <text fg={paleta.textoSecundario}>
         {icones.tema} {tema.nome}
         {layout.modoCompacto ? '' : `${sep}${rotuloDiff}${sep}${rotuloPainel}`}

@@ -1,32 +1,51 @@
+import type { ModoDeAnimacoes } from '@hivecode/core'
+import {
+  BarraDePasso,
+  ContadorDeAtividade,
+  Spinner,
+  TextoComBrilho,
+  VerboRotativo,
+} from '@tui/animacao/ComponentesDeAnimacao'
 import type { AtividadeAtual } from '@tui/estado/reduzirAtividade'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
+import { memo } from 'react'
 
 export type PropriedadesDaLinhaDeAtividade = {
   readonly atividade?: AtividadeAtual
   readonly ocupado: boolean
+  readonly modoDeAnimacoes?: ModoDeAnimacoes
+  readonly turnoIniciadoEmMs?: number
+  readonly tokensEstimados?: number
+  readonly passoAtual?: number
+  readonly limiteDePassos?: number
   readonly tema: TemaDoHivecode
   readonly agoraEmMs?: number
 }
 
-export function LinhaDeAtividade({
+function formatarRotuloDeAtividade(atividade?: AtividadeAtual): string | undefined {
+  if (!atividade) {
+    return undefined
+  }
+  return atividade.alvo ? `${atividade.rotulo} ${atividade.alvo}` : atividade.rotulo
+}
+
+export const LinhaDeAtividade = memo(function LinhaDeAtividade({
   atividade,
   ocupado,
+  modoDeAnimacoes = 'completas',
+  turnoIniciadoEmMs,
+  tokensEstimados = 0,
+  passoAtual = 0,
+  limiteDePassos = 20,
   tema,
   agoraEmMs,
 }: PropriedadesDaLinhaDeAtividade) {
   if (!ocupado && !atividade) {
     return null
   }
-  const { paleta, icones } = tema
-  const segundos = atividade
-    ? Math.max(0, Math.floor(((agoraEmMs ?? Date.now()) - atividade.iniciadaEmMs) / 1_000))
-    : 0
-  const rotulo = atividade
-    ? atividade.alvo
-      ? `${atividade.rotulo} ${atividade.alvo}`
-      : atividade.rotulo
-    : 'Pensando...'
-  const tempo = segundos > 0 ? ` ${icones.separador} ${segundos}s` : ''
+  const { paleta } = tema
+  const rotulo = formatarRotuloDeAtividade(atividade)
+  const inicio = atividade?.iniciadaEmMs ?? turnoIniciadoEmMs
 
   return (
     <box
@@ -38,10 +57,27 @@ export function LinhaDeAtividade({
       backgroundColor={paleta.fundoPrincipal}
     >
       <text fg={paleta.mel}>
-        {icones.carregando} {rotulo}
-        {tempo}
+        <Spinner ativo={ocupado} modo={modoDeAnimacoes} tema={tema} />{' '}
+        {rotulo ? (
+          <TextoComBrilho texto={rotulo} ativo={ocupado} modo={modoDeAnimacoes} tema={tema} />
+        ) : (
+          <VerboRotativo ativo={ocupado} modo={modoDeAnimacoes} tema={tema} />
+        )}
+        {inicio !== undefined ? (
+          <ContadorDeAtividade
+            iniciadaEmMs={inicio}
+            tokens={tokensEstimados}
+            ativo={ocupado}
+            modo={modoDeAnimacoes}
+            tema={tema}
+            {...(agoraEmMs !== undefined ? { agoraEmMs } : {})}
+          />
+        ) : null}
+        {passoAtual > 0 ? (
+          <BarraDePasso passoAtual={passoAtual} limiteDePassos={limiteDePassos} tema={tema} />
+        ) : null}
       </text>
       <text fg={paleta.textoSecundario}>Esc interrompe</text>
     </box>
   )
-}
+})

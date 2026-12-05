@@ -155,7 +155,14 @@ export function aplicarEventoNaInterface(
       textoEmStreaming: `${estado.textoEmStreaming}${e.trecho}`,
     }),
     RespostaReiniciada: () => ({ ...estado, textoEmStreaming: '' }),
-    ProvedorEmUso: (e) => ({ ...estado, provedorAtivo: e.provedorId, modeloAtivo: e.modelo }),
+    ProvedorEmUso: (e) => ({
+      ...estado,
+      provedorAtivo: e.provedorId,
+      modeloAtivo: e.modelo,
+      passoAtual: estado.ocupado
+        ? Math.max(1, estado.passoAtual + (estado.grupoEmAndamento ? 1 : 0))
+        : estado.passoAtual,
+    }),
     FerramentaIniciada: (e) => aplicarInicioDeFerramenta(estado, e),
     FerramentaConcluida: (e) => aplicarConclusaoDeFerramenta(estado, e),
     ProvedorTrocado: (e) => ({

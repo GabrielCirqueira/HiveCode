@@ -1,5 +1,6 @@
 import type {
   BarramentoDeEventos,
+  ModoDeAnimacoes,
   ModoDeFerramentas,
   PedidoDeAprovacao,
   ResumoDeSessao,
@@ -34,6 +35,8 @@ export type PropriedadesDaAplicacaoTui = {
   readonly listarSessoes?: () => Promise<readonly ResumoDeSessao[]>
   readonly temaInicial?: NomeDoTema
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
+  readonly animacoes?: ModoDeAnimacoes
+  readonly limiteDePassos?: number
   readonly copiarAoSelecionar?: boolean
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
@@ -58,4 +61,6 @@ export type ControleDaTui = {
   readonly sessoesFiltradas: readonly ResumoDeSessao[]
   readonly ajudaDeAtalhos: readonly LinhaDeAjudaDeAtalho[]
   readonly copiarTexto: (texto: string) => void
+  readonly modoDeAnimacoes: ModoDeAnimacoes
+  readonly limiteDePassos: number
 }

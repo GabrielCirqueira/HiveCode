@@ -102,6 +102,22 @@ function criarEncerradorDaSessao(ctx: ContextoDoEncerrador) {
   })
 }
 
+function lerPreferenciasDaTui(aplicacao: AplicacaoMontada) {
+  const cfg = carregarConfiguracaoDeUsuario(aplicacao.diretorioHome)
+  const atalhos = carregarAtalhosPersonalizados(
+    aplicacao.diretorioDoProjeto,
+    aplicacao.diretorioHome,
+  )
+  return {
+    modoDeFerramentasInicial: cfg.modoDeFerramentas,
+    animacoes: cfg.animacoes,
+    copiarAoSelecionar: cfg.copiarAoSelecionar,
+    mouse: cfg.mouse,
+    ...(cfg.limiteDePassos !== undefined ? { limiteDePassos: cfg.limiteDePassos } : {}),
+    ...(atalhos !== undefined ? { atalhosPersonalizados: atalhos } : {}),
+  }
+}
+
 function montarOpcoesDaTui(
   aplicacao: AplicacaoMontada,
   gestor: GestorDeAbas,
@@ -115,11 +131,6 @@ function montarOpcoesDaTui(
 ): OpcoesParaIniciarTui {
   const provedorInicial = obterProvedorInicial(aplicacao)
   const inicial = obterAbaInicial(gestor)
-  const atalhosPersonalizados = carregarAtalhosPersonalizados(
-    aplicacao.diretorioDoProjeto,
-    aplicacao.diretorioHome,
-  )
-  const configuracaoUsuario = carregarConfiguracaoDeUsuario(aplicacao.diretorioHome)
   const itensIniciais = controles.sessaoInicial
     ? hidratarItensDaSessao(controles.sessaoInicial.mensagens)
     : undefined
@@ -133,9 +144,7 @@ function montarOpcoesDaTui(
     diretorioDoProjeto: aplicacao.diretorioDoProjeto,
     listarSessoes: () => aplicacao.sessaoAtiva.listar(),
     ...(itensIniciais !== undefined ? { itensIniciais } : {}),
-    modoDeFerramentasInicial: configuracaoUsuario.modoDeFerramentas,
-    copiarAoSelecionar: configuracaoUsuario.copiarAoSelecionar,
-    mouse: configuracaoUsuario.mouse,
+    ...lerPreferenciasDaTui(aplicacao),
     comandos: aplicacao.comandosDeBarra.listar(),
     sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
     fonteDoPainel: criarFonteDoPainel(
@@ -146,7 +155,6 @@ function montarOpcoesDaTui(
     ...(controles.ponteDeAprovacao !== undefined
       ? { ponteDeAprovacao: controles.ponteDeAprovacao }
       : {}),
-    ...(atalhosPersonalizados !== undefined ? { atalhosPersonalizados } : {}),
     ...(process.stdout.columns ? { larguraInicial: process.stdout.columns } : {}),
     ...(process.stdout.rows ? { alturaInicial: process.stdout.rows } : {}),
     aoCriarAbaBackend: () => gestor.criar(),

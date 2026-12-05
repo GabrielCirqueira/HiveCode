@@ -1,6 +1,7 @@
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { useTerminalDimensions } from '@opentui/react'
 import { useConversasPorAba } from '@tui/abas/useConversasPorAba'
+import { resolverModoDeAnimacao } from '@tui/animacao/quadrosDeAnimacao'
 import { DESCRICAO_DAS_ACOES, type MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import { listarAtalhosParaAjuda, mesclarMapaDeAtalhos } from '@tui/atalhos/mesclarMapaDeAtalhos'
 import { contarLinhasDoTexto } from '@tui/entrada/EstadoDaEntrada'
@@ -147,6 +148,8 @@ function montarRetornoDoControle(
     pedidoDeAprovacao: n.aprovacao.pedido,
     ...listas,
     copiarTexto: n.selecao.copiarTexto,
+    modoDeAnimacoes: resolverModoDeAnimacao(props.animacoes ?? 'completas', props.ambiente ?? {}),
+    limiteDePassos: props.limiteDePassos ?? 20,
     tema: obterTema(n.conversa.estado.nomeDoTema, props.capacidades),
     ajudaDeAtalhos: listarAtalhosParaAjuda(n.mapa),
     layout: montarLayoutAtual(props, dimensoes, n.entrada, n.painel.aberto),

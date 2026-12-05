@@ -64,10 +64,12 @@ function alternarExpandidoDeTodosGrupos(estado: EstadoDaInterface): EstadoDaInte
 function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): EstadoDaInterface {
   const comGrupo = encerrarGrupoDeFerramentas(estado)
   const conteudo = (textoFinal ?? comGrupo.textoEmStreaming).trim()
+  const { turnoIniciadoEmMs: _t, ...semTurno } = comGrupo
   const base = limparAtividadeAtual({
-    ...comGrupo,
+    ...semTurno,
     textoEmStreaming: '',
     ocupado: false,
+    passoAtual: 0,
   })
   if (conteudo.length === 0) {
     return base
@@ -91,6 +93,7 @@ export function criarEstadoInicialDaInterface(
     tituloDaSessao: opcoes.tituloInicialDaSessao,
     nomeDoTema: opcoes.nomeDoTemaInicial,
     proximoId: itens.length + 1,
+    passoAtual: 0,
   }
 }
 
@@ -157,6 +160,8 @@ export function reduzirEstadoDaInterface(
         ...adicionarItemNaInterface(limparSaidaArmada(estado), 'usuario', acao.texto),
         ocupado: true,
         textoEmStreaming: '',
+        turnoIniciadoEmMs: Date.now(),
+        passoAtual: 1,
       }
     case 'AplicarEventoDoAgente':
       return aplicarEventoNaInterface(estado, acao.evento)

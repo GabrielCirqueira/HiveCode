@@ -1,4 +1,9 @@
-import type { BarramentoDeEventos, ModoDeFerramentas, ResumoDeSessao } from '@hivecode/core'
+import type {
+  BarramentoDeEventos,
+  ModoDeAnimacoes,
+  ModoDeFerramentas,
+  ResumoDeSessao,
+} from '@hivecode/core'
 import { createCliRenderer } from '@opentui/core'
 import { createRoot } from '@opentui/react'
 import type { CriadorDeAbaBackend, EnviadorDeEntradaPorAba } from '@tui/abas/useConversasPorAba'
@@ -23,6 +28,8 @@ export type OpcoesParaIniciarTui = {
   readonly listarSessoes?: () => Promise<readonly ResumoDeSessao[]>
   readonly temaInicial?: NomeDoTema
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
+  readonly animacoes?: ModoDeAnimacoes
+  readonly limiteDePassos?: number
   readonly copiarAoSelecionar?: boolean
   readonly mouse?: boolean
   readonly larguraInicial?: number

@@ -22,6 +22,7 @@ export function obterTema(nome: NomeDoTema, capacidades: CapacidadesDoTerminal):
   return {
     nome,
     modoDeCor: capacidades.modoDeCor,
+    suportaUnicode: capacidades.suportaUnicode,
     paleta: selecionarPaleta(nome, capacidades),
     icones: obterIconesDoTerminal(capacidades.suportaUnicode),
     estiloDeBorda: capacidades.suportaUnicode ? 'rounded' : 'single',
