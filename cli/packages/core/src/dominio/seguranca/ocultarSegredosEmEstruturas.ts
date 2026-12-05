@@ -55,7 +55,9 @@ export function ocultarSegredosEmEvento(
     case 'FerramentaIniciada':
       return evento
     case 'FerramentaConcluida':
-      return evento
+      return evento.motivo !== undefined
+        ? { ...evento, motivo: ocultarSegredos(evento.motivo, segredos) }
+        : evento
     case 'ProvedorTrocado':
       return evento
     case 'AprovacaoSolicitada':

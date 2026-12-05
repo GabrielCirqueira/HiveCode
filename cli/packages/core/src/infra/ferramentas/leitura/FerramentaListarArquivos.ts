@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { criarFiltroGitignore } from '@/infra/ferramentas/suporte/filtroGitignore'
+import { sugerirCaminhosNoDiretorioPai } from '@/infra/ferramentas/suporte/sugerirCaminhosParecidos'
 import {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,
@@ -50,7 +51,7 @@ export class FerramentaListarArquivos implements Ferramenta<ArgumentosListarArqu
     const deveIgnorar = criarFiltroGitignore(conteudoGitignore)
     const filtrados = resultadoListagem.arquivos.filter((caminho) => !deveIgnorar(caminho))
     if (filtrados.length === 0) {
-      return { tipo: 'sucesso', saida: '(nenhum arquivo encontrado)' }
+      return await this.tratarListaVazia(caminhoAlvo)
     }
     const limite = argumentos.limiteDeArquivos ?? this.limitePadraoDeArquivos
     const exibidos = filtrados.slice(0, limite)
@@ -63,6 +64,15 @@ export class FerramentaListarArquivos implements Ferramenta<ArgumentosListarArqu
       tipo: 'sucesso',
       saida: truncarSaidaDaFerramenta(saidaComAviso, this.limiteDeSaida),
     }
+  }
+
+  private async tratarListaVazia(caminhoAlvo: string): Promise<ResultadoDaFerramenta> {
+    if (caminhoAlvo !== '.' && !(await this.sistemaDeArquivos.existe(caminhoAlvo))) {
+      const sugestao = await sugerirCaminhosNoDiretorioPai(this.sistemaDeArquivos, caminhoAlvo)
+      const sufixo = sugestao ? `; ${sugestao}.` : '.'
+      return { tipo: 'falha_esperada', motivo: `Diretório "${caminhoAlvo}" não existe${sufixo}` }
+    }
+    return { tipo: 'sucesso', saida: '(nenhum arquivo encontrado)' }
   }
 
   private async lerGitignoreSeExistir(): Promise<string> {
@@ -89,11 +99,13 @@ export class FerramentaListarArquivos implements Ferramenta<ArgumentosListarArqu
       if (erro instanceof ArquivoForaDoProjeto) {
         throw erro
       }
+      const sugestao = await sugerirCaminhosNoDiretorioPai(this.sistemaDeArquivos, caminho)
+      const sufixo = sugestao ? `; ${sugestao}.` : '. Verifique se o diretório existe no projeto.'
       return {
         tipo: 'erro',
         resultado: {
           tipo: 'falha_esperada',
-          motivo: `Não foi possível listar "${caminho}". Verifique se o diretório existe no projeto.`,
+          motivo: `Não foi possível listar "${caminho}"${sufixo}`,
         },
       }
     }

@@ -42,7 +42,7 @@
 - [x] **63. `doctor --ferramentas` e catálogo de provedores atualizável**
 - [x] **64. Pool com provedor fixo na sessão e estimativa de tokens**
 - [x] **65. Provedor, modelo e motivo da troca nos eventos e na barra de status**
-- [ ] **66. Chamadas repetidas, falhas seguidas e erros de ferramenta úteis**
+- [x] **66. Chamadas repetidas, falhas seguidas e erros de ferramenta úteis**
 - [ ] **67. Verificação automática depois de editar e dependências inexistentes**
 - [ ] **68. Linha de atividade única e grupos recolhidos de ferramentas**
 - [ ] **69. Ctrl+C seguro e salvamento contínuo da sessão**

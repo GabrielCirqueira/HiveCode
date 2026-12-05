@@ -97,7 +97,12 @@ export function formatarEventoParaExibicao(evento: EventoDoAgente): string {
     RespostaReiniciada: () => '[pool] resposta reiniciada',
     ProvedorEmUso: (e) => `[pool] usando ${e.provedorId} (${e.modelo})`,
     FerramentaIniciada: (e) => `[ferramenta] iniciando ${e.nome}`,
-    FerramentaConcluida: (e) => `[ferramenta] ${e.nome} ${e.sucesso ? 'concluída' : 'falhou'}`,
+    FerramentaConcluida: (e) =>
+      e.sucesso
+        ? `[ferramenta] ${e.nome} concluída`
+        : e.motivo
+          ? `[ferramenta] ✗ ${e.nome}: ${e.motivo}`
+          : `[ferramenta] ${e.nome} falhou`,
     ProvedorTrocado: (e) => `[pool] ${formatarMensagemDeTrocaDeProvedor(e)}`,
     AprovacaoSolicitada: (e) => `[aprovação] ${e.acao}: ${e.detalhe}`,
     ArquivoAlterado: (e) => `[diff] ${e.caminho} (${e.criado ? 'criado' : 'editado'})`,

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ehArquivoEnvBloqueado } from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
+import { encontrarLinhaMaisParecida } from '@/infra/ferramentas/suporte/sugerirCaminhosParecidos'
 import type { Ferramenta } from '@/portas/agente/Ferramenta'
 import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
@@ -113,9 +114,11 @@ export class FerramentaEditarArquivo implements Ferramenta<ArgumentosEditarArqui
     const conteudoAtual = await this.sistemaDeArquivos.lerTexto(argumentos.caminho)
     const ocorrencias = contarOcorrenciasExatas(conteudoAtual, argumentos.textoAntigo)
     if (ocorrencias === 0) {
+      const dica = encontrarLinhaMaisParecida(conteudoAtual, argumentos.textoAntigo)
+      const detalheDica = dica ? ` ${dica}` : ''
       return {
         tipo: 'falha_esperada',
-        motivo: `Trecho não encontrado em "${argumentos.caminho}". Releia o arquivo com lerArquivo e copie textoAntigo exatamente como aparece.`,
+        motivo: `Trecho não encontrado em "${argumentos.caminho}". Releia o arquivo com lerArquivo e copie textoAntigo exatamente como aparece.${detalheDica}`,
       }
     }
     if (ocorrencias > 1) {

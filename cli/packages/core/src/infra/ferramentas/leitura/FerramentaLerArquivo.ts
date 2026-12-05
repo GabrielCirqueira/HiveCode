@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
+import { sugerirCaminhosNoDiretorioPai } from '@/infra/ferramentas/suporte/sugerirCaminhosParecidos'
 import {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,
@@ -109,9 +110,13 @@ export class FerramentaLerArquivo implements Ferramenta<ArgumentosLerArquivo> {
       if (erro instanceof ArquivoForaDoProjeto) {
         throw erro
       }
+      const sugestao = await sugerirCaminhosNoDiretorioPai(this.sistemaDeArquivos, caminho)
+      const sufixo = sugestao
+        ? `; ${sugestao}.`
+        : '. Verifique se o arquivo existe usando listarArquivos.'
       return {
         tipo: 'falha_esperada',
-        motivo: `Não foi possível ler "${caminho}". Verifique se o arquivo existe usando listarArquivos.`,
+        motivo: `Não foi possível ler "${caminho}"${sufixo}`,
       }
     }
   }

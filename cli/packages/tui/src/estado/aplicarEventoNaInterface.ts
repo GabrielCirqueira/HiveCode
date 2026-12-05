@@ -82,7 +82,11 @@ export function aplicarEventoNaInterface(
         adicionarItemNaInterface(
           estado,
           'ferramenta',
-          `${e.nome} ${e.sucesso ? 'concluída' : 'falhou'}`,
+          e.sucesso
+            ? `${e.nome} concluída`
+            : e.motivo
+              ? `✗ ${e.nome}: ${e.motivo}`
+              : `${e.nome} falhou`,
           { titulo: e.nome },
         ),
       ),

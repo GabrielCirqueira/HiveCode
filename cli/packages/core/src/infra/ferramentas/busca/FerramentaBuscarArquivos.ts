@@ -3,6 +3,7 @@ import { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { compilarGlob } from '@/infra/ferramentas/busca/padraoGlob'
 import { carregarFiltroGitignore } from '@/infra/ferramentas/suporte/filtroDeArquivosDoProjeto'
+import { sugerirCaminhosNoDiretorioPai } from '@/infra/ferramentas/suporte/sugerirCaminhosParecidos'
 import {
   TAMANHO_MAXIMO_DA_SAIDA,
   truncarSaidaDaFerramenta,
@@ -26,6 +27,18 @@ export type OpcoesFerramentaBuscarArquivos = {
   readonly limiteDeSaida?: number
 }
 
+function validarPadraoGlob(padrao: string): string | undefined {
+  if (padrao.includes('\0') || padrao.includes('..')) {
+    return 'Padrão glob não pode conter ".." ou caractere nulo. Exemplo válido: "**/*.test.ts".'
+  }
+  const abertos = (padrao.match(/\[/g) ?? []).length
+  const fechados = (padrao.match(/\]/g) ?? []).length
+  if (abertos !== fechados || padrao.includes('[]')) {
+    return `Padrão glob "${padrao}" possui colchetes inválidos ou vazios. Exemplo válido: "src/**/*.ts".`
+  }
+  return undefined
+}
+
 export class FerramentaBuscarArquivos implements Ferramenta<ArgumentosBuscarArquivos> {
   readonly nome = 'buscarArquivos'
   readonly descricao =
@@ -44,6 +57,10 @@ export class FerramentaBuscarArquivos implements Ferramenta<ArgumentosBuscarArqu
   }
 
   async executar(argumentos: ArgumentosBuscarArquivos): Promise<ResultadoDaFerramenta> {
+    const erroPadrao = validarPadraoGlob(argumentos.padrao)
+    if (erroPadrao) {
+      return { tipo: 'falha_esperada', motivo: erroPadrao }
+    }
     const listagem = await this.listarComTratamento(argumentos.caminho ?? '.')
     if (listagem.tipo === 'erro') {
       return listagem.resultado
@@ -78,11 +95,13 @@ export class FerramentaBuscarArquivos implements Ferramenta<ArgumentosBuscarArqu
       if (erro instanceof ArquivoForaDoProjeto) {
         throw erro
       }
+      const sugestao = await sugerirCaminhosNoDiretorioPai(this.sistemaDeArquivos, caminho)
+      const sufixo = sugestao ? `; ${sugestao}.` : '. Confira o diretório usando listarArquivos.'
       return {
         tipo: 'erro',
         resultado: {
           tipo: 'falha_esperada',
-          motivo: `Não foi possível buscar arquivos em "${caminho}". Confira o diretório usando listarArquivos.`,
+          motivo: `Não foi possível buscar arquivos em "${caminho}"${sufixo}`,
         },
       }
     }

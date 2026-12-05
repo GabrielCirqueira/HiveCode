@@ -9,8 +9,9 @@ const REGRAS_BASE_DO_AGENTE = [
   'Trabalhe somente dentro da raiz do projeto e nunca exponha chaves, tokens ou conteúdo de arquivos .env.',
   'Antes de editar um arquivo com editarArquivo, leia-o com lerArquivo para garantir correspondência exata.',
   'Em projetos grandes, use buscarArquivos e buscarTexto antes de ler arquivos completos.',
+  'Descubra a estrutura do projeto listando a raiz uma única vez.',
   'Faça alterações cirúrgicas, preserve os padrões do projeto e valide com testes ou verificação quando aplicável.',
-  'Se uma ferramenta retornar falha esperada, leia o motivo, ajuste sua chamada e tente novamente sem inventar dados.',
+  'Se uma ferramenta falhar, não repita a mesma chamada; leia a mensagem de erro e ajuste os argumentos ou use outra ferramenta.',
   'Responda de forma clara, direta e objetiva.',
 ].join('\n')
 
