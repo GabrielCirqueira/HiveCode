@@ -96,9 +96,18 @@ Teste: ao lado do arquivo (`Nome.test.ts`).
 ### Validação
 - Todo dado que vem de fora (config, resposta HTTP, argumento do modelo) passa por zod.
 
-### Segredos
-- Chave nunca em log, evento, mensagem ao modelo ou arquivo.
+### Segredos e subprocessos
+- Chave nunca em log, evento, diálogo, mensagem ao modelo ou arquivo (redigir também base64/hex/URL).
 - `process.env` só em `infra/configuracao/` e `executavel`.
+- Todo comando local roda com ambiente filtrado (`construirAmbienteSeguro`) e binário compilado com `--no-compile-autoload-dotenv`.
+
+### Lições aprendidas (regras curtas)
+- **Erros úteis:** todo erro esperado ou tipado diz o que falhou e o próximo passo concreto.
+- **Nunca descartar trabalho ao trocar de provedor:** emita `RespostaReiniciada` só para limpar texto parcial; preserve edições e histórico, e remova `metadadosDoProvedor` de outros provedores.
+- **Cancelamento não é falha:** `AbortSignal` vira `RequisicaoCancelada` e nunca altera o estado do provedor no pool.
+- **Todo laço e travessia com teto:** passos do agente, tentativas do pool, falhas seguidas (5), chamadas repetidas (3) e busca de arquivos (poda + orçamento em ms).
+- **Animações isoladas:** anime só componentes memoizados ligados a `useQuadroDeAnimacao`, respeitando `animacoes`, `HIVECODE_SEM_ANIMACAO=1` e `NO_COLOR`.
+- **Tema como fonte única:** cores, bordas quadradas e ícones vêm sempre de `TemaDoHivecode` (contraste WCAG ≥ 4,5:1 testado).
 
 ---
 

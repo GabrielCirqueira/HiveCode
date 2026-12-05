@@ -16,7 +16,8 @@ const DICAS_DA_ENTRADA: readonly { readonly id: string; readonly texto: string }
   { id: 'historico', texto: '↑ / ↓ navegam no histórico (na primeira/última linha)' },
   { id: 'sugestoes', texto: 'Tab ou Enter aceitam sugestões de @arquivo e /comando' },
   { id: 'esc', texto: 'Esc fecha sugestões, limpa a entrada ou interrompe a resposta' },
-  { id: 'painel', texto: 'Ctrl+B mostra ou oculta o painel de provedores, uso e arquivos' },
+  { id: 'painel', texto: 'Ctrl+B painel · Ctrl+R sessões · Ctrl+O detalhes · Ctrl+G diff' },
+  { id: 'copia', texto: 'Ctrl+C copia seleção/interrompe/limpa/2x sai · Ctrl+Shift+C copia' },
   { id: 'aprovacao', texto: 'Pedidos de permissão: [s] uma vez · [a] sempre · [n]/Esc negar' },
   { id: 'colar', texto: 'Textos grandes colados viram [colado #N] e são enviados por inteiro' },
 ]

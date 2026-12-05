@@ -91,4 +91,4 @@
 | 77 | Correções do relatório externo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 78 | Instalador com checksum, Windows e CI reprodutível | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Roteiro de fumaça preenchido e testes de regressão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 80 | Documentação, versão e release | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 80 | Documentação, versão e release | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |

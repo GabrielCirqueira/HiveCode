@@ -188,13 +188,14 @@ Pontos importantes:
 
 Fluxo de um pedido:
 
-1. escolhe o provedor ligado de menor prioridade que não esteja em espera
-2. envia
-3. **429:** lê `retry-after` e `x-ratelimit-*`, marca o provedor em espera até o reset e tenta o próximo
-4. **chave inválida:** marca como inoperante e avisa o usuário
-5. **erro de rede:** conta como falha temporária
-6. **todos indisponíveis:** `NenhumProvedorDisponivel`, informando a hora do próximo reset
-7. há teto de tentativas por pedido
+1. escolhe o provedor fixo da sessão/tarefa (`preferenciaDeProvedorId` ou `/modelo`) quando elegível; caso contrário ordena por **qualidade** (quando há ferramentas) e **prioridade**
+2. valida `suportaFerramentas`, estima os tokens do pedido (+10% de margem) e verifica `limiteDeTokensPorRequisicao` e a janela deslizante de 60s (`limiteDeTokensPorMinuto`); sob pressão compacta automaticamente o histórico
+3. emite `ProvedorEmUso` e envia
+4. **429:** lê `retry-after` e `x-ratelimit-*` (normalizando epoch em segundos, milissegundos ou relativo com clamp de 1s–24h), marca em espera e troca
+5. **400/422:** entra em `em_espera` (padrão 10 min) ou pula apenas a requisição quando indica contexto excedido (`tokens_excedidos`); **404:** marca `inoperante` ("modelo não encontrado")
+6. **401/403:** marca `inoperante` (chave inválida); **rede/5xx/timeout:** falha temporária; **cancelamento (`RequisicaoCancelada`):** propaga imediatamente sem alterar o estado do provedor
+7. antes de trocar de provedor após streaming parcial, emite `RespostaReiniciada` para descartar texto parcial e `ProvedorTrocado` com `modeloDe`, `modeloPara`, `motivo` e `voltaEmSegundos`
+8. **todos indisponíveis:** `NenhumProvedorDisponivel` agregando todas as falhas por provedor e a hora do próximo reset; respeita teto de tentativas (`LIMITE_MAXIMO_DE_TENTATIVAS`)
 
 Regras:
 - Horários de reset ficam em **UTC** internamente; só a interface converte.
@@ -289,6 +290,23 @@ FonteDeConfiguracao (porta)
 - O motor recebe a configuração pronta e não sabe de onde veio.
 - `process.env` só é lido em `infra/configuracao/` e em `executavel`.
 - `.env` fica do lado do projeto ou em `~/.config/hivecode/.env`, sempre fora do Git.
+- **`~/.config/hivecode/config.json`:** preferências do usuário (`tema`, `modoDeFerramentas`, `animacoes`, `mouse`, `copiarAoSelecionar`, `limiteDePassos`).
+- **`~/.config/hivecode/capacidades.json`:** gerado por `hivecode doctor --ferramentas` (`suportaFerramentas`, `suportaStreaming`, `latenciaMs`, `modeloTestado`, `testadoEm`) e sobreposto automaticamente ao carregar os provedores.
+- **`hivecode.json` na raiz do projeto:** configuração por projeto com verificação pós-edição, exceções de ambiente e limite de passos:
+
+```json
+{
+  "verificacao": {
+    "comandos": ["bun run verificar"],
+    "rodadasDeCorrecao": 2,
+    "timeoutSegundos": 60
+  },
+  "ambiente": {
+    "permitir": ["MINHA_VAR_PUBLICA"]
+  },
+  "limiteDePassos": 20
+}
+```
 
 ---
 
@@ -299,25 +317,29 @@ O motor emite eventos tipados (união discriminada por `tipo`):
 | Evento | Quando |
 |---|---|
 | `TextoRecebido` | Trecho de resposta em streaming |
-| `FerramentaIniciada` / `FerramentaConcluida` | Ciclo de uma ferramenta |
-| `ProvedorTrocado` | Fallback do pool |
+| `RespostaReiniciada` | Descarte de texto parcial antes de trocar de provedor |
+| `FerramentaIniciada` / `FerramentaConcluida` | Ciclo de uma ferramenta (com `alvo` e `motivo` redigidos) |
+| `ProvedorEmUso` | Provedor e modelo ativos ao iniciar cada envio |
+| `ProvedorTrocado` | Fallback do pool (`de`, `para`, `modeloDe`, `modeloPara`, `motivo`, `voltaEmSegundos`) |
 | `AprovacaoSolicitada` | Ação aguardando o usuário |
+| `ArquivoAlterado` | Arquivo criado/editado durante a tarefa |
 | `ErroOcorrido` | Falha a exibir |
 
 A TUI consome com `switch` exaustivo: evento novo obriga a tratá-lo.
 
 ### TUI (`packages/tui`)
 
-Só apresenta, sem regra de negócio. Componentes pequenos, um por arquivo. Previsto:
+Só apresenta, sem regra de negócio. Componentes pequenos, um por arquivo:
 
-- layout com conversa, entrada fixa, barra de status e painel lateral recolhível
-- temas claro e escuro com identidade própria
-- markdown, blocos de código com cor, tabelas
-- diff unificado e lado a lado nas edições
-- entrada multilinha com histórico e autocomplete de `@arquivo` e `/comando`
-- atalhos configuráveis e paleta de comandos
-- diálogo de aprovação com atalhos de uma tecla
-- abas com várias sessões, cada uma com seu loop
+- layout quadrado estilo HUD com conversa (`▌`, `[VOCÊ]`/`[HIVE]`/`[SISTEMA]`/`[ERRO]`), linha de atividade única, grupos recolhidos (`Ctrl+O`), entrada fixa, barra de status e painel lateral recolhível (`Ctrl+B`)
+- 4 famílias de temas (Neon Grid padrão, Terminal Verde, Gelo e Honey) nas variantes escura e clara, todas com contraste WCAG ≥ 4,5:1
+- animações isoladas com relógio compartilhado (`useQuadroDeAnimacao`), respeitando `animacoes`, `HIVECODE_SEM_ANIMACAO=1`, `NO_COLOR` e fallback ASCII
+- markdown completo (H1–H6, listas aninhadas/tarefas, escapes, inline em tabelas com largura visível, blocos >40 linhas recolhidos e streaming parcial resiliente)
+- diff por trechos (contexto de 3 linhas, mesclagem, recolhimento de blocos inalterados, diff por palavras, unificado e lado a lado)
+- seleção com mouse e cópia automática via OSC 52 (com passthrough `tmux`, limite de 100 KB) e fallbacks nativos (`wl-copy`, `xclip`, `xsel`, `pbcopy`, `clip.exe`), botão `[copiar]` em blocos de código e `/copiar [n]`
+- entrada multilinha com histórico e autocomplete de `@arquivo` (poda de `node_modules`/`vendor` < 150 ms + debounce 80 ms) e `/comando`
+- atalhos configuráveis (`atalhos.json`), paleta (`Ctrl+K`), seletor de sessões (`Ctrl+R`), `Ctrl+C` seguro por máquina de estados e encerramento com restauração do terminal
+- diálogo de aprovação com atalhos de uma tecla (`s`/`a`/`n`) e abas com várias sessões independentes
 
 ---
 
@@ -334,8 +356,8 @@ Erros têm fábrica estática descritiva (`ArquivoForaDoProjeto.noCaminho(caminh
 
 ## 14. Uso, logs e dados locais
 
-- **Uso:** `RegistradorDeUsoSqlite` grava provedor, modelo, resultado (`ok`, `limite`, `chave_invalida`, `erro`), tokens, horário UTC e reset. Nunca grava conteúdo de conversa. Falha ao gravar não derruba o loop.
-- **Sessões:** SQLite, para listar e retomar.
+- **Uso:** `RegistradorDeUsoSqlite` grava provedor, modelo, resultado (`ok`, `limite`, `chave_invalida`, `erro`), `statusHttp`, tokens, horário UTC e reset. Nunca grava conteúdo de conversa. Falha ao gravar não derruba o loop.
+- **Sessões (SQLite v2 com migrações):** `RepositorioDeSessaoSqlite` usa `PRAGMA user_version` (`migrarBancoDeSessoes`) para evoluir o esquema sem perda de dados. Salva a cada mensagem em fila assíncrona (`id`, `titulo`, `criada_em`, `atualizada_em`, `diretorio`, `provedor_fixo`, `modelo_fixo`, `total_de_tokens`, `previa`, `mensagens_json` preservando `provedorId` e `metadadosDoProvedor`). Suporta retomada por `-c`/`-r`, busca por prefixo único e exportação em Markdown.
 - **Logs:** arquivo por nível, com rotação, correlação por sessão e filtro de segredos.
 - **Desfazer:** estado anterior de cada arquivo alterado, por sessão.
 
@@ -387,12 +409,13 @@ Pegadinhas conhecidas:
 
 ## 17. Build e distribuição
 
-- `make build` gera o binário do host; `make build-all` cobre Linux/macOS/Windows (`bun build --compile --target=…`).
-- Tags `hivecode-vX.Y.Z` disparam `.github/workflows/cli-release.yml` (binários + checksums).
-- `cli/scripts/instalar.sh` baixa a última release e instala em `~/.local/bin`.
-- `make sincronizar-versao V=X.Y.Z` (ou o workflow na tag) alinha `package.json` e `VERSAO_DO_HIVECODE`.
-- `hivecode --version` e `hivecode doctor` (com tempo de diagnóstico e orientação de correção) ajudam no suporte.
-- Tempo de montagem da aplicação é medido (`tempoDeMontagemMs`) e registrado nos logs; no REPL aparece na saudação.
+- `make build` gera o binário do host (`--no-compile-autoload-dotenv`); `make build-all` cobre Linux/macOS/Windows (`bun build --compile --target=…`).
+- Tags `hivecode-vX.Y.Z` disparam `.github/workflows/cli-release.yml` (binários + `SHA256SUMS`, com versão do Bun fixada em `cli/.bun-version`).
+- `cli/scripts/instalar.sh` (Linux/macOS/Git Bash) e `cli/scripts/instalar.ps1` (Windows PowerShell) verificam SHA256 antes de instalar e ignoram `draft`/`prerelease`.
+- `hivecode atualizar [--verificar]` verifica releases estáveis, confere o SHA256 e substitui o binário atomicamente.
+- `make sincronizar-versao V=X.Y.Z` alinha `package.json` e `VERSAO_DO_HIVECODE`.
+- `hivecode --version` e `hivecode doctor [--ferramentas|--atualizar|--aplicar|--offline]` diagnosticam chaves, ferramentas e modelos.
+- Pendências futuras fora do escopo da Parte 3 (login por dispositivo, sincronização de chaves com a retaguarda, painel de uso e correções web): `documentation/progresso/melhorias/PENDENCIAS_WEB_E_DOCS.md`.
 - Checklist de release/PR: `cli/CHECKLIST_FINAL.md`.
 
 ---

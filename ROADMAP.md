@@ -56,7 +56,7 @@
 - [x] **77. Correções do relatório externo**
 - [x] **78. Instalador com checksum, Windows e CI reprodutível**
 - [x] **79. Roteiro de fumaça preenchido e testes de regressão**
-- [ ] **80. Documentação, versão e release**
+- [x] **80. Documentação, versão e release**
 
 ## Ordem recomendada e dependências
 

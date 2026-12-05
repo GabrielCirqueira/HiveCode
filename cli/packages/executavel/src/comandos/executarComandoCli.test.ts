@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { executarComandoCli } from '@executavel/comandos/executarComandoCli'
 import { montarAplicacao } from '@executavel/composicao/montarAplicacao'
-import type { ClienteDeProvedor } from '@hivecode/core'
+import { type ClienteDeProvedor, VERSAO_DO_HIVECODE } from '@hivecode/core'
 import { formatarEventoParaExibicao } from '@hivecode/tui'
 
 function prepararProjetoTemporario(): {
@@ -46,7 +46,7 @@ describe('executarComandoCli (version, logs, doctor, run e interativo)', () => {
     try {
       expect(await executarComandoCli(['--version'])).toEqual({
         codigoDeSaida: 0,
-        saida: 'hivecode 0.1.0\n',
+        saida: `hivecode ${VERSAO_DO_HIVECODE}\n`,
       })
       expect((await executarComandoCli(['--help'])).saida).toContain('hivecode doctor')
 

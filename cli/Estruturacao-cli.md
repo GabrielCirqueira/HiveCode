@@ -504,7 +504,8 @@ Gate único (equivalente ao `make lint-all` do backend): `bun run verificar` rod
 - **TypeScript 7 quebra o dependency-cruiser.** Fixar `typescript@6.0.3`.
 - **Biome com `vcs.useIgnoreFile` exige `.gitignore`** na raiz; sem ele, o Biome nem roda.
 - No Biome 2.6, `noExcessiveLinesPerFile` e `noExcessiveClassesPerFile` estão no grupo `style` (não em `complexity`), e `recommended: true` foi trocado por `preset: "recommended"`.
-- No knip, declare `entry` de cada workspace (`src/index.ts`, `src/principal.ts`) para ele não acusar tudo como não usado.
+- No knip, declare `entry` apenas onde necessário (`scripts/*.ts` e `packages/executavel/src/principal.ts`).
+- **Lições da Parte 3:** erros sempre orientam o que fazer; nunca descartar trabalho ao trocar de provedor (`RespostaReiniciada` limpa apenas texto parcial); cancelamento (`RequisicaoCancelada`) nunca envenena o pool; todo laço/travessia tem teto; subprocessos usam ambiente filtrado (`construirAmbienteSeguro`); animações rodam apenas em componentes memoizados isolados; `TemaDoHivecode` é a única fonte de cores e bordas.
 
 ---
 

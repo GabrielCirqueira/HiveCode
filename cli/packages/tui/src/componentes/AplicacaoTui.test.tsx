@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { BarramentoDeEventosEmMemoria } from '@hivecode/core'
+import { BarramentoDeEventosEmMemoria, VERSAO_DO_HIVECODE } from '@hivecode/core'
 import { testRender } from '@opentui/react/test-utils'
 import { AplicacaoTui } from '@tui/componentes/AplicacaoTui'
 import { detectarCapacidadesDoTerminal } from '@tui/temas/detectarTerminal'
@@ -41,7 +41,7 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
     try {
       await cena.renderOnce()
       const inicial = cena.captureCharFrame()
-      expect(inicial).toContain('Hivecode 0.1.0')
+      expect(inicial).toContain(`Hivecode ${VERSAO_DO_HIVECODE}`)
       expect(inicial).toContain('Sessão de teste')
       expect(inicial).toContain('groq')
       expect(inicial).toContain('escuro')
@@ -103,7 +103,7 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       })
       await cena.renderOnce()
       const compacto = cena.captureCharFrame()
-      expect(compacto).toContain('Hivecode 0.1.0')
+      expect(compacto).toContain(`Hivecode ${VERSAO_DO_HIVECODE}`)
       expect(compacto).not.toContain('Ctrl+T tema')
 
       await act(async () => {
