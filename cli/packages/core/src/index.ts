@@ -56,7 +56,14 @@ export {
   type FalhaDeTentativaDeProvedor,
   NenhumProvedorDisponivel,
 } from '@/dominio/erros/NenhumProvedorDisponivel'
-export type { EventoDoAgente } from '@/dominio/eventos/EventoDoAgente'
+export type {
+  EventoDoAgente,
+  MotivoDeTrocaDeProvedor,
+} from '@/dominio/eventos/EventoDoAgente'
+export {
+  descreverMotivoDeTroca,
+  formatarMensagemDeTrocaDeProvedor,
+} from '@/dominio/eventos/formatarTrocaDeProvedor'
 export type { EntradaDeLog, NivelDeLog } from '@/dominio/eventos/Log'
 export {
   type ConsumidorDeEventos,

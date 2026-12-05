@@ -100,6 +100,7 @@ export function criarPoolDaAplicacao(
     relogio: infra.relogio,
     barramentoDeEventos: infra.barramento,
     registradorDeUso: infra.registradorDeUso,
+    registradorDeLogs: infra.logger,
   })
 }
 

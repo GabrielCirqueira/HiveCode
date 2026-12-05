@@ -7,6 +7,21 @@ export type LinhaDoPainel = {
   readonly destaque?: boolean
 }
 
+function formatarHorarioLocal(isoUtc: string): string {
+  const instante = Date.parse(isoUtc)
+  if (Number.isNaN(instante)) {
+    return isoUtc.slice(11, 16)
+  }
+  const data = new Date(instante)
+  const hh = String(data.getHours()).padStart(2, '0')
+  const mm = String(data.getMinutes()).padStart(2, '0')
+  return `${hh}:${mm}`
+}
+
+function resumirMotivoCurto(motivo: string): string {
+  return motivo.length > 28 ? `${motivo.slice(0, 27)}…` : motivo
+}
+
 function formatarSituacao(item: ResumoDeEstadoDoProvedor): string {
   if (!item.ligado) {
     return 'desligado'
@@ -15,9 +30,9 @@ function formatarSituacao(item: ResumoDeEstadoDoProvedor): string {
     case 'disponivel':
       return 'ativo'
     case 'em_espera':
-      return `espera ${item.estado.resetEmUtc.slice(11, 16)}Z`
+      return `espera ${formatarHorarioLocal(item.estado.resetEmUtc)} (${resumirMotivoCurto(item.estado.motivo)})`
     case 'inoperante':
-      return 'inoperante'
+      return `inoperante (${resumirMotivoCurto(item.estado.motivo)})`
     case 'esgotado':
       return 'esgotado'
   }
@@ -30,11 +45,14 @@ export function montarLinhasDeProvedores(
   if (provedores.length === 0) {
     return [{ id: 'prov-vazio', texto: 'Nenhum provedor.' }]
   }
-  return provedores.map((item) => ({
-    id: `prov-${item.provedorId}`,
-    texto: `${item.provedorId} · ${formatarSituacao(item)}`,
-    destaque: item.provedorId === provedorAtivo && item.ligado,
-  }))
+  return provedores.map((item) => {
+    const qualidade = item.qualidade !== undefined ? ` Q${item.qualidade}` : ''
+    return {
+      id: `prov-${item.provedorId}`,
+      texto: `${item.provedorId}${qualidade} · ${formatarSituacao(item)}`,
+      destaque: item.provedorId === provedorAtivo && item.ligado,
+    }
+  })
 }
 
 export function montarLinhasDeUso(

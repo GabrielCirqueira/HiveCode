@@ -1,4 +1,9 @@
-import { type EventoDoAgente, tratarEventoDoAgente, VERSAO_DO_HIVECODE } from '@hivecode/core'
+import {
+  type EventoDoAgente,
+  formatarMensagemDeTrocaDeProvedor,
+  tratarEventoDoAgente,
+  VERSAO_DO_HIVECODE,
+} from '@hivecode/core'
 
 export { AplicacaoTui, type PropriedadesDaAplicacaoTui } from '@tui/componentes/AplicacaoTui'
 export { BlocoDeCodigo, type PropriedadesDoBlocoDeCodigo } from '@tui/componentes/BlocoDeCodigo'
@@ -90,9 +95,10 @@ export function formatarEventoParaExibicao(evento: EventoDoAgente): string {
   return tratarEventoDoAgente(evento, {
     TextoRecebido: (e) => e.trecho,
     RespostaReiniciada: () => '[pool] resposta reiniciada',
+    ProvedorEmUso: (e) => `[pool] usando ${e.provedorId} (${e.modelo})`,
     FerramentaIniciada: (e) => `[ferramenta] iniciando ${e.nome}`,
     FerramentaConcluida: (e) => `[ferramenta] ${e.nome} ${e.sucesso ? 'concluída' : 'falhou'}`,
-    ProvedorTrocado: (e) => `[pool] provedor trocado de ${e.de} para ${e.para}`,
+    ProvedorTrocado: (e) => `[pool] ${formatarMensagemDeTrocaDeProvedor(e)}`,
     AprovacaoSolicitada: (e) => `[aprovação] ${e.acao}: ${e.detalhe}`,
     ArquivoAlterado: (e) => `[diff] ${e.caminho} (${e.criado ? 'criado' : 'editado'})`,
     ErroOcorrido: (e) => `[erro] ${e.mensagem}`,

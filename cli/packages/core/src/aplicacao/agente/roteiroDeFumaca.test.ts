@@ -92,6 +92,10 @@ describe('roteiroDeFumaca (loop + pool + edição)', () => {
       tipo: 'ProvedorTrocado',
       de: 'groq',
       para: 'cerebras',
+      modeloDe: 'modelo-groq',
+      modeloPara: 'modelo-cerebras',
+      motivo: 'limite',
+      voltaEmSegundos: 300,
     })
     expect(
       barramento.eventosEmitidos.some(
@@ -137,6 +141,10 @@ describe('roteiroDeFumaca (loop + pool + edição)', () => {
       tipo: 'ProvedorTrocado',
       de: 'cerebras',
       para: 'openrouter',
+      modeloDe: 'modelo-cerebras',
+      modeloPara: 'modelo-openrouter',
+      motivo: 'erro_temporario',
+      voltaEmSegundos: 15,
     })
   })
 })

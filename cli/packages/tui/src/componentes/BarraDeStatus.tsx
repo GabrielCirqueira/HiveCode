@@ -13,6 +13,13 @@ export type PropriedadesDaBarraDeStatus = {
   readonly layout: LayoutDoTerminal
 }
 
+function truncarTexto(texto: string, limite: number): string {
+  if (limite <= 3 || texto.length <= limite) {
+    return texto.slice(0, Math.max(0, limite))
+  }
+  return `${texto.slice(0, limite - 1)}…`
+}
+
 function formatarEstadoAtual(
   ocupado: boolean,
   ferramentaAtual: string | undefined,
@@ -39,6 +46,11 @@ export function BarraDeStatus({
   const statusTexto = formatarEstadoAtual(ocupado, ferramentaAtual, tema)
   const rotuloDiff = modoDeDiff === 'lado_a_lado' ? 'diff:lado' : 'diff:unif'
   const rotuloPainel = painelAberto ? 'painel:on' : 'painel:off'
+  const textoEsquerdoCompleto = layout.modoCompacto
+    ? `${icones.provedor} ${provedorAtivo}${sep}${statusTexto}`
+    : `${icones.provedor} ${provedorAtivo}${sep}${modeloAtivo}${sep}${statusTexto}`
+  const limiteEsquerdo = Math.max(20, Math.floor(layout.largura * 0.6))
+  const textoEsquerdo = truncarTexto(textoEsquerdoCompleto, limiteEsquerdo)
 
   return (
     <box
@@ -50,11 +62,7 @@ export function BarraDeStatus({
       paddingRight={1}
       backgroundColor={paleta.fundoSuperficie}
     >
-      <text fg={paleta.mel}>
-        {icones.provedor} {provedorAtivo}
-        {layout.modoCompacto ? '' : `${sep}${modeloAtivo}`}
-        {`${sep}${statusTexto}`}
-      </text>
+      <text fg={paleta.mel}>{textoEsquerdo}</text>
       <text fg={paleta.textoSecundario}>
         {icones.tema} {tema.nome}
         {layout.modoCompacto ? '' : `${sep}${rotuloDiff}${sep}${rotuloPainel}`}

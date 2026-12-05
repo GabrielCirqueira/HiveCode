@@ -31,7 +31,8 @@ describe('formatarPainelLateral', () => {
       'groq',
     )
     expect(provedores[0]).toMatchObject({ texto: 'groq · ativo', destaque: true })
-    expect(provedores[1]?.texto).toContain('espera 12:05Z')
+    expect(provedores[1]?.texto).toContain('espera ')
+    expect(provedores[1]?.texto).toContain('(429)')
 
     expect(
       montarLinhasDeUso([

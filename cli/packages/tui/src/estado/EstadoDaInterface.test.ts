@@ -34,9 +34,26 @@ describe('reduzirEstadoDaInterface', () => {
 
     estado = reduzirEstadoDaInterface(estado, {
       tipo: 'AplicarEventoDoAgente',
-      evento: { tipo: 'ProvedorTrocado', de: 'groq', para: 'cerebras' },
+      evento: {
+        tipo: 'ProvedorTrocado',
+        de: 'groq',
+        para: 'cerebras',
+        modeloDe: 'llama-3.3-70b',
+        modeloPara: 'qwen-3',
+        motivo: 'limite',
+        voltaEmSegundos: 12,
+      },
     })
     expect(estado.provedorAtivo).toBe('cerebras')
+    expect(estado.modeloAtivo).toBe('qwen-3')
+    expect(estado.itens.at(-1)?.texto).toContain('volta em 12s')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'ProvedorEmUso', provedorId: 'mistral', modelo: 'codestral-latest' },
+    })
+    expect(estado.provedorAtivo).toBe('mistral')
+    expect(estado.modeloAtivo).toBe('codestral-latest')
 
     estado = reduzirEstadoDaInterface(estado, {
       tipo: 'AplicarEventoDoAgente',

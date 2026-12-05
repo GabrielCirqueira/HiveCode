@@ -50,6 +50,8 @@ export function ocultarSegredosEmEvento(
       return { tipo: 'TextoRecebido', trecho: ocultarSegredos(evento.trecho, segredos) }
     case 'RespostaReiniciada':
       return evento
+    case 'ProvedorEmUso':
+      return evento
     case 'FerramentaIniciada':
       return evento
     case 'FerramentaConcluida':

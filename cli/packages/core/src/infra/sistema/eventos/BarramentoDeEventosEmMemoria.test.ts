@@ -15,6 +15,7 @@ describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
         tratarEventoDoAgente(evento, {
           TextoRecebido: (e) => `texto:${e.trecho}`,
           RespostaReiniciada: () => 'reinicio',
+          ProvedorEmUso: (e) => `uso:${e.provedorId}:${e.modelo}`,
           FerramentaIniciada: (e) => `inicio:${e.nome}`,
           FerramentaConcluida: (e) => `fim:${e.nome}:${e.sucesso}`,
           ProvedorTrocado: (e) => `troca:${e.de}->${e.para}`,
@@ -29,7 +30,14 @@ describe('BarramentoDeEventosEmMemoria e tratarEventoDoAgente', () => {
       { tipo: 'TextoRecebido', trecho: 'com segredo-evento-8888' },
       { tipo: 'FerramentaIniciada', nome: 'lerArquivo' },
       { tipo: 'FerramentaConcluida', nome: 'lerArquivo', sucesso: true },
-      { tipo: 'ProvedorTrocado', de: 'groq', para: 'cerebras' },
+      {
+        tipo: 'ProvedorTrocado',
+        de: 'groq',
+        para: 'cerebras',
+        modeloDe: 'llama',
+        modeloPara: 'llama',
+        motivo: 'limite',
+      },
       { tipo: 'AprovacaoSolicitada', acao: 'executarComando', detalhe: 'echo segredo-evento-8888' },
       {
         tipo: 'ArquivoAlterado',

@@ -7,6 +7,7 @@ import {
 import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
 import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
 import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
+import type { MotivoDeTrocaDeProvedor } from '@/dominio/eventos/EventoDoAgente'
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
 import type { ResultadoDoUso } from '@/dominio/provedores/RegistroDeUso'
@@ -20,8 +21,10 @@ export type DecisaoDeFalhaDeProvedor =
       readonly novoEstado?: EstadoDoProvedor
       readonly resultadoDoUso: ResultadoDoUso
       readonly motivoCurto: string
+      readonly motivoDeTroca: MotivoDeTrocaDeProvedor
       readonly statusHttp?: number
       readonly resetEmUtc?: string
+      readonly voltaEmSegundos?: number
       readonly mensagemDeErroAoUsuario?: string
       readonly chaveDeErro400?: string
     }
@@ -44,6 +47,7 @@ function classificarLimite(
       novoEstado: { situacao: 'esgotado', motivo: erro.message },
       resultadoDoUso: 'limite',
       motivoCurto: 'crédito esgotado',
+      motivoDeTroca: 'limite',
       statusHttp: 429,
     }
   }
@@ -54,8 +58,10 @@ function classificarLimite(
     novoEstado: { situacao: 'em_espera', resetEmUtc, motivo: erro.message },
     resultadoDoUso: 'limite',
     motivoCurto: `limite, volta em ${esperaSegundos}s`,
+    motivoDeTroca: 'limite',
     statusHttp: 429,
     resetEmUtc,
+    voltaEmSegundos: esperaSegundos,
   }
 }
 
@@ -66,6 +72,7 @@ function classificarErro404(configuracao: ConfiguracaoDeProvedor): DecisaoDeFalh
     novoEstado: { situacao: 'inoperante', motivo },
     resultadoDoUso: 'erro',
     motivoCurto: motivo,
+    motivoDeTroca: 'modelo_inexistente',
     statusHttp: 404,
     mensagemDeErroAoUsuario: `Provedor "${configuracao.id}" marcado como inoperante: ${motivo}.`,
   }
@@ -82,18 +89,22 @@ function classificarErro400Ou422(
       tipo: 'fazer_fallback',
       resultadoDoUso: 'erro',
       motivoCurto: 'tokens_excedidos',
+      motivoDeTroca: 'tokens_excedidos',
       ...(erro.statusHttp !== undefined ? { statusHttp: erro.statusHttp } : {}),
     }
   }
   const resetEmUtc = calcularResetParaErroDeProvedor(agoraEmMs, esperaErroEmMs)
+  const esperaSegundos = Math.max(1, Math.ceil((Date.parse(resetEmUtc) - agoraEmMs) / 1_000))
   const motivoCurto = erro.detalheHttp ?? 'requisição rejeitada pelo provedor'
   return {
     tipo: 'fazer_fallback',
     novoEstado: { situacao: 'em_espera', resetEmUtc, motivo: erro.message },
     resultadoDoUso: 'erro',
     motivoCurto,
+    motivoDeTroca: 'erro_do_provedor',
     ...(erro.statusHttp !== undefined ? { statusHttp: erro.statusHttp } : {}),
     resetEmUtc,
+    voltaEmSegundos: esperaSegundos,
     ...(erro.statusHttp === 400
       ? { chaveDeErro400: normalizarChaveDeErro400(erro.detalheHttp) }
       : {}),
@@ -114,6 +125,7 @@ function classificarErroDeComunicacao(
       tipo: 'fazer_fallback',
       resultadoDoUso: 'erro',
       motivoCurto: 'tokens_excedidos',
+      motivoDeTroca: 'tokens_excedidos',
       statusHttp: 413,
     }
   }
@@ -122,13 +134,16 @@ function classificarErroDeComunicacao(
   }
   if (erro.ehTemporario) {
     const resetEmUtc = calcularResetParaFalhaTemporaria(agoraEmMs)
+    const esperaSegundos = Math.max(1, Math.ceil((Date.parse(resetEmUtc) - agoraEmMs) / 1_000))
     return {
       tipo: 'fazer_fallback',
       novoEstado: { situacao: 'em_espera', resetEmUtc, motivo: erro.message },
       resultadoDoUso: 'erro',
       motivoCurto: erro.detalheHttp ?? 'falha temporária',
+      motivoDeTroca: 'erro_temporario',
       ...(erro.statusHttp !== undefined ? { statusHttp: erro.statusHttp } : {}),
       resetEmUtc,
+      voltaEmSegundos: esperaSegundos,
     }
   }
   return { tipo: 'propagar' }
@@ -149,6 +164,7 @@ export function classificarFalhaDeProvedor(
       novoEstado: { situacao: 'inoperante', motivo: erro.message },
       resultadoDoUso: 'chave_invalida',
       motivoCurto: 'chave inválida',
+      motivoDeTroca: 'chave_invalida',
       statusHttp: 401,
       mensagemDeErroAoUsuario: erro.message,
     }

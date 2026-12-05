@@ -3,12 +3,18 @@ import {
   type FalhaDeTentativaDeProvedor,
   NenhumProvedorDisponivel,
 } from '@/dominio/erros/NenhumProvedorDisponivel'
+import type { MotivoDeTrocaDeProvedor } from '@/dominio/eventos/EventoDoAgente'
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
+import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
+import type { RegistradorDeLogs } from '@/portas/observabilidade/RegistradorDeLogs'
 import type { RepositorioDeEstadoDosProvedores } from '@/portas/provedores/RepositorioDeEstadoDosProvedores'
 
 export type RegistroDeFalhaInterna = {
   readonly falha: FalhaDeTentativaDeProvedor
+  readonly motivoDeTroca: MotivoDeTrocaDeProvedor
+  readonly modeloFalho: string
+  readonly voltaEmSegundos?: number
   readonly chaveDeErro400?: string
   readonly erroOriginal: unknown
 }
@@ -49,4 +55,32 @@ export async function montarErroDePoolEsgotado(
     encontrarProximoResetMaisCedo(estadosAtivos, agoraEmMs),
     falhas,
   )
+}
+
+export function notificarTrocaDeProvedor(
+  ultimaFalha: RegistroDeFalhaInterna,
+  proximaConfig: ConfiguracaoDeProvedor,
+  barramentoDeEventos?: BarramentoDeEventos,
+  registradorDeLogs?: RegistradorDeLogs,
+): void {
+  barramentoDeEventos?.emitir({ tipo: 'RespostaReiniciada' })
+  barramentoDeEventos?.emitir({
+    tipo: 'ProvedorTrocado',
+    de: ultimaFalha.falha.provedorId,
+    para: proximaConfig.id,
+    modeloDe: ultimaFalha.modeloFalho,
+    modeloPara: proximaConfig.modelo,
+    motivo: ultimaFalha.motivoDeTroca,
+    ...(ultimaFalha.voltaEmSegundos !== undefined
+      ? { voltaEmSegundos: ultimaFalha.voltaEmSegundos }
+      : {}),
+  })
+  registradorDeLogs?.registrar('aviso', 'Provedor alternado no pool', {
+    de: ultimaFalha.falha.provedorId,
+    para: proximaConfig.id,
+    modeloDe: ultimaFalha.modeloFalho,
+    modeloPara: proximaConfig.modelo,
+    motivo: ultimaFalha.motivoDeTroca,
+    ...(ultimaFalha.falha.status !== undefined ? { statusHttp: ultimaFalha.falha.status } : {}),
+  })
 }

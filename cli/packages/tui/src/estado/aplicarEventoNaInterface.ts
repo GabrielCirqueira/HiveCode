@@ -1,4 +1,8 @@
-import { type EventoDoAgente, tratarEventoDoAgente } from '@hivecode/core'
+import {
+  type EventoDoAgente,
+  formatarMensagemDeTrocaDeProvedor,
+  tratarEventoDoAgente,
+} from '@hivecode/core'
 import {
   type AlteracaoVisualDeArquivo,
   gerarAlteracaoVisualDeArquivo,
@@ -62,6 +66,11 @@ export function aplicarEventoNaInterface(
       ...estado,
       textoEmStreaming: '',
     }),
+    ProvedorEmUso: (e) => ({
+      ...estado,
+      provedorAtivo: e.provedorId,
+      modeloAtivo: e.modelo,
+    }),
     FerramentaIniciada: (e) => ({
       ...adicionarItemNaInterface(estado, 'ferramenta', `Executando ${e.nome}...`, {
         titulo: e.nome,
@@ -78,8 +87,9 @@ export function aplicarEventoNaInterface(
         ),
       ),
     ProvedorTrocado: (e) => ({
-      ...adicionarItemNaInterface(estado, 'sistema', `Provedor alternado: ${e.de} → ${e.para}`),
+      ...adicionarItemNaInterface(estado, 'sistema', formatarMensagemDeTrocaDeProvedor(e)),
       provedorAtivo: e.para,
+      modeloAtivo: e.modeloPara,
     }),
     AprovacaoSolicitada: (e) =>
       adicionarItemNaInterface(estado, 'sistema', `Aprovação solicitada (${e.acao}): ${e.detalhe}`),

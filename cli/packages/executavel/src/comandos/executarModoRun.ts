@@ -40,6 +40,7 @@ export async function executarModoRun(opcoes: OpcoesDoModoRun): Promise<Resultad
         trechos.length = 0
         recebeuStreaming = false
       },
+      ProvedorEmUso: () => {},
       FerramentaIniciada: () => {},
       FerramentaConcluida: () => {},
       ProvedorTrocado: () => {},

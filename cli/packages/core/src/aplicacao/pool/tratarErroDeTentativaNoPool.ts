@@ -52,6 +52,9 @@ export async function tratarErroDeTentativaNoPool(
       motivo: decisao.motivoCurto,
       ...(decisao.statusHttp !== undefined ? { status: decisao.statusHttp } : {}),
     },
+    motivoDeTroca: decisao.motivoDeTroca,
+    modeloFalho: configuracao.modelo,
+    ...(decisao.voltaEmSegundos !== undefined ? { voltaEmSegundos: decisao.voltaEmSegundos } : {}),
     ...(decisao.chaveDeErro400 !== undefined ? { chaveDeErro400: decisao.chaveDeErro400 } : {}),
     erroOriginal: erro,
   }

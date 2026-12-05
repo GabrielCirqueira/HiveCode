@@ -96,6 +96,10 @@ describe('PoolDeProvedores', () => {
       tipo: 'ProvedorTrocado',
       de: 'groq',
       para: 'cerebras',
+      modeloDe: 'modelo-groq',
+      modeloPara: 'modelo-cerebras',
+      motivo: 'limite',
+      voltaEmSegundos: 300,
     })
     expect(await repositorio.obter('groq')).toMatchObject({
       situacao: 'em_espera',

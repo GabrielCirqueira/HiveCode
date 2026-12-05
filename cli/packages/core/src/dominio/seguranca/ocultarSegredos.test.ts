@@ -59,6 +59,9 @@ describe('Filtro de segredos do domínio', () => {
       tipo: 'ProvedorTrocado',
       de: 'groq',
       para: 'cerebras',
+      modeloDe: 'llama',
+      modeloPara: 'llama',
+      motivo: 'limite',
     }
 
     expect(ocultarSegredosEmEvento(eventoTexto, segredos)).toEqual({
