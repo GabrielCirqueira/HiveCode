@@ -4,6 +4,9 @@ import {
   type TipoDeTokenDeCodigo,
 } from '@tui/markdown/destacarCodigo'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
+import { useState } from 'react'
+
+const LIMITE_DE_LINHAS_RECOLHIDO = 40
 
 export type PropriedadesDoBlocoDeCodigo = {
   readonly linguagem: string
@@ -58,7 +61,11 @@ export function BlocoDeCodigo({
   tema,
   aoCopiar,
 }: PropriedadesDoBlocoDeCodigo) {
+  const [expandido, definirExpandido] = useState(false)
   const linhas = destacarBlocoDeCodigo(conteudo, linguagem)
+  const podeRecolher = linhas.length > LIMITE_DE_LINHAS_RECOLHIDO
+  const visiveis = podeRecolher && !expandido ? linhas.slice(0, LIMITE_DE_LINHAS_RECOLHIDO) : linhas
+  const ocultas = linhas.length - visiveis.length
   const larguraNumero = String(linhas.length).length
   const rotulo = linguagem.length > 0 ? linguagem : 'texto'
 
@@ -87,9 +94,16 @@ export function BlocoDeCodigo({
           </box>
         ) : null}
       </box>
-      {linhas.map((linha) => (
+      {visiveis.map((linha) => (
         <LinhaDeCodigo key={linha.id} linha={linha} larguraNumero={larguraNumero} tema={tema} />
       ))}
+      {podeRecolher ? (
+        <box {...{ onMouseDown: () => definirExpandido((atual) => !atual) }}>
+          <text fg={tema.paleta.textoSecundario}>
+            {expandido ? '[recolher bloco]' : `… ${ocultas} linhas [expandir]`}
+          </text>
+        </box>
+      ) : null}
     </box>
   )
 }

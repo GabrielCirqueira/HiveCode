@@ -50,7 +50,7 @@
 - [x] **71. Retomar e gerenciar conversas**
 - [x] **72. Animações e indicadores de progresso**
 - [x] **73. Tema futurista e layout quadrado**
-- [ ] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
+- [x] **74. Markdown: cabeçalhos, inline em tabelas e streaming parcial**
 - [ ] **75. Diff por trechos com contexto**
 - [ ] **76. Ambiente filtrado nos comandos e proteção de segredos**
 - [ ] **77. Correções do relatório externo**

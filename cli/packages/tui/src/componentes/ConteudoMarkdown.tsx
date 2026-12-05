@@ -4,7 +4,12 @@ import {
   analisarInlineMarkdown,
   type SegmentoInlineMarkdown,
 } from '@tui/markdown/analisarInlineMarkdown'
-import { analisarMarkdown, type BlocoDeMarkdown } from '@tui/markdown/analisarMarkdown'
+import {
+  analisarMarkdown,
+  type BlocoDeMarkdown,
+  type ItemDeListaMarkdown,
+  type NivelDeTitulo,
+} from '@tui/markdown/analisarMarkdown'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 
 export type PropriedadesDoConteudoMarkdown = {
@@ -28,7 +33,7 @@ function renderizarSegmento(segmento: SegmentoInlineMarkdown, chave: string, tem
     case 'link':
       return (
         <span key={chave} fg={tema.paleta.mel}>
-          <u>{segmento.texto}</u> ({segmento.destino})
+          <u>{segmento.texto}</u> <span fg={tema.paleta.textoSuave}>({segmento.destino})</span>
         </span>
       )
     case 'texto':
@@ -38,15 +43,53 @@ function renderizarSegmento(segmento: SegmentoInlineMarkdown, chave: string, tem
 
 function TextoInline({ texto, tema }: { readonly texto: string; readonly tema: TemaDoHivecode }) {
   const segmentos = analisarInlineMarkdown(texto)
-  const identificados = segmentos.map((segmento, indice) => ({
-    id: `seg-${indice}-${segmento.tipo}`,
-    segmento,
-  }))
   return (
     <text fg={tema.paleta.assistente}>
-      {identificados.map((entrada) => renderizarSegmento(entrada.segmento, entrada.id, tema))}
+      {segmentos.map((seg, i) => renderizarSegmento(seg, `seg-${i}-${seg.tipo}`, tema))}
     </text>
   )
+}
+
+function TituloMarkdown({
+  nivel,
+  texto,
+  tema,
+}: {
+  readonly nivel: NivelDeTitulo
+  readonly texto: string
+  readonly tema: TemaDoHivecode
+}) {
+  const { paleta, icones } = tema
+  const cor =
+    nivel === 1
+      ? paleta.melBrilho
+      : nivel <= 3
+        ? paleta.mel
+        : nivel === 4
+          ? paleta.textoPrincipal
+          : paleta.textoSecundario
+  const prefixo = nivel === 1 ? `${icones.marca} ` : ''
+  const conteudo = `${prefixo}${texto}`
+  return (
+    <text fg={cor}>
+      <strong>{nivel <= 2 ? <u>{conteudo}</u> : conteudo}</strong>
+    </text>
+  )
+}
+
+function marcadorDeItem(
+  item: ItemDeListaMarkdown,
+  indice: number,
+  ordenada: boolean,
+  tema: TemaDoHivecode,
+): string {
+  if (item.marcada !== undefined) {
+    if (tema.suportaUnicode) {
+      return item.marcada ? '☑ ' : '☐ '
+    }
+    return item.marcada ? '[x] ' : '[ ] '
+  }
+  return ordenada ? `${indice + 1}. ` : `${tema.icones.separador} `
 }
 
 function ListaMarkdown({
@@ -55,21 +98,21 @@ function ListaMarkdown({
   tema,
 }: {
   readonly ordenada: boolean
-  readonly itens: readonly string[]
+  readonly itens: readonly ItemDeListaMarkdown[]
   readonly tema: TemaDoHivecode
 }) {
-  const { paleta, icones } = tema
-  const linhas = itens.map((texto, indice) => ({
-    id: `lista-${indice + 1}-${texto.slice(0, 12)}`,
-    marcador: ordenada ? `${indice + 1}. ` : `${icones.separador} `,
-    texto,
+  const { paleta } = tema
+  const entradas = itens.map((item, indice) => ({
+    id: `lista-${indice + 1}-${item.texto.slice(0, 12)}`,
+    marcador: marcadorDeItem(item, indice, ordenada, tema),
+    item,
   }))
   return (
     <box flexDirection="column" paddingLeft={1}>
-      {linhas.map((item) => (
-        <box key={item.id} flexDirection="row">
-          <text fg={paleta.mel}>{item.marcador}</text>
-          <TextoInline texto={item.texto} tema={tema} />
+      {entradas.map((entrada) => (
+        <box key={entrada.id} flexDirection="row" paddingLeft={entrada.item.nivel * 2}>
+          <text fg={paleta.mel}>{entrada.marcador}</text>
+          <TextoInline texto={entrada.item.texto} tema={tema} />
         </box>
       ))}
     </box>
@@ -91,7 +134,7 @@ function CitacaoMarkdown({
     <box flexDirection="column" paddingLeft={1}>
       {identificadas.map((linha) => (
         <text key={linha.id} fg={tema.paleta.textoSecundario}>
-          <span fg={tema.paleta.mel}>| </span>
+          <span fg={tema.paleta.mel}>{`${tema.destaqueLateral} `}</span>
           {linha.texto}
         </text>
       ))}
@@ -108,17 +151,9 @@ function BlocoRenderizado({
   readonly tema: TemaDoHivecode
   readonly aoCopiarCodigo?: (texto: string) => void
 }) {
-  const { paleta, icones } = tema
   switch (bloco.tipo) {
     case 'titulo':
-      return (
-        <text fg={bloco.nivel === 1 ? paleta.melBrilho : paleta.mel}>
-          <strong>
-            {bloco.nivel === 1 ? `${icones.marca} ` : ''}
-            {bloco.texto}
-          </strong>
-        </text>
-      )
+      return <TituloMarkdown nivel={bloco.nivel} texto={bloco.texto} tema={tema} />
     case 'paragrafo':
       return <TextoInline texto={bloco.texto} tema={tema} />
     case 'codigo':
@@ -137,7 +172,7 @@ function BlocoRenderizado({
     case 'tabela':
       return <TabelaMarkdown cabecalhos={bloco.cabecalhos} linhas={bloco.linhas} tema={tema} />
     case 'separador':
-      return <text fg={paleta.borda}>{'─'.repeat(24)}</text>
+      return <text fg={tema.paleta.borda}>{tema.separador.repeat(24)}</text>
   }
 }
 
