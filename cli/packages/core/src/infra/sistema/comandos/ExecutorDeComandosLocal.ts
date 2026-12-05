@@ -73,6 +73,8 @@ function encerrarArvoreDeProcessos(processo: ProcessoFilho): ReturnType<typeof s
 }
 
 export class ExecutorDeComandosLocal implements ExecutorDeComandos {
+  constructor(private readonly ambientePadrao?: Readonly<Record<string, string>>) {}
+
   async executar(opcoes: OpcoesDeExecucaoDeComando): Promise<ResultadoDeComando> {
     if (opcoes.sinalDeCancelamento?.aborted) {
       return {
@@ -84,10 +86,12 @@ export class ExecutorDeComandosLocal implements ExecutorDeComandos {
       }
     }
     const [executavel, argumentos] = comandoParaShell(opcoes.comando)
+    const ambiente = opcoes.ambiente ?? this.ambientePadrao
     const processo = spawn(executavel, [...argumentos], {
       cwd: opcoes.diretorioDeTrabalho,
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],
+      ...(ambiente !== undefined ? { env: { ...ambiente } } : {}),
     })
     return await this.aguardarEncerramento(processo, opcoes)
   }

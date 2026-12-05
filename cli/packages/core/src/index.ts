@@ -122,6 +122,10 @@ export type {
   ResultadoDoUso,
   ResumoDeUsoPorProvedor,
 } from '@/dominio/provedores/RegistroDeUso'
+export {
+  construirAmbienteSeguro,
+  type OpcoesDeAmbienteSeguro,
+} from '@/dominio/seguranca/construirAmbienteSeguro'
 export { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 export type {
   AcaoDePermissao,

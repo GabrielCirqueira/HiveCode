@@ -9,6 +9,7 @@ export type OpcoesDeExecucaoDeComando = {
   readonly tempoLimiteMs: number
   readonly limiteDeSaidaEmBytes: number
   readonly sinalDeCancelamento?: AbortSignal
+  readonly ambiente?: Readonly<Record<string, string>>
 }
 
 export type ResultadoDeComando = {

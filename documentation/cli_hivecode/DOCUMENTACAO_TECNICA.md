@@ -441,3 +441,15 @@ Nada disso exige reescrever o motor: basta uma nova implementação de `FonteDeC
 | Compactação | Resumo do histórico para gastar menos cota |
 | Raiz de composição | Único lugar que liga portas às implementações (`executavel`) |
 | Falha esperada | Erro previsto que vira mensagem ao modelo, não exceção |
+
+---
+
+## 21. Modelo de ameaça e proteção de segredos
+
+Um agente de código lê arquivos de terceiros (que podem conter *prompt injection*) e executa ferramentas na máquina do usuário. Para evitar vazamento de chaves de API e credenciais, o Hivecode aplica defesa em profundidade em cinco camadas:
+
+1. **Carregamento controlado de `.env`:** o binário compilado usa `--no-compile-autoload-dotenv` para nunca carregar automaticamente `.env` de diretórios arbitrários; apenas `LeitorDeChavesDeAmbiente` lê chaves explícitas em `~/.config/hivecode/.env` ou no ambiente configurado.
+2. **Ambiente filtrado em subprocessos (`construirAmbienteSeguro`):** `ExecutorDeComandosLocal` recebe um mapa `env` sanitizado sem variáveis `variavelDaChave` dos provedores nem padrões sensíveis (`*_API_KEY`, `*_TOKEN`, `*_SECRET`, `*PASSWORD*`, `*CREDENTIAL*`, `AWS_*`, `GOOGLE_APPLICATION_CREDENTIALS`, `GITHUB_TOKEN`, `GH_TOKEN`), aceitando exceções explícitas apenas via `hivecode.json` (`ambiente.permitir`).
+3. **Bloqueio de leitura/escrita de `.env*`:** ferramentas de arquivo e busca bloqueiam `.env` e `.env.*` (permitindo `.env.example`, `.env.sample`, `.env.template`).
+4. **Permissão reforçada para comandos sensíveis (`ehComandoSensivel`):** comandos como `env`, `printenv`, `set`, `export` sem atribuição, `cat .env*`, `type .env*` e redirecionamentos com `.env*` sempre exigem aprovação interativa com aviso destacado (`[AVISO: pode expor chaves]`), mesmo quando regras genéricas ou `--auto` estão ativos.
+5. **Redação forte (`ocultarSegredos`):** todas as saídas de ferramentas, eventos (`AprovacaoSolicitada`, `FerramentaIniciada`, `FerramentaConcluida`), diálogos de aprovação (`alvo` e `detalhe`), logs, diffs e histórico salvo em SQLite redigem segredos literais, em base64, hexadecimal, codificados em URL e prefixos típicos (`gsk_`, `sk-`, `sk-or-v1-`, `AIza`, `mstrl_`, `nvapi-`).

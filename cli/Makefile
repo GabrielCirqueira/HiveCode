@@ -22,21 +22,21 @@ sincronizar-versao: ## Sincronizar package.json e VERSAO_DO_HIVECODE (make sincr
 
 build: ## Compilar binário do host atual
 	mkdir -p $(DIST)
-	bun build $(ENTRY) --compile --outfile $(DIST)/hivecode
+	bun build $(ENTRY) --compile --no-compile-autoload-dotenv --outfile $(DIST)/hivecode
 
 build-linux: ## Compilar binários Linux x64 e arm64
 	mkdir -p $(DIST)
-	bun build $(ENTRY) --compile --target=bun-linux-x64 --outfile $(DIST)/hivecode-linux-x64
-	bun build $(ENTRY) --compile --target=bun-linux-arm64 --outfile $(DIST)/hivecode-linux-arm64
+	bun build $(ENTRY) --compile --no-compile-autoload-dotenv --target=bun-linux-x64 --outfile $(DIST)/hivecode-linux-x64
+	bun build $(ENTRY) --compile --no-compile-autoload-dotenv --target=bun-linux-arm64 --outfile $(DIST)/hivecode-linux-arm64
 
 build-macos: ## Compilar binários macOS x64 e arm64
 	mkdir -p $(DIST)
-	bun build $(ENTRY) --compile --target=bun-darwin-x64 --outfile $(DIST)/hivecode-darwin-x64
-	bun build $(ENTRY) --compile --target=bun-darwin-arm64 --outfile $(DIST)/hivecode-darwin-arm64
+	bun build $(ENTRY) --compile --no-compile-autoload-dotenv --target=bun-darwin-x64 --outfile $(DIST)/hivecode-darwin-x64
+	bun build $(ENTRY) --compile --no-compile-autoload-dotenv --target=bun-darwin-arm64 --outfile $(DIST)/hivecode-darwin-arm64
 
 build-windows: ## Compilar binário Windows x64
 	mkdir -p $(DIST)
-	bun build $(ENTRY) --compile --target=bun-windows-x64 --outfile $(DIST)/hivecode-windows-x64.exe
+	bun build $(ENTRY) --compile --no-compile-autoload-dotenv --target=bun-windows-x64 --outfile $(DIST)/hivecode-windows-x64.exe
 
 build-all: build-linux build-macos build-windows ## Compilar todos os alvos de release
 

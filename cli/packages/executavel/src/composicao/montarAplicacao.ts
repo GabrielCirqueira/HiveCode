@@ -18,6 +18,7 @@ import {
   carregarCapacidadesDeArquivo,
   carregarConfiguracaoDeProjeto,
   carregarPromptDeSistema,
+  construirAmbienteSeguro,
   criarRegistroPadraoDeComandosDeBarra,
   ExecutorDeComandosLocal,
   FonteDeConfiguracaoEmArquivo,
@@ -63,18 +64,40 @@ type ParametrosDoLoop = {
   readonly obterSessaoAtualId: () => string
 }
 
+function criarExecutorSeguro(
+  configuracao: ConfiguracaoDoHivecode,
+  permitir: readonly string[],
+): ExecutorDeComandosLocal {
+  return new ExecutorDeComandosLocal(
+    construirAmbienteSeguro({
+      ambiente: process.env,
+      variaveisBloqueadas: configuracao.provedores.map((p) => p.variavelDaChave),
+      permitir,
+    }),
+  )
+}
+
+function criarVerificadorDoLoop(
+  infra: InfraestruturaDaAplicacao,
+  executorDeComandos: ExecutorDeComandosLocal,
+  verificacao: ReturnType<typeof carregarConfiguracaoDeProjeto>['verificacao'],
+): VerificadorDeProjeto | undefined {
+  if (!verificacao) {
+    return undefined
+  }
+  return new VerificadorDeProjeto({
+    configuracao: verificacao,
+    executorDeComandos,
+    barramentoDeEventos: infra.barramento,
+    segredos: infra.leitorDeChaves.listarSegredosConhecidos(),
+  })
+}
+
 async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAgente> {
   const { infra, configuracao, opcoes } = params
-  const executorDeComandos = new ExecutorDeComandosLocal()
   const configProjeto = carregarConfiguracaoDeProjeto(infra.diretorioDoProjeto)
-  const verificadorDeProjeto = configProjeto.verificacao
-    ? new VerificadorDeProjeto({
-        configuracao: configProjeto.verificacao,
-        executorDeComandos,
-        barramentoDeEventos: infra.barramento,
-        segredos: infra.leitorDeChaves.listarSegredosConhecidos(),
-      })
-    : undefined
+  const executor = criarExecutorSeguro(configuracao, configProjeto.ambiente?.permitir ?? [])
+  const verificador = criarVerificadorDoLoop(infra, executor, configProjeto.verificacao)
   return new LoopDoAgente({
     cliente: {
       id: 'cliente-ativo',
@@ -82,7 +105,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
     },
     registroDeFerramentas: criarFerramentasDaAplicacao({
       sistemaDeArquivos: infra.sistemaDeArquivos,
-      executorDeComandos,
+      executorDeComandos: executor,
       resolvedorDeChaves: infra.leitorDeChaves,
       historicoDeAlteracoes: infra.historicoDeAlteracoes,
       barramentoDeEventos: infra.barramento,
@@ -97,6 +120,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
     avaliadorDePermissao: new AvaliadorDePermissao({
       modoAutomatico: opcoes.modoAutomatico ?? false,
       barramentoDeEventos: infra.barramento,
+      resolvedorDeChaves: infra.leitorDeChaves,
       ...(opcoes.solicitador ? { solicitador: opcoes.solicitador } : {}),
     }),
     barramentoDeEventos: infra.barramento,
@@ -105,7 +129,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
     compactadorDeHistorico: new CompactadorDeHistorico({
       limiteDeContextoEmTokens: obterMenorLimiteDeContexto(configuracao.provedores),
     }),
-    ...(verificadorDeProjeto ? { verificadorDeProjeto } : {}),
+    ...(verificador ? { verificadorDeProjeto: verificador } : {}),
     ...(configProjeto.limiteDePassos !== undefined
       ? { limiteDePassos: configProjeto.limiteDePassos }
       : {}),
