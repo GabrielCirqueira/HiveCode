@@ -26,10 +26,21 @@ const EsquemaDeProvedor = z.object({
   privacidade: z.enum(['nao_treina', 'pode_treinar']),
   ligado: z.boolean().optional(),
   suportaFerramentas: z.boolean().optional(),
+  qualidade: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
   limiteDeContexto: z
     .number()
     .int('limiteDeContexto deve ser inteiro')
     .positive('limiteDeContexto deve ser > 0')
+    .optional(),
+  limiteDeTokensPorRequisicao: z
+    .number()
+    .int('limiteDeTokensPorRequisicao deve ser inteiro')
+    .positive('limiteDeTokensPorRequisicao deve ser > 0')
+    .optional(),
+  limiteDeTokensPorMinuto: z
+    .number()
+    .int('limiteDeTokensPorMinuto deve ser inteiro')
+    .positive('limiteDeTokensPorMinuto deve ser > 0')
     .optional(),
 })
 
@@ -59,7 +70,7 @@ type DadosDeProvedorValidado = z.infer<typeof EsquemaDeProvedor>
 
 function normalizarProvedor(provedor: DadosDeProvedorValidado): ConfiguracaoDeProvedor {
   const ligadoPadrao = provedor.privacidade === 'nao_treina'
-  const base: ConfiguracaoDeProvedor = {
+  return {
     id: provedor.id,
     urlBase: provedor.urlBase.replace(/\/+$/, ''),
     modelo: provedor.modelo,
@@ -69,11 +80,17 @@ function normalizarProvedor(provedor: DadosDeProvedorValidado): ConfiguracaoDePr
     privacidade: provedor.privacidade,
     ligado: provedor.ligado ?? ligadoPadrao,
     suportaFerramentas: provedor.suportaFerramentas ?? true,
+    ...(provedor.limiteDeContexto !== undefined
+      ? { limiteDeContexto: provedor.limiteDeContexto }
+      : {}),
+    ...(provedor.qualidade !== undefined ? { qualidade: provedor.qualidade } : {}),
+    ...(provedor.limiteDeTokensPorRequisicao !== undefined
+      ? { limiteDeTokensPorRequisicao: provedor.limiteDeTokensPorRequisicao }
+      : {}),
+    ...(provedor.limiteDeTokensPorMinuto !== undefined
+      ? { limiteDeTokensPorMinuto: provedor.limiteDeTokensPorMinuto }
+      : {}),
   }
-  if (provedor.limiteDeContexto === undefined) {
-    return base
-  }
-  return { ...base, limiteDeContexto: provedor.limiteDeContexto }
 }
 
 function formatarProblemas(problemas: readonly z.core.$ZodIssue[]): readonly string[] {

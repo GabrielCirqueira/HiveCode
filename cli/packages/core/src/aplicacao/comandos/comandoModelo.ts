@@ -31,6 +31,13 @@ export const comandoModelo: ComandoDeBarra = {
         texto: `Provedores e modelos configurados:\n${linhas.join('\n')}\nUse /modelo <provedorId> [modelo] para trocar.`,
       }
     }
+    if (provedorAlvo === 'auto') {
+      return {
+        tipo: 'trocar_modelo',
+        provedorId: 'auto',
+        texto: 'Seleção automática de provedor restaurada.',
+      }
+    }
     const encontrado = estados.find((item) => item.provedorId === provedorAlvo)
     if (!encontrado) {
       const disponiveis = estados.map((item) => item.provedorId).join(', ') || 'nenhum'

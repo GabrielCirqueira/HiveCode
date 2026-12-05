@@ -10,4 +10,9 @@ export type ResumoDeEstadoDoProvedor = {
   readonly prioridade: number
   readonly ligado: boolean
   readonly estado: EstadoDoProvedor
+  readonly qualidade?: number
+  readonly limiteDeContexto?: number
+  readonly limiteDeTokensPorRequisicao?: number
+  readonly limiteDeTokensPorMinuto?: number
+  readonly tokensUsadosNoMinuto?: number
 }

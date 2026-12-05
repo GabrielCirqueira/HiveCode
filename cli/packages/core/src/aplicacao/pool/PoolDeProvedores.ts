@@ -1,25 +1,24 @@
+import { estimarTokensDoPedido } from '@/aplicacao/contexto/estimarTokensDoHistorico'
 import {
   ehErroDeCorpoEquivalenteEmTodos,
   extrairFalhasPublicas,
+  montarErroDePoolEsgotado,
   type RegistroDeFalhaInterna,
 } from '@/aplicacao/pool/analisarFalhasDoPedido'
+import { COOLDOWN_ERRO_DE_PROVEDOR_EM_MS } from '@/aplicacao/pool/calcularEsperaAteReset'
 import {
-  COOLDOWN_ERRO_DE_PROVEDOR_EM_MS,
-  ehEsperaExpirada,
-  encontrarProximoResetMaisCedo,
-} from '@/aplicacao/pool/calcularEsperaAteReset'
+  compactarPedidoSobPressao,
+  montarResumoDeEstado,
+  obterEstadoAtualizadoDoProvedor,
+  selecionarEntradasElegiveis,
+} from '@/aplicacao/pool/filtrarElegiveisDoPool'
+import { JanelaDeTokensPorMinuto } from '@/aplicacao/pool/JanelaDeTokensPorMinuto'
 import { registrarUsoDoPool } from '@/aplicacao/pool/registrarUsoDoPool'
 import { tratarErroDeTentativaNoPool } from '@/aplicacao/pool/tratarErroDeTentativaNoPool'
 import type { PedidoDeConversa, RespostaDeConversa } from '@/dominio/conversa/Conversa'
-import {
-  type FalhaDeTentativaDeProvedor,
-  NenhumProvedorDisponivel,
-} from '@/dominio/erros/NenhumProvedorDisponivel'
+import type { FalhaDeTentativaDeProvedor } from '@/dominio/erros/NenhumProvedorDisponivel'
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
-import type {
-  EstadoDoProvedor,
-  ResumoDeEstadoDoProvedor,
-} from '@/dominio/provedores/EstadoDoProvedor'
+import type { ResumoDeEstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
 import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
 import type { ClienteDeProvedor } from '@/portas/provedores/ClienteDeProvedor'
 import type { RegistradorDeUso } from '@/portas/provedores/RegistradorDeUso'
@@ -43,8 +42,6 @@ export type DependenciasDoPool = {
   readonly esperaErroDeProvedorEmMs?: number
 }
 
-const ESTADO_DISPONIVEL: EstadoDoProvedor = { situacao: 'disponivel' }
-
 export class PoolDeProvedores implements ClienteDeProvedor {
   readonly id = 'pool-de-provedores'
   private readonly entradasOrdenadas: readonly EntradaDeProvedorNoPool[]
@@ -54,6 +51,7 @@ export class PoolDeProvedores implements ClienteDeProvedor {
   private readonly registradorDeUso: RegistradorDeUso | undefined
   private readonly limiteDeTentativas: number
   private readonly esperaErroDeProvedorEmMs: number
+  private readonly janelaDeTokens = new JanelaDeTokensPorMinuto()
 
   constructor(dependencias: DependenciasDoPool) {
     this.entradasOrdenadas = [...dependencias.entradas].sort(
@@ -72,8 +70,69 @@ export class PoolDeProvedores implements ClienteDeProvedor {
   }
 
   async conversar(pedido: PedidoDeConversa): Promise<RespostaDeConversa> {
+    return await this.executarPedido(pedido, false)
+  }
+
+  async listarEstados(): Promise<readonly ResumoDeEstadoDoProvedor[]> {
+    const agoraEmMs = this.relogio.agoraEmMilissegundos()
+    const resumos: ResumoDeEstadoDoProvedor[] = []
+    for (const entrada of this.entradasOrdenadas) {
+      const estado = await obterEstadoAtualizadoDoProvedor(
+        this.repositorioDeEstado,
+        entrada.configuracao.id,
+        agoraEmMs,
+      )
+      resumos.push(
+        montarResumoDeEstado(
+          entrada.configuracao,
+          estado,
+          this.janelaDeTokens.obterUsoAtual(entrada.configuracao.id, agoraEmMs),
+        ),
+      )
+    }
+    return resumos
+  }
+
+  private async executarPedido(
+    pedido: PedidoDeConversa,
+    jaCompactouSobPressao: boolean,
+  ): Promise<RespostaDeConversa> {
     const exigeFerramentas = (pedido.ferramentas?.length ?? 0) > 0
-    const { elegiveis, pulados } = await this.selecionarElegiveis(exigeFerramentas)
+    const tokensEstimados = estimarTokensDoPedido(pedido)
+    const selecao = await selecionarEntradasElegiveis(this.entradasOrdenadas, {
+      exigeFerramentas,
+      tokensEstimados,
+      ...(pedido.preferenciaDeProvedorId !== undefined
+        ? { preferenciaDeProvedorId: pedido.preferenciaDeProvedorId }
+        : {}),
+      agoraEmMs: this.relogio.agoraEmMilissegundos(),
+      repositorioDeEstado: this.repositorioDeEstado,
+      janelaDeTokens: this.janelaDeTokens,
+    })
+    if (selecao.todosPuladosPorTamanho && !jaCompactouSobPressao) {
+      const compactado = await compactarPedidoSobPressao(this.entradasOrdenadas, pedido)
+      if (compactado) {
+        this.barramentoDeEventos?.emitir({
+          tipo: 'ErroOcorrido',
+          mensagem: `Histórico compactado automaticamente para caber no limite de ${compactado.limiteUsado} tokens.`,
+        })
+        return await this.executarPedido(compactado.pedido, true)
+      }
+    }
+    return await this.percorrerElegiveis(
+      selecao.elegiveis,
+      selecao.pulados,
+      pedido,
+      tokensEstimados,
+    )
+  }
+
+  private async percorrerElegiveis(
+    elegiveis: readonly EntradaDeProvedorNoPool[],
+    pulados: readonly FalhaDeTentativaDeProvedor[],
+    pedido: PedidoDeConversa,
+    tokensEstimados: number,
+  ): Promise<RespostaDeConversa> {
     const teto = Math.min(elegiveis.length, this.limiteDeTentativas)
     const falhas: RegistroDeFalhaInterna[] = []
     let provedorAnteriorId: string | undefined
@@ -84,9 +143,14 @@ export class PoolDeProvedores implements ClienteDeProvedor {
         break
       }
       if (provedorAnteriorId !== undefined) {
-        this.emitirTrocaDeProvedor(provedorAnteriorId, entrada.configuracao.id)
+        this.barramentoDeEventos?.emitir({ tipo: 'RespostaReiniciada' })
+        this.barramentoDeEventos?.emitir({
+          tipo: 'ProvedorTrocado',
+          de: provedorAnteriorId,
+          para: entrada.configuracao.id,
+        })
       }
-      const resposta = await this.tentarEntrada(entrada, pedido, falhas)
+      const resposta = await this.tentarEntrada(entrada, pedido, tokensEstimados, falhas)
       if (resposta) {
         return resposta
       }
@@ -96,89 +160,40 @@ export class PoolDeProvedores implements ClienteDeProvedor {
       provedorAnteriorId = entrada.configuracao.id
     }
 
-    throw await this.criarErroDePoolEsgotado([...pulados, ...extrairFalhasPublicas(falhas)])
-  }
-
-  async listarEstados(): Promise<readonly ResumoDeEstadoDoProvedor[]> {
-    const agoraEmMs = this.relogio.agoraEmMilissegundos()
-    const resumos: ResumoDeEstadoDoProvedor[] = []
-    for (const entrada of this.entradasOrdenadas) {
-      const estado = await this.obterEstadoAtualizado(entrada.configuracao.id, agoraEmMs)
-      resumos.push({
-        provedorId: entrada.configuracao.id,
-        modelo: entrada.configuracao.modelo,
-        prioridade: entrada.configuracao.prioridade,
-        ligado: entrada.configuracao.ligado,
-        estado,
-      })
-    }
-    return resumos
-  }
-
-  private emitirTrocaDeProvedor(anteriorId: string, proximoId: string): void {
-    this.barramentoDeEventos?.emitir({ tipo: 'RespostaReiniciada' })
-    this.barramentoDeEventos?.emitir({
-      tipo: 'ProvedorTrocado',
-      de: anteriorId,
-      para: proximoId,
-    })
-  }
-
-  private async selecionarElegiveis(exigeFerramentas: boolean): Promise<{
-    readonly elegiveis: readonly EntradaDeProvedorNoPool[]
-    readonly pulados: readonly FalhaDeTentativaDeProvedor[]
-  }> {
-    const agoraEmMs = this.relogio.agoraEmMilissegundos()
-    const elegiveis: EntradaDeProvedorNoPool[] = []
-    const pulados: FalhaDeTentativaDeProvedor[] = []
-    for (const entrada of this.entradasOrdenadas) {
-      if (!entrada.configuracao.ligado) {
-        continue
-      }
-      if (exigeFerramentas && entrada.configuracao.suportaFerramentas === false) {
-        pulados.push({
-          provedorId: entrada.configuracao.id,
-          motivo: 'sem_suporte_a_ferramentas',
-        })
-        continue
-      }
-      const estado = await this.obterEstadoAtualizado(entrada.configuracao.id, agoraEmMs)
-      if (estado.situacao === 'disponivel') {
-        elegiveis.push(entrada)
-      }
-    }
-    return { elegiveis, pulados }
-  }
-
-  private async obterEstadoAtualizado(
-    provedorId: string,
-    agoraEmMs: number,
-  ): Promise<EstadoDoProvedor> {
-    const estado = await this.repositorioDeEstado.obter(provedorId)
-    if (ehEsperaExpirada(estado, agoraEmMs)) {
-      await this.repositorioDeEstado.salvar(provedorId, ESTADO_DISPONIVEL)
-      return ESTADO_DISPONIVEL
-    }
-    return estado
+    throw await montarErroDePoolEsgotado(
+      this.entradasOrdenadas,
+      this.repositorioDeEstado,
+      this.relogio.agoraEmMilissegundos(),
+      [...pulados, ...extrairFalhasPublicas(falhas)],
+    )
   }
 
   private async tentarEntrada(
     entrada: EntradaDeProvedorNoPool,
     pedido: PedidoDeConversa,
+    tokensEstimados: number,
     falhas: RegistroDeFalhaInterna[],
   ): Promise<RespostaDeConversa | undefined> {
     try {
       const resposta = await entrada.cliente.conversar(pedido)
-      const respostaComProvedor: RespostaDeConversa =
+      const comProvedor: RespostaDeConversa =
         resposta.provedorId !== undefined
           ? resposta
           : { ...resposta, provedorId: entrada.configuracao.id }
+      const tokensUsados = comProvedor.uso
+        ? comProvedor.uso.entrada + comProvedor.uso.saida
+        : tokensEstimados
+      this.janelaDeTokens.registrar(
+        entrada.configuracao.id,
+        tokensUsados,
+        this.relogio.agoraEmMilissegundos(),
+      )
       await registrarUsoDoPool(this.registradorDeUso, this.relogio, {
         configuracao: entrada.configuracao,
         resultado: 'ok',
-        resposta: respostaComProvedor,
+        resposta: comProvedor,
       })
-      return respostaComProvedor
+      return comProvedor
     } catch (erro) {
       const registro = await tratarErroDeTentativaNoPool({
         configuracao: entrada.configuracao,
@@ -192,22 +207,5 @@ export class PoolDeProvedores implements ClienteDeProvedor {
       falhas.push(registro)
       return undefined
     }
-  }
-
-  private async criarErroDePoolEsgotado(
-    falhas: readonly FalhaDeTentativaDeProvedor[],
-  ): Promise<NenhumProvedorDisponivel> {
-    const agoraEmMs = this.relogio.agoraEmMilissegundos()
-    const estadosAtivos: EstadoDoProvedor[] = []
-    for (const entrada of this.entradasOrdenadas) {
-      if (!entrada.configuracao.ligado) {
-        continue
-      }
-      estadosAtivos.push(await this.repositorioDeEstado.obter(entrada.configuracao.id))
-    }
-    return NenhumProvedorDisponivel.comProximoReset(
-      encontrarProximoResetMaisCedo(estadosAtivos, agoraEmMs),
-      falhas,
-    )
   }
 }

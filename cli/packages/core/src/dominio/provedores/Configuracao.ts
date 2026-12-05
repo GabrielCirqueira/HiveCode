@@ -2,6 +2,8 @@ export type TipoDeCota = 'minuto' | 'hora' | 'dia' | 'mes' | 'credito_unico'
 
 export type PoliticaDePrivacidade = 'nao_treina' | 'pode_treinar'
 
+type NivelDeQualidade = 1 | 2 | 3
+
 export type ConfiguracaoDeProvedor = {
   readonly id: string
   readonly urlBase: string
@@ -13,6 +15,9 @@ export type ConfiguracaoDeProvedor = {
   readonly ligado: boolean
   readonly limiteDeContexto?: number
   readonly suportaFerramentas?: boolean
+  readonly qualidade?: NivelDeQualidade
+  readonly limiteDeTokensPorRequisicao?: number
+  readonly limiteDeTokensPorMinuto?: number
 }
 
 export type ConfiguracaoDoHivecode = {

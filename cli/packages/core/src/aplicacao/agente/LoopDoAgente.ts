@@ -31,12 +31,14 @@ export type DependenciasDoLoop = {
 export type OpcoesDeExecucaoDoLoop = {
   readonly historicoAnterior?: readonly Mensagem[]
   readonly sinalDeCancelamento?: AbortSignal
+  readonly preferenciaDeProvedorId?: string
 }
 
 export type ResultadoDoLoop = {
   readonly respostaFinal: string
   readonly passosExecutados: number
   readonly historico: readonly Mensagem[]
+  readonly ultimoProvedorId?: string
 }
 
 export class LoopDoAgente {
@@ -51,14 +53,25 @@ export class LoopDoAgente {
     const historico = await this.prepararHistorico(entrada, opcoes.historicoAnterior, segredos)
     const contextoDeExecucao = this.criarContextoDeExecucao(opcoes.sinalDeCancelamento)
 
+    let provedorDaTarefa = opcoes.preferenciaDeProvedorId
+
     for (let passo = 0; passo < this.limiteDePassos; passo++) {
-      const resposta = await this.pedirResposta(historico, segredos, opcoes.sinalDeCancelamento)
+      const resposta = await this.pedirResposta(
+        historico,
+        segredos,
+        opcoes.sinalDeCancelamento,
+        provedorDaTarefa,
+      )
+      if (resposta.provedorId !== undefined) {
+        provedorDaTarefa = resposta.provedorId
+      }
       this.anexarRespostaDoAssistente(historico, resposta)
       if (resposta.chamadas.length === 0) {
         return {
           respostaFinal: resposta.texto,
           passosExecutados: passo + 1,
           historico: [...historico],
+          ...(provedorDaTarefa !== undefined ? { ultimoProvedorId: provedorDaTarefa } : {}),
         }
       }
       await this.executarChamadas(resposta, historico, contextoDeExecucao, segredos)
@@ -101,6 +114,7 @@ export class LoopDoAgente {
     historico: readonly Mensagem[],
     segredos: readonly string[],
     sinalDeCancelamento?: AbortSignal,
+    preferenciaDeProvedorId?: string,
   ): Promise<RespostaDeConversa> {
     const definicoes = this.dependencias.registroDeFerramentas.listarDefinicoes()
     const mensagensParaEnvio = this.dependencias.compactadorDeHistorico
@@ -110,6 +124,7 @@ export class LoopDoAgente {
       mensagens: mensagensParaEnvio,
       ...(definicoes.length > 0 ? { ferramentas: definicoes } : {}),
       ...(sinalDeCancelamento !== undefined ? { sinalDeCancelamento } : {}),
+      ...(preferenciaDeProvedorId !== undefined ? { preferenciaDeProvedorId } : {}),
       ...(this.dependencias.barramentoDeEventos
         ? {
             aoReceberTrecho: (trecho: string) => {

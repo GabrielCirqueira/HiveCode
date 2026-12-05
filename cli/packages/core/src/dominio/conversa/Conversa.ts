@@ -17,6 +17,7 @@ export type PedidoDeConversa = {
   readonly ferramentas?: readonly DefinicaoDeFerramenta[]
   readonly sinalDeCancelamento?: AbortSignal
   readonly aoReceberTrecho?: (trecho: string) => void
+  readonly preferenciaDeProvedorId?: string
 }
 
 export type RespostaDeConversa = {

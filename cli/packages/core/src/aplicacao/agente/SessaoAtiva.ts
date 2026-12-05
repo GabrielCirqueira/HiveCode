@@ -7,10 +7,24 @@ import type { Relogio } from '@/portas/sistema/Relogio'
 const TITULO_INICIAL_PADRAO = 'Nova sessão'
 
 export class SessaoAtiva {
+  private readonly provedorFixoPorSessao = new Map<string, string>()
+
   constructor(
     private readonly repositorioDeSessao: RepositorioDeSessao,
     private readonly relogio: Relogio,
   ) {}
+
+  definirProvedorFixo(sessaoId: string, provedorId: string | undefined): void {
+    if (provedorId === undefined || provedorId === 'auto') {
+      this.provedorFixoPorSessao.delete(sessaoId)
+      return
+    }
+    this.provedorFixoPorSessao.set(sessaoId, provedorId)
+  }
+
+  obterProvedorFixo(sessaoId: string): string | undefined {
+    return this.provedorFixoPorSessao.get(sessaoId)
+  }
 
   criarNova(id: string, tituloInicial = TITULO_INICIAL_PADRAO): Sessao {
     const agora = this.relogio.agoraEmIsoUtc()

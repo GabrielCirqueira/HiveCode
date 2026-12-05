@@ -524,4 +524,74 @@ describe('PoolDeProvedores', () => {
     expect(respostaSimples.texto).toBe('chat simples')
     expect(semFerramentas.pedidosRecebidos).toHaveLength(1)
   })
+
+  it('mantem_provedor_preferido_mesmo_apos_retorno_de_prioridade_maior_e_ordena_por_qualidade_com_ferramentas', async () => {
+    const relogio = new RelogioFalso(Date.UTC(2026, 0, 1, 12, 0, 0))
+    const groq = new ClienteDeProvedorFalso('groq').responderCom({ texto: 'groq', chamadas: [] })
+    const mistral = new ClienteDeProvedorFalso('mistral')
+      .responderCom({ texto: 'mistral-1', chamadas: [] })
+      .responderCom({ texto: 'mistral-2', chamadas: [] })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: criarConfig('groq', 1, { qualidade: 1 }), cliente: groq },
+        { configuracao: criarConfig('mistral', 2, { qualidade: 3 }), cliente: mistral },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio,
+    })
+
+    const comFerramentas = await pool.conversar({
+      ...PEDIDO_SIMPLES,
+      ferramentas: [{ nome: 'eco', descricao: 'eco', parametrosJson: { type: 'object' } }],
+    })
+    expect(comFerramentas.texto).toBe('mistral-1')
+
+    const fixo = await pool.conversar({
+      ...PEDIDO_SIMPLES,
+      preferenciaDeProvedorId: 'mistral',
+    })
+    expect(fixo.texto).toBe('mistral-2')
+    expect(groq.pedidosRecebidos).toHaveLength(0)
+  })
+
+  it('pula_provedor_por_limite_de_tokens_por_requisicao_e_respeita_janela_de_60_segundos', async () => {
+    const relogio = new RelogioFalso(Date.UTC(2026, 0, 1, 12, 0, 0))
+    const pequeno = new ClienteDeProvedorFalso('groq')
+      .responderCom({ texto: 'groq-1', chamadas: [], uso: { entrada: 65, saida: 32 } })
+      .responderCom({ texto: 'groq-apos-janela', chamadas: [] })
+    const grande = new ClienteDeProvedorFalso('gemini')
+      .responderCom({ texto: 'gemini-grande', chamadas: [] })
+      .responderCom({ texto: 'gemini-tpm', chamadas: [] })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        {
+          configuracao: criarConfig('groq', 1, {
+            limiteDeTokensPorRequisicao: 80,
+            limiteDeTokensPorMinuto: 100,
+          }),
+          cliente: pequeno,
+        },
+        {
+          configuracao: criarConfig('gemini', 2, { limiteDeContexto: 1_000_000 }),
+          cliente: grande,
+        },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio,
+    })
+
+    const pedidoGrande: PedidoDeConversa = {
+      mensagens: [{ papel: 'usuario', conteudo: 'a'.repeat(500) }],
+    }
+    expect((await pool.conversar(pedidoGrande)).texto).toBe('gemini-grande')
+    expect(pequeno.pedidosRecebidos).toHaveLength(0)
+
+    expect((await pool.conversar(PEDIDO_SIMPLES)).texto).toBe('groq-1')
+    expect((await pool.conversar(PEDIDO_SIMPLES)).texto).toBe('gemini-tpm')
+
+    relogio.avancarMilissegundos(61_000)
+    expect((await pool.conversar(PEDIDO_SIMPLES)).texto).toBe('groq-apos-janela')
+  })
 })

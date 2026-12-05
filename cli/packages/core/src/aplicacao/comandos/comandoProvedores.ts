@@ -3,7 +3,10 @@ import type {
   ComandoDeBarra,
   ContextoDeComandoDeBarra,
 } from '@/dominio/comandos/ComandoDeBarra'
-import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
+import type {
+  EstadoDoProvedor,
+  ResumoDeEstadoDoProvedor,
+} from '@/dominio/provedores/EstadoDoProvedor'
 
 function formatarEstado(ligado: boolean, estado: EstadoDoProvedor): string {
   if (!ligado) {
@@ -15,10 +18,27 @@ function formatarEstado(ligado: boolean, estado: EstadoDoProvedor): string {
     case 'em_espera':
       return `em espera até ${estado.resetEmUtc}`
     case 'inoperante':
-      return 'inoperante (chave inválida)'
+      return `inoperante (${estado.motivo})`
     case 'esgotado':
       return 'esgotado'
   }
+}
+
+function formatarDetalhesDeCota(item: ResumoDeEstadoDoProvedor): string {
+  const partes: string[] = []
+  if (item.qualidade !== undefined) {
+    partes.push(`Q${item.qualidade}`)
+  }
+  if (item.limiteDeContexto !== undefined) {
+    partes.push(`ctx ${item.limiteDeContexto}`)
+  }
+  if (item.limiteDeTokensPorRequisicao !== undefined) {
+    partes.push(`req ${item.limiteDeTokensPorRequisicao}`)
+  }
+  if (item.limiteDeTokensPorMinuto !== undefined) {
+    partes.push(`min ${item.tokensUsadosNoMinuto ?? 0}/${item.limiteDeTokensPorMinuto}`)
+  }
+  return partes.length > 0 ? ` [${partes.join(' · ')}]` : ''
 }
 
 export const comandoProvedores: ComandoDeBarra = {
@@ -35,7 +55,7 @@ export const comandoProvedores: ComandoDeBarra = {
     }
     const linhas = estados.map(
       (item) =>
-        `#${item.prioridade} ${item.provedorId} (${item.modelo}) — ${formatarEstado(item.ligado, item.estado)}`,
+        `#${item.prioridade} ${item.provedorId} (${item.modelo})${formatarDetalhesDeCota(item)} — ${formatarEstado(item.ligado, item.estado)}`,
     )
     return {
       tipo: 'mensagem',

@@ -67,6 +67,10 @@ export function criarControlesMutaveis(params: ParametrosDosControles): Controle
       return montarContextoDeComando(infra, comandosDeBarra, () => estado.poolAtual, sessaoId)
     },
     trocarModelo: (provedorId: string, modelo?: string) => {
+      if (provedorId === 'auto') {
+        estado.poolAtual = criarPoolDaAplicacao(infra, configuracao, params.buscarHttp)
+        return true
+      }
       if (!configuracao.provedores.some((item) => item.id === provedorId)) {
         return false
       }
