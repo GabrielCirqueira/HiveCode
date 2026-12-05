@@ -1,20 +1,35 @@
 import { homedir } from 'node:os'
+import { aplicarAtualizacoesEmProvidersJson } from '@executavel/comandos/atualizarCatalogoDeModelos'
+import {
+  type ContextoDeDiagnostico,
+  diagnosticarProvedorOnline,
+} from '@executavel/comandos/diagnosticarProvedorOnline'
+import {
+  criarLinhaLocalDoDoctor,
+  formatarTabelaDoDoctor,
+  type LinhaDeDiagnostico,
+  montarRodapeDoDoctor,
+} from '@executavel/comandos/formatarTabelaDoDoctor'
 import { resolverCaminhoDeProvedores } from '@executavel/composicao/resolverCaminhoDeProvedores'
 import {
   type ConfiguracaoDeProvedor,
+  type ConfiguracaoDoHivecode,
+  carregarCapacidadesDeArquivo,
   FonteDeConfiguracaoEmArquivo,
   LeitorDeChavesDeAmbiente,
-  obterCaminhoPadraoDoBancoDeSessoes,
-  obterDiretorioPadraoDeLogs,
+  obterCaminhoPadraoDeCapacidades,
+  salvarCapacidadesEmArquivo,
 } from '@hivecode/core'
-
-const TEMPO_LIMITE_CONEXAO_MS = 5_000
 
 export type OpcoesDoDoctor = {
   readonly diretorioDoProjeto?: string
   readonly diretorioHome?: string
   readonly caminhoProviders?: string
   readonly offline?: boolean
+  readonly ferramentas?: boolean
+  readonly atualizar?: boolean
+  readonly aplicar?: boolean
+  readonly provedorFiltro?: string
   readonly buscarHttp?: typeof fetch
 }
 
@@ -23,114 +38,90 @@ export type ResultadoDoDoctor = {
   readonly saida: string
 }
 
-async function testarConexaoProvedor(
-  provedor: ConfiguracaoDeProvedor,
-  chave: string,
-  buscarHttp: typeof fetch,
-): Promise<string> {
-  const controlador = new AbortController()
-  const temporizador = setTimeout(() => controlador.abort(), TEMPO_LIMITE_CONEXAO_MS)
-  try {
-    const resposta = await buscarHttp(`${provedor.urlBase}/models`, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${chave}` },
-      signal: controlador.signal,
-    })
-    if (resposta.ok) {
-      return 'conexão OK'
-    }
-    if (resposta.status === 401 || resposta.status === 403) {
-      return `chave recusada (HTTP ${resposta.status}) — confira ${provedor.variavelDaChave}`
-    }
-    return `HTTP ${resposta.status} — confira urlBase e modelo em providers.json`
-  } catch {
-    return 'falha de rede ou timeout — verifique conexão e urlBase'
-  } finally {
-    clearTimeout(temporizador)
-  }
-}
-
-function classificarStatusDeRede(statusRede: string): {
-  readonly rotulo: string
-  readonly pronto: boolean
-} {
-  if (statusRede === 'conexão OK') {
-    return { rotulo: 'ok', pronto: true }
-  }
-  if (statusRede.includes('chave recusada') || statusRede.includes('falha de rede')) {
-    return { rotulo: 'erro', pronto: false }
-  }
-  return { rotulo: 'aviso', pronto: true }
-}
-
 async function diagnosticarProvedor(
   provedor: ConfiguracaoDeProvedor,
-  leitorDeChaves: LeitorDeChavesDeAmbiente,
-  offline: boolean,
-  buscarHttp: typeof fetch,
-): Promise<{ readonly linha: string; readonly pronto: boolean }> {
+  contexto: ContextoDeDiagnostico,
+): Promise<LinhaDeDiagnostico> {
   if (!provedor.ligado) {
-    return {
-      linha: `  [desligado] ${provedor.id} (${provedor.modelo}) — privacidade: ${provedor.privacidade}`,
-      pronto: false,
-    }
+    return criarLinhaLocalDoDoctor(provedor, 'desligado')
   }
-  const chave = leitorDeChaves.obterChave(provedor.variavelDaChave)
+  const chave = contexto.leitor.obterChave(provedor.variavelDaChave)
   if (!chave) {
-    return {
-      linha: `  [sem chave] ${provedor.id} — defina ${provedor.variavelDaChave} no .env ou ~/.config/hivecode/.env`,
-      pronto: false,
-    }
+    return criarLinhaLocalDoDoctor(provedor, 'sem_chave')
   }
-  if (offline) {
-    return {
-      linha: `  [ok]        ${provedor.id} (${provedor.modelo}) — chave configurada (offline)`,
-      pronto: true,
-    }
+  if (contexto.offline) {
+    return criarLinhaLocalDoDoctor(provedor, 'offline')
   }
-  const statusRede = await testarConexaoProvedor(provedor, chave, buscarHttp)
-  const classe = classificarStatusDeRede(statusRede)
-  return {
-    linha: `  [${classe.rotulo.padEnd(8)}] ${provedor.id} (${provedor.modelo}) — ${statusRede}`,
-    pronto: classe.pronto,
-  }
+  return await diagnosticarProvedorOnline(provedor, chave, contexto)
 }
 
-async function diagnosticarConfiguracao(
+async function carregarConfiguracaoSegura(
   caminhoProviders: string,
-  diretorioDoProjeto: string,
-  diretorioHome: string,
-  opcoes: OpcoesDoDoctor,
-): Promise<{
-  readonly linhas: readonly string[]
-  readonly prontos: number
-  readonly erro?: string
-}> {
+): Promise<{ readonly configuracao?: ConfiguracaoDoHivecode; readonly erro?: string }> {
   try {
-    const configuracao = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
-    const leitor = LeitorDeChavesDeAmbiente.carregar({ diretorioDoProjeto, diretorioHome })
-    const linhas: string[] = [`Provedores (${configuracao.provedores.length}):`]
-    let prontos = 0
-    for (const provedor of configuracao.provedores) {
-      const resultado = await diagnosticarProvedor(
-        provedor,
-        leitor,
-        opcoes.offline ?? false,
-        opcoes.buscarHttp ?? fetch,
-      )
-      linhas.push(resultado.linha)
-      if (resultado.pronto) {
-        prontos += 1
-      }
-    }
-    return { linhas, prontos }
+    return { configuracao: await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar() }
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : 'erro desconhecido na configuração'
     return {
-      linhas: [],
-      prontos: 0,
       erro: `${mensagem} Crie ou corrija providers.json e rode hivecode doctor novamente.`,
     }
+  }
+}
+
+function persistirResultadosDoDoctor(
+  opcoes: OpcoesDoDoctor,
+  caminhoProviders: string,
+  caminhoCap: string,
+  contexto: ContextoDeDiagnostico,
+): readonly string[] {
+  const linhas: string[] = []
+  if (opcoes.ferramentas) {
+    salvarCapacidadesEmArquivo(caminhoCap, { provedores: contexto.capacidades })
+    linhas.push(`Capacidades salvas em: ${caminhoCap}`)
+  }
+  if (opcoes.atualizar && opcoes.aplicar) {
+    const aplicou = aplicarAtualizacoesEmProvidersJson(caminhoProviders, contexto.substituicoes)
+    linhas.push(
+      aplicou
+        ? `Modelos aplicados em ${caminhoProviders} (backup em ${caminhoProviders}.bak).`
+        : 'Nenhuma atualização de modelo necessária.',
+    )
+  }
+  return linhas
+}
+
+function selecionarAlvos(
+  provedores: readonly ConfiguracaoDeProvedor[],
+  filtro?: string,
+): readonly ConfiguracaoDeProvedor[] {
+  return filtro ? provedores.filter((p) => p.id === filtro) : provedores
+}
+
+async function executarDiagnosticos(
+  alvos: readonly ConfiguracaoDeProvedor[],
+  contexto: ContextoDeDiagnostico,
+): Promise<readonly LinhaDeDiagnostico[]> {
+  const resultados: LinhaDeDiagnostico[] = []
+  for (const provedor of alvos) {
+    resultados.push(await diagnosticarProvedor(provedor, contexto))
+  }
+  return resultados
+}
+
+function criarContextoDeDiagnostico(
+  opcoes: OpcoesDoDoctor,
+  diretorioDoProjeto: string,
+  diretorioHome: string,
+  caminhoCap: string,
+): ContextoDeDiagnostico {
+  return {
+    leitor: LeitorDeChavesDeAmbiente.carregar({ diretorioDoProjeto, diretorioHome }),
+    offline: opcoes.offline ?? false,
+    ferramentas: opcoes.ferramentas ?? false,
+    atualizar: opcoes.atualizar ?? false,
+    buscarHttp: opcoes.buscarHttp ?? fetch,
+    capacidades: { ...carregarCapacidadesDeArquivo(caminhoCap).provedores },
+    substituicoes: {},
   }
 }
 
@@ -144,26 +135,30 @@ export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<Resul
     ...(opcoes.caminhoProviders !== undefined ? { caminhoExplicito: opcoes.caminhoProviders } : {}),
   })
   const linhas: string[] = ['Hivecode Doctor', `Configuração: ${caminhoProviders}`]
-  const diagnostico = await diagnosticarConfiguracao(
-    caminhoProviders,
-    diretorioDoProjeto,
-    diretorioHome,
-    opcoes,
-  )
-  if (diagnostico.erro !== undefined) {
-    linhas.push(`Erro na configuração: ${diagnostico.erro}`)
+  const carga = await carregarConfiguracaoSegura(caminhoProviders)
+  if (!carga.configuracao) {
+    linhas.push(`Erro na configuração: ${carga.erro ?? 'erro desconhecido'}`)
     return { codigoDeSaida: 1, saida: `${linhas.join('\n')}\n` }
   }
-  linhas.push(...diagnostico.linhas)
-  linhas.push(`Sessões: ${obterCaminhoPadraoDoBancoDeSessoes(diretorioHome)}`)
-  linhas.push(`Logs: ${obterDiretorioPadraoDeLogs(diretorioHome)}`)
-  linhas.push(`Diagnóstico em ${Math.round(performance.now() - inicio)}ms`)
-  if (diagnostico.prontos === 0) {
+  const alvos = selecionarAlvos(carga.configuracao.provedores, opcoes.provedorFiltro)
+  if (opcoes.ferramentas) {
+    const ligados = alvos.filter((p) => p.ligado).length
     linhas.push(
-      'Status: nenhum provedor utilizável. Preencha o .env, ligue um provedor em providers.json e tente de novo.',
+      `Aviso de cota: serão feitas ~${ligados * 3} requisição(ões) para testar ferramentas e streaming.`,
     )
-    return { codigoDeSaida: 1, saida: `${linhas.join('\n')}\n` }
   }
-  linhas.push(`Status: pronto (${diagnostico.prontos} provedor(es) utilizável(is)).`)
-  return { codigoDeSaida: 0, saida: `${linhas.join('\n')}\n` }
+  const caminhoCap = obterCaminhoPadraoDeCapacidades(diretorioHome)
+  const contexto = criarContextoDeDiagnostico(opcoes, diretorioDoProjeto, diretorioHome, caminhoCap)
+  const resultados = await executarDiagnosticos(alvos, contexto)
+  linhas.push(...persistirResultadosDoDoctor(opcoes, caminhoProviders, caminhoCap, contexto))
+  linhas.push(`Provedores (${alvos.length}):`, ...formatarTabelaDoDoctor(resultados))
+  const exigeTodosOk = Boolean(opcoes.ferramentas || opcoes.atualizar)
+  const rodape = montarRodapeDoDoctor(
+    resultados,
+    exigeTodosOk,
+    diretorioHome,
+    Math.round(performance.now() - inicio),
+  )
+  linhas.push(...rodape.linhas)
+  return { codigoDeSaida: rodape.codigoDeSaida, saida: `${linhas.join('\n')}\n` }
 }

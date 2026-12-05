@@ -74,6 +74,11 @@ export type {
   ResultadoDeComando,
 } from '@/dominio/ferramentas/ContextoDeExecucao'
 export type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
+export {
+  aplicarCapacidadesNaConfiguracao,
+  type CapacidadeDeProvedor,
+  type MapaDeCapacidades,
+} from '@/dominio/provedores/CapacidadeDeProvedor'
 export type {
   ConfiguracaoDeProvedor,
   ConfiguracaoDoHivecode,
@@ -100,6 +105,11 @@ export type {
   TipoDeAlvoDePermissao,
 } from '@/dominio/seguranca/Permissao'
 export { LeitorDeChavesDeAmbiente } from '@/infra/configuracao/ambiente/LeitorDeChavesDeAmbiente'
+export {
+  carregarCapacidadesDeArquivo,
+  obterCaminhoPadraoDeCapacidades,
+  salvarCapacidadesEmArquivo,
+} from '@/infra/configuracao/arquivo/capacidadesEmArquivo'
 export { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
 export { FonteDeConfiguracaoEmArquivo } from '@/infra/configuracao/arquivo/FonteDeConfiguracaoEmArquivo'
 export { FerramentaBuscarArquivos } from '@/infra/ferramentas/busca/FerramentaBuscarArquivos'

@@ -1,5 +1,6 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "hivecode",
@@ -26,6 +27,7 @@
       "dependencies": {
         "@hivecode/core": "workspace:*",
         "@hivecode/tui": "workspace:*",
+        "zod": "^4.6.7",
       },
     },
     "packages/tui": {

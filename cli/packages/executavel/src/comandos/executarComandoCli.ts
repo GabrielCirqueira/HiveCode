@@ -35,7 +35,7 @@ const TEXTO_DE_AJUDA = [
   'Uso:',
   '  hivecode                     Inicia o modo interativo',
   '  hivecode run "pedido"        Executa um único pedido sem interface',
-  '  hivecode doctor [--offline]  Verifica configuração, chaves e conexão',
+  '  hivecode doctor [--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',
   '  hivecode --version           Exibe a versão atual',
 ].join('\n')
@@ -88,13 +88,27 @@ function executarComandoLogs(
   return { codigoDeSaida: 0, saida: `Último log: ${caminho}\n${leitura?.conteudo ?? ''}\n` }
 }
 
+function extrairValorDeFlag(argumentos: readonly string[], flag: string): string | undefined {
+  const indice = argumentos.indexOf(flag)
+  if (indice === -1) {
+    return undefined
+  }
+  const valor = argumentos[indice + 1]
+  return valor && !valor.startsWith('-') ? valor : undefined
+}
+
 async function executarSubcomandoDoctor(
   argumentos: readonly string[],
   dependencias: DependenciasDoCli,
 ): Promise<ResultadoDoCli> {
+  const provedorFiltro = extrairValorDeFlag(argumentos, '--provedor')
   return await executarDoctor({
     ...extrairOpcoesDeMontagem(dependencias),
     offline: argumentos.includes('--offline'),
+    ferramentas: argumentos.includes('--ferramentas'),
+    atualizar: argumentos.includes('--atualizar'),
+    aplicar: argumentos.includes('--aplicar'),
+    ...(provedorFiltro !== undefined ? { provedorFiltro } : {}),
     ...(dependencias.buscarHttp ? { buscarHttp: dependencias.buscarHttp } : {}),
   })
 }

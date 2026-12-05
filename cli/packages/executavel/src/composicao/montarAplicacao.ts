@@ -9,16 +9,19 @@ import {
 import { resolverCaminhoDeProvedores } from '@executavel/composicao/resolverCaminhoDeProvedores'
 import {
   AvaliadorDePermissao,
+  aplicarCapacidadesNaConfiguracao,
   type BarramentoDeEventosEmMemoria,
   type ClienteDeProvedor,
   CompactadorDeHistorico,
   type ConfiguracaoDoHivecode,
   type ContextoDeComandoDeBarra,
+  carregarCapacidadesDeArquivo,
   carregarPromptDeSistema,
   criarRegistroPadraoDeComandosDeBarra,
   ExecutorDeComandosLocal,
   FonteDeConfiguracaoEmArquivo,
   LoopDoAgente,
+  obterCaminhoPadraoDeCapacidades,
   type RegistroDeComandosDeBarra,
   type SessaoAtiva,
   type SistemaDeArquivos,
@@ -93,6 +96,15 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
   })
 }
 
+async function carregarConfiguracaoComCapacidades(
+  caminhoProviders: string,
+  diretorioHome: string,
+): Promise<ConfiguracaoDoHivecode> {
+  const configuracaoBase = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
+  const capacidades = carregarCapacidadesDeArquivo(obterCaminhoPadraoDeCapacidades(diretorioHome))
+  return aplicarCapacidadesNaConfiguracao(configuracaoBase, capacidades)
+}
+
 export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<AplicacaoMontada> {
   const inicio = performance.now()
   const infra = criarInfraestruturaDaAplicacao(opcoes.diretorioDoProjeto, opcoes.diretorioHome)
@@ -101,7 +113,10 @@ export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<Ap
     diretorioHome: infra.diretorioHome,
     ...(opcoes.caminhoProviders !== undefined ? { caminhoExplicito: opcoes.caminhoProviders } : {}),
   })
-  const configuracao = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
+  const configuracao = await carregarConfiguracaoComCapacidades(
+    caminhoProviders,
+    infra.diretorioHome,
+  )
   const estado = {
     poolAtual: criarPoolDaAplicacao(infra, configuracao, opcoes.buscarHttp),
     sessaoAtualId: 'sessao-inicial',
