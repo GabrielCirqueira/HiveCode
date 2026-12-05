@@ -1,4 +1,5 @@
 import { comandoAjuda } from '@/aplicacao/comandos/comandoAjuda'
+import { comandoCopiar } from '@/aplicacao/comandos/comandoCopiar'
 import { comandoDesfazer } from '@/aplicacao/comandos/comandoDesfazer'
 import { comandoDetalhes } from '@/aplicacao/comandos/comandoDetalhes'
 import { comandoLimpar } from '@/aplicacao/comandos/comandoLimpar'
@@ -80,6 +81,7 @@ export function criarRegistroPadraoDeComandosDeBarra(): RegistroDeComandosDeBarr
     .registrar(comandoSessoes)
     .registrar(comandoTema)
     .registrar(comandoDetalhes)
+    .registrar(comandoCopiar)
     .registrar(comandoAjuda)
     .registrar(comandoSair)
 }

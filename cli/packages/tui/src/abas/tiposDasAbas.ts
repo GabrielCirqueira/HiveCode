@@ -18,6 +18,7 @@ export type ParametrosDasConversasPorAba = OpcoesIniciaisDaInterface & {
   readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
   readonly aoCriarAbaBackend: CriadorDeAbaBackend
   readonly aoEncerrar: () => void
+  readonly aoCopiarTexto?: (texto: string) => void
 }
 
 export type ControleDasConversasPorAba = {

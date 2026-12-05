@@ -46,7 +46,7 @@
 - [x] **67. Verificação automática depois de editar e dependências inexistentes**
 - [x] **68. Linha de atividade única e grupos recolhidos de ferramentas**
 - [x] **69. Ctrl+C seguro e salvamento contínuo da sessão**
-- [ ] **70. Seleção com mouse e cópia automática**
+- [x] **70. Seleção com mouse e cópia automática**
 - [ ] **71. Retomar e gerenciar conversas**
 - [ ] **72. Animações e indicadores de progresso**
 - [ ] **73. Tema futurista e layout quadrado**

@@ -127,6 +127,8 @@ function montarOpcoesDaTui(
     tituloInicialDaSessao: inicial.titulo,
     abaInicialId: inicial.id,
     modoDeFerramentasInicial: configuracaoUsuario.modoDeFerramentas,
+    copiarAoSelecionar: configuracaoUsuario.copiarAoSelecionar,
+    mouse: configuracaoUsuario.mouse,
     comandos: aplicacao.comandosDeBarra.listar(),
     sugerirArquivos: criarSugestorDeArquivosDoProjeto(aplicacao.sistemaDeArquivos),
     fonteDoPainel: criarFonteDoPainel(

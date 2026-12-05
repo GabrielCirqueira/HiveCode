@@ -29,6 +29,21 @@ async function retomarSessaoNaAba(
   }
 }
 
+function copiarUltimasRespostas(
+  estado: EstadoDaAbaBackend,
+  quantidade: number,
+  texto: string,
+): ResultadoDeEnvioDaTui {
+  const respostas = estado.historico
+    .filter((m) => m.papel === 'assistente' && m.conteudo.trim().length > 0)
+    .slice(-quantidade)
+    .map((m) => m.conteudo)
+  if (respostas.length === 0) {
+    return { tipo: 'continuar', textoSistema: 'Nenhuma resposta do assistente para copiar.' }
+  }
+  return { tipo: 'continuar', textoParaCopiar: respostas.join('\n\n---\n\n'), textoSistema: texto }
+}
+
 async function mapearAcaoDaAba(
   acao: AcaoDeComandoDeBarra,
   contexto: ContextoDaAcao,
@@ -68,6 +83,8 @@ async function mapearAcaoDaAba(
       }
     case 'alternar_detalhes':
       return { tipo: 'continuar', alternarDetalhes: true, textoSistema: acao.texto }
+    case 'copiar_respostas':
+      return copiarUltimasRespostas(estado, acao.quantidade, acao.texto)
     case 'mensagem':
       return { tipo: 'continuar', textoSistema: acao.texto }
   }

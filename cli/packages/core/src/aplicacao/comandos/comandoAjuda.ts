@@ -5,8 +5,10 @@ import type {
 } from '@/dominio/comandos/ComandoDeBarra'
 
 const ATALHOS_PREVISTOS = [
-  'Ctrl+C  Copiar seleção / interromper resposta / limpar entrada / 2x sair',
-  'Ctrl+D  Sair (com entrada vazia)',
+  'Ctrl+C        Copiar seleção / interromper resposta / limpar entrada / 2x sair',
+  'Ctrl+Shift+C  Copiar seleção para a área de transferência',
+  'Shift+arrastar Seleção nativa do terminal (ou mouse: false em config.json)',
+  'Ctrl+D        Sair (com entrada vazia)',
   'Esc     Interrompe a resposta em andamento',
   'Ctrl+O  Expandir ou recolher último grupo de ferramentas (Ctrl+Shift+O todos)',
   'Ctrl+K  Paleta de comandos',

@@ -19,6 +19,8 @@ export type OpcoesParaIniciarTui = {
   readonly abaInicialId: string
   readonly temaInicial?: NomeDoTema
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
+  readonly copiarAoSelecionar?: boolean
+  readonly mouse?: boolean
   readonly larguraInicial?: number
   readonly alturaInicial?: number
   readonly comandos?: readonly ComandoSugerivel[]
@@ -40,6 +42,7 @@ function montarPropsDaAplicacao(
   return {
     barramento: opcoes.barramento,
     capacidades,
+    ambiente: opcoes.ambiente,
     provedorInicial: opcoes.provedorInicial,
     modeloInicial: opcoes.modeloInicial,
     tituloInicialDaSessao: opcoes.tituloInicialDaSessao,
@@ -47,6 +50,9 @@ function montarPropsDaAplicacao(
     ...(opcoes.temaInicial !== undefined ? { temaInicial: opcoes.temaInicial } : {}),
     ...(opcoes.modoDeFerramentasInicial !== undefined
       ? { modoDeFerramentasInicial: opcoes.modoDeFerramentasInicial }
+      : {}),
+    ...(opcoes.copiarAoSelecionar !== undefined
+      ? { copiarAoSelecionar: opcoes.copiarAoSelecionar }
       : {}),
     ...(opcoes.comandos !== undefined ? { comandos: opcoes.comandos } : {}),
     ...(opcoes.sugerirArquivos !== undefined ? { sugerirArquivos: opcoes.sugerirArquivos } : {}),
@@ -63,7 +69,10 @@ function montarPropsDaAplicacao(
 }
 
 export async function iniciarTui(opcoes: OpcoesParaIniciarTui): Promise<void> {
-  const renderer = await createCliRenderer({ exitOnCtrlC: false })
+  const renderer = await createCliRenderer({
+    exitOnCtrlC: false,
+    useMouse: opcoes.mouse ?? true,
+  })
   const capacidades = detectarCapacidadesDoTerminal(opcoes.ambiente, {
     ...(opcoes.larguraInicial !== undefined ? { largura: opcoes.larguraInicial } : {}),
     ...(opcoes.alturaInicial !== undefined ? { altura: opcoes.alturaInicial } : {}),

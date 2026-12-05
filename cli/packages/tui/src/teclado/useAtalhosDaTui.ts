@@ -85,6 +85,7 @@ function criarAcoesDaTui(deps: DependenciasDosAtalhosDaTui, apoio: ApoioDasAcoes
     alternarPainel: deps.alternarPainel,
     alternarDetalhes: deps.conversa.alternarDetalhesUltimoGrupo,
     alternarTodosDetalhes: deps.conversa.alternarDetalhesTodosGrupos,
+    copiarSelecao: () => deps.aoCopiarSelecao?.(),
     interromper: deps.conversa.interromper,
     interromperOuSair: () => executarCtrlC(deps),
     encerrar: () => {

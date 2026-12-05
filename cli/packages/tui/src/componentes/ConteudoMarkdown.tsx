@@ -10,6 +10,7 @@ import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 export type PropriedadesDoConteudoMarkdown = {
   readonly conteudo: string
   readonly tema: TemaDoHivecode
+  readonly aoCopiarCodigo?: (texto: string) => void
 }
 
 function renderizarSegmento(segmento: SegmentoInlineMarkdown, chave: string, tema: TemaDoHivecode) {
@@ -101,9 +102,11 @@ function CitacaoMarkdown({
 function BlocoRenderizado({
   bloco,
   tema,
+  aoCopiarCodigo,
 }: {
   readonly bloco: BlocoDeMarkdown
   readonly tema: TemaDoHivecode
+  readonly aoCopiarCodigo?: (texto: string) => void
 }) {
   const { paleta, icones } = tema
   switch (bloco.tipo) {
@@ -119,7 +122,14 @@ function BlocoRenderizado({
     case 'paragrafo':
       return <TextoInline texto={bloco.texto} tema={tema} />
     case 'codigo':
-      return <BlocoDeCodigo linguagem={bloco.linguagem} conteudo={bloco.conteudo} tema={tema} />
+      return (
+        <BlocoDeCodigo
+          linguagem={bloco.linguagem}
+          conteudo={bloco.conteudo}
+          tema={tema}
+          {...(aoCopiarCodigo ? { aoCopiar: aoCopiarCodigo } : {})}
+        />
+      )
     case 'lista':
       return <ListaMarkdown ordenada={bloco.ordenada} itens={bloco.itens} tema={tema} />
     case 'citacao':
@@ -131,7 +141,11 @@ function BlocoRenderizado({
   }
 }
 
-export function ConteudoMarkdown({ conteudo, tema }: PropriedadesDoConteudoMarkdown) {
+export function ConteudoMarkdown({
+  conteudo,
+  tema,
+  aoCopiarCodigo,
+}: PropriedadesDoConteudoMarkdown) {
   const blocos = analisarMarkdown(conteudo)
   if (blocos.length === 0) {
     return <text fg={tema.paleta.assistente}>{conteudo}</text>
@@ -143,7 +157,12 @@ export function ConteudoMarkdown({ conteudo, tema }: PropriedadesDoConteudoMarkd
   return (
     <box flexDirection="column">
       {identificados.map((entrada) => (
-        <BlocoRenderizado key={entrada.id} bloco={entrada.bloco} tema={tema} />
+        <BlocoRenderizado
+          key={entrada.id}
+          bloco={entrada.bloco}
+          tema={tema}
+          {...(aoCopiarCodigo ? { aoCopiarCodigo } : {})}
+        />
       ))}
     </box>
   )

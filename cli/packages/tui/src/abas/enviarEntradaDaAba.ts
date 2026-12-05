@@ -10,6 +10,7 @@ export type DependenciasDoEnvioDaAba = {
   readonly exibicao?: string
   readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
   readonly aoEncerrar: () => void
+  readonly aoCopiarTexto?: (texto: string) => void
   readonly despachar: (abaId: string, acao: AcaoDaInterface) => void
   readonly despacharAbas: (acao: AcaoDasAbas) => void
   readonly registrarControlador: (abaId: string, controlador: AbortController) => void
@@ -36,6 +37,9 @@ export function enviarEntradaDaAba(deps: DependenciasDoEnvioDaAba): void {
         (acao) => deps.despachar(deps.abaId, acao),
         deps.aoEncerrar,
       )
+      if (resultado.tipo === 'continuar' && resultado.textoParaCopiar !== undefined) {
+        deps.aoCopiarTexto?.(resultado.textoParaCopiar)
+      }
       if (resultado.tipo === 'continuar' && resultado.tituloDaSessao) {
         deps.despacharAbas({
           tipo: 'DefinirTitulo',

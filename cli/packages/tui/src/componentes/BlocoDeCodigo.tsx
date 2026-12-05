@@ -9,6 +9,7 @@ export type PropriedadesDoBlocoDeCodigo = {
   readonly linguagem: string
   readonly conteudo: string
   readonly tema: TemaDoHivecode
+  readonly aoCopiar?: (texto: string) => void
 }
 
 function obterCorDoToken(tipo: TipoDeTokenDeCodigo, tema: TemaDoHivecode): string {
@@ -51,7 +52,12 @@ function LinhaDeCodigo({
   )
 }
 
-export function BlocoDeCodigo({ linguagem, conteudo, tema }: PropriedadesDoBlocoDeCodigo) {
+export function BlocoDeCodigo({
+  linguagem,
+  conteudo,
+  tema,
+  aoCopiar,
+}: PropriedadesDoBlocoDeCodigo) {
   const linhas = destacarBlocoDeCodigo(conteudo, linguagem)
   const larguraNumero = String(linhas.length).length
   const rotulo = linguagem.length > 0 ? linguagem : 'texto'
@@ -68,12 +74,19 @@ export function BlocoDeCodigo({ linguagem, conteudo, tema }: PropriedadesDoBloco
       marginTop={1}
       marginBottom={1}
     >
-      <text fg={tema.paleta.mel}>
-        <strong>
-          {rotulo} {tema.icones.separador} {linhas.length}{' '}
-          {linhas.length === 1 ? 'linha' : 'linhas'}
-        </strong>
-      </text>
+      <box flexDirection="row" justifyContent="space-between">
+        <text fg={tema.paleta.mel}>
+          <strong>
+            {rotulo} {tema.icones.separador} {linhas.length}{' '}
+            {linhas.length === 1 ? 'linha' : 'linhas'}
+          </strong>
+        </text>
+        {aoCopiar ? (
+          <box {...{ onMouseDown: () => aoCopiar(conteudo) }}>
+            <text fg={tema.paleta.melBrilho}>[copiar]</text>
+          </box>
+        ) : null}
+      </box>
       {linhas.map((linha) => (
         <LinhaDeCodigo key={linha.id} linha={linha} larguraNumero={larguraNumero} tema={tema} />
       ))}

@@ -7,6 +7,7 @@ import {
   type EnviadorDeEntradaPorAba,
   useConversasPorAba,
 } from '@tui/abas/useConversasPorAba'
+import type { AmbienteDeCopia } from '@tui/areaDeTransferencia/construirSequenciaOsc52'
 import { DESCRICAO_DAS_ACOES, type MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import {
   type LinhaDeAjudaDeAtalho,
@@ -29,6 +30,7 @@ import {
   type ItemDaPaleta,
   montarItensDaPaleta,
 } from '@tui/paleta/itensDaPaleta'
+import { useSelecaoECopia } from '@tui/selecao/useSelecaoECopia'
 import { type PonteDeAprovacaoDaTui, useAprovacaoDaTui } from '@tui/teclado/useAprovacaoDaTui'
 import { useAtalhosDaTui } from '@tui/teclado/useAtalhosDaTui'
 import {
@@ -39,17 +41,19 @@ import {
 import { type ControleDeSobreposicoes, useSobreposicoes } from '@tui/teclado/useSobreposicoes'
 import { obterTema } from '@tui/temas/obterTema'
 import type { CapacidadesDoTerminal, NomeDoTema, TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
-import { type RefObject, useEffect, useMemo } from 'react'
+import { type RefObject, useEffect, useMemo, useRef } from 'react'
 
 export type PropriedadesDaAplicacaoTui = {
   readonly barramento: BarramentoDeEventos
   readonly capacidades: CapacidadesDoTerminal
+  readonly ambiente?: AmbienteDeCopia
   readonly provedorInicial: string
   readonly modeloInicial: string
   readonly tituloInicialDaSessao: string
   readonly abaInicialId: string
   readonly temaInicial?: NomeDoTema
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
+  readonly copiarAoSelecionar?: boolean
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
   readonly atalhosPersonalizados?: unknown
@@ -71,6 +75,7 @@ export type ControleDaTui = {
   readonly layout: LayoutDoTerminal
   readonly itensDaPaleta: readonly ItemDaPaleta[]
   readonly ajudaDeAtalhos: readonly LinhaDeAjudaDeAtalho[]
+  readonly copiarTexto: (texto: string) => void
 }
 
 const SEM_COMANDOS: readonly ComandoSugerivel[] = []
@@ -92,6 +97,7 @@ function useMapaDeAtalhos(
 }
 
 function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly ComandoSugerivel[]) {
+  const copiarRef = useRef<(texto: string) => void>(() => {})
   const conversa = useConversasPorAba({
     barramento: props.barramento,
     provedorInicial: props.provedorInicial,
@@ -105,7 +111,15 @@ function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly Co
     aoEnviarEntrada: props.aoEnviarEntrada,
     aoCriarAbaBackend: props.aoCriarAbaBackend,
     aoEncerrar: props.aoEncerrar,
+    aoCopiarTexto: (texto) => copiarRef.current(texto),
   })
+  const selecao = useSelecaoECopia({
+    copiarAoSelecionar: props.copiarAoSelecionar ?? true,
+    ...(props.ambiente ? { ambiente: props.ambiente } : {}),
+    mostrarAvisoDeStatus: conversa.mostrarAvisoDeStatus,
+    ...(props.obterAgoraEmMs ? { obterAgoraEmMs: props.obterAgoraEmMs } : {}),
+  })
+  copiarRef.current = selecao.copiarTexto
   const entrada = useEntradaAvancada({
     comandos,
     ...(props.sugerirArquivos ? { sugerirArquivos: props.sugerirArquivos } : {}),
@@ -114,7 +128,22 @@ function useNucleoDaTui(props: PropriedadesDaAplicacaoTui, comandos: readonly Co
   const mapa = useMapaDeAtalhos(props.atalhosPersonalizados, conversa.registrarMensagemDeSistema)
   const painel = usePainelLateral(props.fonteDoPainel)
   const aprovacao = useAprovacaoDaTui(props.ponteDeAprovacao)
-  return { conversa, entrada, sobreposicoes, mapa, painel, aprovacao }
+  return { conversa, entrada, sobreposicoes, mapa, painel, aprovacao, selecao }
+}
+
+function montarLayoutAtual(
+  props: PropriedadesDaAplicacaoTui,
+  dimensoes: { readonly width: number; readonly height: number },
+  entrada: ControleDaEntrada,
+  painelAberto: boolean,
+): LayoutDoTerminal {
+  return calcularLayoutDoTerminal({
+    largura: dimensoes.width || props.capacidades.largura,
+    altura: dimensoes.height || props.capacidades.altura,
+    linhasDaEntrada: contarLinhasDoTexto(entrada.estado.texto),
+    linhasDeSugestoes: entrada.estado.sugestoes.length,
+    painelAberto,
+  })
 }
 
 export function useControleDaTui(
@@ -124,7 +153,7 @@ export function useControleDaTui(
   const comandos = props.comandos ?? SEM_COMANDOS
   const dimensoes = useTerminalDimensions()
   const nucleo = useNucleoDaTui(props, comandos)
-  const { conversa, entrada, sobreposicoes, mapa, painel, aprovacao } = nucleo
+  const { conversa, entrada, sobreposicoes, mapa, painel, aprovacao, selecao } = nucleo
   const itensDaPaleta = useMemo(
     () =>
       filtrarItensDaPaleta(
@@ -145,6 +174,8 @@ export function useControleDaTui(
     alternarPainel: painel.alternar,
     aguardandoAprovacao: aprovacao.pedido !== undefined,
     aoDecidirAprovacao: aprovacao.decidir,
+    temSelecao: selecao.temSelecao,
+    aoCopiarSelecao: selecao.copiarSelecao,
     ...(props.obterAgoraEmMs !== undefined ? { obterAgoraEmMs: props.obterAgoraEmMs } : {}),
   })
 
@@ -155,14 +186,9 @@ export function useControleDaTui(
     painel,
     pedidoDeAprovacao: aprovacao.pedido,
     itensDaPaleta,
+    copiarTexto: selecao.copiarTexto,
     tema: obterTema(conversa.estado.nomeDoTema, props.capacidades),
     ajudaDeAtalhos: listarAtalhosParaAjuda(mapa),
-    layout: calcularLayoutDoTerminal({
-      largura: dimensoes.width || props.capacidades.largura,
-      altura: dimensoes.height || props.capacidades.altura,
-      linhasDaEntrada: contarLinhasDoTexto(entrada.estado.texto),
-      linhasDeSugestoes: entrada.estado.sugestoes.length,
-      painelAberto: painel.aberto,
-    }),
+    layout: montarLayoutAtual(props, dimensoes, entrada, painel.aberto),
   }
 }

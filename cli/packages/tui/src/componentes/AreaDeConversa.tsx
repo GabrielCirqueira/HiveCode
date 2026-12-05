@@ -18,6 +18,7 @@ export type PropriedadesDaAreaDeConversa = {
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
   readonly referenciaRolagem?: RefObject<ScrollBoxRenderable | null>
+  readonly aoCopiarCodigo?: (texto: string) => void
 }
 
 type EstiloDeItem = {
@@ -89,11 +90,13 @@ function CartaoDeItem({
   modoDeDiff,
   largura,
   tema,
+  aoCopiarCodigo,
 }: {
   readonly item: ItemDeConversa
   readonly modoDeDiff: ModoDeDiff
   readonly largura: number
   readonly tema: TemaDoHivecode
+  readonly aoCopiarCodigo?: (texto: string) => void
 }) {
   if (item.tipo === 'grupo_ferramentas' && item.grupo) {
     return <GrupoRecolhido grupo={item.grupo} tema={tema} />
@@ -121,7 +124,11 @@ function CartaoDeItem({
         <strong>{estilo.rotulo}</strong>
       </text>
       {item.tipo === 'assistente' ? (
-        <ConteudoMarkdown conteudo={item.texto} tema={tema} />
+        <ConteudoMarkdown
+          conteudo={item.texto}
+          tema={tema}
+          {...(aoCopiarCodigo ? { aoCopiarCodigo } : {})}
+        />
       ) : (
         <text fg={estilo.corTexto}>{item.texto}</text>
       )}
@@ -138,6 +145,7 @@ export function AreaDeConversa({
   tema,
   layout,
   referenciaRolagem,
+  aoCopiarCodigo,
 }: PropriedadesDaAreaDeConversa) {
   const { paleta, icones } = tema
   const vazio = itens.length === 0 && !ocupado && textoEmStreaming.length === 0
@@ -164,6 +172,7 @@ export function AreaDeConversa({
           modoDeDiff={modoDeDiff}
           largura={layout.larguraConversa}
           tema={tema}
+          {...(aoCopiarCodigo ? { aoCopiarCodigo } : {})}
         />
       ))}
       {ocupado || textoEmStreaming.length > 0 ? (

@@ -61,6 +61,7 @@ function AreaCentral({
         tema={tema}
         layout={layout}
         referenciaRolagem={referenciaRolagem}
+        aoCopiarCodigo={controle.copiarTexto}
       />
       {layout.painelVisivel ? (
         <PainelLateral

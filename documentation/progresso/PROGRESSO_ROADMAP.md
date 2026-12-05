@@ -81,7 +81,7 @@
 | 67 | Verificação automática depois de editar e dependências inexistentes | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 68 | Linha de atividade única e grupos recolhidos de ferramentas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 69 | Ctrl+C seguro e salvamento contínuo da sessão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
-| 70 | Seleção com mouse e cópia automática | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 70 | Seleção com mouse e cópia automática | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 71 | Retomar e gerenciar conversas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 72 | Animações e indicadores de progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
 | 73 | Tema futurista e layout quadrado | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |

@@ -12,6 +12,7 @@ type ResultadoDeContinuacaoDaTui = {
   readonly tema?: NomeDoTema
   readonly alternarTema?: boolean
   readonly alternarDetalhes?: boolean
+  readonly textoParaCopiar?: string
 }
 
 export type ResultadoDeEnvioDaTui = ResultadoDeContinuacaoDaTui | { readonly tipo: 'encerrar' }

@@ -16,6 +16,7 @@ export const ACOES_DE_ATALHO = [
   'alternar_painel',
   'alternar_detalhes',
   'alternar_todos_detalhes',
+  'copiar_selecao',
   'encerrar',
 ] as const
 
@@ -41,6 +42,7 @@ export const ATALHOS_PADRAO: MapaDeAtalhos = {
   alternar_painel: ['ctrl+b'],
   alternar_detalhes: ['ctrl+o'],
   alternar_todos_detalhes: ['ctrl+shift+o'],
+  copiar_selecao: ['ctrl+shift+c'],
   encerrar: ['ctrl+d'],
 }
 
@@ -62,5 +64,6 @@ export const DESCRICAO_DAS_ACOES: Readonly<Record<AcaoDeAtalho, string>> = {
   alternar_painel: 'Mostrar ou ocultar o painel lateral',
   alternar_detalhes: 'Expandir ou recolher o último grupo de ferramentas',
   alternar_todos_detalhes: 'Expandir ou recolher todos os grupos de ferramentas',
+  copiar_selecao: 'Copiar texto selecionado para a área de transferência',
   encerrar: 'Encerrar o Hivecode (com entrada vazia)',
 }

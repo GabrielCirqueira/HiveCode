@@ -82,6 +82,7 @@ export function useConversasPorAba(
         ...(exibicao !== undefined ? { exibicao } : {}),
         aoEnviarEntrada: parametros.aoEnviarEntrada,
         aoEncerrar: parametros.aoEncerrar,
+        ...(parametros.aoCopiarTexto ? { aoCopiarTexto: parametros.aoCopiarTexto } : {}),
         despachar,
         despacharAbas,
         registrarControlador: (id, controlador) => {

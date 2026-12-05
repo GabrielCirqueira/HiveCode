@@ -9,6 +9,7 @@ export type DependenciasDasAcoes = {
   readonly alternarPainel: () => void
   readonly alternarDetalhes: () => void
   readonly alternarTodosDetalhes: () => void
+  readonly copiarSelecao: () => void
   readonly interromper: () => void
   readonly interromperOuSair: () => void
   readonly encerrar: () => void
@@ -44,6 +45,7 @@ export function criarAcoesDeAtalho(
     alternar_painel: deps.alternarPainel,
     alternar_detalhes: deps.alternarDetalhes,
     alternar_todos_detalhes: deps.alternarTodosDetalhes,
+    copiar_selecao: deps.copiarSelecao,
     encerrar: deps.encerrar,
   }
 }
