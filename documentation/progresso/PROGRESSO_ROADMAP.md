@@ -8,6 +8,7 @@
 > - **Tópicos 1+** → [PROGRESSO_ROADMAP_1.md](PROGRESSO_ROADMAP_1.md)
 > - **Tópicos 21+** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
 > - **Tópicos 41+** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
+> - **Tópicos 61+** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
 
 | ID | Tarefa | Status | Documentação |
 |---|---|---|---|
@@ -71,3 +72,23 @@
 | 58 | Guia de instalação em /web (repositório do HiveCode) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 59 | Documentação e progresso | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
 | 60 | Polimento final | ✅ Concluído | [ver](PROGRESSO_ROADMAP_3.md) |
+| 61 | Fallback em 400, 404 e 422 e descarte de texto parcial | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 62 | Compatibilidade do Gemini: `thought_signature` e `suportaFerramentas` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 63 | `doctor --ferramentas` e catálogo de provedores atualizável | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 64 | Pool com provedor fixo na sessão e estimativa de tokens | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 65 | Provedor, modelo e motivo da troca nos eventos e na barra de status | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 66 | Chamadas repetidas, falhas seguidas e erros de ferramenta úteis | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 67 | Verificação automática depois de editar e dependências inexistentes | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 68 | Linha de atividade única e grupos recolhidos de ferramentas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 69 | Ctrl+C seguro e salvamento contínuo da sessão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 70 | Seleção com mouse e cópia automática | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 71 | Retomar e gerenciar conversas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 72 | Animações e indicadores de progresso | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 73 | Tema futurista e layout quadrado | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 74 | Markdown: cabeçalhos, inline em tabelas e streaming parcial | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 75 | Diff por trechos com contexto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 76 | Ambiente filtrado nos comandos e proteção de segredos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 77 | Correções do relatório externo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 78 | Instalador com checksum, Windows e CI reprodutível | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 79 | Roteiro de fumaça preenchido e testes de regressão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
+| 80 | Documentação, versão e release | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_4.md) |
