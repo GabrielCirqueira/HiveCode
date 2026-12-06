@@ -1,4 +1,5 @@
 import {
+  anexarRespostaDoAssistenteNoHistorico,
   criarEstadoDaExecucaoDoLoop,
   type EstadoDaExecucaoDoLoop,
   executarLoteDeChamadas,
@@ -34,6 +35,10 @@ export type DependenciasDoLoop = {
   readonly compactadorDeHistorico?: CompactadorDeHistorico
   readonly verificadorDeProjeto?: VerificadorDeProjeto
   readonly limiteDePassos?: number
+  readonly aoAtingirLimiteDePassos?: (
+    passosExecutados: number,
+    limiteAtual: number,
+  ) => Promise<number | undefined>
 }
 
 export type OpcoesDeExecucaoDoLoop = {
@@ -71,7 +76,7 @@ export class LoopDoAgente {
     const contexto = this.criarContextoDeExecucao(opcoes.sinalDeCancelamento)
     const estado = criarEstadoDaExecucaoDoLoop()
     let provedor = opcoes.preferenciaDeProvedorId
-    const limiteEfetivo = Math.min(100, Math.max(1, opcoes.limiteDePassos ?? this.limiteDePassos))
+    let limiteEfetivo = Math.min(100, Math.max(1, opcoes.limiteDePassos ?? this.limiteDePassos))
 
     for (let passo = 0; passo < limiteEfetivo; passo++) {
       const resposta = await this.pedirResposta(
@@ -81,7 +86,7 @@ export class LoopDoAgente {
         provedor,
       )
       provedor = resposta.provedorId ?? provedor
-      this.anexarRespostaDoAssistente(historico, resposta)
+      anexarRespostaDoAssistenteNoHistorico(historico, resposta)
       opcoes.aoAtualizarHistorico?.([...historico])
       const concluido = await this.processarRespostaDoPasso({
         resposta,
@@ -95,12 +100,19 @@ export class LoopDoAgente {
           ? { aoAtualizarHistorico: opcoes.aoAtualizarHistorico }
           : {}),
       })
-      if (concluido !== undefined) {
-        return concluido
-      }
+      if (concluido !== undefined) return concluido
+      limiteEfetivo = await this.estenderLimiteSeNecessario(passo + 1, limiteEfetivo)
     }
 
     throw LimiteDePassosExcedido.criar(limiteEfetivo)
+  }
+
+  private async estenderLimiteSeNecessario(passoAtual: number, limite: number): Promise<number> {
+    if (passoAtual < limite || limite >= 100 || !this.dependencias.aoAtingirLimiteDePassos) {
+      return limite
+    }
+    const extras = await this.dependencias.aoAtingirLimiteDePassos(passoAtual, limite)
+    return extras && extras > 0 ? Math.min(100, limite + extras) : limite
   }
 
   private criarContextoDeExecucao(sinalDeCancelamento?: AbortSignal): ContextoDeExecucao {
@@ -192,24 +204,11 @@ export class LoopDoAgente {
       ...(preferenciaDeProvedorId !== undefined ? { preferenciaDeProvedorId } : {}),
       ...(barramento
         ? {
-            aoReceberTrecho: (trecho: string) =>
-              barramento.emitir({
-                tipo: 'TextoRecebido',
-                trecho: ocultarSegredos(trecho, segredos),
-              }),
+            aoReceberTrecho: (t: string) =>
+              barramento.emitir({ tipo: 'TextoRecebido', trecho: ocultarSegredos(t, segredos) }),
           }
         : {}),
     }
     return await this.dependencias.cliente.conversar(base)
-  }
-
-  private anexarRespostaDoAssistente(historico: Mensagem[], resposta: RespostaDeConversa): void {
-    const origem = resposta.provedorId !== undefined ? { provedorId: resposta.provedorId } : {}
-    historico.push({
-      papel: 'assistente',
-      conteudo: resposta.texto,
-      ...(resposta.chamadas.length > 0 ? { chamadasDeFerramenta: resposta.chamadas } : {}),
-      ...origem,
-    })
   }
 }

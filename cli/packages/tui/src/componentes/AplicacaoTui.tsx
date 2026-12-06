@@ -119,8 +119,9 @@ function RodapeInterativo({ controle }: { readonly controle: ControleDaTui }) {
           ? { turnoIniciadoEmMs: conversa.estado.turnoIniciadoEmMs }
           : {})}
         ocupado={conversa.estado.ocupado}
+        aguardandoAprovacao={controle.pedidoDeAprovacao !== undefined}
         modoDeAnimacoes={controle.modoDeAnimacoes}
-        tokensEstimados={Math.ceil(conversa.estado.textoEmStreaming.length / 4)}
+        tokensEstimados={conversa.estado.tokensNoTurno}
         passoAtual={conversa.estado.passoAtual}
         limiteDePassos={controle.limiteDePassos}
         tema={tema}

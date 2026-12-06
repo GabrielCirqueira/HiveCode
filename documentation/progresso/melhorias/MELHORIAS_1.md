@@ -123,3 +123,13 @@
 - **Arquivos**: `cli/packages/core/src/dominio/eventos/EventoDoAgente.ts`, `cli/packages/core/src/dominio/seguranca/ocultarSegredosEmEstruturas.ts`, `cli/packages/core/src/aplicacao/agente/suporteDeChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/agente/executarChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.ts`, `cli/packages/tui/src/estado/reduzirAtividade.ts`, `cli/packages/tui/src/estado/aplicarEventoNaInterface.ts`, `cli/packages/tui/src/componentes/GrupoRecolhido.tsx`, `cli/packages/tui/src/estado/EstadoDaInterface.test.ts`
 
 ---
+
+### ✅ Melhoria 13 — Barra de atividade pausada em aprovação, tokens de ferramentas e continuação de passos
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: A barra de atividade continuava exibindo "Lendo..."/"Planejando..." e rodando o cronômetro enquanto aguardava aprovação do usuário; o contador de tokens desconsiderava argumentos enviados nas chamadas de ferramenta; e atingir o limite de 20 passos encerrava a tarefa no meio da edição sem perguntar se o usuário desejava continuar.
+- **Solução**: `LinhaDeAtividade` agora recebe `aguardandoAprovacao`, exibe "Aguardando sua aprovação" (`s/a/n decide · Esc nega`) e pausa/desconta o tempo de espera no cronômetro; `FerramentaIniciada` passou a emitir `tokensDaChamada` somados a `tokensNoTurno` no estado da TUI; `LoopDoAgente` ganhou o callback `aoAtingirLimiteDePassos` (conectado ao solicitador da TUI via `criarExtensorDePassos`) para oferecer continuação de +10 passos (até o teto de 100) sem perder o trabalho em andamento.
+- **Arquivos**: `cli/packages/core/src/dominio/eventos/EventoDoAgente.ts`, `cli/packages/core/src/aplicacao/agente/suporteDeChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/agente/executarChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/agente/executarLoteDeChamadas.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.test.ts`, `cli/packages/core/src/aplicacao/verificacao/VerificadorDeProjeto.test.ts`, `cli/packages/executavel/src/composicao/criarInfraestruturaDaAplicacao.ts`, `cli/packages/executavel/src/composicao/montarAplicacao.ts`, `cli/packages/tui/src/estado/TiposDaInterface.ts`, `cli/packages/tui/src/estado/EstadoDaInterface.ts`, `cli/packages/tui/src/estado/aplicarEventoNaInterface.ts`, `cli/packages/tui/src/estado/EstadoDaInterface.test.ts`, `cli/packages/tui/src/componentes/LinhaDeAtividade.tsx`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`
+
+---

@@ -1,10 +1,10 @@
 import type { RegistroDeChamadasRepetidas } from '@/aplicacao/agente/RegistroDeChamadasRepetidas'
 import type { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
 import {
+  emitirConclusaoDeFerramenta,
   formatarErrosDeValidacao,
   montarConsultaDePermissao,
   resumirMotivoDeFerramenta,
-  resumirSaidaDeComando,
 } from '@/aplicacao/agente/suporteDeChamadaDeFerramenta'
 import type { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
 import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
@@ -68,29 +68,6 @@ function extrairAlvoSeguro(
   return bruto !== undefined ? ocultarSegredos(bruto, segredos).slice(0, 80) : undefined
 }
 
-function emitirConclusaoDeFerramenta(
-  barramento: BarramentoDeEventos | undefined,
-  nome: string,
-  alvo: string | undefined,
-  detalhes: {
-    readonly resultado: ResultadoDaFerramenta
-    readonly segredos: readonly string[]
-  },
-): void {
-  const { resultado, segredos } = detalhes
-  const saidaResumida = resumirSaidaDeComando(nome, resultado, segredos)
-  barramento?.emitir({
-    tipo: 'FerramentaConcluida',
-    nome,
-    sucesso: resultado.tipo === 'sucesso',
-    ...(alvo !== undefined ? { alvo } : {}),
-    ...(saidaResumida !== undefined ? { saidaResumida } : {}),
-    ...(resultado.tipo === 'falha_esperada'
-      ? { motivo: resumirMotivoDeFerramenta(resultado.motivo, segredos) }
-      : {}),
-  })
-}
-
 async function rodarFerramentaComSeguranca(
   ferramenta: Ferramenta<unknown>,
   argumentosValidados: unknown,
@@ -98,10 +75,15 @@ async function rodarFerramentaComSeguranca(
 ): Promise<ResultadoDaFerramenta> {
   const { contextoDeExecucao, barramentoDeEventos, segredos, chamada } = opcoes
   const alvo = extrairAlvoSeguro(chamada.argumentos, segredos)
+  const tokensDaChamada = Math.max(
+    1,
+    Math.ceil((ferramenta.nome.length + JSON.stringify(chamada.argumentos).length) / 4),
+  )
   barramentoDeEventos?.emitir({
     tipo: 'FerramentaIniciada',
     nome: ferramenta.nome,
     ...(alvo !== undefined ? { alvo } : {}),
+    tokensDaChamada,
   })
   try {
     const resultado = await ferramenta.executar(argumentosValidados, contextoDeExecucao)

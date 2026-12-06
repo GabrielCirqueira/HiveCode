@@ -225,4 +225,41 @@ describe('VerificadorDeProjeto, hivecode.json e dependencias ausentes', () => {
     )
     expect(ausentes).toEqual(['pacote-fantasma'])
   })
+
+  it('continua_execucao_quando_aoAtingirLimiteDePassos_autoriza_mais_passos', async () => {
+    const arquivos = new SistemaDeArquivosFalso({ 'a.ts': 'export const a = 1\n' })
+    const editar = new FerramentaEditarArquivo({
+      sistemaDeArquivos: arquivos,
+      foiLidoNaSessao: () => true,
+    })
+    const cliente = new ClienteDeProvedorFalso('falso')
+      .responderCom({
+        texto: 'Editando',
+        chamadas: [
+          {
+            id: 'p1',
+            nome: 'editarArquivo',
+            argumentos: { caminho: 'a.ts', textoAntigo: 'a = 1', textoNovo: 'a = 2' },
+          },
+        ],
+      })
+      .responderCom({ texto: 'Concluído após extensão.', chamadas: [] })
+
+    let pediuExtensao = false
+    const loop = new LoopDoAgente({
+      cliente,
+      registroDeFerramentas: new RegistroDeFerramentas().registrar(editar),
+      raizDoProjeto: '/projeto',
+      limiteDePassos: 1,
+      aoAtingirLimiteDePassos: async () => {
+        pediuExtensao = true
+        return 2
+      },
+    })
+
+    const resultado = await loop.executar('atualize a.ts')
+    expect(pediuExtensao).toBe(true)
+    expect(resultado.respostaFinal).toBe('Concluído após extensão.')
+    expect(resultado.passosExecutados).toBe(2)
+  })
 })

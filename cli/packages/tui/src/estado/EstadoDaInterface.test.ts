@@ -207,5 +207,15 @@ describe('reduzirEstadoDaInterface', () => {
       },
     })
     expect(estado.grupoEmAndamento?.itens.at(-1)?.saidaResumida).toContain('Código de saída: 1')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'FerramentaIniciada', nome: 'editarArquivo', tokensDaChamada: 42 },
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: { tipo: 'TextoRecebido', trecho: '12345678' },
+    })
+    expect(estado.tokensNoTurno).toBe(44)
   })
 })

@@ -7,6 +7,7 @@ import type {
   VerificadorDeProjeto,
 } from '@/aplicacao/verificacao/VerificadorDeProjeto'
 import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
+import type { RespostaDeConversa } from '@/dominio/conversa/Conversa'
 import type { Mensagem } from '@/dominio/conversa/Mensagem'
 import type { ContextoDeExecucao } from '@/dominio/ferramentas/ContextoDeExecucao'
 import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
@@ -104,6 +105,18 @@ export async function executarLoteDeChamadas(
     })
   }
   return undefined
+}
+
+export function anexarRespostaDoAssistenteNoHistorico(
+  historico: Mensagem[],
+  resposta: RespostaDeConversa,
+): void {
+  historico.push({
+    papel: 'assistente',
+    conteudo: resposta.texto,
+    ...(resposta.chamadas.length > 0 ? { chamadasDeFerramenta: resposta.chamadas } : {}),
+    ...(resposta.provedorId !== undefined ? { provedorId: resposta.provedorId } : {}),
+  })
 }
 
 export function montarResultadoDoLoop(

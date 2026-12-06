@@ -2,11 +2,35 @@ import type { z } from 'zod'
 import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import type { ConsultaDePermissao } from '@/dominio/seguranca/Permissao'
+import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
 
 const LIMITE_MOTIVO_EVENTO = 160
 const LIMITE_SAIDA_COMANDO_EVENTO = 320
 
-export function resumirSaidaDeComando(
+export function emitirConclusaoDeFerramenta(
+  barramento: BarramentoDeEventos | undefined,
+  nome: string,
+  alvo: string | undefined,
+  detalhes: {
+    readonly resultado: ResultadoDaFerramenta
+    readonly segredos: readonly string[]
+  },
+): void {
+  const { resultado, segredos } = detalhes
+  const saidaResumida = resumirSaidaDeComando(nome, resultado, segredos)
+  barramento?.emitir({
+    tipo: 'FerramentaConcluida',
+    nome,
+    sucesso: resultado.tipo === 'sucesso',
+    ...(alvo !== undefined ? { alvo } : {}),
+    ...(saidaResumida !== undefined ? { saidaResumida } : {}),
+    ...(resultado.tipo === 'falha_esperada'
+      ? { motivo: resumirMotivoDeFerramenta(resultado.motivo, segredos) }
+      : {}),
+  })
+}
+
+function resumirSaidaDeComando(
   nome: string,
   resultado: ResultadoDaFerramenta,
   segredos: readonly string[],

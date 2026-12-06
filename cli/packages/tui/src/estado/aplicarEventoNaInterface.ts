@@ -92,11 +92,13 @@ function aplicarInicioDeFerramenta(
     ...(evento.alvo !== undefined ? { alvo: evento.alvo } : {}),
     iniciadaEmMs: Date.now(),
   }
+  const tokensSomados = estado.tokensNoTurno + (evento.tokensDaChamada ?? 0)
   if (estado.modoDeFerramentas === 'resumido') {
     return {
       ...estado,
       textoEmStreaming: '',
       ferramentaAtual: evento.nome,
+      tokensNoTurno: tokensSomados,
       atividade,
     }
   }
@@ -105,6 +107,7 @@ function aplicarInicioDeFerramenta(
       titulo: evento.nome,
     }),
     ferramentaAtual: evento.nome,
+    tokensNoTurno: tokensSomados,
     atividade,
   }
 }
@@ -159,6 +162,7 @@ export function aplicarEventoNaInterface(
     TextoRecebido: (e) => ({
       ...estado,
       textoEmStreaming: `${estado.textoEmStreaming}${e.trecho}`,
+      tokensNoTurno: estado.tokensNoTurno + Math.ceil(e.trecho.length / 4),
     }),
     RespostaReiniciada: () => ({ ...estado, textoEmStreaming: '' }),
     ProvedorEmUso: (e) => ({

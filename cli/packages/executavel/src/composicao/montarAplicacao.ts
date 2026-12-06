@@ -1,6 +1,7 @@
 import { criarControlesMutaveis } from '@executavel/composicao/controlesDaAplicacaoMontada'
 import { criarFerramentasDaAplicacao } from '@executavel/composicao/criarFerramentasDaAplicacao'
 import {
+  criarExtensorDePassos,
   criarInfraestruturaDaAplicacao,
   criarPoolDaAplicacao,
   type InfraestruturaDaAplicacao,
@@ -104,6 +105,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
   const limiteDePassos = configProjeto.limiteDePassos ?? configUsuario.limiteDePassos
   const executor = criarExecutorSeguro(configuracao, configProjeto.ambiente?.permitir ?? [])
   const verificador = criarVerificadorDoLoop(infra, executor, configProjeto.verificacao)
+  const aoAtingirLimiteDePassos = criarExtensorDePassos(opcoes.solicitador)
   return new LoopDoAgente({
     cliente: {
       id: 'cliente-ativo',
@@ -137,6 +139,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
     }),
     ...(verificador ? { verificadorDeProjeto: verificador } : {}),
     ...(limiteDePassos !== undefined ? { limiteDePassos } : {}),
+    ...(aoAtingirLimiteDePassos ? { aoAtingirLimiteDePassos } : {}),
   })
 }
 

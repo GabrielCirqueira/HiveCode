@@ -73,11 +73,14 @@ describe('LoopDoAgente', () => {
 
     expect(resultado.respostaFinal).toBe('Li o arquivo com sucesso.')
     expect(resultado.passosExecutados).toBe(2)
-    expect(barramento.eventosEmitidos).toContainEqual({
-      tipo: 'FerramentaIniciada',
-      nome: 'lerArquivo',
-      alvo: 'src/a.ts',
-    })
+    expect(barramento.eventosEmitidos).toContainEqual(
+      expect.objectContaining({
+        tipo: 'FerramentaIniciada',
+        nome: 'lerArquivo',
+        alvo: 'src/a.ts',
+        tokensDaChamada: expect.any(Number),
+      }),
+    )
     expect(barramento.eventosEmitidos).toContainEqual({
       tipo: 'FerramentaConcluida',
       nome: 'lerArquivo',

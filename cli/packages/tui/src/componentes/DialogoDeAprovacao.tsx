@@ -29,8 +29,14 @@ function extrairDetalheAdicional(pedido: PedidoDeAprovacao): string | undefined 
 export function DialogoDeAprovacao({ pedido, tema }: PropriedadesDoDialogoDeAprovacao) {
   const { paleta, icones } = tema
   const sensivel = pedido.detalhe.includes('[AVISO:')
+  const continuacao = pedido.acao === 'continuarPassos'
   const detalheExtra = extrairDetalheAdicional(pedido)
   const escopo = obterRotuloDeEscopo(pedido)
+  const opcoesTexto = continuacao
+    ? '[s] Continuar (+10 passos)  ·  [n]/Esc Encerrar'
+    : sensivel
+      ? '[s] Permitir uma vez  ·  [n]/Esc Negar (comando sensível não permite "sempre")'
+      : `[s] Permitir uma vez  ·  [a] Permitir sempre (${escopo})  ·  [n]/Esc Negar`
 
   return (
     <box
@@ -44,7 +50,8 @@ export function DialogoDeAprovacao({ pedido, tema }: PropriedadesDoDialogoDeApro
     >
       <text fg={sensivel ? paleta.erro : paleta.destaqueSecundario} selectable={false}>
         <strong>
-          {icones.aviso} APROVAÇÃO NECESSÁRIA ({pedido.acao})
+          {icones.aviso}{' '}
+          {continuacao ? 'LIMITE DE PASSOS' : `APROVAÇÃO NECESSÁRIA (${pedido.acao})`}
         </strong>
       </text>
       <text fg={paleta.textoPrincipal} selectable={false}>
@@ -56,9 +63,7 @@ export function DialogoDeAprovacao({ pedido, tema }: PropriedadesDoDialogoDeApro
         </text>
       ) : null}
       <text fg={paleta.mel} selectable={false}>
-        {sensivel
-          ? '[s] Permitir uma vez  ·  [n]/Esc Negar (comando sensível não permite "sempre")'
-          : `[s] Permitir uma vez  ·  [a] Permitir sempre (${escopo})  ·  [n]/Esc Negar`}
+        {opcoesTexto}
       </text>
     </box>
   )

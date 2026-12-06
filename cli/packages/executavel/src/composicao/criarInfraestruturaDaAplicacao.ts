@@ -104,6 +104,20 @@ export function criarPoolDaAplicacao(
   })
 }
 
+export function criarExtensorDePassos(
+  solicitador?: import('@hivecode/core').SolicitadorDeAprovacao,
+): ((passos: number, limiteAtual: number) => Promise<number | undefined>) | undefined {
+  if (!solicitador) return undefined
+  return async (_passos: number, limiteAtual: number) => {
+    const decisao = await solicitador.solicitar({
+      acao: 'continuarPassos',
+      alvo: '+10 passos',
+      detalhe: `Limite de ${limiteAtual} passos atingido. Continuar mais 10 passos?`,
+    })
+    return decisao === 'permitir_uma_vez' || decisao === 'permitir_sempre' ? 10 : undefined
+  }
+}
+
 export function obterMenorLimiteDeContexto(provedores: readonly ConfiguracaoDeProvedor[]): number {
   const limites = provedores
     .filter((item) => item.ligado)

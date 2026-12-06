@@ -69,6 +69,7 @@ function finalizarStreaming(estado: EstadoDaInterface, textoFinal?: string): Est
     ...semTurno,
     textoEmStreaming: '',
     ocupado: false,
+    tokensNoTurno: 0,
     passoAtual: 0,
   })
   if (conteudo.length === 0) {
@@ -93,6 +94,7 @@ export function criarEstadoInicialDaInterface(
     tituloDaSessao: opcoes.tituloInicialDaSessao,
     nomeDoTema: opcoes.nomeDoTemaInicial,
     proximoId: itens.length + 1,
+    tokensNoTurno: 0,
     passoAtual: 0,
   }
 }
@@ -161,6 +163,7 @@ export function reduzirEstadoDaInterface(
         ocupado: true,
         textoEmStreaming: '',
         turnoIniciadoEmMs: Date.now(),
+        tokensNoTurno: 0,
         passoAtual: 1,
       }
     case 'AplicarEventoDoAgente':
