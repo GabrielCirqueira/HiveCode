@@ -10,6 +10,8 @@ const base = {
   versaoDoFormato: z.literal(VERSAO_DO_FORMATO_DE_SESSAO),
   sequencia: z.number().int().nonnegative(),
   instante,
+  truncado: z.boolean().optional(),
+  bytesOriginais: z.number().int().nonnegative().optional(),
 }
 
 const ambiente = z.object({

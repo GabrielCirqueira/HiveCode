@@ -9,8 +9,10 @@
 - **Implementação**: Criado o tipo versionado `RegistroDeSessao` (`versaoDoFormato`, `sequencia`, `instante`, `tipo`, `dados`) com os 17 tipos do contrato, incluindo `sessao_iniciada` com ambiente (versão e commit do CLI, sistema, Bun, shell, nome do projeto sem caminho absoluto, branch e commit do git). `mapearEventoParaRegistro` cobre todo `EventoDoAgente`: `TextoRecebido` e `ProvedorEmUso` ficam documentados como ignorados; os demais viram registro. O esquema zod vive em `esquemaDoRegistroDeSessao` (a camada `dominio` não importa zod) e a tabela do formato está em `documentation/api/formato-de-sessao.md`.
 - **Arquivos**: `cli/packages/core/src/dominio/sessao/RegistroDeSessao.ts`, `cli/packages/core/src/dominio/sessao/mapearEventoParaRegistro.ts`, `cli/packages/core/src/dominio/sessao/mapearEventoParaRegistro.test.ts`, `cli/packages/core/src/infra/sessoes/esquemaDoRegistroDeSessao.ts`, `cli/packages/core/src/infra/sessoes/esquemaDoRegistroDeSessao.test.ts`, `cli/packages/core/src/index.ts`, `documentation/api/formato-de-sessao.md`
 
-### ⏳ Tópico 102 — Journal local append-only da sessão
-- **Status**: Pendente
+### ✅ Tópico 102 — Journal local append-only da sessão
+- **Status**: Concluído
+- **Implementação**: Cada sessão grava `~/.local/share/hivecode/sessoes/<id>.jsonl` (modo 0600, pasta 0700, fora do projeto) com uma linha JSON e `fsync`. `OuvinteDeRegistro` assina o barramento, enfileira sem bloquear o loop e avisa uma vez se o disco falhar, se a sessão passar de 40 MB ou se atingir 50 MB. Registro acima de 256 KB ganha `truncado` e `bytesOriginais`, preservando início e fim do texto. A leitura é em fluxo. `hivecode sessoes` acrescenta o bloco Journal (id, início, projeto, tamanho). Retomar conversa continua no SQLite. A TUI e o `hivecode run` ligam o journal ao abrir a sessão.
+- **Arquivos**: `cli/packages/core/src/portas/sessao/RepositorioDeJournal.ts`, `cli/packages/core/src/dominio/sessao/truncarRegistro.ts`, `cli/packages/core/src/aplicacao/sessao/OuvinteDeRegistro.ts`, `cli/packages/core/src/infra/sessoes/RepositorioDeJournalEmArquivo.ts`, `cli/packages/core/src/suporte-de-testes/sessao/RepositorioDeJournalFalso.ts`, `cli/packages/executavel/src/composicao/ligarJournalDaSessao.ts`, `cli/packages/executavel/src/abas/GestorDeAbas.ts`, `cli/packages/executavel/src/comandos/executarModoRun.ts`, `cli/packages/executavel/src/comandos/executarComandoSessoes.ts`
 
 ### ⏳ Tópico 103 — Redação de segredos antes de sair da máquina
 - **Status**: Pendente

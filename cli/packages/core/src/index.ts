@@ -42,6 +42,7 @@ export {
   LIMITE_MAXIMO_DE_TENTATIVAS,
   PoolDeProvedores,
 } from '@/aplicacao/pool/PoolDeProvedores'
+export { OuvinteDeRegistro } from '@/aplicacao/sessao/OuvinteDeRegistro'
 export {
   type ResultadoDaSincronizacao,
   SincronizadorDeConfiguracao,
@@ -183,6 +184,7 @@ export {
   TIPOS_DE_REGISTRO_DE_SESSAO,
   VERSAO_DO_FORMATO_DE_SESSAO,
 } from '@/dominio/sessao/RegistroDeSessao'
+export { truncarRegistro } from '@/dominio/sessao/truncarRegistro'
 export { LeitorDeChavesDeAmbiente } from '@/infra/configuracao/ambiente/LeitorDeChavesDeAmbiente'
 export {
   carregarCapacidadesDeArquivo,
@@ -227,6 +229,10 @@ export {
   validarRegistroDeSessao,
 } from '@/infra/sessoes/esquemaDoRegistroDeSessao'
 export {
+  obterDiretorioPadraoDeJournals,
+  RepositorioDeJournalEmArquivo,
+} from '@/infra/sessoes/RepositorioDeJournalEmArquivo'
+export {
   obterCaminhoPadraoDoBancoDeSessoes,
   RepositorioDeSessaoSqlite,
 } from '@/infra/sessoes/RepositorioDeSessaoSqlite'
@@ -257,6 +263,11 @@ export type { FonteDeConfiguracao } from '@/portas/provedores/FonteDeConfiguraca
 export type { RegistradorDeUso } from '@/portas/provedores/RegistradorDeUso'
 export type { RepositorioDeEstadoDosProvedores } from '@/portas/provedores/RepositorioDeEstadoDosProvedores'
 export type { ResolvedorDeChaves } from '@/portas/provedores/ResolvedorDeChaves'
+export type {
+  RepositorioDeJournal,
+  ResultadoDoAcrescimo,
+  ResumoDeJournal,
+} from '@/portas/sessao/RepositorioDeJournal'
 export type { ExecutorDeComandos } from '@/portas/sistema/ExecutorDeComandos'
 export type { Relogio } from '@/portas/sistema/Relogio'
 export type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'

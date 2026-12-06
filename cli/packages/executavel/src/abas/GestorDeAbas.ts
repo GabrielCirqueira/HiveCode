@@ -2,6 +2,7 @@ import {
   criarEstadoDaAbaBackend,
   type EstadoDaAbaBackend,
 } from '@executavel/abas/EstadoDaAbaBackend'
+import { ligarJournalDaSessao } from '@executavel/composicao/ligarJournalDaSessao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import type { Sessao } from '@hivecode/core'
 
@@ -17,6 +18,15 @@ export type GestorDeAbas = {
   readonly listar: () => readonly ResumoDeAbaBackend[]
 }
 
+function ligarJournal(aplicacao: AplicacaoMontada, idDaSessao: string): void {
+  ligarJournalDaSessao({
+    idDaSessao,
+    diretorioHome: aplicacao.diretorioHome,
+    diretorioDoProjeto: aplicacao.diretorioDoProjeto,
+    barramento: aplicacao.barramento,
+  })
+}
+
 export function criarGestorDeAbas(
   aplicacao: AplicacaoMontada,
   sessaoInicial?: Sessao,
@@ -28,12 +38,14 @@ export function criarGestorDeAbas(
       diretorio: aplicacao.diretorioDoProjeto,
     })
     abas.set(sessao.id, criarEstadoDaAbaBackend(sessao))
+    ligarJournal(aplicacao, sessao.id)
     return { id: sessao.id, titulo: sessao.titulo }
   }
 
   if (sessaoInicial) {
     const estado = criarEstadoDaAbaBackend(sessaoInicial)
     estado.historico = sessaoInicial.mensagens
+    ligarJournal(aplicacao, sessaoInicial.id)
     abas.set(sessaoInicial.id, estado)
   } else {
     criar()
@@ -55,6 +67,7 @@ export function criarGestorDeAbas(
         { diretorio: aplicacao.diretorioDoProjeto },
       )
       const estado = criarEstadoDaAbaBackend(sessao)
+      ligarJournal(aplicacao, sessao.id)
       abas.set(id, estado)
       return estado
     },

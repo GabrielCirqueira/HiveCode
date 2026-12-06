@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 import {
   exportarSessaoParaMarkdown,
   obterCaminhoPadraoDoBancoDeSessoes,
+  obterDiretorioPadraoDeJournals,
+  RepositorioDeJournalEmArquivo,
   RepositorioDeSessaoSqlite,
   type ResumoDeSessao,
   resolverSessaoPorPrefixo,
@@ -27,10 +29,24 @@ function formatarLinhaDeSessao(item: ResumoDeSessao): string {
   return `${idCurto.padEnd(15)} ${item.titulo.slice(0, 32).padEnd(33)} ${String(item.quantidadeDeMensagens).padStart(3)} msgs ${String(tokens).padStart(6)} tok  ${data}  ${dir}`
 }
 
+async function blocoDeJournal(diretorioHome: string | undefined): Promise<string> {
+  const journals = await new RepositorioDeJournalEmArquivo(
+    obterDiretorioPadraoDeJournals(diretorioHome),
+  ).listar()
+  if (journals.length === 0) {
+    return ''
+  }
+  const linhas = journals.map(
+    (item) => `${item.id}  ${item.inicio ?? '-'}  ${item.projeto ?? '-'}  ${item.tamanhoBytes} B`,
+  )
+  return `\nJournal:\n${linhas.join('\n')}\n`
+}
+
 async function executarListar(
   repo: RepositorioDeSessaoSqlite,
   argumentos: readonly string[],
   diretorioDoProjeto: string,
+  diretorioHome: string | undefined,
 ): Promise<ResultadoDeSessoesCli> {
   const todas = argumentos.includes('--todas')
   const emJson = argumentos.includes('--json')
@@ -42,14 +58,21 @@ async function executarListar(
   if (emJson) {
     return { codigoDeSaida: 0, saida: `${JSON.stringify(filtradas, null, 2)}\n` }
   }
-  if (filtradas.length === 0) {
+  const blocoJournal = await blocoDeJournal(diretorioHome)
+  if (filtradas.length === 0 && blocoJournal.length === 0) {
     return {
       codigoDeSaida: 0,
       saida:
         'Nenhuma sessão encontrada. Use "hivecode sessoes --todas" para ver todos os diretórios.\n',
     }
   }
-  return { codigoDeSaida: 0, saida: `${filtradas.map(formatarLinhaDeSessao).join('\n')}\n` }
+  if (filtradas.length === 0) {
+    return { codigoDeSaida: 0, saida: blocoJournal }
+  }
+  return {
+    codigoDeSaida: 0,
+    saida: `${filtradas.map(formatarLinhaDeSessao).join('\n')}\n${blocoJournal}`,
+  }
 }
 
 async function executarApagar(
@@ -109,7 +132,12 @@ export async function executarComandoSessoes(
     if (subcomando === 'exportar') {
       return await executarExportar(repo, opcoes.argumentos[1], opcoes.argumentos[2])
     }
-    return await executarListar(repo, opcoes.argumentos, opcoes.diretorioDoProjeto)
+    return await executarListar(
+      repo,
+      opcoes.argumentos,
+      opcoes.diretorioDoProjeto,
+      opcoes.diretorioHome,
+    )
   } finally {
     repo.fechar()
   }

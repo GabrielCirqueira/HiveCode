@@ -98,6 +98,8 @@ export type RegistroDeSessao = {
     readonly instante: string
     readonly tipo: Tipo
     readonly dados: DadosPorTipoDeRegistro[Tipo]
+    readonly truncado?: boolean
+    readonly bytesOriginais?: number
   }
 }[TipoDeRegistroDeSessao]
 

@@ -38,7 +38,7 @@
 ## Checklist
 
 - [x] **101. Formato do registro de sessão**
-- [ ] **102. Journal local append-only da sessão**
+- [x] **102. Journal local append-only da sessão**
 - [ ] **103. Redação de segredos antes de sair da máquina**
 - [ ] **104. Backend de sessões: modelo e ingestão em lote**
 - [ ] **105. Sincronização contínua das sessões com a web**
