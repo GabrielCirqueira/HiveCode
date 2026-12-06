@@ -65,8 +65,15 @@
   - Criados `LeitorDeCatalogoLocal` (`src/Infra/Catalogo/`), `ImportarCatalogoService`, `ListarProvedoresService`, `BuscarProvedorPorSlugService`, `ProvedorDoCatalogoSerializer`, `CatalogoException`, comando idempotente `hivecode:catalogo:importar` e rotas públicas `GET /api/v1/provedores` e `GET /api/v1/provedores/{slug}` com cache HTTP de 1 hora.
 - **Verificação**: `hivecode:catalogo:importar` executado 2 vezes (14 criados → 0 criados / 14 atualizados), `curl /api/v1/provedores` e `/api/v1/provedores/groq` com `Cache-Control: max-age=3600, public`, `doctrine:schema:validate`, `php-cs-fixer` e `biome check web` limpos.
 
-### ⏳ Tópico 87 — Página Modelos (pública)
-- **Status**: Pendente
+### ✅ Tópico 87 — Página Modelos (pública)
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Implementada a página `/modelos` (e `/app/modelos`) em `web/features/modelos/Modelos.tsx` consumindo `GET /api/v1/provedores` via `useProvedores`.
+  - Adicionados chips de filtro (`todos`, `grátis sem cartão`, `grátis com cartão / crédito`, `pagos baratos`, `não treina com meus dados`, `com ferramentas`) e ordenação (`melhor para programar`, `preço`, `velocidade`).
+  - Criado `CartaoProvedor.tsx` com posição `#N`, etiquetas de plano/privacidade/cartão/telefone, passo a passo expansível, links externos estritamente validados para `https://` com `target="_blank" rel="noopener noreferrer"`, e botão **Já tenho a chave** quando logado.
+  - Criada a aba **Pagos baratos** (`TabelaPagosBaratos.tsx`) com preços entrada/saída por 1M tokens e aviso explícito de envio de código para servidores do provedor, além do aviso fixo com a data da última verificação.
+- **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 88 — Cofre de chaves: backend criptografado
 - **Status**: Pendente
