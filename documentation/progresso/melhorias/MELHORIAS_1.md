@@ -213,3 +213,13 @@
 - **Arquivos**: `web/shared/ui/CaixaDeEntrada.tsx`, `web/shared/ui/CartaoTecnico.tsx`, `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`, `web/features/conta/DialogoDeConta.tsx`, `web/features/conta/RedirecionarConta.tsx`, `web/features/conta/hooks/useAbrirConta.ts`, `web/features/inicio/Inicio.tsx`, `web/features/cli/Cli.tsx`, `web/features/modelos/Modelos.tsx`, `web/App.tsx`, `web/routes/RotaProtegida.tsx`
 
 ---
+
+### ✅ Melhoria 21 — Popup de conta com abas e campos legíveis
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: No popup, a aba selecionada sumia (texto escuro no fundo escuro) e o indicador ficava fora do rótulo. O e-mail preenchido pelo navegador virava um campo branco.
+- **Solução**: As abas passaram a ser dois botões da paleta, com o ativo em `hivecode.brand.200`. Os campos ficam em `hivecode.grey.900`, inclusive quando o navegador completa o e-mail ou a senha.
+- **Arquivos**: `web/features/conta/DialogoDeConta.tsx`
+
+---
