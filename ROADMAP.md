@@ -51,7 +51,7 @@
 - [x] **112. Página Relatórios: ver o erro**
 - [x] **113. Corrigir a partir do relatório: pacote pronto**
 - [x] **114. Painel (início autenticado)**
-- [ ] **115. Uso e saúde dos provedores**
+- [x] **115. Uso e saúde dos provedores**
 - [ ] **116. Preferências do CLI sincronizadas**
 - [ ] **117. Ambientes: localhost e produção**
 - [ ] **118. Deploy de produção**

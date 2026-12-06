@@ -74,8 +74,10 @@
 - **Implementação**: `GET /api/v1/painel` lê o banco: dispositivos (total e online pelos eventos dos últimos 30 segundos), chaves válidas sobre o total e alertas, cinco sessões recentes e relatórios abertos. O checklist (chave, CLI, vínculo, primeira sessão) some quando tudo está feito. A semana por provedor (pedidos, trocas, 429 e tokens) e quem está em espera saem de consultas no repositório. As barras são do Chakra.
 - **Arquivos**: `src/Controller/Painel/PainelController.php`, `src/Service/Painel/MontarPainelService.php`, `web/features/painel/Painel.tsx`
 
-### ⏳ Tópico 115 — Uso e saúde dos provedores
-- **Status**: Pendente
+### ✅ Tópico 115 — Uso e saúde dos provedores
+- **Status**: Concluído
+- **Implementação**: `/app/uso` aceita 24 h, 7 dias e 30 dias. `GET /api/v1/uso` agrega no banco pedidos, tokens, trocas e falhas 429, 400, 404 e tempo esgotado por provedor, com o último erro visto. A recomendação só sai com pelo menos 20 pedidos e quando o limite é a maioria das falhas. O botão abre Meu pool. Não há tabela diária materializada porque a consulta agregada cabe no pedido.
+- **Arquivos**: `src/Controller/Uso/UsoController.php`, `src/Service/Uso/MontarUsoService.php`, `web/features/uso/Uso.tsx`
 
 ### ⏳ Tópico 116 — Preferências do CLI sincronizadas
 - **Status**: Pendente
