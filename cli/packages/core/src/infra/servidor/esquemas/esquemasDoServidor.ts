@@ -58,6 +58,13 @@ const EsquemaProvedorSincronizado = z.object({
   contexto: z.number().int().positive().optional(),
 })
 
+export const EsquemaRespostaMetadados = z.object({
+  success: z.literal(true),
+  data: z.object({
+    uuid: z.string().min(1),
+  }),
+})
+
 export const EsquemaRespostaIngestao = z.object({
   success: z.literal(true),
   data: z.object({

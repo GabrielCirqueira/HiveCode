@@ -1,3 +1,4 @@
+import { textoDoRelatorioDaSessao } from '@executavel/comandos/executarReportar'
 import { executarStatus } from '@executavel/comandos/executarStatus'
 import {
   criarPoolDaAplicacao,
@@ -53,6 +54,8 @@ function montarContextoDeComando(
     obterStatusDaConta: async () =>
       (await executarStatus({ diretorioHome: infra.diretorioHome })).saida.trim(),
     marcarSessaoPrivada,
+    enviarRelatorio: (idDaSessao, opcoes) =>
+      textoDoRelatorioDaSessao(infra.diretorioHome, idDaSessao, opcoes),
   }
 }
 

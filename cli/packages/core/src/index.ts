@@ -42,6 +42,12 @@ export {
   LIMITE_MAXIMO_DE_TENTATIVAS,
   PoolDeProvedores,
 } from '@/aplicacao/pool/PoolDeProvedores'
+export {
+  type DependenciasDoEnvioDeRelatorio,
+  enviarRelatorioDeSessao,
+  type PedidoDeRelatorio,
+  type ResultadoDoRelatorio,
+} from '@/aplicacao/relatorio/EnviarRelatorioDeSessao'
 export { OuvinteDeRegistro } from '@/aplicacao/sessao/OuvinteDeRegistro'
 export {
   type ResultadoDaSincronizacao,
@@ -234,6 +240,7 @@ export { FerramentaListarArquivos } from '@/infra/ferramentas/leitura/Ferramenta
 export { RastreadorDeArquivosLidos } from '@/infra/ferramentas/leitura/RastreadorDeArquivosLidos'
 export { RepositorioDeEstadoEmMemoria } from '@/infra/provedores/estado/RepositorioDeEstadoEmMemoria'
 export { ClienteOpenAiCompativel } from '@/infra/provedores/openai/ClienteOpenAiCompativel'
+export { FilaDeRelatoriosPendentes } from '@/infra/relatorio/FilaDeRelatoriosPendentes'
 export {
   ClienteDoServidorHttp,
   type OpcoesDoClienteDoServidorHttp,

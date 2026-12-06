@@ -122,7 +122,7 @@
 | 106 | Página Sessões: lista e busca | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 107 | Detalhe da sessão: visualizador completo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 108 | Sessão ao vivo (tempo real) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 109 | Comando `/reportar` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 109 | Comando `/reportar` | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 110 | Conteúdo do relatório e limites de tamanho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 111 | Backend de relatórios | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 112 | Página Relatórios: ver o erro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |

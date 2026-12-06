@@ -1,6 +1,7 @@
 import { executarConfig } from '@executavel/comandos/executarConfig'
 import { executarLogin } from '@executavel/comandos/executarLogin'
 import { executarLogout } from '@executavel/comandos/executarLogout'
+import { executarReportar } from '@executavel/comandos/executarReportar'
 import { executarSincronizar } from '@executavel/comandos/executarSincronizar'
 import { executarStatus } from '@executavel/comandos/executarStatus'
 import type { PerfilDeServidor } from '@hivecode/core'
@@ -70,6 +71,15 @@ export async function despacharSubcomandoWeb(
   }
   if (comando === 'config') {
     return executarConfig(resto, dependencias.diretorioHome)
+  }
+  if (comando === 'reportar') {
+    return await executarReportar({
+      argumentos: resto,
+      ...(dependencias.diretorioHome !== undefined
+        ? { diretorioHome: dependencias.diretorioHome }
+        : {}),
+      ...(dependencias.lerLinha ? { lerLinha: dependencias.lerLinha } : {}),
+    })
   }
   return undefined
 }

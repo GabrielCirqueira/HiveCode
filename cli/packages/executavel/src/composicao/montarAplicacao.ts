@@ -1,3 +1,4 @@
+import { enviarRelatoriosPendentesDoInicio } from '@executavel/comandos/executarReportar'
 import { criarControlesMutaveis } from '@executavel/composicao/controlesDaAplicacaoMontada'
 import { criarFerramentasDaAplicacao } from '@executavel/composicao/criarFerramentasDaAplicacao'
 import {
@@ -138,6 +139,7 @@ async function carregarConfiguracaoFinal(
 export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<AplicacaoMontada> {
   const inicio = performance.now()
   const infra = criarInfraestruturaDaAplicacao(opcoes.diretorioDoProjeto, opcoes.diretorioHome)
+  void enviarRelatoriosPendentesDoInicio(infra.diretorioHome)
   const configuracao = await carregarConfiguracaoFinal(infra, opcoes)
   const estado = {
     poolAtual: criarPoolDaAplicacao(infra, configuracao, opcoes.buscarHttp),

@@ -11,6 +11,7 @@ import { comandoNova } from '@/aplicacao/comandos/comandoNova'
 import { comandoPrivado } from '@/aplicacao/comandos/comandoPrivado'
 import { comandoProvedores } from '@/aplicacao/comandos/comandoProvedores'
 import { comandoRenomear } from '@/aplicacao/comandos/comandoRenomear'
+import { comandoReportar } from '@/aplicacao/comandos/comandoReportar'
 import { comandoSair } from '@/aplicacao/comandos/comandoSair'
 import { comandoSessoes } from '@/aplicacao/comandos/comandoSessoes'
 import { comandoTema } from '@/aplicacao/comandos/comandoTema'
@@ -92,6 +93,7 @@ export function criarRegistroPadraoDeComandosDeBarra(): RegistroDeComandosDeBarr
     .registrar(comandoExportar)
     .registrar(comandoConta)
     .registrar(comandoPrivado)
+    .registrar(comandoReportar)
     .registrar(comandoAjuda)
     .registrar(comandoSair)
 }

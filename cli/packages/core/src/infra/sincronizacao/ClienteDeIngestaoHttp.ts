@@ -1,6 +1,9 @@
 import { gzipSync } from 'node:zlib'
 import { ErroDeServidorWeb } from '@/dominio/erros/ErroDeServidorWeb'
-import { EsquemaRespostaIngestao } from '@/infra/servidor/esquemas/esquemasDoServidor'
+import {
+  EsquemaRespostaIngestao,
+  EsquemaRespostaMetadados,
+} from '@/infra/servidor/esquemas/esquemasDoServidor'
 import {
   executarRequisicaoJson,
   type FuncaoHttpDoServidor,
@@ -39,8 +42,8 @@ export class ClienteDeIngestaoHttp implements ClienteDeIngestaoDeSessao {
     return validado.data.data
   }
 
-  async atualizarMetadados(pedido: PedidoDeMetadadosDeSessao): Promise<void> {
-    await executarRequisicaoJson(
+  async atualizarMetadados(pedido: PedidoDeMetadadosDeSessao): Promise<{ readonly uuid: string }> {
+    const corpo = await executarRequisicaoJson(
       `${pedido.urlServidor}/api/v1/dispositivo/sessoes/${pedido.idLocal}`,
       {
         metodo: 'PUT',
@@ -48,13 +51,23 @@ export class ClienteDeIngestaoHttp implements ClienteDeIngestaoDeSessao {
         timeoutMs: 20_000,
         buscarHttp: this.buscarHttp,
         credencial: pedido.credencial,
-        corpo: {
-          ...(pedido.titulo !== undefined ? { titulo: pedido.titulo } : {}),
-          ...(pedido.encerradaEm !== undefined ? { encerradaEm: pedido.encerradaEm } : {}),
-          estado: pedido.encerradaEm ? 'encerrada' : 'ativa',
-        },
+        corpo: corpoDeMetadados(pedido),
       },
     )
+    const validado = EsquemaRespostaMetadados.safeParse(corpo.dados)
+    if (!validado.success) {
+      throw new ErroDeServidorWeb('Resposta de metadados inválida.', 'resposta_invalida')
+    }
+    return { uuid: validado.data.data.uuid }
+  }
+}
+
+function corpoDeMetadados(pedido: PedidoDeMetadadosDeSessao): Record<string, string> {
+  return {
+    ...(pedido.titulo !== undefined ? { titulo: pedido.titulo } : {}),
+    ...(pedido.encerradaEm !== undefined ? { encerradaEm: pedido.encerradaEm } : {}),
+    ...(pedido.origem !== undefined ? { origem: pedido.origem } : {}),
+    estado: pedido.origem === 'relatorio' ? 'relatada' : pedido.encerradaEm ? 'encerrada' : 'ativa',
   }
 }
 

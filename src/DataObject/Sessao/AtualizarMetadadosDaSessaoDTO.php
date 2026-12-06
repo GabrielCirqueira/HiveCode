@@ -19,6 +19,8 @@ final readonly class AtualizarMetadadosDaSessaoDTO
             message: 'O estado da sessão é inválido.',
         )]
         private ?string $estado = null,
+        #[Assert\Choice(choices: ['sincronizada', 'relatorio'], message: 'A origem da sessão é inválida.')]
+        private ?string $origem = null,
     ) {
     }
 
@@ -40,5 +42,10 @@ final readonly class AtualizarMetadadosDaSessaoDTO
     public function estado(): ?string
     {
         return $this->estado;
+    }
+
+    public function origem(): ?string
+    {
+        return $this->origem;
     }
 }

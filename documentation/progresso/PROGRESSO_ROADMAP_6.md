@@ -44,8 +44,10 @@
 - **Implementação**: `GET /api/v1/sessoes/{uuid}/fluxo` responde `text/event-stream`. `Last-Event-ID` é a sequência; sem o cabeçalho, o servidor parte da última já gravada. A cada segundo consulta eventos novos e, a cada 15 segundos, manda um batimento. A resposta traz `X-Accel-Buffering: no`. Cada conta fica em no máximo 3 fluxos (`fluxo_lotado`, 429). O hook `useFluxoDaSessao` lê o fluxo com o token da conta, reconecta e retoma da última sequência, sem duplicar. Fechar a aba aborta a consulta. O detalhe mostra **ao vivo** enquanto o fluxo está aberto; a lista continua com o selo quando houve evento nos últimos 30 segundos.
 - **Arquivos**: `src/Controller/Sessao/FluxoController.php`, `src/Service/Sessao/EmitirFluxoDaSessaoService.php`, `src/Service/Sessao/LimiteDeConexoesDoFluxo.php`, `src/Exception/Sessao/SessaoException.php`, `web/features/sessoes/hooks/useFluxoDaSessao.ts`, `web/features/sessoes/DetalheDaSessao.tsx`
 
-### ⏳ Tópico 109 — Comando `/reportar`
-- **Status**: Pendente
+### ✅ Tópico 109 — Comando `/reportar`
+- **Status**: Concluído
+- **Implementação**: `/reportar` (e `/reportar confirmar`) na TUI, listado em `/ajuda`, e `hivecode reportar [--sessao id|--ultima] [--nota texto] [--sem-conteudo]`. O comando lê o journal, redige, mostra quantidade, tamanho, segredos, arquivos excluídos, servidor e conta, e pede confirmação. O envio usa a ingestão do tópico 104 com `origem = relatorio`. A resposta imprime e copia o link `.../app/relatorios/<uuid>`. Sem conta, pede `hivecode login`. Sem rede, grava a fila local e reenvia no próximo início. A sessão aberta ganha `relatorio_enviado` e o agente segue. `--sem-conteudo` zera conteúdo de arquivo e saída de comando.
+- **Arquivos**: `cli/packages/core/src/aplicacao/relatorio/EnviarRelatorioDeSessao.ts`, `cli/packages/core/src/aplicacao/comandos/comandoReportar.ts`, `cli/packages/executavel/src/comandos/executarReportar.ts`, `src/Service/Sessao/AtualizarMetadadosDaSessaoService.php`, `src/Entity/SessaoRemota.php`
 
 ### ⏳ Tópico 110 — Conteúdo do relatório e limites de tamanho
 - **Status**: Pendente

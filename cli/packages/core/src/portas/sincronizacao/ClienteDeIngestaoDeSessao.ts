@@ -18,9 +18,10 @@ export type PedidoDeMetadadosDeSessao = {
   readonly idLocal: string
   readonly encerradaEm?: string
   readonly titulo?: string
+  readonly origem?: 'relatorio'
 }
 
 export interface ClienteDeIngestaoDeSessao {
   enviarLote(pedido: PedidoDeLoteDeSessao): Promise<ResultadoDoLoteDeSessao>
-  atualizarMetadados(pedido: PedidoDeMetadadosDeSessao): Promise<void>
+  atualizarMetadados(pedido: PedidoDeMetadadosDeSessao): Promise<{ readonly uuid: string }>
 }

@@ -70,7 +70,7 @@ describe('RegistroDeComandosDeBarra', () => {
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(17)
+    expect(registro.listar()).toHaveLength(18)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -142,7 +142,16 @@ describe('RegistroDeComandosDeBarra', () => {
     expect(temaInvalido.tipo).toBe('mensagem')
     expect(temaInvalido.texto).toContain('/tema [neon|verde|gelo|honey|claro|escuro]')
 
+    const previa = await registro.executar('/reportar quebrou', contexto)
+    expect(previa.texto).toContain('hivecode login')
+    const enviado = await registro.executar('/reportar confirmar', {
+      ...contexto,
+      enviarRelatorio: async () => 'http://local/app/relatorios/rel-1',
+    })
+    expect(enviado.texto).toContain('/app/relatorios/rel-1')
+
     const ajuda = await registro.executar('/ajuda', contexto)
+    expect(ajuda.texto).toContain('/reportar')
     expect(ajuda.texto).toContain('/provedores')
     expect(ajuda.texto).toContain('Ctrl+K')
 

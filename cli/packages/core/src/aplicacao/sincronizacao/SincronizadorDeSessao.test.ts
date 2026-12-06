@@ -46,6 +46,7 @@ function montar(opcoes?: { readonly falha?: Error; readonly ligada?: boolean }) 
     },
     async atualizarMetadados() {
       metadados += 1
+      return { uuid: 'sessao-remota' }
     },
   }
   const sincronizador = new SincronizadorDeSessao({

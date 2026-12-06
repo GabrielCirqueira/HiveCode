@@ -39,6 +39,7 @@ final class AtualizarMetadadosDaSessaoService
             $this->lerEncerramento($dto->encerradaEm()),
             $this->lerEstado($dto->estado()),
         );
+        $this->aplicarOrigem($sessao, $dto->origem());
         $this->sessoes->flush();
 
         return $sessao;
@@ -54,6 +55,15 @@ final class AtualizarMetadadosDaSessaoService
         } catch (\Exception) {
             throw SessaoException::registroInvalido(0);
         }
+    }
+
+    private function aplicarOrigem(SessaoRemota $sessao, ?string $origem): void
+    {
+        if ('relatorio' !== $origem) {
+            return;
+        }
+        $sessao->definirOrigem(OrigemDaSessao::RELATORIO);
+        $sessao->atualizarMetadados(null, null, null, EstadoDaSessaoRemota::RELATADA);
     }
 
     private function lerEstado(?string $valor): ?EstadoDaSessaoRemota

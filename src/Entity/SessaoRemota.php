@@ -122,6 +122,11 @@ class SessaoRemota
         }
     }
 
+    public function definirOrigem(OrigemDaSessao $origem): void
+    {
+        $this->origem = $origem;
+    }
+
     public function definirProjetoSeVazio(?string $projeto): void
     {
         if (null === $this->projeto && null !== $projeto && '' !== trim($projeto)) {
