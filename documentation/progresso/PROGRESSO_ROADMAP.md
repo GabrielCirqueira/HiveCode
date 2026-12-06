@@ -9,6 +9,7 @@
 > - **Tópicos 21+** → [PROGRESSO_ROADMAP_2.md](PROGRESSO_ROADMAP_2.md)
 > - **Tópicos 41+** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
 > - **Tópicos 61+** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
+> - **Tópicos 81+** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
 
 | ID | Tarefa | Status | Documentação |
 |---|---|---|---|
@@ -92,3 +93,23 @@
 | 78 | Instalador com checksum, Windows e CI reprodutível | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 79 | Roteiro de fumaça preenchido e testes de regressão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
 | 80 | Documentação, versão e release | ✅ Concluído | [ver](PROGRESSO_ROADMAP_4.md) |
+| 81 | Esqueleto da web: contextos, rotas e contrato JSON | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 82 | Contas: cadastro, login e renovação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 83 | Tema futurista preto e componentes base | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 84 | Casca do app, rotas e estados de tela | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 85 | Página inicial pública | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 86 | Catálogo de provedores: backend e dados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 87 | Página Modelos (pública) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 88 | Cofre de chaves: backend criptografado | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 89 | Página Chaves: voltar com a API key | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 90 | Página CLI: instalação e versão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 91 | Token de vinculação | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 92 | Credencial do dispositivo e autenticação do CLI | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 93 | Página Dispositivos | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 94 | CLI: `login`, `logout`, `status` e perfis local e produção | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 95 | Sincronização de chaves e provedores: web para o CLI | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 96 | Meu pool: ordem e liga/desliga sincronizados | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 97 | Revogação, expiração e reconexão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 98 | Segurança: limites, auditoria, cabeçalhos e CORS | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 99 | Contrato da API e documentação do pareamento | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 100 | Roteiro de fumaça da Parte 4 e `doctor --web` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
