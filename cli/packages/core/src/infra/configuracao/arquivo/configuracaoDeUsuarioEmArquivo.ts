@@ -15,7 +15,31 @@ const EsquemaDeConfiguracaoDeUsuario = z.object({
   mouse: z.boolean().optional(),
   perguntarRetomarSessao: z.boolean().optional(),
   limiteDePassos: z.number().int().positive().max(100).optional(),
+  perfilWeb: z.enum(['local', 'producao']).optional(),
+  exigirConta: z.boolean().optional(),
+  diasMaximoOffline: z.number().int().positive().max(365).optional(),
 })
+
+type DadosValidados = z.infer<typeof EsquemaDeConfiguracaoDeUsuario>
+
+function montarConfiguracaoDeUsuario(d: DadosValidados): ConfiguracaoDeUsuario {
+  const padrao = CONFIGURACAO_DE_USUARIO_PADRAO
+  const extras: Partial<ConfiguracaoDeUsuario> = {
+    ...(d.tema !== undefined ? { tema: d.tema } : {}),
+    ...(d.limiteDePassos !== undefined ? { limiteDePassos: d.limiteDePassos } : {}),
+    ...(d.perfilWeb !== undefined ? { perfilWeb: d.perfilWeb } : {}),
+    ...(d.exigirConta !== undefined ? { exigirConta: d.exigirConta } : {}),
+    ...(d.diasMaximoOffline !== undefined ? { diasMaximoOffline: d.diasMaximoOffline } : {}),
+  }
+  return {
+    modoDeFerramentas: d.modoDeFerramentas ?? padrao.modoDeFerramentas,
+    animacoes: d.animacoes ?? padrao.animacoes,
+    copiarAoSelecionar: d.copiarAoSelecionar ?? padrao.copiarAoSelecionar,
+    mouse: d.mouse ?? padrao.mouse,
+    perguntarRetomarSessao: d.perguntarRetomarSessao ?? padrao.perguntarRetomarSessao,
+    ...extras,
+  }
+}
 
 export function obterCaminhoPadraoDeConfiguracaoDeUsuario(diretorioHome?: string): string {
   const base = diretorioHome ?? homedir()
@@ -28,22 +52,12 @@ export function carregarConfiguracaoDeUsuario(diretorioHome?: string): Configura
     return CONFIGURACAO_DE_USUARIO_PADRAO
   }
   try {
-    const bruto: unknown = JSON.parse(readFileSync(caminho, 'utf8'))
-    const validado = EsquemaDeConfiguracaoDeUsuario.safeParse(bruto)
-    if (!validado.success) {
-      return CONFIGURACAO_DE_USUARIO_PADRAO
-    }
-    const d = validado.data
-    return {
-      modoDeFerramentas: d.modoDeFerramentas ?? CONFIGURACAO_DE_USUARIO_PADRAO.modoDeFerramentas,
-      animacoes: d.animacoes ?? CONFIGURACAO_DE_USUARIO_PADRAO.animacoes,
-      copiarAoSelecionar: d.copiarAoSelecionar ?? CONFIGURACAO_DE_USUARIO_PADRAO.copiarAoSelecionar,
-      mouse: d.mouse ?? CONFIGURACAO_DE_USUARIO_PADRAO.mouse,
-      perguntarRetomarSessao:
-        d.perguntarRetomarSessao ?? CONFIGURACAO_DE_USUARIO_PADRAO.perguntarRetomarSessao,
-      ...(d.tema !== undefined ? { tema: d.tema } : {}),
-      ...(d.limiteDePassos !== undefined ? { limiteDePassos: d.limiteDePassos } : {}),
-    }
+    const validado = EsquemaDeConfiguracaoDeUsuario.safeParse(
+      JSON.parse(readFileSync(caminho, 'utf8')),
+    )
+    return validado.success
+      ? montarConfiguracaoDeUsuario(validado.data)
+      : CONFIGURACAO_DE_USUARIO_PADRAO
   } catch {
     return CONFIGURACAO_DE_USUARIO_PADRAO
   }

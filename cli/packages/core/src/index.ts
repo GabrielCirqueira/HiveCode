@@ -13,6 +13,11 @@ export {
   RegistroDeComandosDeBarra,
 } from '@/aplicacao/comandos/RegistroDeComandosDeBarra'
 export {
+  type OpcoesDeVinculacao,
+  type ResumoDeStatusDaConta,
+  ServicoDeContaDoCli,
+} from '@/aplicacao/conta/ServicoDeContaDoCli'
+export {
   CompactadorDeHistorico,
   type EtapaDeCompactacao,
   type ResultadoDaCompactacao,
@@ -47,6 +52,20 @@ export {
   type ModoDeAnimacoes,
   type ModoDeFerramentas,
 } from '@/dominio/configuracao/ConfiguracaoDeUsuario'
+export {
+  type CredencialDeDispositivo,
+  normalizarTokenDeVinculacao,
+  type PedidoDePareamento,
+  type PerfilDeServidor,
+  type ProvedorSincronizadoDaWeb,
+  type RespostaDeDispositivoAtual,
+  type RespostaDeSaudeWeb,
+  type ResultadoDeConfiguracaoWeb,
+  type ResultadoDePareamento,
+  resolverUrlPadraoDoPerfil,
+  validarFormatoTokenDeVinculacao,
+  validarUrlDeServidor,
+} from '@/dominio/conta/CredencialDeDispositivo'
 export type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
 export type {
   DefinicaoDeFerramenta,
@@ -65,6 +84,7 @@ export { ArquivoForaDoProjeto } from '@/dominio/erros/ArquivoForaDoProjeto'
 export { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
 export { ConfiguracaoInvalida } from '@/dominio/erros/ConfiguracaoInvalida'
 export { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoComProvedor'
+export { type CodigoDeErroDoServidor, ErroDeServidorWeb } from '@/dominio/erros/ErroDeServidorWeb'
 export { ErroDoHivecode } from '@/dominio/erros/ErroDoHivecode'
 export { LimiteDePassosExcedido } from '@/dominio/erros/LimiteDePassosExcedido'
 export { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
@@ -73,10 +93,7 @@ export {
   NenhumProvedorDisponivel,
 } from '@/dominio/erros/NenhumProvedorDisponivel'
 export { RequisicaoCancelada } from '@/dominio/erros/RequisicaoCancelada'
-export type {
-  EventoDoAgente,
-  MotivoDeTrocaDeProvedor,
-} from '@/dominio/eventos/EventoDoAgente'
+export type { EventoDoAgente, MotivoDeTrocaDeProvedor } from '@/dominio/eventos/EventoDoAgente'
 export {
   descreverMotivoDeTroca,
   formatarMensagemDeTrocaDeProvedor,
@@ -155,6 +172,10 @@ export {
 } from '@/infra/configuracao/arquivo/configuracaoDeUsuarioEmArquivo'
 export { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
 export { FonteDeConfiguracaoEmArquivo } from '@/infra/configuracao/arquivo/FonteDeConfiguracaoEmArquivo'
+export {
+  ArmazemDeCredenciaisEmArquivo,
+  obterCaminhoDeCredenciais,
+} from '@/infra/conta/ArmazemDeCredenciaisEmArquivo'
 export { FerramentaBuscarArquivos } from '@/infra/ferramentas/busca/FerramentaBuscarArquivos'
 export { FerramentaBuscarTexto } from '@/infra/ferramentas/busca/FerramentaBuscarTexto'
 export { FerramentaExecutarComando } from '@/infra/ferramentas/comando/FerramentaExecutarComando'
@@ -165,6 +186,10 @@ export { FerramentaListarArquivos } from '@/infra/ferramentas/leitura/Ferramenta
 export { RastreadorDeArquivosLidos } from '@/infra/ferramentas/leitura/RastreadorDeArquivosLidos'
 export { RepositorioDeEstadoEmMemoria } from '@/infra/provedores/estado/RepositorioDeEstadoEmMemoria'
 export { ClienteOpenAiCompativel } from '@/infra/provedores/openai/ClienteOpenAiCompativel'
+export {
+  ClienteDoServidorHttp,
+  type OpcoesDoClienteDoServidorHttp,
+} from '@/infra/servidor/ClienteDoServidorHttp'
 export {
   obterCaminhoPadraoDoBancoDeSessoes,
   RepositorioDeSessaoSqlite,
@@ -183,6 +208,8 @@ export { RegistradorDeUsoSqlite } from '@/infra/uso/RegistradorDeUsoSqlite'
 export type { Ferramenta } from '@/portas/agente/Ferramenta'
 export type { RepositorioDeSessao } from '@/portas/agente/RepositorioDeSessao'
 export type { SolicitadorDeAprovacao } from '@/portas/agente/SolicitadorDeAprovacao'
+export type { ArmazemDeCredenciais } from '@/portas/conta/ArmazemDeCredenciais'
+export type { ClienteDoServidorWeb } from '@/portas/conta/ClienteDoServidorWeb'
 export type {
   BarramentoDeEventos,
   OuvinteDeEvento,

@@ -36,6 +36,7 @@ export type ContextoDeComandoDeBarra = {
   readonly listarSessoes: () => Promise<readonly ResumoDeSessao[]>
   readonly existeSessao: (id: string) => Promise<boolean>
   readonly listarComandos: () => readonly ResumoDeComandoDeBarra[]
+  readonly obterStatusDaConta?: () => Promise<string>
 }
 
 export interface ComandoDeBarra {

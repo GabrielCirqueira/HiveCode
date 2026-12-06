@@ -110,6 +110,7 @@ function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) 
       {...(estado.ferramentaAtual !== undefined ? { ferramentaAtual: estado.ferramentaAtual } : {})}
       {...(estado.avisoDeStatus !== undefined ? { avisoDeStatus: estado.avisoDeStatus } : {})}
       modoDeAnimacoes={controle.modoDeAnimacoes}
+      {...(controle.perfilWeb !== undefined ? { perfilWeb: controle.perfilWeb } : {})}
       tema={tema}
       layout={layout}
     />

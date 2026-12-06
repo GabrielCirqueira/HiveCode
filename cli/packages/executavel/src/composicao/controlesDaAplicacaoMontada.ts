@@ -1,3 +1,4 @@
+import { executarStatus } from '@executavel/comandos/executarStatus'
 import {
   criarPoolDaAplicacao,
   type InfraestruturaDaAplicacao,
@@ -48,6 +49,8 @@ function montarContextoDeComando(
     listarSessoes: () => infra.sessaoAtiva.listar(),
     existeSessao: async (id: string) => (await infra.sessaoAtiva.retomar(id)) !== undefined,
     listarComandos: () => comandosDeBarra.listar(),
+    obterStatusDaConta: async () =>
+      (await executarStatus({ diretorioHome: infra.diretorioHome })).saida.trim(),
   }
 }
 

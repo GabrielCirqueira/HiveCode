@@ -6,6 +6,7 @@ import {
   type EstadoDaSessaoInterativa,
   processarComandoDeBarraInterativo,
 } from '@executavel/comandos/processarComandoDeBarraInterativo'
+import { verificarVinculacaoInicial } from '@executavel/comandos/verificarVinculacaoInicial'
 import { criarPonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import {
   type AplicacaoMontada,
@@ -91,6 +92,17 @@ async function iniciarTuiInterativa(opcoes: OpcoesDoModoInterativo): Promise<num
   })
   const leitor = criarLeitorPadrao()
   try {
+    const inicioConta = await verificarVinculacaoInicial({
+      diretorioHome: aplicacao.diretorioHome,
+      possuiProvedoresLocais: aplicacao.configuracao.provedores.some((p) => p.ligado),
+      lerLinha: leitor.lerLinha,
+    })
+    if (inicioConta.mensagem) {
+      process.stdout.write(`${inicioConta.mensagem}\n`)
+    }
+    if (!inicioConta.permitirContinuar) {
+      return 1
+    }
     const retomada = await resolverRetomadaInicial(
       aplicacao,
       opcoes.retomada ?? { continuarMaisRecente: false },

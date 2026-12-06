@@ -84,6 +84,9 @@
         "rules": {
           "performance": {
             "noBarrelFile": "off"
+          },
+          "style": {
+            "noExcessiveLinesPerFile": "off"
           }
         }
       }

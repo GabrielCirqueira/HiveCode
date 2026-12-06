@@ -1,4 +1,5 @@
 import { analisarArgumentosDeRetomada } from '@executavel/comandos/analisarArgumentosDeRetomada'
+import { despacharSubcomandoWeb } from '@executavel/comandos/despacharSubcomandoWeb'
 import { executarAtualizar } from '@executavel/comandos/executarAtualizar'
 import { executarComandoSessoes } from '@executavel/comandos/executarComandoSessoes'
 import { executarDoctor } from '@executavel/comandos/executarDoctor'
@@ -43,6 +44,9 @@ const TEXTO_DE_AJUDA = [
   '  hivecode sessoes apagar <id>',
   '  hivecode sessoes exportar <id> [arquivo.md]',
   '  hivecode run "pedido"        Executa um único pedido sem interface',
+  '  hivecode login [--token T] [--url U] [--perfil local|producao] [--nome N]',
+  '  hivecode logout [--perfil local|producao]',
+  '  hivecode status [--perfil local|producao]',
   '  hivecode doctor [--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
   '  hivecode atualizar [--verificar]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',
@@ -135,6 +139,20 @@ async function executarSubcomandoRun(
   })
 }
 
+async function executarSubcomandoWeb(
+  comando: string | undefined,
+  resto: readonly string[],
+  dependencias: DependenciasDoCli,
+): Promise<ResultadoDoCli | undefined> {
+  return await despacharSubcomandoWeb(comando, resto, {
+    ...(dependencias.diretorioHome !== undefined
+      ? { diretorioHome: dependencias.diretorioHome }
+      : {}),
+    ...(dependencias.buscarHttp ? { buscarHttp: dependencias.buscarHttp } : {}),
+    ...(dependencias.lerLinha ? { lerLinha: dependencias.lerLinha } : {}),
+  })
+}
+
 async function despacharSubcomando(
   comando: string | undefined,
   resto: readonly string[],
@@ -167,7 +185,7 @@ async function despacharSubcomando(
           : {}),
       })
     default:
-      return undefined
+      return await executarSubcomandoWeb(comando, resto, dependencias)
   }
 }
 

@@ -1,3 +1,5 @@
+import type { PerfilDeServidor } from '@/dominio/conta/CredencialDeDispositivo'
+
 export type ModoDeFerramentas = 'resumido' | 'completo'
 export type ModoDeAnimacoes = 'completas' | 'reduzidas' | 'nenhuma'
 
@@ -9,6 +11,9 @@ export type ConfiguracaoDeUsuario = {
   readonly mouse: boolean
   readonly perguntarRetomarSessao: boolean
   readonly limiteDePassos?: number
+  readonly perfilWeb?: PerfilDeServidor
+  readonly exigirConta?: boolean
+  readonly diasMaximoOffline?: number
 }
 
 export const CONFIGURACAO_DE_USUARIO_PADRAO: ConfiguracaoDeUsuario = {

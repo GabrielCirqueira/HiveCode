@@ -70,7 +70,7 @@ describe('RegistroDeComandosDeBarra', () => {
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(15)
+    expect(registro.listar()).toHaveLength(16)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -175,6 +175,9 @@ describe('RegistroDeComandosDeBarra', () => {
       caminho: 'conversa.md',
       texto: 'Sessão exportada para "conversa.md".',
     })
+
+    const conta = await registro.executar('/conta', contexto)
+    expect(conta.tipo).toBe('mensagem')
 
     const sair = await registro.executar('/sair', contexto)
     expect(sair.tipo).toBe('encerrar')

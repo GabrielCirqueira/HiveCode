@@ -38,6 +38,7 @@ export type PropriedadesDaAplicacaoTui = {
   readonly modoDeFerramentasInicial?: ModoDeFerramentas
   readonly animacoes?: ModoDeAnimacoes
   readonly limiteDePassos?: number
+  readonly perfilWeb?: string
   readonly copiarAoSelecionar?: boolean
   readonly comandos?: readonly ComandoSugerivel[]
   readonly sugerirArquivos?: SugestorDeArquivos
@@ -64,4 +65,5 @@ export type ControleDaTui = {
   readonly copiarTexto: (texto: string) => void
   readonly modoDeAnimacoes: ModoDeAnimacoes
   readonly limiteDePassos: number
+  readonly perfilWeb?: string
 }

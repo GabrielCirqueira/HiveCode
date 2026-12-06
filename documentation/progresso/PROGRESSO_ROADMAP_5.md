@@ -133,8 +133,14 @@
   - Atualizado o topo de `LayoutDoApp.tsx` exibindo a contagem real de CLIs vinculados.
 - **Verificação**: Fluxo real listar → renomear → revogar → CLI recebe `401 dispositivo_revogado`, `php-cs-fixer`, `biome check web`, `npm run type-check` e `npm run build` limpos.
 
-### ⏳ Tópico 94 — CLI: `login`, `logout`, `status` e perfis local e produção
-- **Status**: Pendente
+### ✅ Tópico 94 — CLI: `login`, `logout`, `status` e perfis local e produção
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados domínio `CredencialDeDispositivo` (validação `HIVE-XXXX-XXXX`, bloqueio de `http://` exceto `localhost`, `127.0.0.1` e `[::1]`, perfis `local` e `producao` com override `HIVECODE_URL`), `ErroDeServidorWeb` e portas `ArmazemDeCredenciais` e `ClienteDoServidorWeb`.
+  - Implementados `ArmazemDeCredenciaisEmArquivo` (`~/.config/hivecode/credenciais.<perfil>.json` em modo `0600`, recusando permissões mais abertas com instrução `chmod 600`), `ClienteDoServidorHttp` com Zod e `User-Agent`/`X-Hivecode-Cli`, e `ServicoDeContaDoCli` + fakes e testes completos.
+  - Implementados os subcomandos `hivecode login [--token] [--url] [--perfil] [--nome]`, `hivecode logout` e `hivecode status`, além de `/conta` na TUI e indicador `web:<perfil>` na `BarraDeStatus`, preservando o funcionamento offline sem conta e suporte a `exigirConta` em `config.json`.
+- **Verificação**: `bun run verificar` limpo (tsc, biome, depcruise 0 violações, knip 0 avisos, todos os testes incluindo servidor HTTP falso em `127.0.0.1` e verificação de permissão `0600`).
 
 ### ⏳ Tópico 95 — Sincronização de chaves e provedores: web para o CLI
 - **Status**: Pendente

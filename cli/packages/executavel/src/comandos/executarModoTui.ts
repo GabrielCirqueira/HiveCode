@@ -102,6 +102,7 @@ function lerPreferenciasDaTui(aplicacao: AplicacaoMontada) {
     copiarAoSelecionar: cfg.copiarAoSelecionar,
     mouse: cfg.mouse,
     ...(cfg.limiteDePassos !== undefined ? { limiteDePassos: cfg.limiteDePassos } : {}),
+    ...(cfg.perfilWeb !== undefined ? { perfilWeb: cfg.perfilWeb } : {}),
     ...(atalhos !== undefined ? { atalhosPersonalizados: atalhos } : {}),
   }
 }
