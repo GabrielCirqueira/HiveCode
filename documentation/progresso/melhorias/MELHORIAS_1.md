@@ -33,3 +33,13 @@
 - **Arquivos**: `cli/packages/tui/src/componentes/ConteudoMarkdown.tsx`
 
 ---
+
+### ✅ Melhoria 4 — Verificação `tsc` automática pós-edição e relato explícito de erros
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Sem `hivecode.json`, o agente não rodava `tsc --noEmit` após editar arquivos TypeScript e encerrava declarando "sucesso" mesmo deixando o projeto com erros de compilação. Além disso, quando as rodadas de correção se esgotavam, a resposta final mantinha o texto otimista do modelo sem avisar quantos erros restaram.
+- **Solução**: `VerificadorDeProjeto` agora é montado por padrão (respeitando `quando: "nunca"` se configurado) e auto-detecta o `tsconfig.json` mais próximo de cada arquivo `.ts`/`.tsx` editado para rodar `tsc --noEmit`; conta erros reais do compilador (`verificação: N erros`), emite `RespostaReiniciada` ao acionar rodada de correção e, se restarem falhas após o limite de rodadas, anexa o aviso `⚠ verificação: N erros` à resposta final e emite `ErroOcorrido`.
+- **Arquivos**: `cli/packages/core/src/aplicacao/verificacao/VerificadorDeProjeto.ts`, `cli/packages/core/src/aplicacao/agente/executarLoteDeChamadas.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.ts`, `cli/packages/executavel/src/composicao/montarAplicacao.ts`, `cli/packages/core/src/aplicacao/verificacao/VerificadorDeProjeto.test.ts`, `cli/packages/tui/src/componentes/ConteudoMarkdown.test.tsx`
+
+---

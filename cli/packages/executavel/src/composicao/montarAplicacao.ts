@@ -82,13 +82,16 @@ function criarVerificadorDoLoop(
   infra: InfraestruturaDaAplicacao,
   executorDeComandos: ExecutorDeComandosLocal,
   verificacao: ReturnType<typeof carregarConfiguracaoDeProjeto>['verificacao'],
-): VerificadorDeProjeto | undefined {
-  if (!verificacao) {
-    return undefined
-  }
+): VerificadorDeProjeto {
   return new VerificadorDeProjeto({
-    configuracao: verificacao,
+    configuracao: verificacao ?? {
+      comandos: [],
+      quando: 'apos_editar',
+      tempoLimiteMs: 180_000,
+      rodadasDeCorrecao: 2,
+    },
     executorDeComandos,
+    sistemaDeArquivos: infra.sistemaDeArquivos,
     barramentoDeEventos: infra.barramento,
     segredos: infra.leitorDeChaves.listarSegredosConhecidos(),
   })

@@ -2,8 +2,8 @@ import {
   criarEstadoDaExecucaoDoLoop,
   type EstadoDaExecucaoDoLoop,
   executarLoteDeChamadas,
+  finalizarOuRepetirAposVerificacao,
   montarResultadoDoLoop,
-  verificarAposEdicaoSeNecessario,
 } from '@/aplicacao/agente/executarLoteDeChamadas'
 import { expandirArquivos } from '@/aplicacao/agente/expandirArquivos'
 import type { RegistroDeFerramentas } from '@/aplicacao/agente/RegistroDeFerramentas'
@@ -139,16 +139,17 @@ export class LoopDoAgente {
   private async concluirOuCorrigirAposVerificacao(
     ctx: ContextoDoPasso,
   ): Promise<ResultadoDoLoop | undefined> {
-    const continuar = await verificarAposEdicaoSeNecessario(
-      this.dependencias.verificadorDeProjeto,
-      ctx.historico,
-      ctx.contexto,
-      ctx.estado,
-    )
-    if (continuar) {
-      return undefined
-    }
-    return montarResultadoDoLoop(ctx.resposta.texto, ctx.passo + 1, ctx.historico, {
+    const { verificadorDeProjeto, barramentoDeEventos } = this.dependencias
+    const decisao = await finalizarOuRepetirAposVerificacao({
+      ...(verificadorDeProjeto ? { verificador: verificadorDeProjeto } : {}),
+      ...(barramentoDeEventos ? { barramento: barramentoDeEventos } : {}),
+      historico: ctx.historico,
+      contexto: ctx.contexto,
+      estado: ctx.estado,
+      textoOriginal: ctx.resposta.texto,
+    })
+    if (decisao.continuar) return undefined
+    return montarResultadoDoLoop(decisao.textoFinal, ctx.passo + 1, ctx.historico, {
       ...(ctx.provedor !== undefined ? { provedorId: ctx.provedor } : {}),
       ...(ctx.estado.ultimaVerificacao ? { verificacao: ctx.estado.ultimaVerificacao } : {}),
     })

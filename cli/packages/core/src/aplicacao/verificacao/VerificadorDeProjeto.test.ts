@@ -11,6 +11,7 @@ import {
   validarConfiguracaoDeProjeto,
 } from '@/infra/configuracao/arquivo/configuracaoDeProjetoEmArquivo'
 import { FerramentaEditarArquivo } from '@/infra/ferramentas/escrita/FerramentaEditarArquivo'
+import { detectarDependenciasAusentesNoArquivo } from '@/infra/ferramentas/suporte/verificarDependenciasDoArquivo'
 import { BarramentoDeEventosFalso } from '@/suporte-de-testes/observabilidade/BarramentoDeEventosFalso'
 import { ClienteDeProvedorFalso } from '@/suporte-de-testes/provedores/ClienteDeProvedorFalso'
 import { ExecutorDeComandosFalso } from '@/suporte-de-testes/sistema/ExecutorDeComandosFalso'
@@ -123,5 +124,105 @@ describe('VerificadorDeProjeto, hivecode.json e dependencias ausentes', () => {
     const msgEdicao = resultado.historico.find((m) => m.chamadaId === 'c1')
     expect(msgEdicao?.conteudo).toContain('framer-motion')
     expect(msgEdicao?.conteudo).toContain('package.json')
+  })
+
+  it('auto_detecta_tsconfig_conta_erros_tsc_e_anexa_falha_quando_correcao_esgota', async () => {
+    const arquivos = new SistemaDeArquivosFalso({
+      'cli/tsconfig.json': '{"compilerOptions":{}}',
+      'cli/packages/tui/src/App.tsx': 'export const App = () => 1\n',
+    })
+    const editar = new FerramentaEditarArquivo({
+      sistemaDeArquivos: arquivos,
+      foiLidoNaSessao: () => true,
+    })
+    const saidaComOitoErros = Array.from(
+      { length: 8 },
+      (_, i) => `src/App.tsx(${i + 1},1): error TS2304: Cannot find name 'x${i}'.`,
+    ).join('\n')
+    const executor = new ExecutorDeComandosFalso().responderCom({
+      codigoDeSaida: 2,
+      saidaPadrao: saidaComOitoErros,
+      saidaDeErro: '',
+      expirouTempoLimite: false,
+      foiTruncado: false,
+    })
+    const barramento = new BarramentoDeEventosFalso()
+    const verificador = new VerificadorDeProjeto({
+      configuracao: {
+        comandos: [],
+        quando: 'apos_editar',
+        tempoLimiteMs: 30_000,
+        rodadasDeCorrecao: 0,
+      },
+      executorDeComandos: executor,
+      sistemaDeArquivos: arquivos,
+      barramentoDeEventos: barramento,
+    })
+    const cliente = new ClienteDeProvedorFalso('falso')
+      .responderCom({
+        texto: 'Editando',
+        chamadas: [
+          {
+            id: 'e1',
+            nome: 'editarArquivo',
+            argumentos: {
+              caminho: 'cli/packages/tui/src/App.tsx',
+              textoAntigo: 'export const App = () => 1',
+              textoNovo: 'export const App = () => x0',
+            },
+          },
+        ],
+      })
+      .responderCom({ texto: 'Implementado com sucesso.', chamadas: [] })
+
+    const loop = new LoopDoAgente({
+      cliente,
+      registroDeFerramentas: new RegistroDeFerramentas().registrar(editar),
+      raizDoProjeto: '/projeto',
+      barramentoDeEventos: barramento,
+      verificadorDeProjeto: verificador,
+    })
+
+    const resultado = await loop.executar('edite App.tsx')
+    expect(executor.comandosExecutados[0]?.comando).toContain('tsc --noEmit -p cli/tsconfig.json')
+    expect(resultado.resultadoDaVerificacao?.passou).toBe(false)
+    expect(resultado.resultadoDaVerificacao?.errosEncontrados).toBe(8)
+    expect(resultado.resultadoDaVerificacao?.resumo).toBe('verificação: 8 erros')
+    expect(resultado.respostaFinal).toContain('verificação: 8 erros')
+    expect(barramento.eventosEmitidos.some((e) => e.tipo === 'ErroOcorrido')).toBe(true)
+  })
+
+  it('ignora_path_aliases_do_tsconfig_e_dependencias_do_monorepo_sem_esconder_pacote_ausente', async () => {
+    const arquivos = new SistemaDeArquivosFalso({
+      'cli/tsconfig.json': JSON.stringify({
+        compilerOptions: {
+          paths: {
+            '@/*': ['./packages/core/src/*'],
+            '@tui/*': ['./packages/tui/src/*'],
+            '@executavel/*': ['./packages/executavel/src/*'],
+          },
+        },
+      }),
+      'cli/package.json': JSON.stringify({ dependencies: { zod: '^4.0.0' } }),
+      'cli/packages/tui/package.json': JSON.stringify({
+        name: '@hivecode/tui',
+        dependencies: { react: '^19.0.0' },
+      }),
+    })
+
+    const codigo = [
+      "import { calcularLayout } from '@tui/layout/calcularLayoutDoTerminal'",
+      "import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'",
+      "import { z } from 'zod'",
+      "import { useState } from 'react'",
+      "import { algo } from 'pacote-fantasma'",
+    ].join('\n')
+
+    const ausentes = await detectarDependenciasAusentesNoArquivo(
+      arquivos,
+      'cli/packages/tui/src/componentes/AreaDeConversa.tsx',
+      codigo,
+    )
+    expect(ausentes).toEqual(['pacote-fantasma'])
   })
 })

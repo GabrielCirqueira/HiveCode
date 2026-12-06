@@ -65,11 +65,32 @@ function normalizarNomeDoPacote(especificador: string): string | undefined {
   return nome
 }
 
-export function extrairPacotesExternos(codigo: string): readonly string[] {
+function correspondeAAlgumAlias(especificador: string, aliases: readonly string[]): boolean {
+  for (const padrao of aliases) {
+    const estrela = padrao.indexOf('*')
+    if (estrela === -1) {
+      if (especificador === padrao || especificador.startsWith(`${padrao}/`)) {
+        return true
+      }
+      continue
+    }
+    const prefixo = padrao.slice(0, estrela)
+    const sufixo = padrao.slice(estrela + 1)
+    if (especificador.startsWith(prefixo) && especificador.endsWith(sufixo)) {
+      return true
+    }
+  }
+  return false
+}
+
+export function extrairPacotesExternos(
+  codigo: string,
+  aliases: readonly string[] = [],
+): readonly string[] {
   const pacotes = new Set<string>()
   for (const correspondencia of codigo.matchAll(PADRAO_IMPORT)) {
     const especificador = correspondencia[1]
-    if (!especificador) {
+    if (!especificador || correspondeAAlgumAlias(especificador, aliases)) {
       continue
     }
     const pacote = normalizarNomeDoPacote(especificador)

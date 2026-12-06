@@ -42,7 +42,7 @@ describe('ConteudoMarkdown (OpenTUI + React)', () => {
       await cena.renderOnce()
       const quadro = cena.captureCharFrame()
       expect(quadro).toContain('Plano de ação')
-      expect(quadro).toContain('Corrigido com sucesso em  src/app.ts')
+      expect(quadro).toContain('Corrigido com sucesso em src/app.ts')
       expect(quadro).toContain('item alfa')
       expect(quadro).toContain('Arquivo')
       expect(quadro).toContain('app.ts')

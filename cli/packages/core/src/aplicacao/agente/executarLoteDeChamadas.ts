@@ -18,6 +18,7 @@ export type EstadoDaExecucaoDoLoop = {
   falhasSeguidas: number
   ultimasFalhas: string[]
   houveEdicaoDesdeVerificacao: boolean
+  arquivosEditadosDesdeVerificacao: Set<string>
   rodadasDeVerificacaoUsadas: number
   ultimaVerificacao?: ResultadoDaVerificacao
   readonly repeticoes: RegistroDeChamadasRepetidas
@@ -40,27 +41,37 @@ export function criarEstadoDaExecucaoDoLoop(): EstadoDaExecucaoDoLoop {
     falhasSeguidas: 0,
     ultimasFalhas: [],
     houveEdicaoDesdeVerificacao: false,
+    arquivosEditadosDesdeVerificacao: new Set<string>(),
     rodadasDeVerificacaoUsadas: 0,
     repeticoes: new RegistroDeChamadasRepetidas(),
   }
 }
 
+function extrairCaminhoEditado(chamada: ChamadaDeFerramenta): string | undefined {
+  const caminho = chamada.argumentos.caminho
+  return typeof caminho === 'string' && caminho.trim().length > 0 ? caminho.trim() : undefined
+}
+
 function atualizarEstadoAposChamada(
   estado: EstadoDaExecucaoDoLoop,
-  nome: string,
+  chamada: ChamadaDeFerramenta,
   sucesso: boolean,
   motivoFalha?: string,
 ): void {
   if (sucesso) {
     estado.falhasSeguidas = 0
     estado.ultimasFalhas = []
-    if (FERRAMENTAS_DE_EDICAO.has(nome)) {
+    if (FERRAMENTAS_DE_EDICAO.has(chamada.nome)) {
       estado.houveEdicaoDesdeVerificacao = true
+      const caminho = extrairCaminhoEditado(chamada)
+      if (caminho) {
+        estado.arquivosEditadosDesdeVerificacao.add(caminho)
+      }
     }
     return
   }
   estado.falhasSeguidas += 1
-  estado.ultimasFalhas.push(`${nome}: ${motivoFalha ?? 'falhou'}`)
+  estado.ultimasFalhas.push(`${chamada.nome}: ${motivoFalha ?? 'falhou'}`)
 }
 
 export async function executarLoteDeChamadas(
@@ -79,7 +90,7 @@ export async function executarLoteDeChamadas(
     })
     ctx.historico.push(resultado.mensagem)
     ctx.aoAtualizarHistorico?.([...ctx.historico])
-    atualizarEstadoAposChamada(ctx.estado, chamada.nome, resultado.sucesso, resultado.motivoFalha)
+    atualizarEstadoAposChamada(ctx.estado, chamada, resultado.sucesso, resultado.motivoFalha)
     houveLimiteDeRepeticao = houveLimiteDeRepeticao || Boolean(resultado.atingiuLimiteDeRepeticao)
     if (ctx.estado.falhasSeguidas >= LIMITE_DE_FALHAS_SEGUIDAS) {
       return `O modelo não está conseguindo avançar (${LIMITE_DE_FALHAS_SEGUIDAS} falhas seguidas). Detalhes: ${ctx.estado.ultimasFalhas.slice(-3).join(' · ')}`
@@ -116,25 +127,53 @@ export function montarResultadoDoLoop(
   }
 }
 
-export async function verificarAposEdicaoSeNecessario(
-  verificador: VerificadorDeProjeto | undefined,
-  historico: Mensagem[],
-  contexto: ContextoDeExecucao,
-  estado: EstadoDaExecucaoDoLoop,
-): Promise<boolean> {
-  if (!verificador?.ativo || !estado.houveEdicaoDesdeVerificacao) {
-    return false
+export async function finalizarOuRepetirAposVerificacao(params: {
+  readonly verificador?: VerificadorDeProjeto
+  readonly historico: Mensagem[]
+  readonly contexto: ContextoDeExecucao
+  readonly estado: EstadoDaExecucaoDoLoop
+  readonly textoOriginal: string
+  readonly barramento?: BarramentoDeEventos
+}): Promise<
+  { readonly continuar: true } | { readonly continuar: false; readonly textoFinal: string }
+> {
+  const { verificador, historico, contexto, estado, barramento } = params
+  if (verificador?.ativo && estado.houveEdicaoDesdeVerificacao) {
+    estado.houveEdicaoDesdeVerificacao = false
+    const editados = Array.from(estado.arquivosEditadosDesdeVerificacao)
+    estado.arquivosEditadosDesdeVerificacao.clear()
+    const resultado = await verificador.verificar(contexto, editados)
+    estado.ultimaVerificacao = resultado
+    if (!resultado.passou && estado.rodadasDeVerificacaoUsadas < verificador.rodadasDeCorrecao) {
+      estado.rodadasDeVerificacaoUsadas += 1
+      barramento?.emitir({ tipo: 'RespostaReiniciada' })
+      historico.push({
+        papel: 'sistema',
+        conteudo: `A verificação falhou (${resultado.resumo}). Corrija os erros abaixo antes de concluir.\n\n${resultado.saidaTruncada}`,
+      })
+      return { continuar: true }
+    }
   }
-  estado.houveEdicaoDesdeVerificacao = false
-  const resultado = await verificador.verificar(contexto)
-  estado.ultimaVerificacao = resultado
-  if (resultado.passou || estado.rodadasDeVerificacaoUsadas >= verificador.rodadasDeCorrecao) {
-    return false
+  const verificacao = estado.ultimaVerificacao
+  if (verificacao && !verificacao.passou) {
+    barramento?.emitir({
+      tipo: 'ErroOcorrido',
+      mensagem: `${verificacao.resumo} — verifique os erros antes de considerar a tarefa concluída.`,
+    })
   }
-  estado.rodadasDeVerificacaoUsadas += 1
-  historico.push({
-    papel: 'sistema',
-    conteudo: `A verificação falhou. Corrija e responda de novo.\n\n${resultado.saidaTruncada}`,
-  })
-  return true
+  return {
+    continuar: false,
+    textoFinal: anexarAvisoDeVerificacaoNaResposta(params.textoOriginal, verificacao),
+  }
+}
+
+function anexarAvisoDeVerificacaoNaResposta(
+  textoOriginal: string,
+  verificacao: ResultadoDaVerificacao | undefined,
+): string {
+  if (!verificacao || verificacao.passou) {
+    return textoOriginal
+  }
+  const aviso = `⚠ ${verificacao.resumo} (a tarefa terminou com erros na verificação).\n${verificacao.saidaTruncada}`
+  return textoOriginal.trim().length > 0 ? `${textoOriginal}\n\n${aviso}` : aviso
 }
