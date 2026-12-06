@@ -56,8 +56,14 @@
   - Adicionadas as seções **Como funciona** (4 passos numerados) e **Recursos** (5 recursos com ícones `lucide-react`).
 - **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 86 — Catálogo de provedores: backend e dados
-- **Status**: Pendente
+### ✅ Tópico 86 — Catálogo de provedores: backend e dados
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados enums `FormatoDeProvedor`, `PlanoDeProvedor` e `PrivacidadeDeProvedor` em `src/Enum/` e entidades `ProvedorDoCatalogo` e `ModeloDoCatalogo` com migration gerada por `doctrine:migrations:diff` (`Version20261206171950`).
+  - Criado o catálogo versionado `documentation/catalogo/provedores.json` (zero chaves) com os 14 provedores verificados em 2026-12-06 (Google AI Studio, NVIDIA NIM, Groq, Cerebras, Mistral, OpenRouter, Kilo, Cohere, Z.ai, DeepSeek, Moonshot/Kimi, MiniMax, SiliconFlow e Ollama Cloud) e 19 modelos com notas do benchmark de 06/12/2026.
+  - Criados `LeitorDeCatalogoLocal` (`src/Infra/Catalogo/`), `ImportarCatalogoService`, `ListarProvedoresService`, `BuscarProvedorPorSlugService`, `ProvedorDoCatalogoSerializer`, `CatalogoException`, comando idempotente `hivecode:catalogo:importar` e rotas públicas `GET /api/v1/provedores` e `GET /api/v1/provedores/{slug}` com cache HTTP de 1 hora.
+- **Verificação**: `hivecode:catalogo:importar` executado 2 vezes (14 criados → 0 criados / 14 atualizados), `curl /api/v1/provedores` e `/api/v1/provedores/groq` com `Cache-Control: max-age=3600, public`, `doctrine:schema:validate`, `php-cs-fixer` e `biome check web` limpos.
 
 ### ⏳ Tópico 87 — Página Modelos (pública)
 - **Status**: Pendente

@@ -1,0 +1,607 @@
+{
+  "versao": "2026-12-06",
+  "fonte": "Benchmark Hivecode 2026-12-06 (3 tarefas de código com ferramentas)",
+  "provedores": [
+    {
+      "slug": "google-ai-studio",
+      "nome": "Google AI Studio",
+      "urlCadastro": "https://aistudio.google.com/",
+      "urlChaves": "https://aistudio.google.com/apikey",
+      "urlDocumentacao": "https://ai.google.dev/gemini-api/docs",
+      "urlBaseApi": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "formato": "gemini",
+      "plano": "gratis",
+      "limitesResumo": "Camada gratuita com janela grande; cota diária com reset no fuso do Pacífico.",
+      "resetDeCota": "Pacífico (00:00 PT)",
+      "privacidade": "pode_treinar",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 1,
+      "padraoDaChave": "^(AIza[0-9A-Za-z_-]{20,}|AQ\\.[0-9A-Za-z_-]{20,})$",
+      "notas": "1º lugar no benchmark de 06/12/2026 (3 tarefas). Na camada gratuita o Google pode usar dados para aprimorar modelos; fica desligado por padrão até confirmação.",
+      "passoAPasso": [
+        "Acesse aistudio.google.com e entre com sua conta Google.",
+        "Abra a opção Get API Key no menu lateral.",
+        "Clique em Create API key e selecione um projeto.",
+        "Copie a chave gerada e cole aqui no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "gemini-3.5-flash",
+          "nome": "Gemini 3.5 Flash",
+          "contexto": 1000000,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.15,
+          "precoSaidaPorMilhao": 0.6,
+          "notaDeCodigo": 9.4,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        },
+        {
+          "idDoModelo": "gemini-3.5-flash-lite",
+          "nome": "Gemini 3.5 Flash Lite",
+          "contexto": 1000000,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.075,
+          "precoSaidaPorMilhao": 0.3,
+          "notaDeCodigo": 8.6,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "nvidia-nim",
+      "nome": "NVIDIA NIM",
+      "urlCadastro": "https://build.nvidia.com/",
+      "urlChaves": "https://build.nvidia.com/settings/api-keys",
+      "urlDocumentacao": "https://docs.api.nvidia.com/nim/reference/llm-apis",
+      "urlBaseApi": "https://integrate.api.nvidia.com/v1",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Créditos gratuitos para desenvolvedores sem cartão; limite rolante por minuto.",
+      "resetDeCota": "Rolante",
+      "privacidade": "nao_treina",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 2,
+      "padraoDaChave": "^nvapi-[0-9A-Za-z_-]{20,}$",
+      "notas": "2º lugar no benchmark de 06/12/2026 (3 tarefas). Nemotron-3 Ultra entrega excelente precisão em edições multi-arquivo.",
+      "passoAPasso": [
+        "Acesse build.nvidia.com e faça login com Google ou conta NVIDIA.",
+        "Abra Settings e clique em API Keys.",
+        "Clique em Generate API Key e defina a validade.",
+        "Copie a chave iniciada em nvapi- imediatamente."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "nvidia/nemotron-3-ultra-550b-a55b",
+          "nome": "Nemotron 3 Ultra 550B",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": null,
+          "precoSaidaPorMilhao": null,
+          "notaDeCodigo": 9.2,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        },
+        {
+          "idDoModelo": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "nome": "Nemotron 3.5 Lightning 30B",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": null,
+          "precoSaidaPorMilhao": null,
+          "notaDeCodigo": 8.4,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "groq",
+      "nome": "Groq",
+      "urlCadastro": "https://console.groq.com/",
+      "urlChaves": "https://console.groq.com/keys",
+      "urlDocumentacao": "https://console.groq.com/docs/overview",
+      "urlBaseApi": "https://api.groq.com/openai/v1",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Inferência ultrarrápida gratuita sem cartão; cota por minuto e diária (UTC).",
+      "resetDeCota": "UTC (00:00 UTC) e por minuto",
+      "privacidade": "nao_treina",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 3,
+      "padraoDaChave": "^gsk_[0-9A-Za-z]{20,}$",
+      "notas": "3º lugar no benchmark de 06/12/2026 (3 tarefas). Melhor velocidade para exploração e edições rápidas.",
+      "passoAPasso": [
+        "Entre em console.groq.com usando Google ou GitHub.",
+        "Clique em API Keys no menu lateral.",
+        "Clique em Create API Key e informe um nome.",
+        "Copie a chave iniciada em gsk_ e cole no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "openai/gpt-oss-120b",
+          "nome": "GPT-OSS 120B",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.15,
+          "precoSaidaPorMilhao": 0.6,
+          "notaDeCodigo": 9.0,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        },
+        {
+          "idDoModelo": "qwen/qwen3.8-27b",
+          "nome": "Qwen 3.8 27B",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.1,
+          "precoSaidaPorMilhao": 0.3,
+          "notaDeCodigo": 8.7,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "cerebras",
+      "nome": "Cerebras",
+      "urlCadastro": "https://cloud.cerebras.ai/",
+      "urlChaves": "https://cloud.cerebras.ai/platform",
+      "urlDocumentacao": "https://inference-docs.cerebras.ai/",
+      "urlBaseApi": "https://api.cerebras.ai/v1",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Camada gratuita com altíssima taxa de tokens/segundo; reset diário UTC.",
+      "resetDeCota": "UTC (00:00 UTC)",
+      "privacidade": "nao_treina",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 4,
+      "padraoDaChave": "^csk-[0-9A-Za-z_-]{20,}$",
+      "notas": "4º lugar no benchmark de 06/12/2026 (3 tarefas). Excelente velocidade em ciclos curtos de ferramenta.",
+      "passoAPasso": [
+        "Crie conta em cloud.cerebras.ai com Google ou e-mail.",
+        "Acesse a área API Keys no painel da plataforma.",
+        "Gere uma chave nova iniciada em csk-.",
+        "Copie e salve no cofre do Hivecode."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "qwen-3-coder-480b",
+          "nome": "Qwen 3 Coder 480B",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.6,
+          "precoSaidaPorMilhao": 1.2,
+          "notaDeCodigo": 8.9,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "mistral",
+      "nome": "Mistral",
+      "urlCadastro": "https://console.mistral.ai/",
+      "urlChaves": "https://console.mistral.ai/api-keys",
+      "urlDocumentacao": "https://docs.mistral.ai/",
+      "urlBaseApi": "https://api.mistral.ai/v1",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Plano Experiment gratuito sem cartão; limite por segundo e mensal.",
+      "resetDeCota": "Rolante",
+      "privacidade": "pode_treinar",
+      "exigeCartao": false,
+      "exigeTelefone": true,
+      "qualidadeParaCodigo": 5,
+      "padraoDaChave": "^[0-9A-Za-z_-]{24,}$",
+      "notas": "5º lugar no benchmark de 06/12/2026 (3 tarefas). Codestral é especialista em código; no plano Experiment pode haver uso para melhoria dos modelos.",
+      "passoAPasso": [
+        "Crie conta em console.mistral.ai e confirme o telefone.",
+        "Ative o plano Experiment na área de assinatura.",
+        "Vá em API Keys e clique em Create new key.",
+        "Copie a chave e cole no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "codestral-latest",
+          "nome": "Codestral Latest",
+          "contexto": 256000,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.3,
+          "precoSaidaPorMilhao": 0.9,
+          "notaDeCodigo": 8.8,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        },
+        {
+          "idDoModelo": "mistral-medium-latest",
+          "nome": "Mistral Medium",
+          "contexto": 128000,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.4,
+          "precoSaidaPorMilhao": 2.0,
+          "notaDeCodigo": 8.5,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "openrouter",
+      "nome": "OpenRouter",
+      "urlCadastro": "https://openrouter.ai/",
+      "urlChaves": "https://openrouter.ai/settings/keys",
+      "urlDocumentacao": "https://openrouter.ai/docs/quickstart",
+      "urlBaseApi": "https://openrouter.ai/api/v1",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Vários modelos :free com limite diário de requisições (reset 00:00 UTC).",
+      "resetDeCota": "UTC (00:00 UTC)",
+      "privacidade": "exige_aceite",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 6,
+      "padraoDaChave": "^sk-or-v1-[0-9a-fA-F]{32,}$",
+      "notas": "6º lugar no benchmark de 06/12/2026 (3 tarefas). Modelos :free exigem ativar a política de privacidade correspondente na conta OpenRouter.",
+      "passoAPasso": [
+        "Entre em openrouter.ai usando Google ou GitHub.",
+        "Abra Settings → Keys e clique em Create Key.",
+        "Para modelos :free, revise Settings → Privacy.",
+        "Copie a chave iniciada em sk-or-v1- e salve aqui."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "nome": "Nemotron 3 Ultra (Free)",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.0,
+          "precoSaidaPorMilhao": 0.0,
+          "notaDeCodigo": 8.7,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        },
+        {
+          "idDoModelo": "google/gemma-4-31b-it:free",
+          "nome": "Gemma 4 31B (Free)",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.0,
+          "precoSaidaPorMilhao": 0.0,
+          "notaDeCodigo": 8.0,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "kilo",
+      "nome": "Kilo Gateway",
+      "urlCadastro": "https://app.kilo.ai/",
+      "urlChaves": "https://app.kilo.ai/profile",
+      "urlDocumentacao": "https://kilo.ai/docs",
+      "urlBaseApi": "https://api.kilo.ai/api/gateway",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Gateway com modelos :free acessíveis por token pessoal sem cartão.",
+      "resetDeCota": "UTC (00:00 UTC)",
+      "privacidade": "nao_treina",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 7,
+      "padraoDaChave": "^kilo_pat_[0-9A-Za-z_-]{20,}$",
+      "notas": "7º lugar no benchmark de 06/12/2026 (3 tarefas). Use token pessoal com escopo kilo-gateway:inference.",
+      "passoAPasso": [
+        "Entre em app.kilo.ai com sua conta Google ou GitHub.",
+        "Abra Profile e localize Personal Access Tokens.",
+        "Crie um token com escopo kilo-gateway:inference.",
+        "Copie o token iniciado em kilo_pat_ e cole no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "nome": "Nemotron 3 Ultra (Kilo Free)",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.0,
+          "precoSaidaPorMilhao": 0.0,
+          "notaDeCodigo": 8.5,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "cohere",
+      "nome": "Cohere",
+      "urlCadastro": "https://dashboard.cohere.com/",
+      "urlChaves": "https://dashboard.cohere.com/api-keys",
+      "urlDocumentacao": "https://docs.cohere.com/",
+      "urlBaseApi": "https://api.cohere.ai/compatibility/v1",
+      "formato": "cohere",
+      "plano": "gratis",
+      "limitesResumo": "Chave Trial gratuita sem cartão (limite por minuto e mensal).",
+      "resetDeCota": "Mensal / por minuto",
+      "privacidade": "pode_treinar",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 8,
+      "padraoDaChave": "^[0-9A-Za-z]{32,}$",
+      "notas": "8º lugar no benchmark de 06/12/2026 (3 tarefas). Endpoint de compatibilidade OpenAI com Command A Plus.",
+      "passoAPasso": [
+        "Acesse dashboard.cohere.com e entre com Google ou GitHub.",
+        "Clique em API Keys no menu lateral.",
+        "Crie ou copie uma Trial Key.",
+        "Cole a chave no cofre do Hivecode."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "command-a-plus-05-2026",
+          "nome": "Command A Plus",
+          "contexto": 256000,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 2.5,
+          "precoSaidaPorMilhao": 10.0,
+          "notaDeCodigo": 8.4,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "zai",
+      "nome": "Z.ai (GLM)",
+      "urlCadastro": "https://z.ai/",
+      "urlChaves": "https://z.ai/manage-apikey/apikey-list",
+      "urlDocumentacao": "https://docs.z.ai/",
+      "urlBaseApi": "https://api.z.ai/api/paas/v4",
+      "formato": "openai",
+      "plano": "gratis",
+      "limitesResumo": "Modelos Flash gratuitos sem cartão; cotas de concorrência por conta.",
+      "resetDeCota": "Rolante",
+      "privacidade": "nao_treina",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 9,
+      "padraoDaChave": "^[0-9a-fA-F]{16,}\\.[0-9A-Za-z]{8,}$",
+      "notas": "9º lugar no benchmark de 06/12/2026 (3 tarefas). Ótima opção reserva com família GLM Flash.",
+      "passoAPasso": [
+        "Crie sua conta em z.ai com Google ou e-mail.",
+        "Abra Manage API Key → API Key List.",
+        "Clique em Create API Key.",
+        "Copie a chave no formato id.segredo e salve no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "glm-5.3-flash",
+          "nome": "GLM 5.3 Flash",
+          "contexto": 128000,
+          "suportaFerramentas": true,
+          "gratis": true,
+          "precoEntradaPorMilhao": 0.0,
+          "precoSaidaPorMilhao": 0.0,
+          "notaDeCodigo": 8.1,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "deepseek",
+      "nome": "DeepSeek",
+      "urlCadastro": "https://platform.deepseek.com/",
+      "urlChaves": "https://platform.deepseek.com/api_keys",
+      "urlDocumentacao": "https://api-docs.deepseek.com/",
+      "urlBaseApi": "https://api.deepseek.com/v1",
+      "formato": "openai",
+      "plano": "pago",
+      "limitesResumo": "Pago por uso com preço muito baixo e cache automático de prefixo.",
+      "resetDeCota": "Por saldo",
+      "privacidade": "nao_treina",
+      "exigeCartao": true,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 10,
+      "padraoDaChave": "^sk-[0-9a-fA-F]{24,}$",
+      "notas": "10º lugar no ranking combinado (melhor custo-benefício pago no benchmark de 06/12/2026).",
+      "passoAPasso": [
+        "Acesse platform.deepseek.com e entre com sua conta.",
+        "Adicione saldo mínimo em Top Up.",
+        "Abra API Keys e gere uma nova chave iniciada em sk-.",
+        "Cole a chave no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "deepseek-chat",
+          "nome": "DeepSeek V3 Chat",
+          "contexto": 128000,
+          "suportaFerramentas": true,
+          "gratis": false,
+          "precoEntradaPorMilhao": 0.27,
+          "precoSaidaPorMilhao": 1.1,
+          "notaDeCodigo": 9.1,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "moonshot",
+      "nome": "Moonshot (Kimi)",
+      "urlCadastro": "https://platform.moonshot.ai/",
+      "urlChaves": "https://platform.moonshot.ai/console/api-keys",
+      "urlDocumentacao": "https://platform.moonshot.ai/docs",
+      "urlBaseApi": "https://api.moonshot.ai/v1",
+      "formato": "openai",
+      "plano": "credito_inicial",
+      "limitesResumo": "Crédito inicial para testar e cobrança barata por uso após recarga.",
+      "resetDeCota": "Por saldo",
+      "privacidade": "nao_treina",
+      "exigeCartao": false,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 11,
+      "padraoDaChave": "^sk-[0-9A-Za-z]{24,}$",
+      "notas": "11º lugar no ranking de 06/12/2026. Kimi K2 se destaca em código agêntico com ferramentas.",
+      "passoAPasso": [
+        "Entre em platform.moonshot.ai e abra o Console.",
+        "Acesse API Keys e clique em Create new key.",
+        "Copie a chave iniciada em sk-.",
+        "Salve no cofre do Hivecode."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "kimi-k2-0905-preview",
+          "nome": "Kimi K2",
+          "contexto": 256000,
+          "suportaFerramentas": true,
+          "gratis": false,
+          "precoEntradaPorMilhao": 0.6,
+          "precoSaidaPorMilhao": 2.5,
+          "notaDeCodigo": 9.0,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "minimax",
+      "nome": "MiniMax",
+      "urlCadastro": "https://platform.minimax.io/",
+      "urlChaves": "https://platform.minimax.io/user-center/basic-information/interface-key",
+      "urlDocumentacao": "https://platform.minimax.io/docs",
+      "urlBaseApi": "https://api.minimax.io/v1",
+      "formato": "openai",
+      "plano": "pago",
+      "limitesResumo": "Pago barato por uso com janela longa de contexto.",
+      "resetDeCota": "Por saldo",
+      "privacidade": "nao_treina",
+      "exigeCartao": true,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 12,
+      "padraoDaChave": "^[0-9A-Za-z._-]{24,}$",
+      "notas": "12º lugar no ranking de 06/12/2026. Boa alternativa paga econômica para código.",
+      "passoAPasso": [
+        "Crie conta em platform.minimax.io.",
+        "Abra User Center → Interface Key.",
+        "Gere uma nova chave de API.",
+        "Copie e cole no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "MiniMax-M1",
+          "nome": "MiniMax M1",
+          "contexto": 200000,
+          "suportaFerramentas": true,
+          "gratis": false,
+          "precoEntradaPorMilhao": 0.4,
+          "precoSaidaPorMilhao": 2.2,
+          "notaDeCodigo": 8.6,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "siliconflow",
+      "nome": "SiliconFlow",
+      "urlCadastro": "https://cloud.siliconflow.com/",
+      "urlChaves": "https://cloud.siliconflow.com/account/ak",
+      "urlDocumentacao": "https://docs.siliconflow.com/",
+      "urlBaseApi": "https://api.siliconflow.com/v1",
+      "formato": "openai",
+      "plano": "pago",
+      "limitesResumo": "Pago barato por uso com catálogo amplo de modelos open-weights.",
+      "resetDeCota": "Por saldo",
+      "privacidade": "nao_treina",
+      "exigeCartao": true,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 13,
+      "padraoDaChave": "^sk-[0-9A-Za-z]{24,}$",
+      "notas": "13º lugar no ranking de 06/12/2026. Oferece Qwen Coder e DeepSeek com preços competitivos.",
+      "passoAPasso": [
+        "Acesse cloud.siliconflow.com e faça login.",
+        "Adicione créditos na aba Billing.",
+        "Vá em API Keys e crie uma chave iniciada em sk-.",
+        "Cole a chave no cofre."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "Qwen/Qwen2.5-Coder-32B-Instruct",
+          "nome": "Qwen 2.5 Coder 32B",
+          "contexto": 32768,
+          "suportaFerramentas": true,
+          "gratis": false,
+          "precoEntradaPorMilhao": 0.18,
+          "precoSaidaPorMilhao": 0.18,
+          "notaDeCodigo": 8.3,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    },
+    {
+      "slug": "ollama-cloud",
+      "nome": "Ollama Cloud",
+      "urlCadastro": "https://ollama.com/",
+      "urlChaves": "https://ollama.com/settings/keys",
+      "urlDocumentacao": "https://docs.ollama.com/",
+      "urlBaseApi": "https://ollama.com/v1",
+      "formato": "openai",
+      "plano": "pago",
+      "limitesResumo": "Plano pago gerenciado pela Ollama para modelos open-source na nuvem.",
+      "resetDeCota": "Mensal",
+      "privacidade": "nao_treina",
+      "exigeCartao": true,
+      "exigeTelefone": false,
+      "qualidadeParaCodigo": 14,
+      "padraoDaChave": "^[0-9A-Za-z._-]{20,}$",
+      "notas": "14º lugar no ranking de 06/12/2026. Opção paga direta da Ollama compatível com API OpenAI.",
+      "passoAPasso": [
+        "Entre em ollama.com e ative o plano Cloud.",
+        "Acesse Settings → Keys.",
+        "Gere uma nova chave de API.",
+        "Copie e salve no cofre do Hivecode."
+      ],
+      "verificadoEm": "2026-12-06",
+      "ativo": true,
+      "modelos": [
+        {
+          "idDoModelo": "qwen3-coder",
+          "nome": "Qwen 3 Coder (Ollama Cloud)",
+          "contexto": 131072,
+          "suportaFerramentas": true,
+          "gratis": false,
+          "precoEntradaPorMilhao": 0.5,
+          "precoSaidaPorMilhao": 1.5,
+          "notaDeCodigo": 8.5,
+          "fonteDaNota": "Benchmark Hivecode 2026-12-06 (3 tarefas)"
+        }
+      ]
+    }
+  ]
+}
