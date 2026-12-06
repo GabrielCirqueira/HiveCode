@@ -1,35 +1,34 @@
-import { Button, Heading, Text, VStack } from '@chakra-ui/react'
-import { MoveLeft } from 'lucide-react'
+import { tokensHud } from '@/shared/tema/tokensHud'
+import { BotaoCortado, PainelHud } from '@/shared/ui'
+import { Container, Heading, Text, VStack } from '@chakra-ui/react'
 import { Link } from 'react-router-dom'
 
 export function Component() {
   return (
-    <VStack flex="1" align="center" justify="center" gap="6" px="4" textAlign="center">
-      <VStack gap="2">
-        <Text
-          as="span"
-          fontSize="8xl"
-          fontWeight="black"
-          fontFamily="heading"
-          color="hivecode.brand.200"
-          lineHeight="1"
-        >
-          404
-        </Text>
-        <Heading as="h1" size="xl">
-          Página não encontrada
-        </Heading>
-        <Text color="hivecode.grey.600" maxW="sm">
-          A rota que você tentou acessar não existe ou foi removida.
-        </Text>
-      </VStack>
-
-      <Button asChild colorPalette="brand" variant="subtle">
-        <Link to="/">
-          <MoveLeft size={16} />
-          Voltar para o início
-        </Link>
-      </Button>
-    </VStack>
+    <Container maxW="lg" py="16">
+      <PainelHud textAlign="center" py="12">
+        <VStack gap="5" align="center">
+          <Text fontFamily="mono" fontSize="5xl" fontWeight="bold" color={tokensHud.destaque}>
+            404
+          </Text>
+          <Heading
+            as="h1"
+            size="lg"
+            fontFamily="heading"
+            textTransform="uppercase"
+            letterSpacing="wider"
+            color={tokensHud.textoPrincipal}
+          >
+            ROTA NÃO ENCONTRADA
+          </Heading>
+          <Text fontSize="sm" color={tokensHud.textoSecundario}>
+            O endereço acessado não existe ou foi movido dentro do Hivecode.
+          </Text>
+          <BotaoCortado asChild variante="primario">
+            <Link to="/">Voltar ao início</Link>
+          </BotaoCortado>
+        </VStack>
+      </PainelHud>
+    </Container>
   )
 }

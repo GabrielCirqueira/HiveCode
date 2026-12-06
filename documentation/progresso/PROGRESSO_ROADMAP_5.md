@@ -37,8 +37,15 @@
   - Criada a galeria interna `/app/design` (`web/features/design/GaleriaDesign.tsx`) restrita a `import.meta.env.DEV`.
 - **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 84 — Casca do app, rotas e estados de tela
-- **Status**: Pendente
+### ✅ Tópico 84 — Casca do app, rotas e estados de tela
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criado `LayoutPublico` (`web/layouts/LayoutPublico.tsx`) com logo `< HIVECODE />`, navegação pública (`Início`, `Modelos`, `CLI`), botões `Entrar`/`Criar conta` (ou `Abrir painel` quando logado), menu móvel e footer curto.
+  - Criado `LayoutDoApp` (`web/layouts/LayoutDoApp.tsx`) com barra lateral completa (Painel, Modelos, Chaves, Meu pool, CLI, Dispositivos, Sessões, Relatórios, Uso, Conta), menu responsivo em telas estreitas, cabeçalho com status do dispositivo e ação de sair.
+  - Criados os estados reutilizáveis em `web/shared/ui/`: `EstadoDeCarregamento`, `EstadoVazio` e `EstadoDeErro`.
+  - Mapeadas todas as rotas lazy com `lazyWithRetry` em `web/App.tsx`, rotas `/app/*` protegidas por `RotaProtegida` com retorno ao destino após login e página `NotFound` no tema HUD.
+- **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 85 — Página inicial pública
 - **Status**: Pendente

@@ -1,42 +1,65 @@
-import { MainLayout } from '@/layouts'
+import { LayoutDoApp, LayoutPublico } from '@/layouts'
+import { RotaProtegida } from '@/routes'
+import { lazyWithRetry } from '@/shared/utils/lazyWithRetry'
 import {
+  Navigate,
   Route,
   RouterProvider,
   createBrowserRouter,
   createRoutesFromElements,
 } from 'react-router-dom'
 
-import { RotaProtegida } from '@/routes'
-import { lazyWithRetry } from '@/shared/utils/lazyWithRetry'
-
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/">
-      <Route element={<MainLayout />}>
-        <Route index lazy={() => lazyWithRetry(() => import('@/features/home/Home'))} />
+      <Route element={<LayoutPublico />}>
+        <Route index lazy={() => lazyWithRetry(() => import('@/features/inicio/Inicio'))} />
         <Route
-          path="hivecode"
-          lazy={() => lazyWithRetry(() => import('@/features/hivecode/Hivecode'))}
+          path="modelos"
+          lazy={() => lazyWithRetry(() => import('@/features/modelos/Modelos'))}
         />
-        <Route path="login" lazy={() => lazyWithRetry(() => import('@/features/conta/Entrar'))} />
+        <Route path="cli" lazy={() => lazyWithRetry(() => import('@/features/cli/Cli'))} />
+        <Route path="hivecode" lazy={() => lazyWithRetry(() => import('@/features/cli/Cli'))} />
         <Route path="entrar" lazy={() => lazyWithRetry(() => import('@/features/conta/Entrar'))} />
-        <Route
-          path="cadastro"
-          lazy={() => lazyWithRetry(() => import('@/features/conta/Cadastrar'))}
-        />
         <Route
           path="cadastrar"
           lazy={() => lazyWithRetry(() => import('@/features/conta/Cadastrar'))}
         />
+        <Route path="login" element={<Navigate to="/entrar" replace />} />
+        <Route path="cadastro" element={<Navigate to="/cadastrar" replace />} />
         <Route path="*" lazy={() => lazyWithRetry(() => import('@/features/not-found/NotFound'))} />
       </Route>
 
-      <Route element={<MainLayout />}>
-        <Route element={<RotaProtegida />}>
-          <Route path="app" lazy={() => lazyWithRetry(() => import('@/features/home/Home'))} />
+      <Route element={<RotaProtegida />}>
+        <Route path="app" element={<LayoutDoApp />}>
+          <Route index lazy={() => lazyWithRetry(() => import('@/features/painel/Painel'))} />
+          <Route
+            path="modelos"
+            lazy={() => lazyWithRetry(() => import('@/features/modelos/Modelos'))}
+          />
+          <Route
+            path="chaves"
+            lazy={() => lazyWithRetry(() => import('@/features/chaves/Chaves'))}
+          />
+          <Route path="pool" lazy={() => lazyWithRetry(() => import('@/features/pool/Pool'))} />
+          <Route path="cli" lazy={() => lazyWithRetry(() => import('@/features/cli/Cli'))} />
+          <Route
+            path="dispositivos"
+            lazy={() => lazyWithRetry(() => import('@/features/dispositivos/Dispositivos'))}
+          />
+          <Route
+            path="sessoes"
+            lazy={() => lazyWithRetry(() => import('@/features/sessoes/Sessoes'))}
+          />
+          <Route
+            path="relatorios"
+            lazy={() => lazyWithRetry(() => import('@/features/relatorios/Relatorios'))}
+          />
+          <Route path="uso" lazy={() => lazyWithRetry(() => import('@/features/uso/Uso'))} />
+          <Route path="conta" lazy={() => lazyWithRetry(() => import('@/features/conta/Conta'))} />
           {import.meta.env.DEV ? (
             <Route
-              path="app/design"
+              path="design"
               lazy={() => lazyWithRetry(() => import('@/features/design/GaleriaDesign'))}
             />
           ) : null}
