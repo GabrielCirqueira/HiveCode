@@ -6,6 +6,7 @@ namespace App\Repository;
 
 use App\Entity\EventoDeSessao;
 use App\Entity\SessaoRemota;
+use App\Entity\Usuario;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -86,6 +87,60 @@ class EventoDeSessaoRepository extends ServiceEntityRepository
         $lista = $consulta->getQuery()->getResult();
 
         return $lista;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function resumirPorProvedor(Usuario $usuario, \DateTimeImmutable $desde): array
+    {
+        $sql = <<<'SQL'
+            SELECT JSON_UNQUOTE(JSON_EXTRACT(e.dados, '$.provedorId')) AS provedor,
+                   COUNT(*) AS pedidos,
+                   COALESCE(SUM(JSON_EXTRACT(e.dados, '$.entrada') + JSON_EXTRACT(e.dados, '$.saida')), 0) AS tokens
+            FROM evento_de_sessao e
+            INNER JOIN sessao_remota s ON s.uuid = e.sessao_uuid
+            INNER JOIN usuario u ON u.id = s.usuario_id
+            WHERE u.uuid = :uuid AND e.tipo = 'uso_de_tokens' AND e.instante >= :desde
+            GROUP BY provedor
+            SQL;
+
+        /** @var list<array<string, mixed>> $linhas */
+        $linhas = $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, [
+            'uuid' => $usuario->uuid(),
+            'desde' => $desde->format('Y-m-d H:i:s'),
+        ]);
+
+        return $linhas;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function contarTrocasEFalhas(Usuario $usuario, \DateTimeImmutable $desde): array
+    {
+        $sql = <<<'SQL'
+            SELECT e.tipo AS tipo,
+                   JSON_UNQUOTE(JSON_EXTRACT(e.dados, '$.para')) AS para,
+                   JSON_UNQUOTE(JSON_EXTRACT(e.dados, '$.motivo')) AS motivo,
+                   JSON_UNQUOTE(JSON_EXTRACT(e.dados, '$.mensagem')) AS mensagem,
+                   COUNT(*) AS total
+            FROM evento_de_sessao e
+            INNER JOIN sessao_remota s ON s.uuid = e.sessao_uuid
+            INNER JOIN usuario u ON u.id = s.usuario_id
+            WHERE u.uuid = :uuid
+              AND e.instante >= :desde
+              AND e.tipo IN ('provedor_trocado', 'erro_ocorrido')
+            GROUP BY e.tipo, para, motivo, mensagem
+            SQL;
+
+        /** @var list<array<string, mixed>> $linhas */
+        $linhas = $this->getEntityManager()->getConnection()->fetchAllAssociative($sql, [
+            'uuid' => $usuario->uuid(),
+            'desde' => $desde->format('Y-m-d H:i:s'),
+        ]);
+
+        return $linhas;
     }
 
     public function salvar(EventoDeSessao $evento, bool $flush = false): void

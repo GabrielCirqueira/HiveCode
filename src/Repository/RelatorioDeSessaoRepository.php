@@ -53,6 +53,18 @@ class RelatorioDeSessaoRepository extends ServiceEntityRepository
         return $lista;
     }
 
+    public function contarAbertos(Usuario $usuario): int
+    {
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(r.uuid)')
+            ->where('r.usuario = :usuario')
+            ->andWhere('r.estado IN (:estados)')
+            ->setParameter('usuario', $usuario)
+            ->setParameter('estados', ['novo', 'em_analise'])
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function salvar(RelatorioDeSessao $relatorio): void
     {
         $this->getEntityManager()->persist($relatorio);

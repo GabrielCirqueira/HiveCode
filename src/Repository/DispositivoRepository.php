@@ -48,6 +48,17 @@ class DispositivoRepository extends ServiceEntityRepository
         return $resultados;
     }
 
+    public function contarAtivos(Usuario $usuario): int
+    {
+        return (int) $this->createQueryBuilder('d')
+            ->select('COUNT(d.uuid)')
+            ->where('d.usuario = :usuario')
+            ->andWhere('d.revogadoEm IS NULL')
+            ->setParameter('usuario', $usuario)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
     public function buscarAtivoPorUuidEUsuario(string $uuid, Usuario $usuario): ?Dispositivo
     {
         return $this->findOneBy([

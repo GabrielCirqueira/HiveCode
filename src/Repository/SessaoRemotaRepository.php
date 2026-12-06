@@ -64,6 +64,45 @@ class SessaoRemotaRepository extends ServiceEntityRepository
         $this->getEntityManager()->flush();
     }
 
+    public function contar(Usuario $usuario): int
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(s.uuid)')
+            ->where('s.usuario = :usuario')
+            ->setParameter('usuario', $usuario)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    public function contarDispositivosAoVivo(Usuario $usuario, \DateTimeImmutable $desde): int
+    {
+        return (int) $this->createQueryBuilder('s')
+            ->select('COUNT(DISTINCT s.dispositivo)')
+            ->where('s.usuario = :usuario')
+            ->andWhere('s.ultimoEventoEm >= :desde')
+            ->setParameter('usuario', $usuario)
+            ->setParameter('desde', $desde)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @return list<SessaoRemota>
+     */
+    public function listarRecentes(Usuario $usuario, int $limite): array
+    {
+        /** @var list<SessaoRemota> $lista */
+        $lista = $this->createQueryBuilder('s')
+            ->where('s.usuario = :usuario')
+            ->setParameter('usuario', $usuario)
+            ->orderBy('s.iniciadaEm', 'DESC')
+            ->setMaxResults(max(1, min(5, $limite)))
+            ->getQuery()
+            ->getResult();
+
+        return $lista;
+    }
+
     public function somarBytesPorUsuario(Usuario $usuario): int
     {
         $total = $this->createQueryBuilder('s')

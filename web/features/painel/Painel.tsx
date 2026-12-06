@@ -1,12 +1,40 @@
+import { api } from '@/config/api'
 import { tokensHud } from '@/shared/tema/tokensHud'
+import type { RespostaApi } from '@/shared/types/api'
 import { BotaoCortado, CartaoTecnico, TituloDeSecao } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
-import { Container, HStack, Heading, SimpleGrid, Text, VStack } from '@chakra-ui/react'
+import { Box, Container, HStack, Heading, SimpleGrid, Text, VStack } from '@chakra-ui/react'
+import { useQuery } from '@tanstack/react-query'
 import { Cpu, KeyRound, Laptop, Layers } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+type Painel = {
+  dispositivos: { total: number; online: number }
+  chaves: { total: number; validas: number; alertas: number }
+  sessoesRecentes: { uuid: string; titulo: string; estado: string; aoVivo: boolean }[]
+  relatoriosAbertos: number
+  checklist: { id: string; rotulo: string; destino: string; feito: boolean }[]
+  semana: { provedor: string; pedidos: number; trocas: number; limite: number; tokens: number }[]
+  emEspera: { provedor: string }[]
+}
+
+function usePainel() {
+  const autenticado = useAuthStore((estado) => estado.autenticado)
+  return useQuery({
+    queryKey: ['painel'],
+    queryFn: async () => {
+      const { data } = await api.get<RespostaApi<Painel>>('/api/v1/painel')
+      return data.data
+    },
+    enabled: autenticado,
+  })
+}
+
 export function Component() {
   const usuario = useAuthStore((estado) => estado.usuario)
+  const painel = usePainel()
+  const dados = painel.data
+  const maior = Math.max(1, ...(dados?.semana.map((item) => item.pedidos) ?? [1]))
 
   return (
     <Container maxW="6xl" px="0">
@@ -28,6 +56,72 @@ export function Component() {
           </Text>
         </VStack>
 
+        {dados && dados.checklist.length > 0 ? (
+          <VStack align="stretch" gap="2">
+            <TituloDeSecao numero="00." titulo="Começo guiado" />
+            {dados.checklist.map((item) => (
+              <Text
+                key={item.id}
+                asChild
+                color={item.feito ? tokensHud.textoSuave : tokensHud.textoPrincipal}
+              >
+                <Link to={item.destino}>
+                  {item.feito ? '✓' : '○'} {item.rotulo}
+                </Link>
+              </Text>
+            ))}
+          </VStack>
+        ) : null}
+        {dados ? (
+          <SimpleGrid columns={{ base: 1, md: 4 }} gap="4">
+            <CartaoTecnico>
+              <Text>Dispositivos</Text>
+              <Text fontSize="xl">
+                {dados.dispositivos.online}/{dados.dispositivos.total} online
+              </Text>
+            </CartaoTecnico>
+            <CartaoTecnico>
+              <Text>Chaves</Text>
+              <Text fontSize="xl">
+                {dados.chaves.validas}/{dados.chaves.total}
+              </Text>
+              <Text fontSize="sm">{dados.chaves.alertas} alertas</Text>
+            </CartaoTecnico>
+            <CartaoTecnico>
+              <Text>Relatórios abertos</Text>
+              <Text fontSize="xl">{dados.relatoriosAbertos}</Text>
+            </CartaoTecnico>
+            <CartaoTecnico>
+              <Text>Em espera</Text>
+              <Text fontSize="sm">
+                {dados.emEspera.map((item) => item.provedor).join(', ') || 'nenhum'}
+              </Text>
+            </CartaoTecnico>
+          </SimpleGrid>
+        ) : null}
+        {dados ? (
+          <VStack align="stretch" gap="2">
+            <TituloDeSecao numero="02." titulo="Semana por provedor" />
+            {dados.semana.map((item) => (
+              <Box key={item.provedor}>
+                <Text fontSize="sm">
+                  {item.provedor}: {item.pedidos} pedidos · {item.trocas} trocas · {item.limite}{' '}
+                  limites
+                </Text>
+                <Box
+                  h="2"
+                  bg={tokensHud.destaque}
+                  width={`${Math.round((item.pedidos / maior) * 100)}%`}
+                />
+              </Box>
+            ))}
+            {dados.sessoesRecentes.map((sessao) => (
+              <Text key={sessao.uuid} asChild>
+                <Link to={`/app/sessoes/${sessao.uuid}`}>{sessao.titulo}</Link>
+              </Text>
+            ))}
+          </VStack>
+        ) : null}
         <TituloDeSecao numero="01." titulo="Atalhos rápidos" />
         <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
           <CartaoTecnico>

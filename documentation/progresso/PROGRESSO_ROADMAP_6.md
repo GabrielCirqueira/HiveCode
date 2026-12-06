@@ -69,8 +69,10 @@
 - **Implementação**: `GET /api/v1/relatorios/{uuid}/pacote?formato=markdown|json` monta título, sintoma, erro, trecho dos eventos escolhidos, hipótese (anotações), arquivos e critério de aceite. A tela marca os eventos, copia o prompt e baixa Markdown ou JSON. Dá para marcar corrigido com a versão. `IntegracaoDeIssue` fica como ponto de extensão, sem abrir issue no GitHub.
 - **Arquivos**: `src/Controller/Relatorio/PacoteDoRelatorioController.php`, `src/Service/Relatorio/MontarPacoteDeCorrecaoService.php`, `src/Service/Relatorio/IntegracaoDeIssue.php`, `web/features/relatorios/DetalheDoRelatorio.tsx`
 
-### ⏳ Tópico 114 — Painel (início autenticado)
-- **Status**: Pendente
+### ✅ Tópico 114 — Painel (início autenticado)
+- **Status**: Concluído
+- **Implementação**: `GET /api/v1/painel` lê o banco: dispositivos (total e online pelos eventos dos últimos 30 segundos), chaves válidas sobre o total e alertas, cinco sessões recentes e relatórios abertos. O checklist (chave, CLI, vínculo, primeira sessão) some quando tudo está feito. A semana por provedor (pedidos, trocas, 429 e tokens) e quem está em espera saem de consultas no repositório. As barras são do Chakra.
+- **Arquivos**: `src/Controller/Painel/PainelController.php`, `src/Service/Painel/MontarPainelService.php`, `web/features/painel/Painel.tsx`
 
 ### ⏳ Tópico 115 — Uso e saúde dos provedores
 - **Status**: Pendente
