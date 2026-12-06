@@ -77,6 +77,11 @@ class SessaoException extends \DomainException implements ExcecaoComCodigoInterf
         return new self('A sessão informada não existe nesta conta.', 404, 'sessao_nao_encontrada');
     }
 
+    public static function fluxoLotado(): self
+    {
+        return new self('Há conexões demais acompanhando sessões nesta conta.', 429, 'fluxo_lotado');
+    }
+
     public static function idLocalInvalido(): self
     {
         return new self('O identificador local da sessão é inválido.', 422, 'id_local_invalido');

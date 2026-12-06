@@ -39,8 +39,10 @@
 - **Implementação**: `/app/sessoes/:uuid` abre o cabeçalho (provedores, duração, tokens e o ambiente gravado em `sessao_iniciada`). A linha do tempo mostra mensagem em markdown (parágrafos, código cercado e código inline, sem biblioteca nova), ferramenta recolhida, comando com código de saída e saída completa, leitura de arquivo, diff lado a lado, troca de provedor, erro em destaque e verificação. Chips filtram por tipo, **só erros** restringe a `erro_ocorrido` e **próximo erro** salta para o seguinte. Cada evento tem `#sequencia` e botão de copiar. `GET /api/v1/sessoes/{uuid}` e `GET /api/v1/sessoes/{uuid}/eventos?depois=&limite=200` entregam a janela; a tela mostra 40 por vez e pede a próxima página.
 - **Arquivos**: `src/Controller/Sessao/EventosController.php`, `src/Service/Sessao/ObterSessaoService.php`, `src/Service/Sessao/ListarEventosDaSessaoService.php`, `src/Serializer/Sessao/EventoDeSessaoSerializer.php`, `src/Repository/EventoDeSessaoRepository.php`, `web/features/sessoes/DetalheDaSessao.tsx`, `web/App.tsx`
 
-### ⏳ Tópico 108 — Sessão ao vivo (tempo real)
-- **Status**: Pendente
+### ✅ Tópico 108 — Sessão ao vivo (tempo real)
+- **Status**: Concluído
+- **Implementação**: `GET /api/v1/sessoes/{uuid}/fluxo` responde `text/event-stream`. `Last-Event-ID` é a sequência; sem o cabeçalho, o servidor parte da última já gravada. A cada segundo consulta eventos novos e, a cada 15 segundos, manda um batimento. A resposta traz `X-Accel-Buffering: no`. Cada conta fica em no máximo 3 fluxos (`fluxo_lotado`, 429). O hook `useFluxoDaSessao` lê o fluxo com o token da conta, reconecta e retoma da última sequência, sem duplicar. Fechar a aba aborta a consulta. O detalhe mostra **ao vivo** enquanto o fluxo está aberto; a lista continua com o selo quando houve evento nos últimos 30 segundos.
+- **Arquivos**: `src/Controller/Sessao/FluxoController.php`, `src/Service/Sessao/EmitirFluxoDaSessaoService.php`, `src/Service/Sessao/LimiteDeConexoesDoFluxo.php`, `src/Exception/Sessao/SessaoException.php`, `web/features/sessoes/hooks/useFluxoDaSessao.ts`, `web/features/sessoes/DetalheDaSessao.tsx`
 
 ### ⏳ Tópico 109 — Comando `/reportar`
 - **Status**: Pendente

@@ -1,9 +1,16 @@
-import { EstadoDeCarregamento, EstadoDeErro, EstadoVazio, TituloDeSecao } from '@/shared/ui'
+import {
+  EstadoDeCarregamento,
+  EstadoDeErro,
+  EstadoVazio,
+  EtiquetaDeStatus,
+  TituloDeSecao,
+} from '@/shared/ui'
 import { Button, Container, HStack, Text, VStack } from '@chakra-ui/react'
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { EventoDaSessao } from './components/EventoDaSessao'
 import { useDetalheDaSessao, useEventosDaSessao } from './hooks/useDetalheDaSessao'
+import { useFluxoDaSessao } from './hooks/useFluxoDaSessao'
 
 const CHIPS = [
   'mensagem_do_usuario',
@@ -30,6 +37,8 @@ export function Component() {
     [eventos.data]
   )
   const visiveis = itens.slice(inicio, inicio + 40)
+  const ultima = itens.at(-1)?.sequencia
+  const fluxo = useFluxoDaSessao(uuid, detalhe.data?.sessao.estado === 'ativa', ultima)
   const sessao = detalhe.data?.sessao
   const ambiente = detalhe.data?.ambiente
 
@@ -63,10 +72,15 @@ export function Component() {
     <Container maxW="5xl" py="8">
       <VStack align="stretch" gap="4">
         <TituloDeSecao numero="01." titulo={sessao.titulo} />
-        <Text>
-          {sessao.provedores.join(', ') || 'sem modelo'} · {sessao.duracaoSegundos}s ·{' '}
-          {sessao.tokens} tokens
-        </Text>
+        <HStack>
+          <Text>
+            {sessao.provedores.join(', ') || 'sem modelo'} · {sessao.duracaoSegundos}s ·{' '}
+            {sessao.tokens} tokens
+          </Text>
+          {fluxo.aoVivo || sessao.aoVivo ? (
+            <EtiquetaDeStatus variante="rapido">ao vivo</EtiquetaDeStatus>
+          ) : null}
+        </HStack>
         {ambiente ? (
           <Text fontSize="sm" color="fg.muted">
             {JSON.stringify(ambiente)}
@@ -98,6 +112,11 @@ export function Component() {
         ) : (
           visiveis.map((evento) => <EventoDaSessao key={evento.sequencia} evento={evento} />)
         )}
+        {fluxo.extras
+          .filter((evento) => !itens.some((item) => item.sequencia === evento.sequencia))
+          .map((evento) => (
+            <EventoDaSessao key={`vivo-${evento.sequencia}`} evento={evento} />
+          ))}
         <HStack>
           <Button
             size="sm"

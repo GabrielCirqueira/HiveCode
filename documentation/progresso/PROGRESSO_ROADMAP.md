@@ -121,7 +121,7 @@
 | 105 | Sincronização contínua das sessões com a web | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 106 | Página Sessões: lista e busca | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 107 | Detalhe da sessão: visualizador completo | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 108 | Sessão ao vivo (tempo real) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 108 | Sessão ao vivo (tempo real) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 109 | Comando `/reportar` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 110 | Conteúdo do relatório e limites de tamanho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 111 | Backend de relatórios | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
