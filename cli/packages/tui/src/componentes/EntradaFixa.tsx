@@ -6,17 +6,27 @@ import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 export type PropriedadesDaEntradaFixa = {
   readonly estado: EstadoDaEntrada
   readonly ocupado: boolean
+  readonly aguardandoAprovacao?: boolean
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
 }
 
-function obterPlaceholder(ocupado: boolean): string {
+function obterPlaceholder(ocupado: boolean, aguardandoAprovacao: boolean): string {
+  if (aguardandoAprovacao) {
+    return 'Aguardando decisão acima (s/a/n ou Esc)'
+  }
   return ocupado
     ? 'Aguardando resposta... (Esc interrompe)'
     : 'INPUT · Digite um pedido, @arquivo ou /comando (Shift+Enter quebra · Ctrl+K comandos)'
 }
 
-export function EntradaFixa({ estado, ocupado, tema, layout }: PropriedadesDaEntradaFixa) {
+export function EntradaFixa({
+  estado,
+  ocupado,
+  aguardandoAprovacao = false,
+  tema,
+  layout,
+}: PropriedadesDaEntradaFixa) {
   const { paleta, icones } = tema
   const vazia = estado.texto.length === 0
   const linhas = montarLinhasVisiveisDaEntrada(
@@ -28,6 +38,7 @@ export function EntradaFixa({ estado, ocupado, tema, layout }: PropriedadesDaEnt
   return (
     <box
       flexDirection="column"
+      flexShrink={0}
       height={layout.alturaEntrada}
       border
       borderStyle={tema.estiloDeBorda}
@@ -38,8 +49,10 @@ export function EntradaFixa({ estado, ocupado, tema, layout }: PropriedadesDaEnt
     >
       {vazia ? (
         <text fg={paleta.textoSuave} selectable={false}>
-          <span fg={paleta.melBrilho}>{ocupado ? icones.carregando : icones.prompt} </span>
-          {obterPlaceholder(ocupado)}
+          <span fg={paleta.melBrilho}>
+            {aguardandoAprovacao ? icones.aviso : ocupado ? icones.carregando : icones.prompt}{' '}
+          </span>
+          {obterPlaceholder(ocupado, aguardandoAprovacao)}
         </text>
       ) : (
         linhas.map((linha, ordem) => (

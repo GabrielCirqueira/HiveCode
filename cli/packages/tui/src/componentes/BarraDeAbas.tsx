@@ -18,10 +18,10 @@ function rotuloDaAba(
 ): string {
   const numero = String(indice + 1).padStart(2, '0')
   if (unicaAba) {
-    return aba.ocupado ? `${numero} … ativa` : `${numero} ativa`
+    return aba.ocupado ? `${numero} ● ativa` : `${numero} ativa`
   }
   const base = truncarPorPalavra(aba.titulo, compacto ? 14 : 22)
-  return aba.ocupado ? `${numero} … ${base}` : `${numero} ${base}`
+  return aba.ocupado ? `${numero} ● ${base}` : `${numero} ${base}`
 }
 
 export function BarraDeAbas({ abas, ativaId, tema, layout }: PropriedadesDaBarraDeAbas) {
@@ -30,6 +30,7 @@ export function BarraDeAbas({ abas, ativaId, tema, layout }: PropriedadesDaBarra
   return (
     <box
       flexDirection="row"
+      flexShrink={0}
       height={layout.alturaAbas}
       paddingLeft={1}
       paddingRight={1}

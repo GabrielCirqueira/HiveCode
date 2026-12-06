@@ -1,9 +1,11 @@
+import type { PedidoDeAprovacao } from '@hivecode/core'
 import type { ScrollBoxRenderable } from '@opentui/core'
 import { useTerminalDimensions } from '@opentui/react'
 import { useConversasPorAba } from '@tui/abas/useConversasPorAba'
 import { resolverModoDeAnimacao } from '@tui/animacao/quadrosDeAnimacao'
 import { DESCRICAO_DAS_ACOES, type MapaDeAtalhos } from '@tui/atalhos/MapaDeAtalhos'
 import { listarAtalhosParaAjuda, mesclarMapaDeAtalhos } from '@tui/atalhos/mesclarMapaDeAtalhos'
+import { calcularAlturaDoDialogoDeAprovacao } from '@tui/componentes/DialogoDeAprovacao'
 import { contarLinhasDoTexto } from '@tui/entrada/EstadoDaEntrada'
 import type { ComandoSugerivel } from '@tui/entrada/sugestoesDaEntrada'
 import { type ControleDaEntrada, useEntradaAvancada } from '@tui/entrada/useEntradaAvancada'
@@ -95,15 +97,25 @@ function montarLayoutAtual(
   props: PropriedadesDaAplicacaoTui,
   dimensoes: { readonly width: number; readonly height: number },
   entrada: ControleDaEntrada,
-  opcoes: { readonly painelAberto: boolean; readonly aprovacaoVisivel: boolean },
+  opcoes: {
+    readonly painelAberto: boolean
+    readonly atividadeVisivel: boolean
+    readonly pedidoDeAprovacao?: PedidoDeAprovacao
+  },
 ): LayoutDoTerminal {
+  const largura = dimensoes.width || props.capacidades.largura
+  const linhasDaAprovacao = opcoes.pedidoDeAprovacao
+    ? calcularAlturaDoDialogoDeAprovacao(opcoes.pedidoDeAprovacao, largura)
+    : undefined
   return calcularLayoutDoTerminal({
-    largura: dimensoes.width || props.capacidades.largura,
+    largura,
     altura: dimensoes.height || props.capacidades.altura,
     linhasDaEntrada: contarLinhasDoTexto(entrada.estado.texto),
     linhasDeSugestoes: entrada.estado.sugestoes.length,
     painelAberto: opcoes.painelAberto,
-    ...(opcoes.aprovacaoVisivel ? { aprovacaoVisivel: true } : {}),
+    ...(opcoes.atividadeVisivel ? { atividadeVisivel: true } : {}),
+    ...(opcoes.pedidoDeAprovacao ? { aprovacaoVisivel: true } : {}),
+    ...(linhasDaAprovacao !== undefined ? { linhasDaAprovacao } : {}),
   })
 }
 
@@ -168,7 +180,11 @@ function montarRetornoDoControle(
     ajudaDeAtalhos: listarAtalhosParaAjuda(n.mapa),
     layout: montarLayoutAtual(props, dimensoes, n.entrada, {
       painelAberto: n.painel.aberto,
-      aprovacaoVisivel: n.aprovacao.pedido !== undefined,
+      atividadeVisivel:
+        n.conversa.estado.ocupado ||
+        n.conversa.estado.atividade !== undefined ||
+        n.aprovacao.pedido !== undefined,
+      ...(n.aprovacao.pedido ? { pedidoDeAprovacao: n.aprovacao.pedido } : {}),
     }),
   }
 }

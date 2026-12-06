@@ -4,7 +4,9 @@ export type DimensoesDoTerminal = {
   readonly linhasDaEntrada?: number
   readonly linhasDeSugestoes?: number
   readonly painelAberto?: boolean
+  readonly atividadeVisivel?: boolean
   readonly aprovacaoVisivel?: boolean
+  readonly linhasDaAprovacao?: number
 }
 
 export type LayoutDoTerminal = {
@@ -13,6 +15,8 @@ export type LayoutDoTerminal = {
   readonly alturaCabecalho: number
   readonly alturaAbas: number
   readonly alturaConversa: number
+  readonly alturaAtividade: number
+  readonly alturaAprovacao: number
   readonly alturaEntrada: number
   readonly linhasVisiveisDaEntrada: number
   readonly alturaSugestoes: number
@@ -39,12 +43,11 @@ function calcularLinhasVisiveisDaEntrada(linhas: number, altura: number): number
   return Math.min(Math.max(1, linhas), limite)
 }
 
-export function calcularLayoutDoTerminal(dimensoes: DimensoesDoTerminal): LayoutDoTerminal {
-  const largura = Math.max(LARGURA_MINIMA, Math.floor(dimensoes.largura))
-  const altura = Math.max(ALTURA_MINIMA, Math.floor(dimensoes.altura))
-  const modoCompacto = largura < LIMIAR_LARGURA_COMPACTA || altura < LIMIAR_ALTURA_COMPACTA
-  const painelVisivel = Boolean(dimensoes.painelAberto) && !modoCompacto && largura >= LIMIAR_PAINEL
-  const larguraPainel = painelVisivel ? Math.min(LARGURA_PAINEL, Math.floor(largura / 3)) : 0
+function calcularAlturasFixas(
+  dimensoes: DimensoesDoTerminal,
+  altura: number,
+  modoCompacto: boolean,
+) {
   const alturaCabecalho = modoCompacto ? 1 : 2
   const alturaAbas = 1
   const linhasVisiveisDaEntrada = calcularLinhasVisiveisDaEntrada(
@@ -53,21 +56,52 @@ export function calcularLayoutDoTerminal(dimensoes: DimensoesDoTerminal): Layout
   )
   const alturaEntrada = linhasVisiveisDaEntrada + BORDAS_DA_ENTRADA
   const alturaSugestoes = Math.max(0, Math.floor(dimensoes.linhasDeSugestoes ?? 0))
-  const alturaAprovacao = dimensoes.aprovacaoVisivel ? 5 : 0
+  const alturaAtividade = dimensoes.atividadeVisivel ? 1 : 0
+  const alturaAprovacao = dimensoes.aprovacaoVisivel
+    ? Math.max(5, Math.min(12, Math.floor(dimensoes.linhasDaAprovacao ?? 5)))
+    : 0
   const alturaStatus = 1
-  const ocupadoPelosFixos =
-    alturaCabecalho + alturaAbas + alturaEntrada + alturaStatus + alturaSugestoes + alturaAprovacao
+  const totalFixo =
+    alturaCabecalho +
+    alturaAbas +
+    alturaEntrada +
+    alturaStatus +
+    alturaSugestoes +
+    alturaAtividade +
+    alturaAprovacao
+  return {
+    alturaCabecalho,
+    alturaAbas,
+    linhasVisiveisDaEntrada,
+    alturaEntrada,
+    alturaSugestoes,
+    alturaAtividade,
+    alturaAprovacao,
+    alturaStatus,
+    totalFixo,
+  }
+}
+
+export function calcularLayoutDoTerminal(dimensoes: DimensoesDoTerminal): LayoutDoTerminal {
+  const largura = Math.max(LARGURA_MINIMA, Math.floor(dimensoes.largura))
+  const altura = Math.max(ALTURA_MINIMA, Math.floor(dimensoes.altura))
+  const modoCompacto = largura < LIMIAR_LARGURA_COMPACTA || altura < LIMIAR_ALTURA_COMPACTA
+  const painelVisivel = Boolean(dimensoes.painelAberto) && !modoCompacto && largura >= LIMIAR_PAINEL
+  const larguraPainel = painelVisivel ? Math.min(LARGURA_PAINEL, Math.floor(largura / 3)) : 0
+  const fixos = calcularAlturasFixas(dimensoes, altura, modoCompacto)
 
   return {
     largura,
     altura,
-    alturaCabecalho,
-    alturaAbas,
-    alturaConversa: Math.max(2, altura - ocupadoPelosFixos),
-    alturaEntrada,
-    linhasVisiveisDaEntrada,
-    alturaSugestoes,
-    alturaStatus,
+    alturaCabecalho: fixos.alturaCabecalho,
+    alturaAbas: fixos.alturaAbas,
+    alturaConversa: Math.max(2, altura - fixos.totalFixo),
+    alturaAtividade: fixos.alturaAtividade,
+    alturaAprovacao: fixos.alturaAprovacao,
+    alturaEntrada: fixos.alturaEntrada,
+    linhasVisiveisDaEntrada: fixos.linhasVisiveisDaEntrada,
+    alturaSugestoes: fixos.alturaSugestoes,
+    alturaStatus: fixos.alturaStatus,
     larguraPainel,
     larguraConversa: Math.max(20, largura - larguraPainel),
     painelVisivel,

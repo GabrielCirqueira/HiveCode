@@ -73,6 +73,42 @@ export function formatarErrosDeValidacao(problemas: readonly z.core.$ZodIssue[])
     .join('; ')
 }
 
+function resumirLinhaDeTrecho(texto: string, segredos: readonly string[]): string {
+  const seguro = ocultarSegredos(texto, segredos)
+  const primeira =
+    seguro
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .find((l) => l.length > 0) ?? ''
+  return primeira.length > 68 ? `${primeira.slice(0, 67)}…` : primeira
+}
+
+function resumirEdicaoParaPermissao(
+  nome: string,
+  argumentos: Readonly<Record<string, unknown>>,
+  segredos: readonly string[],
+): string | undefined {
+  if (
+    nome === 'editarArquivo' &&
+    typeof argumentos.textoAntigo === 'string' &&
+    typeof argumentos.textoNovo === 'string'
+  ) {
+    const linhasAntigas = argumentos.textoAntigo.split(/\r?\n/).length
+    const linhasNovas = argumentos.textoNovo.split(/\r?\n/).length
+    const antiga = resumirLinhaDeTrecho(argumentos.textoAntigo, segredos)
+    const nova = resumirLinhaDeTrecho(argumentos.textoNovo, segredos)
+    const partes = [`Alteração (-${linhasAntigas}/+${linhasNovas} linhas)`]
+    if (antiga.length > 0) partes.push(`- ${antiga}`)
+    if (nova.length > 0) partes.push(`+ ${nova}`)
+    return partes.join('\n')
+  }
+  if (nome === 'escreverArquivo' && typeof argumentos.conteudo === 'string') {
+    const totalLinhas = argumentos.conteudo.split(/\r?\n/).length
+    return `Gravar arquivo (${totalLinhas} ${totalLinhas === 1 ? 'linha' : 'linhas'})`
+  }
+  return undefined
+}
+
 export function montarConsultaDePermissao(
   nome: string,
   argumentos: Readonly<Record<string, unknown>>,
@@ -88,11 +124,12 @@ export function montarConsultaDePermissao(
     }
   }
   if (typeof argumentos.caminho === 'string') {
+    const previa = resumirEdicaoParaPermissao(nome, argumentos, segredos)
     return {
       ferramenta: nome,
       tipoDeAlvo: 'caminho',
       alvo: argumentos.caminho,
-      detalhe: argumentos.caminho,
+      detalhe: previa ?? argumentos.caminho,
     }
   }
   return { ferramenta: nome, tipoDeAlvo: 'caminho', alvo: '.', detalhe: nome }

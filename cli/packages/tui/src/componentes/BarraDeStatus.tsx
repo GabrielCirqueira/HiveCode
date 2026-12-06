@@ -79,6 +79,7 @@ export function BarraDeStatus(props: PropriedadesDaBarraDeStatus) {
   return (
     <box
       flexDirection="row"
+      flexShrink={0}
       justifyContent="space-between"
       alignItems="center"
       height={layout.alturaStatus}

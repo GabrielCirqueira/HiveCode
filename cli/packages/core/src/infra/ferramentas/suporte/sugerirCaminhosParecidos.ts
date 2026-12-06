@@ -1,9 +1,18 @@
 import type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
-const MAXIMO_SUGESTOES_DE_CAMINHO = 5
+const MAXIMO_SUGESTOES_DE_CAMINHO = 12
 
 function normalizarCaminhoRelativo(caminho: string): string {
   return caminho.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/+$/, '') || '.'
+}
+
+function compararEntradasVisiveisPrimeiro(a: string, b: string): number {
+  const aOculto = a.startsWith('.')
+  const bOculto = b.startsWith('.')
+  if (aOculto !== bOculto) {
+    return aOculto ? 1 : -1
+  }
+  return a.localeCompare(b)
 }
 
 function extrairEntradasImediatas(
@@ -16,12 +25,12 @@ function extrairEntradasImediatas(
     const relativo =
       prefixo.length > 0 && arquivo.startsWith(prefixo) ? arquivo.slice(prefixo.length) : arquivo
     const segmento = relativo.split('/')[0]
-    if (!segmento) {
+    if (!segmento || segmento === '.git') {
       continue
     }
     conjunto.add(relativo.includes('/') ? `${segmento}/` : segmento)
   }
-  return Array.from(conjunto).sort()
+  return Array.from(conjunto).sort(compararEntradasVisiveisPrimeiro)
 }
 
 async function tentarListarPai(
@@ -30,12 +39,15 @@ async function tentarListarPai(
 ): Promise<string | undefined> {
   try {
     const arquivos = await sistemaDeArquivos.listar(pai)
-    const entradas = extrairEntradasImediatas(arquivos, pai).slice(0, MAXIMO_SUGESTOES_DE_CAMINHO)
-    if (entradas.length === 0) {
+    const todas = extrairEntradasImediatas(arquivos, pai)
+    if (todas.length === 0) {
       return undefined
     }
+    const entradas = todas.slice(0, MAXIMO_SUGESTOES_DE_CAMINHO)
+    const restantes = todas.length - entradas.length
     const rotuloPai = pai === '.' ? 'na raiz' : `em "${pai}/"`
-    return `${rotuloPai} há: ${entradas.join(', ')}`
+    const sufixoRestantes = restantes > 0 ? ` (+${restantes} outros)` : ''
+    return `${rotuloPai} há: ${entradas.join(', ')}${sufixoRestantes}`
   } catch {
     return undefined
   }

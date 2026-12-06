@@ -64,7 +64,14 @@ function AreaCentral({
   const { conversa, tema, layout, painel } = controle
   const estado = conversa.estado
   return (
-    <box flexDirection="row" height={layout.alturaConversa} width={layout.largura}>
+    <box
+      flexDirection="row"
+      flexGrow={1}
+      flexShrink={1}
+      minHeight={2}
+      height={layout.alturaConversa}
+      width={layout.largura}
+    >
       <AreaDeConversa
         itens={estado.itens}
         alteracoesDeArquivos={estado.alteracoesDeArquivos}
@@ -127,7 +134,11 @@ function RodapeInterativo({ controle }: { readonly controle: ControleDaTui }) {
         tema={tema}
       />
       {controle.pedidoDeAprovacao ? (
-        <DialogoDeAprovacao pedido={controle.pedidoDeAprovacao} tema={tema} />
+        <DialogoDeAprovacao
+          pedido={controle.pedidoDeAprovacao}
+          tema={tema}
+          largura={layout.largura}
+        />
       ) : null}
       {entrada.estado.sugestoes.length > 0 ? (
         <ListaDeSugestoes
@@ -139,6 +150,7 @@ function RodapeInterativo({ controle }: { readonly controle: ControleDaTui }) {
       <EntradaFixa
         estado={entrada.estado}
         ocupado={conversa.estado.ocupado}
+        aguardandoAprovacao={controle.pedidoDeAprovacao !== undefined}
         tema={tema}
         layout={layout}
       />

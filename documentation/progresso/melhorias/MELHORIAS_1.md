@@ -154,22 +154,22 @@
 
 ---
 
-### ✅ Melhoria 15 — Aceitar `tool_calls: null` no esquema de resposta OpenAI (compatibilidade Mistral)
+### ✅ Melhoria 16 — Painel de aprovação sem sobreposição, prévia de edição, sugestões de raiz e idioma consistente
 
 - **Status**: Concluído
 - **Data**: 6 de dezembro de 2026
-- **Problema**: No teste `hivecode doctor --ferramentas`, o provedor `mistral-codestral` devolvia `"tool_calls": null` na segunda rodada quando não havia mais chamadas de ferramenta, falhando na validação Zod (`Invalid input: expected array, received null`).
-- **Solução**: Campos `tool_calls` nos esquemas JSON e SSE de `esquemaRespostaOpenAi.ts` passaram a aceitar `.nullable().optional()`. Revalidado ao vivo com `hivecode doctor --ferramentas --provedor mistral-codestral` (conexão e ferramentas aprovadas).
-- **Arquivos**: `cli/packages/core/src/infra/provedores/openai/esquemaRespostaOpenAi.ts`
-
----
-
-### ✅ Melhoria 15 — Aceitar `tool_calls: null` no esquema de resposta OpenAI (compatibilidade Mistral)
-
-- **Status**: Concluído
-- **Data**: 6 de dezembro de 2026
-- **Problema**: No teste `hivecode doctor --ferramentas`, o provedor `mistral-codestral` devolvia `"tool_calls": null` na segunda rodada quando não havia mais chamadas de ferramenta, falhando na validação Zod (`Invalid input: expected array, received null`).
-- **Solução**: Campos `tool_calls` nos esquemas JSON e SSE de `esquemaRespostaOpenAi.ts` passaram a aceitar `.nullable().optional()`. Revalidado ao vivo com `hivecode doctor --ferramentas --provedor mistral-codestral` (conexão e ferramentas aprovadas).
-- **Arquivos**: `cli/packages/core/src/infra/provedores/openai/esquemaRespostaOpenAi.ts`
+- **Problemas identificados no uso real da v0.2.2**:
+  1. `DialogoDeAprovacao` sofria esmagamento pelo Yoga/Flexbox (`Alvo:0web/features/home/Home.tsxquivo)`), porque `calcularLayoutDoTerminal` não descontava a linha da `LinhaDeAtividade` nem a altura real do diálogo, e as caixas fixas não tinham `flexShrink={0}`.
+  2. Pedidos de aprovação de `editarArquivo`/`escreverArquivo` exibiam apenas o caminho do arquivo, sem prévia do que seria alterado.
+  3. `listarArquivos` em pasta inexistente listava apenas os 5 primeiros itens alfabéticos (todos dotfiles, incluindo `.git/`), ocultando pastas reais como `web/`, `src/` e `cli/`.
+  4. Modelos como Nemotron-3-Ultra narravam passos intermediários em inglês mesmo com pedido em português.
+  5. `EntradaFixa` mantinha `"Aguardando resposta... (Esc interrompe)"` durante aprovação e `BarraDeAbas` usava `[01 … ativa]` (parecendo truncamento).
+- **Soluções aplicadas**:
+  - `calcularLayoutDoTerminal` agora contabiliza `alturaAtividade` e `alturaAprovacao` dinâmica calculada por `calcularAlturaDoDialogoDeAprovacao`, com `flexShrink={0}` nas barras/diálogo e `flexGrow={1} flexShrink={1}` na área central.
+  - `montarConsultaDePermissao` gera prévia redigida (`Alteração (-X/+Y linhas)`, `- ...`, `+ ...` ou `Gravar arquivo (N linhas)`) exibida com destaque colorido no `DialogoDeAprovacao`.
+  - `sugerirCaminhosNoDiretorioPai` omite `.git/`, ordena pastas/arquivos visíveis antes de dotfiles e amplia o limite de 5 para 12 itens.
+  - `montarPromptDeSistema` exige resposta no mesmo idioma do usuário (português do Brasil por padrão), inclusive em mensagens curtas entre ferramentas.
+  - `EntradaFixa` mostra `"Aguardando decisão acima (s/a/n ou Esc)"` quando há aprovação pendente e `BarraDeAbas` usa `●` (`[01 ● ativa]`) como marcador de atividade.
+- **Arquivos**: `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.test.ts`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.test.tsx`, `cli/packages/tui/src/teclado/useControleDaTui.ts`, `cli/packages/tui/src/componentes/EntradaFixa.tsx`, `cli/packages/tui/src/componentes/BarraDeAbas.tsx`, `cli/packages/tui/src/componentes/CabecalhoTui.tsx`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/tui/src/componentes/LinhaDeAtividade.tsx`, `cli/packages/core/src/aplicacao/agente/suporteDeChamadaDeFerramenta.ts`, `cli/packages/core/src/infra/ferramentas/suporte/sugerirCaminhosParecidos.ts`, `cli/packages/core/src/infra/ferramentas/leitura/FerramentasDeLeitura.test.ts`, `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.ts`
 
 ---

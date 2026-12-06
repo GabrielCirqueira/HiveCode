@@ -47,4 +47,26 @@ describe('calcularLayoutDoTerminal', () => {
     expect(minusculo.altura).toBe(8)
     expect(minusculo.alturaConversa).toBeGreaterThanOrEqual(2)
   })
+
+  it('reserva_altura_exata_para_linha_de_atividade_e_painel_de_aprovacao', () => {
+    const comAprovacao = calcularLayoutDoTerminal({
+      largura: 100,
+      altura: 30,
+      atividadeVisivel: true,
+      aprovacaoVisivel: true,
+      linhasDaAprovacao: 7,
+    })
+    expect(comAprovacao.alturaAtividade).toBe(1)
+    expect(comAprovacao.alturaAprovacao).toBe(7)
+    expect(
+      comAprovacao.alturaCabecalho +
+        comAprovacao.alturaAbas +
+        comAprovacao.alturaConversa +
+        comAprovacao.alturaAtividade +
+        comAprovacao.alturaAprovacao +
+        comAprovacao.alturaEntrada +
+        comAprovacao.alturaSugestoes +
+        comAprovacao.alturaStatus,
+    ).toBe(30)
+  })
 })

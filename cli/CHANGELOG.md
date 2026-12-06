@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes do Hivecode CLI são registradas neste arquivo.
 
+## [0.2.3] - 2026-12-06
+
+### Adicionado
+- **Prévia da alteração no pedido de aprovação (M16):** `editarArquivo` e `escreverArquivo` exibem no painel de aprovação uma prévia redigida das linhas removidas/adicionadas (`Alteração (-X/+Y linhas)`, `- ...`, `+ ...` ou `Gravar arquivo (N linhas)`).
+
+### Alterado
+- **Sugestões de diretórios visíveis primeiro (M16):** quando `listarArquivos` ou `lerArquivo` falha em um caminho inexistente, as sugestões da pasta pai omitem `.git/`, listam pastas e arquivos visíveis antes de dotfiles e ampliam o limite de 5 para 12 entradas.
+- **Idioma consistente no prompt de sistema (M16):** instrução explícita para o agente responder sempre no mesmo idioma do usuário (português do Brasil quando solicitado em português), inclusive em mensagens curtas entre ferramentas.
+- **Polimento da barra de abas e entrada durante aprovação (M16):** marcador de aba ocupada trocado para `[01 ● ativa]` (evitando aparência de truncamento) e placeholder da entrada alterado para `"Aguardando decisão acima (s/a/n ou Esc)"` enquanto o diálogo de aprovação está aberto.
+
+### Corrigido
+- **Sobreposição de texto no painel de aprovação (M16):** `calcularLayoutDoTerminal` agora reserva altura para a `LinhaDeAtividade` e para a altura real do `DialogoDeAprovacao`, com `flexShrink={0}` nas barras/diálogo e `flexGrow={1} flexShrink={1}` na área de conversa.
+
 ## [0.2.2] - 2026-12-06
 
 ### Adicionado

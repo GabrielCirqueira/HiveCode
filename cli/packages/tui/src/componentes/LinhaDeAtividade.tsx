@@ -149,6 +149,7 @@ export const LinhaDeAtividade = memo(function LinhaDeAtividade({
   return (
     <box
       flexDirection="row"
+      flexShrink={0}
       justifyContent="space-between"
       paddingLeft={1}
       paddingRight={1}

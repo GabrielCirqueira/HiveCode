@@ -18,6 +18,7 @@ const REGRAS_BASE_DO_AGENTE = [
   'Não declare a tarefa concluída sem passar pela verificação quando houver comando configurado no projeto.',
   'Faça alterações cirúrgicas, preserve os padrões do projeto e valide com testes ou verificação quando aplicável.',
   'Se uma ferramenta falhar, não repita a mesma chamada; leia a mensagem de erro e ajuste os argumentos ou use outra ferramenta.',
+  'Responda sempre no mesmo idioma usado pelo usuário (em português do Brasil quando o pedido estiver em português), inclusive em mensagens curtas entre chamadas de ferramentas.',
   'Responda de forma clara, direta e objetiva.',
 ].join('\n')
 

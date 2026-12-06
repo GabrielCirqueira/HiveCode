@@ -121,4 +121,68 @@ describe('AplicacaoTui (OpenTUI + React)', () => {
       cena.renderer.destroy()
     }
   })
+
+  it('renderiza_painel_de_aprovacao_sem_sobreposicao_com_atividade_e_previa_de_edicao', async () => {
+    const barramento = new BarramentoDeEventosEmMemoria()
+    const capacidades = detectarCapacidadesDoTerminal(
+      { COLORTERM: 'truecolor', LANG: 'pt_BR.UTF-8' },
+      { largura: 100, altura: 26 },
+    )
+    let ouvinteAprovacao:
+      | ((pedido: {
+          readonly acao: string
+          readonly alvo: string
+          readonly detalhe: string
+        }) => void)
+      | undefined
+
+    let cena!: Awaited<ReturnType<typeof testRender>>
+    await act(async () => {
+      cena = await testRender(
+        <AplicacaoTui
+          barramento={barramento}
+          capacidades={capacidades}
+          provedorInicial="groq"
+          modeloInicial="llama-3.3-70b"
+          tituloInicialDaSessao="Sessão de aprovação"
+          abaInicialId="aba-aprovacao"
+          ponteDeAprovacao={{
+            conectar: (ouvintes) => {
+              ouvinteAprovacao = ouvintes.aoPedir
+            },
+            decidir: () => {},
+          }}
+          aoEnviarEntrada={async () => ({ tipo: 'continuar', respostaFinal: 'Pronto' })}
+          aoCriarAbaBackend={() => ({ id: 'aba-2', titulo: 'Nova aba' })}
+          aoEncerrar={() => {}}
+        />,
+        { width: 100, height: 26, exitOnCtrlC: false },
+      )
+    })
+
+    try {
+      await act(async () => {
+        ouvinteAprovacao?.({
+          acao: 'editarArquivo',
+          alvo: 'web/features/home/Home.tsx',
+          detalhe: [
+            'Alteração (-1/+1 linhas)',
+            '- const rotulo = "Modo escuro"',
+            '+ const rotulo = "Modo claro"',
+          ].join('\n'),
+        })
+      })
+      await cena.renderOnce()
+      const quadro = cena.captureCharFrame()
+      expect(quadro).toContain('APROVAÇÃO NECESSÁRIA (editarArquivo)')
+      expect(quadro).toContain('Alvo: web/features/home/Home.tsx')
+      expect(quadro).toContain('Alteração (-1/+1 linhas)')
+      expect(quadro).toContain('- const rotulo = "Modo escuro"')
+      expect(quadro).toContain('+ const rotulo = "Modo claro"')
+      expect(quadro).toContain('[s] Permitir uma vez')
+      expect(quadro).toContain('Aguardando decisão acima')
+    } finally {
+      cena.renderer.destroy()
+    }
+  })
 })

@@ -106,4 +106,31 @@ describe('FerramentaLerArquivo e FerramentaListarArquivos', () => {
       ArquivoForaDoProjeto,
     )
   })
+
+  it('sugere_diretorios_visiveis_antes_de_dotfiles_e_omite_dotgit_ao_falhar', async () => {
+    const fs = new SistemaDeArquivosFalso({
+      '.editorconfig': '',
+      '.git/HEAD': 'ref: refs/heads/main',
+      '.github/workflows/ci.yml': '',
+      '.gitignore': '',
+      '.skeleton-modules/a.txt': '',
+      'cli/package.json': '{}',
+      'src/index.php': '',
+      'web/features/home/Home.tsx': '',
+    })
+    const ferramenta = new FerramentaListarArquivos({ sistemaDeArquivos: fs })
+
+    const resultado = await ferramenta.executar({ caminho: 'assets' })
+
+    expect(resultado.tipo).toBe('falha_esperada')
+    if (resultado.tipo === 'falha_esperada') {
+      expect(resultado.motivo).toContain('cli/')
+      expect(resultado.motivo).toContain('src/')
+      expect(resultado.motivo).toContain('web/')
+      expect(resultado.motivo).not.toContain('.git/')
+      expect(resultado.motivo.indexOf('web/')).toBeLessThan(
+        resultado.motivo.indexOf('.editorconfig'),
+      )
+    }
+  })
 })
