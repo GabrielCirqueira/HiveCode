@@ -23,7 +23,7 @@ export type { PropriedadesDaAplicacaoTui }
 function SobreposicaoAtiva({ controle }: { readonly controle: ControleDaTui }) {
   const { sobreposicoes, tema, layout, pedidoDeAprovacao } = controle
   if (pedidoDeAprovacao) {
-    return <DialogoDeAprovacao pedido={pedidoDeAprovacao} tema={tema} layout={layout} />
+    return null
   }
   if (sobreposicoes.sobreposicao === 'paleta') {
     return (
@@ -109,6 +109,43 @@ function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) 
   )
 }
 
+function RodapeInterativo({ controle }: { readonly controle: ControleDaTui }) {
+  const { conversa, entrada, tema, layout } = controle
+  return (
+    <>
+      <LinhaDeAtividade
+        {...(conversa.estado.atividade ? { atividade: conversa.estado.atividade } : {})}
+        {...(conversa.estado.turnoIniciadoEmMs !== undefined
+          ? { turnoIniciadoEmMs: conversa.estado.turnoIniciadoEmMs }
+          : {})}
+        ocupado={conversa.estado.ocupado}
+        modoDeAnimacoes={controle.modoDeAnimacoes}
+        tokensEstimados={Math.ceil(conversa.estado.textoEmStreaming.length / 4)}
+        passoAtual={conversa.estado.passoAtual}
+        limiteDePassos={controle.limiteDePassos}
+        tema={tema}
+      />
+      {controle.pedidoDeAprovacao ? (
+        <DialogoDeAprovacao pedido={controle.pedidoDeAprovacao} tema={tema} />
+      ) : null}
+      {entrada.estado.sugestoes.length > 0 ? (
+        <ListaDeSugestoes
+          sugestoes={entrada.estado.sugestoes}
+          indiceSelecionado={entrada.estado.indiceDaSugestao}
+          tema={tema}
+        />
+      ) : null}
+      <EntradaFixa
+        estado={entrada.estado}
+        ocupado={conversa.estado.ocupado}
+        tema={tema}
+        layout={layout}
+      />
+      <BarraDeStatusDaTui controle={controle} />
+    </>
+  )
+}
+
 function MolduraDaAplicacao({
   controle,
   referenciaRolagem,
@@ -116,7 +153,7 @@ function MolduraDaAplicacao({
   readonly controle: ControleDaTui
   readonly referenciaRolagem: RefObject<ScrollBoxRenderable | null>
 }) {
-  const { conversa, entrada, tema, layout } = controle
+  const { conversa, tema, layout } = controle
   return (
     <box
       flexDirection="column"
@@ -138,32 +175,7 @@ function MolduraDaAplicacao({
         layout={layout}
       />
       <AreaCentral controle={controle} referenciaRolagem={referenciaRolagem} />
-      <LinhaDeAtividade
-        {...(conversa.estado.atividade ? { atividade: conversa.estado.atividade } : {})}
-        {...(conversa.estado.turnoIniciadoEmMs !== undefined
-          ? { turnoIniciadoEmMs: conversa.estado.turnoIniciadoEmMs }
-          : {})}
-        ocupado={conversa.estado.ocupado}
-        modoDeAnimacoes={controle.modoDeAnimacoes}
-        tokensEstimados={Math.ceil(conversa.estado.textoEmStreaming.length / 4)}
-        passoAtual={conversa.estado.passoAtual}
-        limiteDePassos={controle.limiteDePassos}
-        tema={tema}
-      />
-      {entrada.estado.sugestoes.length > 0 ? (
-        <ListaDeSugestoes
-          sugestoes={entrada.estado.sugestoes}
-          indiceSelecionado={entrada.estado.indiceDaSugestao}
-          tema={tema}
-        />
-      ) : null}
-      <EntradaFixa
-        estado={entrada.estado}
-        ocupado={conversa.estado.ocupado}
-        tema={tema}
-        layout={layout}
-      />
-      <BarraDeStatusDaTui controle={controle} />
+      <RodapeInterativo controle={controle} />
       <SobreposicaoAtiva controle={controle} />
     </box>
   )

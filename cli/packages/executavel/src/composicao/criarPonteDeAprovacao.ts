@@ -5,6 +5,11 @@ type OuvintesDaPonteDeAprovacao = {
   readonly aoResolver?: () => void
 }
 
+type ItemDaFilaDeAprovacao = {
+  readonly pedido: PedidoDeAprovacao
+  readonly resolver: (decisao: DecisaoDeAprovacao) => void
+}
+
 export type PonteDeAprovacao = SolicitadorDeAprovacao & {
   readonly conectar: (ouvintes: OuvintesDaPonteDeAprovacao) => void
   readonly decidir: (decisao: DecisaoDeAprovacao) => void
@@ -12,26 +17,35 @@ export type PonteDeAprovacao = SolicitadorDeAprovacao & {
 
 export function criarPonteDeAprovacao(): PonteDeAprovacao {
   let ouvintes: OuvintesDaPonteDeAprovacao | undefined
-  let resolverAtual: ((decisao: DecisaoDeAprovacao) => void) | undefined
+  const fila: ItemDaFilaDeAprovacao[] = []
+
+  const apresentarProximo = () => {
+    const proximo = fila[0]
+    if (proximo && ouvintes) {
+      ouvintes.aoPedir(proximo.pedido)
+    }
+  }
 
   return {
     conectar(proximos) {
       ouvintes = proximos
+      apresentarProximo()
     },
     decidir(decisao) {
-      const resolver = resolverAtual
-      resolverAtual = undefined
+      const atual = fila.shift()
       ouvintes?.aoResolver?.()
-      resolver?.(decisao)
+      atual?.resolver(decisao)
+      apresentarProximo()
     },
     async solicitar(pedido: PedidoDeAprovacao): Promise<DecisaoDeAprovacao> {
+      if (!ouvintes) {
+        return 'negar'
+      }
       return await new Promise<DecisaoDeAprovacao>((resolver) => {
-        resolverAtual = resolver
-        if (!ouvintes) {
-          resolver('negar')
-          return
+        fila.push({ pedido, resolver })
+        if (fila.length === 1) {
+          apresentarProximo()
         }
-        ouvintes.aoPedir(pedido)
       })
     },
   }

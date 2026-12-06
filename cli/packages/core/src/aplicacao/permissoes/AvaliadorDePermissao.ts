@@ -1,5 +1,6 @@
 import { escolherRegraMaisEspecifica } from '@/aplicacao/permissoes/corresponderPadraoDePermissao'
 import { ehComandoSensivel } from '@/dominio/seguranca/ehComandoSensivel'
+import { ehComandoSomenteLeitura } from '@/dominio/seguranca/ehComandoSomenteLeitura'
 import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import type {
   AcaoDePermissao,
@@ -59,6 +60,9 @@ export class AvaliadorDePermissao {
     const vencedora = escolherRegraMaisEspecifica(todas, consulta)
     if (vencedora) {
       return vencedora.acao
+    }
+    if (consulta.ferramenta === 'executarComando' && ehComandoSomenteLeitura(consulta.alvo)) {
+      return 'permitir'
     }
     return this.ferramentasSeguras.has(consulta.ferramenta) ? 'permitir' : 'perguntar'
   }

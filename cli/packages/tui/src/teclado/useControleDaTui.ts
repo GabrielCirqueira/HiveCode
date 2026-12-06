@@ -95,14 +95,15 @@ function montarLayoutAtual(
   props: PropriedadesDaAplicacaoTui,
   dimensoes: { readonly width: number; readonly height: number },
   entrada: ControleDaEntrada,
-  painelAberto: boolean,
+  opcoes: { readonly painelAberto: boolean; readonly aprovacaoVisivel: boolean },
 ): LayoutDoTerminal {
   return calcularLayoutDoTerminal({
     largura: dimensoes.width || props.capacidades.largura,
     altura: dimensoes.height || props.capacidades.altura,
     linhasDaEntrada: contarLinhasDoTexto(entrada.estado.texto),
     linhasDeSugestoes: entrada.estado.sugestoes.length,
-    painelAberto,
+    painelAberto: opcoes.painelAberto,
+    ...(opcoes.aprovacaoVisivel ? { aprovacaoVisivel: true } : {}),
   })
 }
 
@@ -165,6 +166,9 @@ function montarRetornoDoControle(
     limiteDePassos: props.limiteDePassos ?? 20,
     tema: obterTema(n.conversa.estado.nomeDoTema, props.capacidades),
     ajudaDeAtalhos: listarAtalhosParaAjuda(n.mapa),
-    layout: montarLayoutAtual(props, dimensoes, n.entrada, n.painel.aberto),
+    layout: montarLayoutAtual(props, dimensoes, n.entrada, {
+      painelAberto: n.painel.aberto,
+      aprovacaoVisivel: n.aprovacao.pedido !== undefined,
+    }),
   }
 }

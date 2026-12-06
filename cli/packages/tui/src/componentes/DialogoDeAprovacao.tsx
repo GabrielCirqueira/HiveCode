@@ -1,55 +1,65 @@
 import type { PedidoDeAprovacao } from '@hivecode/core'
-import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 
 export type PropriedadesDoDialogoDeAprovacao = {
   readonly pedido: PedidoDeAprovacao
   readonly tema: TemaDoHivecode
-  readonly layout: LayoutDoTerminal
 }
 
-const LARGURA_MAXIMA = 72
-const MARGEM = 4
+function obterRotuloDeEscopo(pedido: PedidoDeAprovacao): string {
+  const alvoCurto = pedido.alvo.length > 36 ? `${pedido.alvo.slice(0, 35)}…` : pedido.alvo
+  if (pedido.acao === 'executarComando') {
+    return `este comando: ${alvoCurto}`
+  }
+  return `este caminho: ${alvoCurto}`
+}
 
-const OPCOES: readonly { readonly tecla: string; readonly rotulo: string }[] = [
-  { tecla: 's', rotulo: 'Permitir uma vez' },
-  { tecla: 'a', rotulo: 'Permitir sempre' },
-  { tecla: 'n', rotulo: 'Negar' },
-]
+function extrairDetalheAdicional(pedido: PedidoDeAprovacao): string | undefined {
+  const detalhe = pedido.detalhe.trim()
+  const alvo = pedido.alvo.trim()
+  if (detalhe.length === 0 || detalhe === alvo) {
+    return undefined
+  }
+  if (alvo.length > 0 && detalhe.includes(alvo) && !detalhe.includes('[AVISO:')) {
+    return undefined
+  }
+  return detalhe
+}
 
-export function DialogoDeAprovacao({ pedido, tema, layout }: PropriedadesDoDialogoDeAprovacao) {
+export function DialogoDeAprovacao({ pedido, tema }: PropriedadesDoDialogoDeAprovacao) {
   const { paleta, icones } = tema
-  const largura = Math.min(LARGURA_MAXIMA, layout.largura - MARGEM)
+  const sensivel = pedido.detalhe.includes('[AVISO:')
+  const detalheExtra = extrairDetalheAdicional(pedido)
+  const escopo = obterRotuloDeEscopo(pedido)
 
   return (
     <box
-      position="absolute"
-      zIndex={20}
-      top={Math.max(1, Math.floor(layout.altura / 4))}
-      left={Math.floor((layout.largura - largura) / 2)}
-      width={largura}
       flexDirection="column"
       border
       borderStyle={tema.estiloDeBorda}
-      borderColor={paleta.destaqueSecundario}
+      borderColor={sensivel ? paleta.erro : paleta.destaqueSecundario}
       backgroundColor={paleta.fundoSuperficie}
       paddingLeft={1}
       paddingRight={1}
     >
-      <text fg={paleta.destaqueSecundario}>
-        <strong>{icones.aviso} APROVAÇÃO NECESSÁRIA</strong>
+      <text fg={sensivel ? paleta.erro : paleta.destaqueSecundario} selectable={false}>
+        <strong>
+          {icones.aviso} APROVAÇÃO NECESSÁRIA ({pedido.acao})
+        </strong>
       </text>
-      <text fg={paleta.textoPrincipal}>
-        Ferramenta: <strong>{pedido.acao}</strong>
+      <text fg={paleta.textoPrincipal} selectable={false}>
+        Alvo: {pedido.alvo}
       </text>
-      <text fg={paleta.textoSecundario}>Alvo: {pedido.alvo}</text>
-      <text fg={paleta.textoPrincipal}>{pedido.detalhe}</text>
-      {OPCOES.map((opcao) => (
-        <text key={opcao.tecla} fg={paleta.mel}>
-          [{opcao.tecla}] {opcao.rotulo}
+      {detalheExtra ? (
+        <text fg={sensivel ? paleta.erro : paleta.textoSecundario} selectable={false}>
+          {detalheExtra}
         </text>
-      ))}
-      <text fg={paleta.textoSuave}>Esc também nega</text>
+      ) : null}
+      <text fg={paleta.mel} selectable={false}>
+        {sensivel
+          ? '[s] Permitir uma vez  ·  [n]/Esc Negar (comando sensível não permite "sempre")'
+          : `[s] Permitir uma vez  ·  [a] Permitir sempre (${escopo})  ·  [n]/Esc Negar`}
+      </text>
     </box>
   )
 }

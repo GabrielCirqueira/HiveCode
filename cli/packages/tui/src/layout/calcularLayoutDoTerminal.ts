@@ -4,6 +4,7 @@ export type DimensoesDoTerminal = {
   readonly linhasDaEntrada?: number
   readonly linhasDeSugestoes?: number
   readonly painelAberto?: boolean
+  readonly aprovacaoVisivel?: boolean
 }
 
 export type LayoutDoTerminal = {
@@ -52,9 +53,10 @@ export function calcularLayoutDoTerminal(dimensoes: DimensoesDoTerminal): Layout
   )
   const alturaEntrada = linhasVisiveisDaEntrada + BORDAS_DA_ENTRADA
   const alturaSugestoes = Math.max(0, Math.floor(dimensoes.linhasDeSugestoes ?? 0))
+  const alturaAprovacao = dimensoes.aprovacaoVisivel ? 5 : 0
   const alturaStatus = 1
   const ocupadoPelosFixos =
-    alturaCabecalho + alturaAbas + alturaEntrada + alturaStatus + alturaSugestoes
+    alturaCabecalho + alturaAbas + alturaEntrada + alturaStatus + alturaSugestoes + alturaAprovacao
 
   return {
     largura,

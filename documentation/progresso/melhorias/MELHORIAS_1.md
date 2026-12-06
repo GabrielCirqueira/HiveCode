@@ -103,3 +103,13 @@
 - **Arquivos**: `cli/packages/tui/src/estado/TiposDaInterface.ts`, `cli/packages/tui/src/estado/reduzirAtividade.ts`, `cli/packages/tui/src/estado/aplicarEventoNaInterface.ts`, `cli/packages/tui/src/componentes/AreaDeConversa.tsx`, `cli/packages/tui/src/componentes/GrupoRecolhido.tsx`, `cli/packages/tui/src/estado/EstadoDaInterface.test.ts`
 
 ---
+
+### ✅ Melhoria 11 — Aprovação ancorada acima do input, comandos compostos somente leitura e escopo
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: O diálogo de aprovação flutuava sobre o diff bloqueando o código em revisão, repetia o alvo duas vezes, podia se perder quando chegavam pedidos seguidos, pedia aprovação para comandos compostos puramente de leitura (`git status | head; git branch --show-current; command -v ...`) e não deixava claro o escopo da opção `[a] Permitir sempre`.
+- **Solução**: `DialogoDeAprovacao` foi ancorado acima da entrada (`RodapeInterativo` em `AplicacaoTui.tsx`, com reserva de altura em `calcularLayoutDoTerminal.ts`), sem duplicar `alvo`/`detalhe`, exibindo o escopo exato em `[a]` (e ocultando `[a]` em comandos sensíveis); `criarPonteDeAprovacao` passou a enfileirar pedidos simultâneos/pendentes; criado `ehComandoSomenteLeitura` no domínio para liberar automaticamente comandos compostos (`;`, `|`, `&&`, `||`) quando todas as partes são somente leitura e sem redirecionamento/subshell/segredos.
+- **Arquivos**: `cli/packages/core/src/dominio/seguranca/ehComandoSomenteLeitura.ts`, `cli/packages/core/src/dominio/seguranca/ehComandoSomenteLeitura.test.ts`, `cli/packages/core/src/aplicacao/permissoes/AvaliadorDePermissao.ts`, `cli/packages/executavel/src/composicao/criarPonteDeAprovacao.ts`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/tui/src/teclado/useControleDaTui.ts`
+
+---
