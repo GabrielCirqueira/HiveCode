@@ -1,5 +1,6 @@
 import { VERSAO_DO_HIVECODE } from '@hivecode/core'
 import type { LayoutDoTerminal } from '@tui/layout/calcularLayoutDoTerminal'
+import { truncarPorPalavra } from '@tui/layout/truncarTextoVisual'
 import type { TemaDoHivecode } from '@tui/temas/TemaDoHivecode'
 
 export type PropriedadesDoCabecalhoTui = {
@@ -19,7 +20,7 @@ export function CabecalhoTui({
 }: PropriedadesDoCabecalhoTui) {
   const { paleta, icones, caracteresDeBorda } = tema
   const b = caracteresDeBorda
-  const titulo = layout.modoCompacto ? tituloDaSessao.slice(0, 20) : tituloDaSessao.slice(0, 32)
+  const titulo = truncarPorPalavra(tituloDaSessao, layout.modoCompacto ? 20 : 36)
   const infoProvedor =
     !layout.modoCompacto && provedorAtivo
       ? `${icones.provedor} ${provedorAtivo}${modeloAtivo ? ` ${icones.separador} ${modeloAtivo}` : ''}`
@@ -35,14 +36,14 @@ export function CabecalhoTui({
       paddingRight={1}
       backgroundColor={paleta.fundoSuperficie}
     >
-      <text fg={paleta.melBrilho}>
+      <text fg={paleta.melBrilho} selectable={false}>
         <span fg={paleta.borda}>{`${b.cantoSE}${b.horizontal} `}</span>
         <strong>
           {icones.marca} Hivecode {VERSAO_DO_HIVECODE}
         </strong>
         <span fg={paleta.textoSecundario}>{` ${b.horizontal} ${titulo}`}</span>
       </text>
-      <text fg={paleta.textoSecundario}>
+      <text fg={paleta.textoSecundario} selectable={false}>
         {infoProvedor}
         <span fg={paleta.borda}>{` ${b.horizontal}${b.cantoSD}`}</span>
       </text>

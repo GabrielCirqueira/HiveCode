@@ -37,13 +37,13 @@ export function EntradaFixa({ estado, ocupado, tema, layout }: PropriedadesDaEnt
       paddingRight={1}
     >
       {vazia ? (
-        <text fg={paleta.textoSuave}>
+        <text fg={paleta.textoSuave} selectable={false}>
           <span fg={paleta.melBrilho}>{ocupado ? icones.carregando : icones.prompt} </span>
           {obterPlaceholder(ocupado)}
         </text>
       ) : (
         linhas.map((linha, ordem) => (
-          <text key={linha.id} fg={paleta.textoPrincipal}>
+          <text key={linha.id} fg={paleta.textoPrincipal} selectable={false}>
             <span fg={paleta.melBrilho}>{ordem === 0 ? `${icones.prompt} ` : '  '}</span>
             {linha.antes}
             {linha.sobCursor === undefined ? null : (

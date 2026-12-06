@@ -86,12 +86,12 @@ export function BarraDeStatus(props: PropriedadesDaBarraDeStatus) {
       paddingRight={1}
       backgroundColor={paleta.fundoSuperficie}
     >
-      <text fg={paleta.mel}>
+      <text fg={paleta.mel} selectable={false}>
         {mostrarSpinner ? <Spinner ativo modo={modoDeAnimacoes} tema={tema} /> : null}
         {mostrarSpinner ? ' ' : ''}
         {textoEsquerdo}
       </text>
-      <text fg={paleta.textoSecundario}>
+      <text fg={paleta.textoSecundario} selectable={false}>
         {icones.tema} {tema.nome}
         {layout.modoCompacto ? '' : `${sep}${rotuloDiff}${sep}${rotuloPainel}`}
         {layout.mostrarAtalhos ? `${sep}Ctrl+T tema${sep}Ctrl+K comandos` : ''}

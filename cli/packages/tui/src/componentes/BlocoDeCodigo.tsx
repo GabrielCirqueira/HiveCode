@@ -36,16 +36,18 @@ function obterCorDoToken(tipo: TipoDeTokenDeCodigo, tema: TemaDoHivecode): strin
 function LinhaDeCodigo({
   linha,
   larguraNumero,
+  mostrarNumero,
   tema,
 }: {
   readonly linha: LinhaDeCodigoDestacada
   readonly larguraNumero: number
+  readonly mostrarNumero: boolean
   readonly tema: TemaDoHivecode
 }) {
-  const prefixo = `${String(linha.numero).padStart(larguraNumero)} `
+  const prefixo = mostrarNumero ? `${String(linha.numero).padStart(larguraNumero)} ` : ''
   return (
     <text fg={tema.paleta.textoPrincipal}>
-      <span fg={tema.paleta.textoSuave}>{prefixo}</span>
+      {mostrarNumero ? <span fg={tema.paleta.textoSuave}>{prefixo}</span> : null}
       {linha.tokens.map((token) => (
         <span key={token.id} fg={obterCorDoToken(token.tipo, tema)}>
           {token.texto}
@@ -67,6 +69,7 @@ export function BlocoDeCodigo({
   const visiveis = podeRecolher && !expandido ? linhas.slice(0, LIMITE_DE_LINHAS_RECOLHIDO) : linhas
   const ocultas = linhas.length - visiveis.length
   const larguraNumero = String(linhas.length).length
+  const mostrarNumero = linhas.length > 1
   const rotulo = linguagem.length > 0 ? linguagem : 'texto'
 
   return (
@@ -82,7 +85,7 @@ export function BlocoDeCodigo({
       marginBottom={1}
     >
       <box flexDirection="row" justifyContent="space-between">
-        <text fg={tema.paleta.mel}>
+        <text fg={tema.paleta.mel} selectable={false}>
           <strong>
             {rotulo} {tema.icones.separador} {linhas.length}{' '}
             {linhas.length === 1 ? 'linha' : 'linhas'}
@@ -90,12 +93,20 @@ export function BlocoDeCodigo({
         </text>
         {aoCopiar ? (
           <box {...{ onMouseDown: () => aoCopiar(conteudo) }}>
-            <text fg={tema.paleta.melBrilho}>[copiar]</text>
+            <text fg={tema.paleta.melBrilho} selectable={false}>
+              [copiar]
+            </text>
           </box>
         ) : null}
       </box>
       {visiveis.map((linha) => (
-        <LinhaDeCodigo key={linha.id} linha={linha} larguraNumero={larguraNumero} tema={tema} />
+        <LinhaDeCodigo
+          key={linha.id}
+          linha={linha}
+          larguraNumero={larguraNumero}
+          mostrarNumero={mostrarNumero}
+          tema={tema}
+        />
       ))}
       {podeRecolher ? (
         <box {...{ onMouseDown: () => definirExpandido((atual) => !atual) }}>

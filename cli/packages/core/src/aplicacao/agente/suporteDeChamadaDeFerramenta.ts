@@ -4,7 +4,7 @@ import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import type { ConsultaDePermissao } from '@/dominio/seguranca/Permissao'
 import type { BarramentoDeEventos } from '@/portas/observabilidade/BarramentoDeEventos'
 
-const LIMITE_MOTIVO_EVENTO = 160
+const LIMITE_MOTIVO_EVENTO = 240
 const LIMITE_SAIDA_COMANDO_EVENTO = 320
 
 export function emitirConclusaoDeFerramenta(
@@ -53,9 +53,14 @@ function resumirSaidaDeComando(
 
 export function resumirMotivoDeFerramenta(motivo: string, segredos: readonly string[]): string {
   const limpo = ocultarSegredos(motivo, segredos).replace(/\s+/g, ' ').trim()
-  return limpo.length > LIMITE_MOTIVO_EVENTO
-    ? `${limpo.slice(0, LIMITE_MOTIVO_EVENTO - 1)}…`
-    : limpo
+  if (limpo.length <= LIMITE_MOTIVO_EVENTO) {
+    return limpo
+  }
+  const corte = limpo.slice(0, LIMITE_MOTIVO_EVENTO - 1)
+  const espaco = corte.lastIndexOf(' ')
+  return espaco >= Math.floor(LIMITE_MOTIVO_EVENTO * 0.5)
+    ? `${corte.slice(0, espaco).trimEnd()}…`
+    : `${corte.trimEnd()}…`
 }
 
 export function formatarErrosDeValidacao(problemas: readonly z.core.$ZodIssue[]): string {

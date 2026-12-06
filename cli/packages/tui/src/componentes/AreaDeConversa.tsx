@@ -136,7 +136,7 @@ function CartaoDeItem({
       marginBottom={1}
       backgroundColor={estilo.fundo}
     >
-      <text fg={estilo.corRotulo}>
+      <text fg={estilo.corRotulo} selectable={false}>
         <strong>
           {tema.destaqueLateral} {estilo.rotulo}
         </strong>

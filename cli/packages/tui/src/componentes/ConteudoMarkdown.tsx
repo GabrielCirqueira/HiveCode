@@ -128,14 +128,16 @@ function CitacaoMarkdown({
 }) {
   const identificadas = linhas.map((texto, indice) => ({
     id: `citacao-${indice + 1}-${texto.slice(0, 12)}`,
-    texto,
+    segmentos: analisarInlineMarkdown(texto),
   }))
   return (
     <box flexDirection="column" paddingLeft={1}>
       {identificadas.map((linha) => (
         <text key={linha.id} fg={tema.paleta.textoSecundario}>
           <span fg={tema.paleta.mel}>{`${tema.destaqueLateral} `}</span>
-          {linha.texto}
+          {linha.segmentos.map((seg, i) =>
+            renderizarSegmento(seg, `${linha.id}-seg-${i}-${seg.tipo}`, tema),
+          )}
         </text>
       ))}
     </box>

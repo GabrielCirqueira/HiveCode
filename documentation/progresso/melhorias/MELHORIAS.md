@@ -24,3 +24,4 @@
 | M11 | Aprovação ancorada acima do input, comandos compostos somente leitura e escopo | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M12 | Respostas com evidência, saída recolhida de comandos e desambiguação | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M13 | Barra de atividade pausada em aprovação, tokens de ferramentas e continuação de passos | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M14 | Polimento visual da TUI (títulos, diff em 2 colunas, callouts inline e bloco de 1 linha) | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |

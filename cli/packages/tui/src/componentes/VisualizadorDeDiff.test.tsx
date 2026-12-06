@@ -44,8 +44,9 @@ describe('VisualizadorDeDiff e ResumoDeEdicoes (OpenTUI + React)', () => {
       expect(quadro).toContain('src/preco.ts (editado)')
       expect(quadro).toContain('+1 -1')
       expect(quadro).toContain('unificado')
-      expect(quadro).toContain('const taxa = 10')
-      expect(quadro).toContain('const taxa = 15')
+      expect(quadro).toContain('1    │ - const taxa = 10')
+      expect(quadro).toContain('   1 │ + const taxa = 15')
+      expect(quadro).toContain('2  2 │   export { taxa }')
     } finally {
       cenaUnificada.renderer.destroy()
     }
