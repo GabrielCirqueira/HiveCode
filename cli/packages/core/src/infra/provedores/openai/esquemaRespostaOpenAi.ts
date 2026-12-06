@@ -23,7 +23,7 @@ const EsquemaDeRespostaOpenAi = z.object({
       z.object({
         message: z.object({
           content: z.string().nullable().optional(),
-          tool_calls: z.array(EsquemaDeChamadaCompletaOpenAi).optional(),
+          tool_calls: z.array(EsquemaDeChamadaCompletaOpenAi).nullable().optional(),
         }),
       }),
     )
@@ -52,6 +52,7 @@ export const EsquemaDeEventoSseOpenAi = z.object({
                   extra_content: z.record(z.string(), z.unknown()).optional(),
                 }),
               )
+              .nullable()
               .optional(),
           })
           .optional(),
