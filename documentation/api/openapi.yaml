@@ -1,0 +1,942 @@
+openapi: 3.1.0
+info:
+  title: 'Hivecode API'
+  version: '5.0.0 (API v1.0)'
+  description: 'Contrato versionado da API web e do pareamento do Hivecode CLI.'
+servers:
+  -
+    url: 'http://localhost:8010'
+    description: 'Ambiente local'
+  -
+    url: 'https://hivecode.dev'
+    description: Produção
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'JWT de curta duração (15 min) emitido para o aplicativo web.'
+    bearerDispositivo:
+      type: http
+      scheme: bearer
+      description: 'Credencial opaca hvc_* exclusiva do Hivecode CLI (firewall isolado).'
+  schemas:
+    EnvelopeSucesso:
+      type: object
+      required:
+        - success
+        - data
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type:
+            - object
+            - array
+            - 'null'
+    EnvelopeErro:
+      type: object
+      required:
+        - success
+        - error
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          type: string
+        code:
+          type: string
+          description: 'Código estável em snake_case (ver documentation/api/fluxos.md).'
+        details:
+          type: object
+paths:
+  /api/v1/auth/me:
+    get:
+      operationId: auth_me
+      tags:
+        - Conta
+      summary: 'GET /api/v1/auth/me'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+  /api/v1/auth/registro:
+    post:
+      operationId: auth_registro
+      tags:
+        - Conta
+      summary: 'POST /api/v1/auth/registro'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/chaves:
+    get:
+      operationId: api_chaves_listar
+      tags:
+        - 'Cofre e Pool'
+      summary: 'Lista chaves mascaradas do cofre do usuário'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+    post:
+      operationId: api_chaves_guardar
+      tags:
+        - 'Cofre e Pool'
+      summary: 'Cifra (libsodium secretbox) e salva ou atualiza chave de provedor'
+      responses:
+        201:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  '/api/v1/chaves/{uuid}':
+    delete:
+      operationId: api_chaves_remover
+      tags:
+        - 'Cofre e Pool'
+      summary: 'Remove logicamente uma chave do cofre'
+      responses:
+        204:
+          description: 'Operação concluída com sucesso.'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        -
+          bearerJwt: {  }
+  '/api/v1/chaves/{uuid}/verificar':
+    post:
+      operationId: api_chaves_verificar
+      tags:
+        - 'Cofre e Pool'
+      summary: 'Testa uma chave cifrada contra /models do provedor'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        -
+          bearerJwt: {  }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/cli/versao:
+    get:
+      operationId: api_cli_versao
+      tags:
+        - CLI
+      summary: 'Obtém o manifesto da versão mais recente do Hivecode CLI'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+  /api/v1/conta/atividade:
+    get:
+      operationId: api_conta_atividade
+      tags:
+        - Conta
+      summary: 'Lista eventos recentes da trilha de auditoria de segurança da conta'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+  /api/v1/conta/cadastro:
+    post:
+      operationId: api_conta_cadastro
+      tags:
+        - Conta
+      summary: 'Cria nova conta de usuário e emite JWT + cookie HttpOnly de refresh'
+      responses:
+        201:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/conta/entrar:
+    post:
+      operationId: api_conta_entrar
+      tags:
+        - Conta
+      summary: 'Autentica conta existente e emite JWT + cookie HttpOnly de refresh'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/conta/eu:
+    get:
+      operationId: api_conta_eu
+      tags:
+        - Conta
+      summary: 'Retorna dados do usuário autenticado'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+  /api/v1/conta/renovar:
+    post:
+      operationId: api_conta_renovar
+      tags:
+        - Conta
+      summary: 'Renova JWT com rotação do refresh token em cookie HttpOnly'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/conta/sair:
+    post:
+      operationId: api_conta_sair
+      tags:
+        - Conta
+      summary: 'Revoga refresh token atual e limpa o cookie da sessão'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/dispositivo/configuracao:
+    get:
+      operationId: api_dispositivo_configuracao_obter
+      tags:
+        - 'Dispositivo (CLI)'
+      summary: 'Entrega chaves e ordem do pool ao CLI com ETag e Cache-Control: no-store'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        304:
+          description: 'Configuração sem alterações desde o último ETag.'
+      parameters:
+        -
+          name: X-Hivecode-Cli
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 'Versão SemVer do Hivecode CLI (ex.: 0.2.3). Versões abaixo da mínima recebem HTTP 426.'
+        -
+          name: If-None-Match
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 'ETag anterior para resposta condicional 304 Not Modified.'
+      security:
+        -
+          bearerDispositivo: {  }
+  /api/v1/dispositivo/eu:
+    get:
+      operationId: api_dispositivo_cli_eu
+      tags:
+        - 'Dispositivo (CLI)'
+      summary: 'Consulta identidade da conta e do dispositivo autenticado por hvc_*'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: X-Hivecode-Cli
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 'Versão SemVer do Hivecode CLI (ex.: 0.2.3). Versões abaixo da mínima recebem HTTP 426.'
+      security:
+        -
+          bearerDispositivo: {  }
+  /api/v1/dispositivo/parear:
+    post:
+      operationId: api_dispositivo_cli_parear
+      tags:
+        - 'Dispositivo (CLI)'
+      summary: 'Consome token HIVE-XXXX-XXXX atomicamente e emite credencial hvc_*'
+      responses:
+        201:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: X-Hivecode-Cli
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 'Versão SemVer do Hivecode CLI (ex.: 0.2.3). Versões abaixo da mínima recebem HTTP 426.'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/dispositivo/sair:
+    post:
+      operationId: api_dispositivo_cli_sair
+      tags:
+        - 'Dispositivo (CLI)'
+      summary: 'Revoga a credencial do próprio dispositivo CLI'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: X-Hivecode-Cli
+          in: header
+          required: false
+          schema:
+            type: string
+          description: 'Versão SemVer do Hivecode CLI (ex.: 0.2.3). Versões abaixo da mínima recebem HTTP 426.'
+      security:
+        -
+          bearerDispositivo: {  }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/dispositivos:
+    get:
+      operationId: api_dispositivos_listar
+      tags:
+        - 'Dispositivos (Web)'
+      summary: 'Lista dispositivos CLI vinculados à conta'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+    delete:
+      operationId: api_dispositivos_revogar_todos
+      tags:
+        - 'Dispositivos (Web)'
+      summary: 'Revoga todos os dispositivos CLI da conta (saída global)'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+  '/api/v1/dispositivos/{uuid}':
+    patch:
+      operationId: api_dispositivos_renomear
+      tags:
+        - 'Dispositivos (Web)'
+      summary: 'Renomeia um dispositivo CLI vinculado'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        -
+          bearerJwt: {  }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+    delete:
+      operationId: api_dispositivos_revogar
+      tags:
+        - 'Dispositivos (Web)'
+      summary: 'Revoga o acesso de um dispositivo CLI específico'
+      responses:
+        204:
+          description: 'Operação concluída com sucesso.'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        -
+          bearerJwt: {  }
+  /api/v1/health:
+    get:
+      operationId: api_health
+      tags:
+        - Sistema
+      summary: 'Verifica saúde da infraestrutura (banco e disco)'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+  /api/v1/pool:
+    get:
+      operationId: api_pool_obter
+      tags:
+        - 'Cofre e Pool'
+      summary: 'Obtém ordem e estado dos provedores no pool do usuário'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+    put:
+      operationId: api_pool_atualizar
+      tags:
+        - 'Cofre e Pool'
+      summary: 'Substitui preferências de ordem, modelo e privacidade do pool'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+  /api/v1/provedores:
+    get:
+      operationId: api_provedores_listar
+      tags:
+        - Catálogo
+      summary: 'Lista provedores e modelos ativos do catálogo'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+  '/api/v1/provedores/{slug}':
+    get:
+      operationId: api_provedores_detalhar
+      tags:
+        - Catálogo
+      summary: 'Detalha um provedor específico do catálogo pelo slug'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      parameters:
+        -
+          name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+  /api/v1/saude:
+    get:
+      operationId: api_saude
+      tags:
+        - Sistema
+      summary: 'Verifica saúde do servidor, versão da API e versão mínima do CLI'
+      responses:
+        200:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+  /api/v1/vinculacoes:
+    post:
+      operationId: api_vinculacoes_gerar
+      tags:
+        - 'Dispositivos (Web)'
+      summary: 'Gera token efêmero HIVE-XXXX-XXXX (TTL 10 min, máx. 5 ativos)'
+      responses:
+        201:
+          description: 'Operação concluída com sucesso.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeSucesso'
+        401:
+          description: 'Não autenticado, sessão expirada ou dispositivo revogado.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+        426:
+          description: 'Versão do Hivecode CLI abaixo da mínima suportada (code: cli_desatualizado).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnvelopeErro'
+      security:
+        -
+          bearerJwt: {  }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object

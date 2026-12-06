@@ -12,6 +12,8 @@ export const EsquemaRespostaSaude = z.object({
     versao: z.string().min(1),
     ambiente: z.string().min(1),
     apiVersao: z.string().min(1),
+    versaoMinimaCli: z.string().min(1).optional(),
+    agoraUtc: z.string().min(1).optional(),
   }),
 })
 

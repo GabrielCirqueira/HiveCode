@@ -38,6 +38,8 @@ export type RespostaDeSaudeWeb = {
   readonly versao: string
   readonly ambiente: string
   readonly apiVersao: string
+  readonly versaoMinimaCli?: string
+  readonly agoraUtc?: string
 }
 
 export type ProvedorSincronizadoDaWeb = {

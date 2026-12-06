@@ -43,7 +43,14 @@ export class ClienteDoServidorHttp implements ClienteDoServidorWeb {
     if (!validado.success) {
       throw new ErroDeServidorWeb('Resposta de saúde do servidor inválida.', 'resposta_invalida')
     }
-    return validado.data.data
+    const d = validado.data.data
+    return {
+      versao: d.versao,
+      ambiente: d.ambiente,
+      apiVersao: d.apiVersao,
+      ...(d.versaoMinimaCli !== undefined ? { versaoMinimaCli: d.versaoMinimaCli } : {}),
+      ...(d.agoraUtc !== undefined ? { agoraUtc: d.agoraUtc } : {}),
+    }
   }
 
   async parear(urlServidor: string, pedido: PedidoDePareamento): Promise<ResultadoDePareamento> {

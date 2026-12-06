@@ -13,6 +13,7 @@ final class SaudeController extends DefaultController
 {
     private const string VERSAO_PADRAO = '1.0.0-dev';
     private const string API_VERSAO_PADRAO = '1.0';
+    private const string VERSAO_MINIMA_CLI_PADRAO = '0.2.0';
 
     public function __construct(
         #[Autowire('%app_version_padrao%')]
@@ -21,6 +22,8 @@ final class SaudeController extends DefaultController
         private readonly string $ambiente = 'dev',
         #[Autowire('%hivecode_api_versao%')]
         private readonly string $apiVersao = self::API_VERSAO_PADRAO,
+        #[Autowire('%hivecode_versao_minima_cli%')]
+        private readonly string $versaoMinimaCli = self::VERSAO_MINIMA_CLI_PADRAO,
     ) {
     }
 
@@ -31,6 +34,8 @@ final class SaudeController extends DefaultController
             'versao' => $this->versao,
             'ambiente' => $this->ambiente,
             'apiVersao' => $this->apiVersao,
+            'versaoMinimaCli' => $this->versaoMinimaCli,
+            'agoraUtc' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
         ]);
     }
 }

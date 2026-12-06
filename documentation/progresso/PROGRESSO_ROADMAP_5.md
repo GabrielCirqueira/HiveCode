@@ -180,8 +180,15 @@
   - Criados `CabecalhosDeSegurancaListener` (CSP restritiva, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS em `prod` e `Cache-Control: no-store` nas rotas sensíveis) e `CorsRestritoListener` restringindo CORS exatamente às origens de `HIVECODE_ORIGENS_PERMITIDAS`.
 - **Verificação**: Verificação real com `curl -I` (todos os cabeçalhos de segurança), origem não listada bloqueada (`403 origem_nao_permitida`), trilha completa em `/api/v1/conta/atividade` (`login_falha`, `login_sucesso`, `chave_criada`, `token_gerado`, `token_usado`, `chaves_entregues_dispositivo`), auditoria do `var/log/dev.log` sem vazamento (0 ocorrências), `doctrine:schema:validate`, `php-cs-fixer`, `biome check web`, `npm run type-check` e `npm run build` limpos.
 
-### ⏳ Tópico 99 — Contrato da API e documentação do pareamento
-- **Status**: Pendente
+### ✅ Tópico 99 — Contrato da API e documentação do pareamento
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criado o comando `hivecode:api:openapi` (`src/Command/GerarOpenApiCommand.php`) e o alvo `make openapi` no `Makefile`, gerando `documentation/api/openapi.yaml` (OpenAPI 3.1.0) com todos os 24 caminhos / 28 operações `/api/v1/`.
+  - Criado `documentation/api/fluxos.md` com 4 diagramas de sequência Mermaid (cadastro, vinculação, sincronização de chaves e revogação) e a tabela oficial de códigos estáveis `code` em `snake_case` com o comportamento esperado do CLI.
+  - Adicionado parâmetro `hivecode_versao_minima_cli` (`0.2.0`), exposição de `versaoMinimaCli` e `agoraUtc` em `/api/v1/saude` e o listener `VersaoMinimaCliListener` retornando HTTP `426 Upgrade Required` (`code: cli_desatualizado`) quando `X-Hivecode-Cli` está abaixo do mínimo.
+  - Alinhados os esquemas Zod centralizados em `cli/packages/core/src/infra/servidor/esquemas/esquemasDoServidor.ts` e `ClienteDoServidorHttp` ao contrato OpenAPI.
+- **Verificação**: `make openapi` + parse YAML válido (`OpenAPI 3.1.0 valid! paths=24`), teste real com `X-Hivecode-Cli: 0.0.1` (`HTTP 426 cli_desatualizado`) e `0.2.3` (`HTTP 200`), `php-cs-fixer` (0/111) e `bun run verificar` (209 testes) limpos.
 
 ### ⏳ Tópico 100 — Roteiro de fumaça da Parte 4 e `doctor --web`
 - **Status**: Pendente
