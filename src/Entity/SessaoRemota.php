@@ -59,6 +59,18 @@ class SessaoRemota
     #[ORM\Column(type: 'integer')]
     private int $bytesArmazenados = 0;
 
+    #[ORM\Column(type: 'integer')]
+    private int $mensagens = 0;
+
+    #[ORM\Column(type: 'integer')]
+    private int $ferramentas = 0;
+
+    #[ORM\Column(type: 'integer')]
+    private int $erros = 0;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $ultimoEventoEm = null;
+
     #[ORM\Column(type: 'string', length: 16, enumType: OrigemDaSessao::class)]
     private OrigemDaSessao $origem;
 
@@ -80,6 +92,8 @@ class SessaoRemota
     {
         $this->totalDeEventos++;
         $this->bytesArmazenados += $bytes;
+        $this->ultimoEventoEm = new \DateTimeImmutable();
+        $this->contabilizar($tipo);
         $this->absorverTitulo($tipo, $dados);
         $this->absorverProvedor($tipo, $dados);
         $this->absorverTokens($tipo, $dados);
@@ -118,6 +132,20 @@ class SessaoRemota
     public function isAtiva(): bool
     {
         return $this->estado->isAtiva();
+    }
+
+    public function temErro(): bool
+    {
+        return $this->erros > 0;
+    }
+
+    public function isAoVivo(\DateTimeImmutable $agora): bool
+    {
+        if (!$this->estado->isAtiva() || null === $this->ultimoEventoEm) {
+            return false;
+        }
+
+        return $agora->getTimestamp() - $this->ultimoEventoEm->getTimestamp() <= 30;
     }
 
     public function uuid(): string
@@ -188,9 +216,42 @@ class SessaoRemota
         return $this->bytesArmazenados;
     }
 
+    public function mensagens(): int
+    {
+        return $this->mensagens;
+    }
+
+    public function ferramentas(): int
+    {
+        return $this->ferramentas;
+    }
+
+    public function erros(): int
+    {
+        return $this->erros;
+    }
+
+    public function ultimoEventoEm(): ?\DateTimeImmutable
+    {
+        return $this->ultimoEventoEm;
+    }
+
     public function origem(): OrigemDaSessao
     {
         return $this->origem;
+    }
+
+    private function contabilizar(string $tipo): void
+    {
+        if ('mensagem_do_usuario' === $tipo || 'resposta_do_assistente' === $tipo) {
+            $this->mensagens++;
+        }
+        if ('ferramenta_concluida' === $tipo) {
+            $this->ferramentas++;
+        }
+        if ('erro_ocorrido' === $tipo) {
+            $this->erros++;
+        }
     }
 
     /**

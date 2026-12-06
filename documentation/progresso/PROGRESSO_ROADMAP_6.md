@@ -29,8 +29,10 @@
 - **Implementação**: `sincronizarSessoes` fica ligada por padrão quando há conta (o primeiro `hivecode login` pergunta; `hivecode config sincronizarSessoes on|off` desliga). O offset fica ao lado do journal. O envio sai a cada 2 segundos, em lotes de 50, com backoff até 60 segundos. Cada registro passa por `redigirRegistro` antes de sair. Falha de rede, 401 ou quota marcam `web ✗` e não param o agente. `/privado` impede o envio da sessão atual. Ao fechar, o CLI tenta esvaziar a fila e gravar o encerramento. A barra mostra `web ✓`, `web …` ou `web ✗`.
 - **Arquivos**: `cli/packages/core/src/aplicacao/sincronizacao/SincronizadorDeSessao.ts`, `cli/packages/core/src/infra/sincronizacao/ClienteDeIngestaoHttp.ts`, `cli/packages/core/src/infra/sincronizacao/RepositorioDeOffsetEmArquivo.ts`, `cli/packages/executavel/src/composicao/ligarSincronizacaoDaSessao.ts`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/core/src/aplicacao/comandos/comandoPrivado.ts`
 
-### ⏳ Tópico 106 — Página Sessões: lista e busca
-- **Status**: Pendente
+### ✅ Tópico 106 — Página Sessões: lista e busca
+- **Status**: Concluído
+- **Implementação**: `GET /api/v1/sessoes` pagina por cursor e combina projeto, provedor, estado, período e texto do título, da mais recente para a mais antiga. Cada linha traz título, projeto, dispositivo, início, duração, provedores, mensagens, ferramentas, erros, tokens e os selos **tem erro** e **ao vivo**. `DELETE` apaga a sessão e os eventos. A página `/app/sessoes` carrega a página seguinte sem recarregar a lista. Sem sessões, o vazio aponta para vincular o CLI.
+- **Arquivos**: `src/Controller/Sessao/SessoesController.php`, `src/Service/Sessao/ListarSessoesService.php`, `src/Service/Sessao/ExcluirSessaoService.php`, `src/Serializer/Sessao/SessaoSerializer.php`, `migrations/Version20261206194008.php`, `web/features/sessoes/Sessoes.tsx`
 
 ### ⏳ Tópico 107 — Detalhe da sessão: visualizador completo
 - **Status**: Pendente
