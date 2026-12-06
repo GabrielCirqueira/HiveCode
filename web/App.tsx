@@ -64,6 +64,10 @@ const router = createBrowserRouter(
             lazy={() => lazyWithRetry(() => import('@/features/relatorios/DetalheDoRelatorio'))}
           />
           <Route path="uso" lazy={() => lazyWithRetry(() => import('@/features/uso/Uso'))} />
+          <Route
+            path="preferencias"
+            lazy={() => lazyWithRetry(() => import('@/features/preferencias/Preferencias'))}
+          />
           <Route path="conta" lazy={() => lazyWithRetry(() => import('@/features/conta/Conta'))} />
           {import.meta.env.DEV ? (
             <Route

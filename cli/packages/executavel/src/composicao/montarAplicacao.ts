@@ -11,6 +11,7 @@ import {
   obterMenorLimiteDeContexto,
 } from '@executavel/composicao/criarInfraestruturaDaAplicacao'
 import { mesclarConfiguracaoComWeb } from '@executavel/composicao/mesclarConfiguracaoComWeb'
+import { lerPreferenciasDaWeb, verificacaoDaWeb } from '@executavel/composicao/preferenciasDaWeb'
 import { resolverCaminhoDeProvedores } from '@executavel/composicao/resolverCaminhoDeProvedores'
 import {
   AvaliadorDePermissao,
@@ -67,13 +68,23 @@ type ParametrosDoLoop = {
   readonly obterSessaoAtualId: () => string
 }
 
+function ajustesDoProjeto(diretorioDoProjeto: string, diretorioHome: string) {
+  const configProjeto = carregarConfiguracaoDeProjeto(diretorioDoProjeto)
+  const configUsuario = carregarConfiguracaoDeUsuario(diretorioHome)
+  const web = lerPreferenciasDaWeb(diretorioHome)
+  return {
+    ambiente: configProjeto.ambiente?.permitir ?? [],
+    limiteDePassos:
+      configProjeto.limiteDePassos ?? web.limiteDePassos ?? configUsuario.limiteDePassos,
+    verificacao: configProjeto.verificacao ?? verificacaoDaWeb(web.verificacaoQuando),
+  }
+}
+
 async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAgente> {
   const { infra, configuracao, opcoes } = params
-  const configProjeto = carregarConfiguracaoDeProjeto(infra.diretorioDoProjeto)
-  const configUsuario = carregarConfiguracaoDeUsuario(infra.diretorioHome)
-  const limiteDePassos = configProjeto.limiteDePassos ?? configUsuario.limiteDePassos
-  const executor = criarExecutorSeguro(configuracao, configProjeto.ambiente?.permitir ?? [])
-  const verificador = criarVerificadorDoLoop(infra, executor, configProjeto.verificacao)
+  const ajustes = ajustesDoProjeto(infra.diretorioDoProjeto, infra.diretorioHome)
+  const executor = criarExecutorSeguro(configuracao, ajustes.ambiente)
+  const verificador = criarVerificadorDoLoop(infra, executor, ajustes.verificacao)
   const aoAtingirLimiteDePassos = criarExtensorDePassos(opcoes.solicitador)
   return new LoopDoAgente({
     cliente: {
@@ -107,7 +118,7 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
       limiteDeContextoEmTokens: obterMenorLimiteDeContexto(configuracao.provedores),
     }),
     ...(verificador ? { verificadorDeProjeto: verificador } : {}),
-    ...(limiteDePassos !== undefined ? { limiteDePassos } : {}),
+    ...(ajustes.limiteDePassos !== undefined ? { limiteDePassos: ajustes.limiteDePassos } : {}),
     ...(aoAtingirLimiteDePassos ? { aoAtingirLimiteDePassos } : {}),
   })
 }

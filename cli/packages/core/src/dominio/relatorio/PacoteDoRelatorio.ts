@@ -1,6 +1,6 @@
 import type { AmbienteDaSessao } from '@/dominio/sessao/RegistroDeSessao'
 
-export type EstadoDeProvedorNoPacote = {
+type EstadoDeProvedorNoPacote = {
   readonly provedorId: string
   readonly voltaEm?: string
   readonly teto?: number

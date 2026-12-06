@@ -11,6 +11,7 @@ import {
   EsquemaRespostaDispositivoEu,
   EsquemaRespostaParear,
   EsquemaRespostaSaude,
+  preferenciasSincronizadas,
 } from '@/infra/servidor/esquemas/esquemasDoServidor'
 import {
   executarRequisicaoJson,
@@ -132,6 +133,9 @@ export class ClienteDoServidorHttp implements ClienteDoServidorWeb {
         suportaFerramentas: p.suportaFerramentas,
         ...(p.contexto !== undefined ? { contexto: p.contexto } : {}),
       })),
+      ...(validado.data.data.preferencias !== undefined
+        ? { preferencias: preferenciasSincronizadas(validado.data.data.preferencias) }
+        : {}),
     }
   }
 

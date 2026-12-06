@@ -53,6 +53,7 @@ final class ConfiguracaoController extends DefaultController
         $resposta = $this->success([
             'versao' => $resultado['versao'],
             'provedores' => $resultado['provedores'],
+            'preferencias' => $resultado['preferencias'],
         ]);
         $resposta->headers->set('ETag', $etagAtual);
         $resposta->headers->set('Cache-Control', 'no-store');

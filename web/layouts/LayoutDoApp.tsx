@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  SlidersHorizontal,
   Terminal,
   User,
   X,
@@ -32,6 +33,7 @@ const ITENS_MENU_APP = [
   { rotulo: 'Sessões', destino: '/app/sessoes', icone: History },
   { rotulo: 'Relatórios', destino: '/app/relatorios', icone: FileWarning },
   { rotulo: 'Uso', destino: '/app/uso', icone: Activity },
+  { rotulo: 'Preferências', destino: '/app/preferencias', icone: SlidersHorizontal },
   { rotulo: 'Conta', destino: '/app/conta', icone: User },
 ] as const
 

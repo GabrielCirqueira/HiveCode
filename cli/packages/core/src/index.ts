@@ -76,6 +76,10 @@ export {
   type ModoDeFerramentas,
 } from '@/dominio/configuracao/ConfiguracaoDeUsuario'
 export {
+  type PreferenciasSincronizadas,
+  resolverPreferencias,
+} from '@/dominio/configuracao/PreferenciasDoCli'
+export {
   type ConfiguracaoSincronizadaLocal,
   derivarVariavelDeChaveWeb,
   extrairMapaDeChavesSincronizadas,

@@ -79,8 +79,10 @@
 - **Implementação**: `/app/uso` aceita 24 h, 7 dias e 30 dias. `GET /api/v1/uso` agrega no banco pedidos, tokens, trocas e falhas 429, 400, 404 e tempo esgotado por provedor, com o último erro visto. A recomendação só sai com pelo menos 20 pedidos e quando o limite é a maioria das falhas. O botão abre Meu pool. Não há tabela diária materializada porque a consulta agregada cabe no pedido.
 - **Arquivos**: `src/Controller/Uso/UsoController.php`, `src/Service/Uso/MontarUsoService.php`, `web/features/uso/Uso.tsx`
 
-### ⏳ Tópico 116 — Preferências do CLI sincronizadas
-- **Status**: Pendente
+### ✅ Tópico 116 — Preferências do CLI sincronizadas
+- **Status**: Concluído
+- **Implementação**: `GET` e `PUT /api/v1/preferencias` guardam só verificação, limite de passos, idioma, sincronização de sessões, exclusões do relatório e a política de leitura. Caminho local e segredo são recusados. A mesma carga vai em `GET /api/v1/dispositivo/configuracao` e entra no ETag. O CLI grava `preferencias-web.json` na sincronização. Precedência: `hivecode.json` do projeto, depois a web, depois o padrão. `hivecode config --origem` mostra a origem de cada valor. `/app/preferencias` edita o mesmo conjunto.
+- **Arquivos**: `src/Entity/PreferenciaDoCli.php`, `src/Repository/PreferenciaDoCliRepository.php`, `src/Service/Preferencia/PreferenciasDoCliService.php`, `src/Controller/Preferencia/PreferenciasController.php`, `src/Feature/Dispositivo/MontarConfiguracaoDoDispositivoFeature.php`, `migrations/Version20261206204439.php`, `web/features/preferencias/Preferencias.tsx`, `cli/packages/core/src/dominio/configuracao/PreferenciasDoCli.ts`, `cli/packages/executavel/src/composicao/preferenciasDaWeb.ts`, `cli/packages/executavel/src/comandos/origemDasPreferencias.ts`
 
 ### ⏳ Tópico 117 — Ambientes: localhost e produção
 - **Status**: Pendente

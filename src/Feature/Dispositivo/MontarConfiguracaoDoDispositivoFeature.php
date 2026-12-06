@@ -9,6 +9,7 @@ use App\Entity\Dispositivo;
 use App\Entity\PreferenciaDePool;
 use App\Entity\ProvedorDoCatalogo;
 use App\Repository\PreferenciaDePoolRepository;
+use App\Repository\PreferenciaDoCliRepository;
 use App\Service\Cofre\RevelarChavesParaDispositivoService;
 
 final class MontarConfiguracaoDoDispositivoFeature
@@ -16,11 +17,17 @@ final class MontarConfiguracaoDoDispositivoFeature
     public function __construct(
         private readonly RevelarChavesParaDispositivoService $revelarChavesService,
         private readonly PreferenciaDePoolRepository $preferenciaRepository,
+        private readonly PreferenciaDoCliRepository $preferenciaDoCliRepository,
     ) {
     }
 
     /**
-     * @return array{versao: string, etag: string, provedores: list<array<string, mixed>>}
+     * @return array{
+     *     versao: string,
+     *     etag: string,
+     *     provedores: list<array<string, mixed>>,
+     *     preferencias: array<string, mixed>
+     * }
      */
     public function executar(Dispositivo $dispositivo): array
     {
@@ -55,12 +62,14 @@ final class MontarConfiguracaoDoDispositivoFeature
             ++$prioridade;
         }
 
-        $hash = hash('sha256', (string) json_encode($provedores, JSON_THROW_ON_ERROR));
+        $preferenciasCli = $this->preferenciaDoCliRepository->buscarPorUsuario($usuario)?->valores() ?? [];
+        $hash = hash('sha256', (string) json_encode([$provedores, $preferenciasCli], JSON_THROW_ON_ERROR));
 
         return [
             'versao' => substr($hash, 0, 12),
             'etag' => sprintf('"%s"', substr($hash, 0, 24)),
             'provedores' => $provedores,
+            'preferencias' => $preferenciasCli,
         ];
     }
 

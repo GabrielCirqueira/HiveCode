@@ -1,3 +1,5 @@
+import type { PreferenciasSincronizadas } from '@/dominio/configuracao/PreferenciasDoCli'
+
 export type PerfilDeServidor = 'local' | 'producao'
 
 export type CredencialDeDispositivo = {
@@ -62,6 +64,7 @@ export type ResultadoDeConfiguracaoWeb =
       readonly versao: string
       readonly etag?: string
       readonly provedores: readonly ProvedorSincronizadoDaWeb[]
+      readonly preferencias?: PreferenciasSincronizadas
     }
 
 const PADRAO_TOKEN_VINCULACAO = /^HIVE-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/i

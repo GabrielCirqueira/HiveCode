@@ -52,7 +52,7 @@
 - [x] **113. Corrigir a partir do relatório: pacote pronto**
 - [x] **114. Painel (início autenticado)**
 - [x] **115. Uso e saúde dos provedores**
-- [ ] **116. Preferências do CLI sincronizadas**
+- [x] **116. Preferências do CLI sincronizadas**
 - [ ] **117. Ambientes: localhost e produção**
 - [ ] **118. Deploy de produção**
 - [ ] **119. Privacidade e controle dos dados do usuário**

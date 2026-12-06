@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { PreferenciasSincronizadas } from '@/dominio/configuracao/PreferenciasDoCli'
 
 export const EsquemaErroDoServidor = z.object({
   success: z.literal(false).optional(),
@@ -73,10 +74,43 @@ export const EsquemaRespostaIngestao = z.object({
   }),
 })
 
+const EsquemaPreferenciasDoCli = z.object({
+  verificacaoQuando: z.enum(['apos_editar', 'nunca']).optional(),
+  limiteDePassos: z.number().int().positive().max(100).optional(),
+  idioma: z.enum(['pt', 'en']).optional(),
+  sincronizarSessoes: z.boolean().optional(),
+  relatorioExcluir: z.array(z.string()).optional(),
+  aprovacaoDeLeitura: z.enum(['perguntar', 'sempre', 'nunca']).optional(),
+})
+
 export const EsquemaRespostaConfiguracao = z.object({
   success: z.literal(true),
   data: z.object({
     versao: z.string().min(1),
     provedores: z.array(EsquemaProvedorSincronizado),
+    preferencias: EsquemaPreferenciasDoCli.optional(),
   }),
 })
+
+export function preferenciasSincronizadas(
+  preferencias: z.infer<typeof EsquemaPreferenciasDoCli>,
+): PreferenciasSincronizadas {
+  return {
+    ...(preferencias.verificacaoQuando !== undefined
+      ? { verificacaoQuando: preferencias.verificacaoQuando }
+      : {}),
+    ...(preferencias.limiteDePassos !== undefined
+      ? { limiteDePassos: preferencias.limiteDePassos }
+      : {}),
+    ...(preferencias.idioma !== undefined ? { idioma: preferencias.idioma } : {}),
+    ...(preferencias.sincronizarSessoes !== undefined
+      ? { sincronizarSessoes: preferencias.sincronizarSessoes }
+      : {}),
+    ...(preferencias.relatorioExcluir !== undefined
+      ? { relatorioExcluir: preferencias.relatorioExcluir }
+      : {}),
+    ...(preferencias.aprovacaoDeLeitura !== undefined
+      ? { aprovacaoDeLeitura: preferencias.aprovacaoDeLeitura }
+      : {}),
+  }
+}

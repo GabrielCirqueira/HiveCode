@@ -1,3 +1,4 @@
+import { gravarPreferenciasDaWeb } from '@executavel/composicao/preferenciasDaWeb'
 import {
   ArmazemDeChavesSincronizadasEmArquivo,
   ArmazemDeCredenciaisEmArquivo,
@@ -49,6 +50,9 @@ async function tentarSincronizarNaAbertura(
       relogio,
     )
     const resultado = await sincronizador.sincronizar(perfil)
+    if (resultado.situacao === 'atualizada' && resultado.preferencias) {
+      gravarPreferenciasDaWeb(opcoes.diretorioHome, resultado.preferencias)
+    }
     if (resultado.situacao === 'revogado') {
       opcoes.aoAvisar?.(resultado.mensagem)
       return false

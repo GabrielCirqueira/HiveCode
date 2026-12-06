@@ -1,9 +1,13 @@
+import { saidaDaOrigem } from '@executavel/comandos/origemDasPreferencias'
 import { carregarConfiguracaoDeUsuario, salvarConfiguracaoDeUsuario } from '@hivecode/core'
 
 export function executarConfig(
   argumentos: readonly string[],
   diretorioHome?: string,
 ): { readonly codigoDeSaida: number; readonly saida: string } {
+  if (argumentos.includes('--origem')) {
+    return { codigoDeSaida: 0, saida: saidaDaOrigem(diretorioHome) }
+  }
   const atual = carregarConfiguracaoDeUsuario(diretorioHome)
   const chave = argumentos[0]
   const valor = argumentos[1]

@@ -1,4 +1,5 @@
 import { tratarRevogacaoDoDispositivo } from '@/aplicacao/conta/tratarRevogacao'
+import type { PreferenciasSincronizadas } from '@/dominio/configuracao/PreferenciasDoCli'
 import type { ConfiguracaoSincronizadaLocal } from '@/dominio/conta/ConfiguracaoSincronizada'
 import type {
   CredencialDeDispositivo,
@@ -17,6 +18,7 @@ export type ResultadoDaSincronizacao =
       readonly versao: string
       readonly quantidadeDeProvedores: number
       readonly configuracao: ConfiguracaoSincronizadaLocal
+      readonly preferencias?: PreferenciasSincronizadas
     }
   | {
       readonly situacao: 'sem_mudanca'
@@ -98,6 +100,7 @@ export class SincronizadorDeConfiguracao {
       versao: nova.versao,
       quantidadeDeProvedores: nova.provedores.length,
       configuracao: nova,
+      ...(resposta.preferencias !== undefined ? { preferencias: resposta.preferencias } : {}),
     }
   }
 
