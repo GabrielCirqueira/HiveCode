@@ -56,7 +56,7 @@
 - [x] **117. Ambientes: localhost e produção**
 - [x] **118. Deploy de produção**
 - [x] **119. Privacidade e controle dos dados do usuário**
-- [ ] **120. Roteiro final, documentação, versão e release**
+- [x] **120. Roteiro final, documentação, versão e release**
 
 ## Ordem recomendada e dependências
 

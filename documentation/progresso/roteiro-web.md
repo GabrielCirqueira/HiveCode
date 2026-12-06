@@ -84,4 +84,15 @@ Este roteiro valida de ponta a ponta o fluxo completo da Parte 4 (tópicos 81 a 
 
 ### Execução 2 — Produção / Homologação
 
-- **Status**: Aguardando publicação do servidor em domínio público HTTPS (`HIVECODE_URL_PUBLICA`). Repetir os passos 1 a 13 apontando para `https://<dominio>` com `--perfil producao` e validar HSTS + TLS no `hivecode doctor --web`.
+- **Status**: Não executada. Não há servidor público HTTPS nesta sessão. Não marcar como aprovada.
+
+### Execução 3 — Localhost, tópicos 101 a 120 (2026-12-06)
+
+- **Data**: 2026-12-06
+- **CLI**: código em `0.3.0`. O binário instalado não foi recompilado nesta sessão.
+- **O que rodou**:
+  - `hivecode:sessoes:aplicar-retencao` no banco local: **PASSOU** (0 sessões apagadas).
+  - `bun run verificar` no CLI: **PASSOU** (231 testes).
+  - phpcs e phpstan nos arquivos novos de uso, preferência, retenção e conta: **PASSOU**.
+- **O que não rodou**: o roteiro no navegador (conta, catálogo, chave, token, login, sessão ao vivo, `/reportar`, relatório, pacote, revogação) não foi repetido de ponta a ponta depois dos tópicos 101–119. `hivecode doctor --web` não foi executado de novo. `make lint-all` não rodou porque o container do front não é o caminho usado nesta verificação.
+- **Produção**: não executada.

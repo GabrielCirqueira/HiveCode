@@ -300,4 +300,4 @@ export type { ExecutorDeComandos } from '@/portas/sistema/ExecutorDeComandos'
 export type { Relogio } from '@/portas/sistema/Relogio'
 export type { SistemaDeArquivos } from '@/portas/sistema/SistemaDeArquivos'
 
-export const VERSAO_DO_HIVECODE = '0.2.3'
+export const VERSAO_DO_HIVECODE = '0.3.0'

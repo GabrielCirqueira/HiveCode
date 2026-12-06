@@ -22,6 +22,8 @@ O roadmap do HiveCode é focado em estabilidade e modernização constante da st
 
 > Índice da documentação: [documentation/README.md](documentation/README.md). Visão técnica global: [DOCUMENTACAO_TECNICA.md](documentation/referencia/DOCUMENTACAO_TECNICA.md).
 
+A API web é a `1.0`. O CLI que conversa com ela é o `0.3.0`. A aplicação continua na linha `5.0.0`. Para subir o localhost: `make web-dev` e `make web-seed`. O guia do CLI está em `/cli`. A privacidade está em `/privacidade`.
+
 ---
 
 ## Pré-requisitos

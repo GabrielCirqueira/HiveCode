@@ -133,4 +133,4 @@
 | 117 | Ambientes: localhost e produção | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 118 | Deploy de produção | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 119 | Privacidade e controle dos dados do usuário | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 120 | Roteiro final, documentação, versão e release | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 120 | Roteiro final, documentação, versão e release | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |

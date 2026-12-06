@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes do Hivecode CLI são registradas neste arquivo.
 
+## [0.3.0] - 2026-12-06
+
+### Adicionado
+- Sessões no journal, sincronização, `/reportar`, pacote de correção e preferências vindas da web.
+- Perfis `local` e `producao` separados. `--offline` não contata o servidor. O primeiro relatório pede confirmação.
+
 ## [0.2.3] - 2026-12-06
 
 ### Adicionado

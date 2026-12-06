@@ -1,6 +1,14 @@
 {
-  "versao": "0.2.3",
+  "versao": "0.3.0",
   "data": "2026-12-06",
+  "web": {
+    "api": "1.0",
+    "aplicacao": "5.0.0"
+  },
+  "checksums": {
+    "cli/scripts/instalar.sh": "515c5679335d34c52c9e433e513f526e620309e4503066587d7d81904780e8cb",
+    "cli/scripts/instalar.ps1": "31807e751d792311b3c0f73bac90d8c2e2c3d2514aaa5f0bfcf7c12ba7826d70"
+  },
   "notas": [
     "Painel de aprovação ancorado com prévia colorida das edições sem sobreposição.",
     "Pool inteligente com espera curta em HTTP 429, aprendizado de limites e verificação TypeScript pós-edição.",
@@ -9,25 +17,25 @@
   "plataformas": {
     "linux": {
       "plataforma": "Linux (x64 / arm64)",
-      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.3.0",
       "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
       "comando": "curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash"
     },
     "macos": {
       "plataforma": "macOS (Apple Silicon / Intel)",
-      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.3.0",
       "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
       "comando": "curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash"
     },
     "wsl": {
       "plataforma": "WSL (Ubuntu / Debian no Windows)",
-      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.3.0",
       "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
       "comando": "curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash"
     },
     "windows": {
       "plataforma": "Windows (PowerShell)",
-      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.3.0",
       "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
       "comando": "irm https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.ps1 | iex"
     }

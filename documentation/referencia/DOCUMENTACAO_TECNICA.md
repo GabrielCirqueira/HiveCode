@@ -1323,3 +1323,15 @@ Se o tópico mudar contrato técnico: frontend → `documentation/stack/FRONTEND
 ---
 
 *HiveCode — mantido com rigor de engenharia Symfony & React.*
+
+---
+
+## 16. Contextos, contrato, segurança e ambientes
+
+O CLI 0.3.0 grava a sessão em `~/.local/share/hivecode/sessoes`. A cópia que sobe passa por redação. A web guarda sessão, evento e relatório. `GET /api/v1/saude` publica a API `1.0` e a aplicação `5.0.0`. A versão mínima do CLI continua `0.2.0`.
+
+O contrato novo está em `/api/v1/dispositivo/sessoes`, `/api/v1/sessoes`, `/api/v1/relatorios`, `/api/v1/painel`, `/api/v1/uso`, `/api/v1/preferencias` e `/api/v1/conta/exportacao`. O dispositivo usa `ROLE_DISPOSITIVO`. A conta usa JWT.
+
+Segredos não entram na exportação nem no log. A chave mestra fica fora do repositório, com cópia separada do banco (`documentation/ops/BACKUP.md`). Localhost aceita HTTP. Produção exige HTTPS (`documentation/ops/AMBIENTES.md` e `documentation/ops/DEPLOY.md`).
+
+Sessões sem relatório saem aos 30 dias. Relatórios ficam até serem apagados. `--offline` não fala com o servidor.
