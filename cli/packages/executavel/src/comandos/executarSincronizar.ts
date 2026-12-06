@@ -68,8 +68,13 @@ export async function executarSincronizar(
     }),
     new RelogioDoSistema(),
   )
+  const aviso =
+    perfil === 'producao'
+      ? ''
+      : 'Aviso: perfil local. Esta sincronização não vai para a produção.\n'
   try {
-    return formatarResultado(perfil, await sincronizador.sincronizar(perfil))
+    const resultado = formatarResultado(perfil, await sincronizador.sincronizar(perfil))
+    return { ...resultado, saida: `${aviso}${resultado.saida}` }
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : 'Falha ao sincronizar.'
     return { codigoDeSaida: 1, saida: `✗ ${mensagem}\n` }

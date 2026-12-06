@@ -215,7 +215,9 @@ export function Component() {
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
               <Text fontSize="sm" color={tokensHud.textoSecundario}>
-                O perfil local aceita HTTP exclusivamente em localhost, 127.0.0.1 e [::1]. Para servidores remotos, somente HTTPS é permitido.
+                Suba a stack com make web-dev, crie o usuário demo e o catálogo com make web-seed,
+                entre em /entrar e gere o token em Dispositivos. O perfil local aceita HTTP só em
+                localhost. Produção exige HTTPS e o CLI recusa o contrário.
               </Text>
               <CampoDeCodigo
                 rotulo="Perfil local"

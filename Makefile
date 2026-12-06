@@ -44,7 +44,8 @@ PROD_SYMFONY  = $(COMPOSE_PROD_CMD) exec -T symfony
   docker-clean system-info dev-logs monitor \
   deploy update-prod migrate-prod rollback-prod \
   prod-logs prod-logs-all prod-shell prod-status cache-clear-prod backup-db ssl-renew setup-prod-env \
-  push progresso openapi
+  push progresso openapi \
+  web-dev web-seed
 
 help: ## Listar todos os comandos disponíveis
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-26s\033[0m %s\n", $$1, $$2}'
@@ -69,6 +70,14 @@ up: ## Subir todos os serviços em modo attached
 
 up-d: ## Subir todos os serviços em modo detached
 	$(COMPOSE_DEV_CMD) up -d --remove-orphans
+
+web-dev: ## Sobe Symfony, front e banco e aplica as migrations
+	$(COMPOSE_DEV_CMD) up -d --remove-orphans
+	$(EXEC_BACKEND) php bin/console doctrine:migrations:migrate --no-interaction
+
+web-seed: ## Cria o usuário demo e importa o catálogo
+	$(EXEC_BACKEND) php bin/console app:seed --no-interaction
+	$(EXEC_BACKEND) php bin/console hivecode:catalogo:importar --no-interaction
 
 restart: ## Reiniciar o stack em modo detached
 	$(COMPOSE_DEV_CMD) down --remove-orphans

@@ -84,8 +84,10 @@
 - **Implementação**: `GET` e `PUT /api/v1/preferencias` guardam só verificação, limite de passos, idioma, sincronização de sessões, exclusões do relatório e a política de leitura. Caminho local e segredo são recusados. A mesma carga vai em `GET /api/v1/dispositivo/configuracao` e entra no ETag. O CLI grava `preferencias-web.json` na sincronização. Precedência: `hivecode.json` do projeto, depois a web, depois o padrão. `hivecode config --origem` mostra a origem de cada valor. `/app/preferencias` edita o mesmo conjunto.
 - **Arquivos**: `src/Entity/PreferenciaDoCli.php`, `src/Repository/PreferenciaDoCliRepository.php`, `src/Service/Preferencia/PreferenciasDoCliService.php`, `src/Controller/Preferencia/PreferenciasController.php`, `src/Feature/Dispositivo/MontarConfiguracaoDoDispositivoFeature.php`, `migrations/Version20261206204439.php`, `web/features/preferencias/Preferencias.tsx`, `cli/packages/core/src/dominio/configuracao/PreferenciasDoCli.ts`, `cli/packages/executavel/src/composicao/preferenciasDaWeb.ts`, `cli/packages/executavel/src/comandos/origemDasPreferencias.ts`
 
-### ⏳ Tópico 117 — Ambientes: localhost e produção
-- **Status**: Pendente
+### ✅ Tópico 117 — Ambientes: localhost e produção
+- **Status**: Concluído
+- **Implementação**: `make web-dev` sobe a stack e migra. `make web-seed` cria os usuários demo e importa o catálogo. `.env.local` e `.env.prod` ficam de fora do git. O perfil `local` só aceita localhost; o perfil `producao` exige HTTPS fora do localhost. `hivecode sincronizar` e `/reportar` avisam quando o perfil não é o de produção. A barra de status já mostra `web:local` ou `web:producao`. O passo a passo está em `documentation/ops/AMBIENTES.md` e na rota `/cli`.
+- **Arquivos**: `Makefile`, `.gitignore`, `documentation/ops/AMBIENTES.md`, `web/features/cli/Cli.tsx`, `cli/packages/core/src/dominio/conta/CredencialDeDispositivo.ts`, `cli/packages/executavel/src/comandos/executarSincronizar.ts`, `cli/packages/executavel/src/comandos/executarReportar.ts`
 
 ### ⏳ Tópico 118 — Deploy de produção
 - **Status**: Pendente

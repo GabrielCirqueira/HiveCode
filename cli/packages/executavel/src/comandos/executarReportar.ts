@@ -136,7 +136,10 @@ export async function executarReportar(opcoes: OpcoesDeReportar): Promise<{
   const montagem = montarDependencias(opcoes.diretorioHome, (resumo) =>
     confirmarNoTerminal(opcoes.lerLinha, resumo),
   )
-  const avisos = await reenviarPendentes(montagem)
+  const perfil = carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
+  const aviso =
+    perfil === 'producao' ? '' : 'Aviso: perfil local. Este envio não vai para a produção.\n'
+  const avisos = `${aviso}${await reenviarPendentes(montagem)}`
   const id = await resolverSessao(opcoes.argumentos, montagem.journal)
   if (!id) {
     return { codigoDeSaida: 1, saida: `${avisos}Informe --sessao <id> ou --ultima.\n` }

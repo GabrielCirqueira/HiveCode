@@ -99,6 +99,7 @@ export {
   resolverUrlPadraoDoPerfil,
   validarFormatoTokenDeVinculacao,
   validarUrlDeServidor,
+  validarUrlParaPerfil,
 } from '@/dominio/conta/CredencialDeDispositivo'
 export type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
 export type {

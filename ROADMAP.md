@@ -53,7 +53,7 @@
 - [x] **114. Painel (início autenticado)**
 - [x] **115. Uso e saúde dos provedores**
 - [x] **116. Preferências do CLI sincronizadas**
-- [ ] **117. Ambientes: localhost e produção**
+- [x] **117. Ambientes: localhost e produção**
 - [ ] **118. Deploy de produção**
 - [ ] **119. Privacidade e controle dos dados do usuário**
 - [ ] **120. Roteiro final, documentação, versão e release**

@@ -4,7 +4,7 @@ import {
   normalizarTokenDeVinculacao,
   type PerfilDeServidor,
   validarFormatoTokenDeVinculacao,
-  validarUrlDeServidor,
+  validarUrlParaPerfil,
 } from '@/dominio/conta/CredencialDeDispositivo'
 import { ErroDeServidorWeb } from '@/dominio/erros/ErroDeServidorWeb'
 import type { ArmazemDeChavesSincronizadas } from '@/portas/conta/ArmazemDeChavesSincronizadas'
@@ -60,7 +60,7 @@ export class ServicoDeContaDoCli {
         'token_invalido',
       )
     }
-    const validacaoUrl = validarUrlDeServidor(opcoes.urlServidor)
+    const validacaoUrl = validarUrlParaPerfil(opcoes.perfil, opcoes.urlServidor)
     if (!validacaoUrl.ok) {
       throw new ErroDeServidorWeb(validacaoUrl.motivo, 'erro_servidor')
     }

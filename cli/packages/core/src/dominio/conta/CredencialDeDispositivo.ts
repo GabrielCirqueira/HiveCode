@@ -109,3 +109,30 @@ export function validarUrlDeServidor(
     return { ok: false, motivo: `URL de servidor inválida: "${urlBruta}".` }
   }
 }
+
+export function validarUrlParaPerfil(
+  perfil: PerfilDeServidor,
+  urlBruta: string,
+):
+  | { readonly ok: true; readonly urlNormalizada: string }
+  | { readonly ok: false; readonly motivo: string } {
+  const base = validarUrlDeServidor(urlBruta)
+  if (!base.ok) {
+    return base
+  }
+  const analisada = new URL(base.urlNormalizada)
+  const local = HOSTS_HTTP_PERMITIDOS.has(analisada.hostname)
+  if (perfil === 'producao' && (analisada.protocol !== 'https:' || local)) {
+    return {
+      ok: false,
+      motivo: 'O perfil de produção exige HTTPS em um servidor que não seja localhost.',
+    }
+  }
+  if (perfil === 'local' && !local) {
+    return {
+      ok: false,
+      motivo: 'O perfil local só aceita localhost. Use --perfil producao para um servidor remoto.',
+    }
+  }
+  return base
+}

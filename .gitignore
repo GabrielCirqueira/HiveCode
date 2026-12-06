@@ -45,6 +45,7 @@ yarn-error.log
 
 ###> produção ###
 /.env
+/.env.prod
 ###< produção ###
 
 ###> gerados automaticamente ###

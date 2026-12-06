@@ -130,7 +130,7 @@
 | 114 | Painel (início autenticado) | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 115 | Uso e saúde dos provedores | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 116 | Preferências do CLI sincronizadas | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 117 | Ambientes: localhost e produção | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 117 | Ambientes: localhost e produção | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 118 | Deploy de produção | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 119 | Privacidade e controle dos dados do usuário | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 120 | Roteiro final, documentação, versão e release | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
