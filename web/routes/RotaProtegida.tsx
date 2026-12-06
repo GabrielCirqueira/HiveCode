@@ -1,22 +1,25 @@
+import { paletteToken } from '@/config/theme/theme'
+import { useUsuarioAtual } from '@/features/conta/hooks/useUsuarioAtual'
 import { useAuthStore } from '@/stores'
-import { Navigate, Outlet } from 'react-router-dom'
+import { Center, Spinner } from '@chakra-ui/react'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
-/**
- * Guarda de rota totalmente protegida.
- *
- * Redireciona para /login se o usuário não estiver autenticado.
- * Use no App.tsx envolvendo rotas privadas.
- *
- * @example
- * <Route element={<RotaProtegida />}>
- *   <Route path="/dashboard" lazy={() => import('@pages/Dashboard/Dashboard')} />
- * </Route>
- */
 export function RotaProtegida() {
-  const { autenticado } = useAuthStore()
+  const autenticado = useAuthStore((estado) => estado.autenticado)
+  const inicializado = useAuthStore((estado) => estado.inicializado)
+  const location = useLocation()
+  const { isLoading } = useUsuarioAtual()
+
+  if (!inicializado || isLoading) {
+    return (
+      <Center minH="60vh">
+        <Spinner size="lg" color={paletteToken('brand', 400)} />
+      </Center>
+    )
+  }
 
   if (!autenticado) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/entrar" replace state={{ de: location.pathname }} />
   }
 
   return <Outlet />

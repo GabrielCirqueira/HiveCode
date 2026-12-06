@@ -1,106 +1,115 @@
-import type { RespostaRefresh } from '@/features/auth/types'
+import type { Usuario } from '@/shared/types'
+import type { RespostaApi } from '@/shared/types/api'
 import { useAuthStore } from '@/stores'
 import axios from 'axios'
 
-/**
- * Instância centralizada do Axios.
- *
- * Todo acesso HTTP do frontend DEVE usar esta instância — nunca axios direto.
- * O token JWT é injetado automaticamente via interceptor.
- * Quando o access token expira (401), o refresh token é usado automaticamente
- * para renová-lo. Requisições concorrentes são enfileiradas durante o refresh.
- */
+interface RespostaRenovacao {
+  usuario: Usuario
+  token: string
+}
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? '',
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
   },
-  withCredentials: false,
+  withCredentials: true,
 })
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
+  const token = useAuthStore.getState().token
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
 
-type QueueEntry = { resolve: (token: string) => void; reject: (err: unknown) => void }
+type FilaPendente = { resolve: (token: string) => void; reject: (err: unknown) => void }
 
-let isRefreshing = false
-let failedQueue: QueueEntry[] = []
+let renovando = false
+let filaDeEspera: FilaPendente[] = []
 
-function drainQueue(error: unknown, token: string | null) {
-  for (const entry of failedQueue) {
-    if (error || !token) entry.reject(error)
-    else entry.resolve(token)
+function liberarFila(erro: unknown, token: string | null) {
+  for (const entrada of filaDeEspera) {
+    if (erro || !token) {
+      entrada.reject(erro)
+    } else {
+      entrada.resolve(token)
+    }
   }
-  failedQueue = []
+  filaDeEspera = []
+}
+
+function ehRotaSemRenovacao(url?: string): boolean {
+  if (!url) {
+    return false
+  }
+  return (
+    url.includes('/api/v1/conta/renovar') ||
+    url.includes('/api/v1/conta/entrar') ||
+    url.includes('/api/v1/conta/cadastro') ||
+    url.includes('/api/v1/conta/sair')
+  )
 }
 
 api.interceptors.response.use(
   (response) => response,
-  async (error: unknown) => {
-    if (!axios.isAxiosError(error)) return Promise.reject(error)
+  async (erro: unknown) => {
+    if (!axios.isAxiosError(erro)) {
+      return Promise.reject(erro)
+    }
 
-    const originalRequest = error.config as typeof error.config & { _retry?: boolean }
-    if (!originalRequest) return Promise.reject(error)
+    const requisicaoOriginal = erro.config as typeof erro.config & { _tentativaRenovacao?: boolean }
+    if (!requisicaoOriginal) {
+      return Promise.reject(erro)
+    }
 
     if (
-      error.response?.status !== 401 ||
-      originalRequest._retry ||
-      originalRequest.url?.includes('/api/token/refresh')
+      erro.response?.status !== 401 ||
+      requisicaoOriginal._tentativaRenovacao ||
+      ehRotaSemRenovacao(requisicaoOriginal.url)
     ) {
-      if (error.response?.status === 401) {
+      if (erro.response?.status === 401 && !ehRotaSemRenovacao(requisicaoOriginal.url)) {
         useAuthStore.getState().limpar()
       }
-      return Promise.reject(error)
+      return Promise.reject(erro)
     }
 
-    const { refreshToken } = useAuthStore.getState()
-    if (!refreshToken) {
-      useAuthStore.getState().limpar()
-      return Promise.reject(error)
-    }
-
-    if (isRefreshing) {
+    if (renovando) {
       return new Promise<string>((resolve, reject) => {
-        failedQueue.push({ resolve, reject })
-      }).then((token) => {
-        originalRequest.headers = originalRequest.headers ?? {}
-        originalRequest.headers.Authorization = `Bearer ${token}`
-        return api(originalRequest)
+        filaDeEspera.push({ resolve, reject })
+      }).then((novoToken) => {
+        requisicaoOriginal.headers = requisicaoOriginal.headers ?? {}
+        requisicaoOriginal.headers.Authorization = `Bearer ${novoToken}`
+        return api(requisicaoOriginal)
       })
     }
 
-    originalRequest._retry = true
-    isRefreshing = true
+    requisicaoOriginal._tentativaRenovacao = true
+    renovando = true
 
     try {
-      const { data } = await axios.post<RespostaRefresh>(
-        `${api.defaults.baseURL ?? ''}/api/token/refresh`,
-        { refresh_token: refreshToken }
+      const { data } = await axios.post<RespostaApi<RespostaRenovacao>>(
+        `${api.defaults.baseURL ?? ''}/api/v1/conta/renovar`,
+        {},
+        { withCredentials: true }
       )
+      useAuthStore.getState().setAutenticado(data.data.usuario, data.data.token)
+      liberarFila(null, data.data.token)
 
-      useAuthStore.getState().setToken(data.token, data.refresh_token)
-      drainQueue(null, data.token)
-
-      originalRequest.headers = originalRequest.headers ?? {}
-      originalRequest.headers.Authorization = `Bearer ${data.token}`
-      return api(originalRequest)
-    } catch (refreshError) {
-      drainQueue(refreshError, null)
-
-      if (axios.isAxiosError(refreshError) && refreshError.response?.status === 429) {
-        return Promise.reject(refreshError)
+      requisicaoOriginal.headers = requisicaoOriginal.headers ?? {}
+      requisicaoOriginal.headers.Authorization = `Bearer ${data.data.token}`
+      return api(requisicaoOriginal)
+    } catch (erroRenovacao) {
+      liberarFila(erroRenovacao, null)
+      if (axios.isAxiosError(erroRenovacao) && erroRenovacao.response?.status === 429) {
+        return Promise.reject(erroRenovacao)
       }
-
       useAuthStore.getState().limpar()
-      return Promise.reject(refreshError)
+      return Promise.reject(erroRenovacao)
     } finally {
-      isRefreshing = false
+      renovando = false
     }
   }
 )

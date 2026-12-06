@@ -1,59 +1,31 @@
-# Autenticação e Segurança (JWT)
+# Autenticação e Segurança (JWT + Cookie HttpOnly)
 
-O HiveCode utiliza uma estratégia de autenticação **stateless** baseada em **JWT (JSON Web Tokens)** com assinatura assimétrica **RS256** (RSA com SHA-256).
+O Hivecode utiliza autenticação **stateless** para a API de navegador baseada em **JWT RS256** de curta duração (15 minutos) em memória + **cookie `HttpOnly` de renovação com rotação a cada uso**.
 
 ## Subsistema Backend
-A segurança é garantida por dois bundles principais:
-- **LexikJWTAuthenticationBundle**: Gerencia a emissão do `access_token` (curta duração).
-- **GesdinetJWTRefreshTokenBundle**: Gerencia o `refresh_token` (longa duração, persistido no banco).
 
-### Fluxo de Chaves (RSA)
-As chaves privadas e públicas residem em `config/jwt/`.
-- `private.pem`: Usada pelo backend para assinar tokens. **Nunca deve ser exposta.**
-- `public.pem`: Pode ser usada para validar a assinatura sem possuir a chave privada.
+- **Hasher de senhas:** `argon2id` via `UserPasswordHasherInterface`.
+- **Token de acesso (JWT):** assinado com RSA-4096 (`RS256`) em `config/jwt/{private,public}.pem`, TTL padrão `900s` (15 min).
+- **Cookie de renovação (`hivecode_refresh`):** `HttpOnly`, `SameSite=Lax`, `Secure` em produção (`APP_ENV=prod`), `Path=/api/v1/conta`, validade de 30 dias. Apenas o hash **SHA-256** do token é armazenado no banco (`refresh_token`).
+- **Rotação:** cada chamada a `POST /api/v1/conta/renovar` invalida o registro anterior e grava um novo token + cookie.
+- **Rate limit:** limiters nomeados em `config/packages/rate_limiter.yaml` por IP e por e-mail (`conta_cadastro_ip`, `conta_cadastro_email`, `conta_login_ip`, `conta_login_email`).
+- **Proteção contra enumeração:** `AutenticarUsuarioService` executa verificação de tempo constante quando o e-mail não existe e devolve sempre a mesma mensagem (`E-mail ou senha inválidos.`).
 
-Para gerar novas chaves (setup inicial):
-```bash
-php bin/console lexik:jwt:generate-keypair
-```
+### Endpoints de Conta (`/api/v1/conta`)
 
-### Endpoints de Autenticação
-1. `POST /api/v1/auth/login`: Recebe `username` e `senha`, retorna `token` e `refresh_token`.
-2. `POST /api/v1/auth/registro`: Cria novo usuário (público).
-3. `POST /api/v1/token/refresh`: Recebe o `refresh_token` e retorna um novo `access_token`.
-4. `GET /api/v1/auth/me`: Retorna os dados do usuário logado (requer `Bearer` token).
-
----
+1. `POST /api/v1/conta/cadastro`: recebe `{ nome, email, senha }` (senha ≥ 10 caracteres), cria o usuário e devolve `{ usuario, token }` + cookie `hivecode_refresh`.
+2. `POST /api/v1/conta/entrar`: recebe `{ email, senha }`, devolve `{ usuario, token }` + cookie `hivecode_refresh`.
+3. `POST /api/v1/conta/renovar`: lê o cookie `hivecode_refresh`, rotaciona o token no banco e devolve novo `{ usuario, token }`.
+4. `POST /api/v1/conta/sair`: revoga o token do cookie no banco e limpa o cookie.
+5. `GET /api/v1/conta/eu`: devolve `{ uuid, nome, email, criadoEm }` do usuário autenticado via JWT.
 
 ## Subsistema Frontend
-O estado de autenticação é centralizado no **Zustand** (`web/stores/useAuthStore.ts`) e sincronizado com o `localStorage`.
 
-### Persistência e Recuperação
-O `useAuthStore` utiliza o middleware `persist`. Ao carregar a página:
-1. O React recupera os tokens do `localStorage`.
-2. O Axios Interceptor injeta o `token` em todas as requisições via header `Authorization: Bearer <token>`.
+- `web/stores/useAuthStore.ts` mantém `usuario` e `token` **exclusivamente em memória** (nenhum token em `localStorage` ou `sessionStorage`).
+- `web/config/api.ts` envia `withCredentials: true` e injeta o header `Authorization: Bearer <token>` a partir da memória.
+- Ao recarregar a página, `useUsuarioAtual` e `RotaProtegida` restauram a sessão chamando `POST /api/v1/conta/renovar` via cookie `HttpOnly`.
 
-### Fluxo do Refresh Automático (`web/config/api.ts`)
-Caso uma requisição retorne `401 Unauthorized`:
-1. O interceptor de resposta pausa as requisições pendentes.
-2. Dispara uma chamada silenciosa para `/api/v1/token/refresh`.
-3. Se bem-sucedido, atualiza o Store e re-executa as requisições pausadas.
-4. Se falhar (refresh token expirado), o Store é limpo e o usuário é redirecionado para o login.
+## Pontos de Extensão Futuros (fora do escopo da Parte 4)
 
-### Proteção de Rotas
-Utilizamos o componente `RotaProtegida.tsx`:
-```tsx
-export function RotaProtegida() {
-  const autenticado = useAuthStore(s => s.autenticado);
-  return autenticado ? <Outlet /> : <Navigate to="/login" replace />;
-}
-```
-
-## Resumo de Segurança
-| Elemento | Detalhe |
-| :--- | :--- |
-| **Algoritmo** | RS256 (Asymmetric) |
-| **Access Token TTL** | 1 hora |
-| **Refresh Token TTL** | 30 dias |
-| **Storage Frontend** | LocalStorage (via Zustand Persist) |
-| **Firewall** | Stateless (JWT) |
+- **Login com Google (OAuth 2.0 / OIDC):** adicionar `src/Controller/Conta/OAuthController.php`, `src/Infra/OAuth/GoogleOAuthClient.php` e vínculo de identidade externa (`provedorOAuth`, `subExterno`) reaproveitando `EmitirSessaoService` para emitir a mesma sessão JWT + cookie.
+- **Verificação de e-mail:** adicionar campo `emailVerificadoEm` em `Usuario`, tabela de tokens de verificação (hash SHA-256 + TTL curto) e envio via `symfony/mailer` em listener de evento `ContaCriadaEvent`.

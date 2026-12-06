@@ -21,6 +21,37 @@ class RefreshTokenRepository extends ServiceEntityRepository implements RefreshT
         parent::__construct($registry, RefreshToken::class);
     }
 
+    public function salvar(RefreshToken $token, bool $flush = true): void
+    {
+        $this->getEntityManager()->persist($token);
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
+
+    public function buscarPorHash(string $hash): ?RefreshToken
+    {
+        return $this->findOneBy(['refreshToken' => $hash]);
+    }
+
+    public function remover(RefreshToken $token, bool $flush = true): void
+    {
+        $this->getEntityManager()->remove($token);
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
+
+    public function removerPorUsername(string $username): void
+    {
+        $this->createQueryBuilder('rt')
+            ->delete()
+            ->where('rt.username = :username')
+            ->setParameter('username', $username)
+            ->getQuery()
+            ->execute();
+    }
+
     /**
      * @param \DateTimeInterface|null $datetime
      *

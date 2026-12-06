@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\DataObject\Conta\CadastrarContaDTO;
 use App\Repository\UsuarioRepository;
+use App\Support\GeradorDeUuid;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -12,6 +14,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\Entity(repositoryClass: UsuarioRepository::class)]
 #[ORM\Table(name: 'usuario')]
 #[ORM\UniqueConstraint(name: 'UNIQ_USUARIO_USERNAME', fields: ['username'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_USUARIO_EMAIL', fields: ['email'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_USUARIO_UUID', fields: ['uuid'])]
 class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -19,15 +23,22 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
+    #[ORM\Column(type: 'string', length: 36, unique: true)]
+    private string $uuid;
+
     #[ORM\Column(type: 'string', length: 255)]
     private string $nomeCompleto;
 
-    #[ORM\Column(type: 'string', length: 100, unique: true)]
+    #[ORM\Column(type: 'string', length: 180, unique: true)]
+    private string $email;
+
+    #[ORM\Column(type: 'string', length: 180, unique: true)]
     private string $username;
 
     #[ORM\Column(type: 'string')]
     private string $password;
 
+    /** @var list<string> */
     #[ORM\Column(type: 'json')]
     private array $roles = [];
 
@@ -37,18 +48,36 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $atualizadoEm;
 
-    public function __construct(string $nomeCompleto, string $username)
+    public function __construct(string $nomeCompleto, string $emailOuUsername)
     {
-        $this->nomeCompleto = $nomeCompleto;
-        $this->username = $username;
+        $identificador = mb_strtolower(trim($emailOuUsername));
+        $this->uuid = GeradorDeUuid::gerar();
+        $this->nomeCompleto = trim($nomeCompleto);
+        $this->email = $identificador;
+        $this->username = $identificador;
         $this->password = '';
         $this->criadoEm = new \DateTimeImmutable();
         $this->atualizadoEm = new \DateTimeImmutable();
     }
 
+    public static function fromDTO(CadastrarContaDTO $dto): self
+    {
+        return new self($dto->nome(), $dto->email());
+    }
+
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function uuid(): string
+    {
+        return $this->uuid;
+    }
+
+    public function nome(): string
+    {
+        return $this->nomeCompleto;
     }
 
     public function getNomeCompleto(): string
@@ -58,10 +87,15 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setNomeCompleto(string $nomeCompleto): static
     {
-        $this->nomeCompleto = $nomeCompleto;
+        $this->nomeCompleto = trim($nomeCompleto);
         $this->atualizadoEm = new \DateTimeImmutable();
 
         return $this;
+    }
+
+    public function email(): string
+    {
+        return $this->email;
     }
 
     public function getUsername(): string
@@ -72,12 +106,14 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     /** @return non-empty-string */
     public function getUserIdentifier(): string
     {
-        return $this->username;
+        return '' !== $this->email ? $this->email : $this->username;
     }
 
     public function setUsername(string $username): static
     {
-        $this->username = $username;
+        $normalizado = mb_strtolower(trim($username));
+        $this->username = $normalizado;
+        $this->email = $normalizado;
         $this->atualizadoEm = new \DateTimeImmutable();
 
         return $this;
@@ -102,7 +138,7 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
         $roles = $this->roles;
         $roles[] = 'ROLE_USER';
 
-        return array_unique($roles);
+        return array_values(array_unique($roles));
     }
 
     /** @param list<string> $roles */
@@ -117,9 +153,19 @@ class Usuario implements UserInterface, PasswordAuthenticatedUserInterface
     {
     }
 
+    public function criadoEm(): \DateTimeImmutable
+    {
+        return $this->criadoEm;
+    }
+
     public function getCriadoEm(): \DateTimeImmutable
     {
         return $this->criadoEm;
+    }
+
+    public function atualizadoEm(): \DateTimeImmutable
+    {
+        return $this->atualizadoEm;
     }
 
     public function getAtualizadoEm(): \DateTimeImmutable

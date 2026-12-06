@@ -4,8 +4,28 @@ framework:
             policy: 'token_bucket'
             limit: 5
             rate: { interval: '1 minute' }
-        
+
         api_standard:
             policy: 'token_bucket'
             limit: 60
             rate: { interval: '1 minute' }
+
+        conta_cadastro_ip:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '15 minutes'
+
+        conta_cadastro_email:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+
+        conta_login_ip:
+            policy: 'sliding_window'
+            limit: 15
+            interval: '5 minutes'
+
+        conta_login_email:
+            policy: 'sliding_window'
+            limit: 8
+            interval: '5 minutes'

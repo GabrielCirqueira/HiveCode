@@ -16,8 +16,16 @@
   - Criado `GET /api/v1/saude` em `SaudeController` respondendo `{ success: true, data: { versao, ambiente, apiVersao } }`.
 - **Verificação**: `curl /api/v1/saude` (HTTP 200), `curl /api/v1/dispositivo/eu` sem token e com JWT (ambos HTTP 401 `dispositivo_nao_autenticado`), `php-cs-fixer`, `biome check web` e `npm run type-check` limpos.
 
-### ⏳ Tópico 82 — Contas: cadastro, login e renovação
-- **Status**: Pendente
+### ✅ Tópico 82 — Contas: cadastro, login e renovação
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Entidade `Usuario` estendida com `uuid` e `email` únicos (`UNIQ_USUARIO_EMAIL`, `UNIQ_USUARIO_UUID`), factory `fromDTO`, getters limpos e hash `argon2id`. Migration gerada via `doctrine:migrations:diff` (`Version20261206170628`) e validada com `doctrine:schema:validate`.
+  - Criados `CadastrarContaDTO`, `EntrarDTO`, `ResultadoAutenticacaoDTO`, `ContaException` (sem diferenciar e-mail inexistente de senha errada), `UsuarioSerializer`, services atômicos (`EmitirSessaoService`, `CadastrarContaService`, `AutenticarUsuarioService`, `RenovarSessaoService`, `EncerrarSessaoService`), `ContaFeature` e `ContaController`.
+  - Endpoints `/api/v1/conta/{cadastro,entrar,renovar,sair,eu}` com JWT curto (15 min), cookie `HttpOnly` + `SameSite=Lax` + `Secure` (produção) com rotação a cada uso e hash SHA-256 no banco, além de rate limit por IP e por e-mail.
+  - Frontend em `web/features/conta/` (`types.ts`, `api.ts`, `useEntrar`, `useCadastrar`, `useUsuarioAtual`, `useSair`, `Entrar.tsx`, `Cadastrar.tsx`), `useAuthStore` 100% em memória (zero `localStorage`), `api.ts` com `withCredentials: true` e `RotaProtegida` com restauração automática por cookie.
+  - Documentado o novo fluxo e pontos de extensão (Google OAuth e verificação de e-mail) em `documentation/stack/AUTH.md`.
+- **Verificação**: Fluxo real `cadastro → eu → login inválido (existente vs inexistente) → renovar (rotação) → replay bloqueado (401) → sair`, `doctrine:schema:validate`, `php-cs-fixer`, `biome check web` e `npm run type-check` limpos.
 
 ### ⏳ Tópico 83 — Tema futurista preto e componentes base
 - **Status**: Pendente

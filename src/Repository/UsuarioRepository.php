@@ -31,7 +31,22 @@ class UsuarioRepository extends ServiceEntityRepository implements PasswordUpgra
 
     public function usernameJaExiste(string $username): bool
     {
-        return $this->count(['username' => $username]) > 0;
+        return $this->count(['username' => mb_strtolower(trim($username))]) > 0;
+    }
+
+    public function emailJaExiste(string $email): bool
+    {
+        return $this->count(['email' => mb_strtolower(trim($email))]) > 0;
+    }
+
+    public function buscarPorEmail(string $email): ?Usuario
+    {
+        return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
+    }
+
+    public function buscarPorUuid(string $uuid): ?Usuario
+    {
+        return $this->findOneBy(['uuid' => $uuid]);
     }
 
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void

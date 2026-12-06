@@ -6,6 +6,7 @@ export interface RespostaApi<T> {
 export interface RespostaErro {
   success: false
   error: string
+  code?: string
   details?: Record<string, string>
 }
 

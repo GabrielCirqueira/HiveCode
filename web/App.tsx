@@ -18,10 +18,15 @@ const router = createBrowserRouter(
           path="hivecode"
           lazy={() => lazyWithRetry(() => import('@/features/hivecode/Hivecode'))}
         />
-        <Route path="login" lazy={() => lazyWithRetry(() => import('@/features/auth/Login'))} />
+        <Route path="login" lazy={() => lazyWithRetry(() => import('@/features/conta/Entrar'))} />
+        <Route path="entrar" lazy={() => lazyWithRetry(() => import('@/features/conta/Entrar'))} />
         <Route
           path="cadastro"
-          lazy={() => lazyWithRetry(() => import('@/features/cadastro/Cadastro'))}
+          lazy={() => lazyWithRetry(() => import('@/features/conta/Cadastrar'))}
+        />
+        <Route
+          path="cadastrar"
+          lazy={() => lazyWithRetry(() => import('@/features/conta/Cadastrar'))}
         />
         <Route path="*" lazy={() => lazyWithRetry(() => import('@/features/not-found/NotFound'))} />
       </Route>

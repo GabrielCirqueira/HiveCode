@@ -7,7 +7,7 @@ security:
         app_usuario_provider:
             entity:
                 class: App\Entity\Usuario
-                property: username
+                property: email
         app_in_memory_provider:
             memory:
                 users:

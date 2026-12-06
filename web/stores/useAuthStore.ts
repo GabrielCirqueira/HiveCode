@@ -1,56 +1,36 @@
 import type { Usuario } from '@/shared/types'
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 
 interface AuthStore {
   usuario: Usuario | null
   token: string | null
-  refreshToken: string | null
   autenticado: boolean
-  setAutenticado: (usuario: Usuario, token: string, refreshToken: string) => void
-  setToken: (token: string, refreshToken: string) => void
+  inicializado: boolean
+  setAutenticado: (usuario: Usuario, token: string) => void
+  setToken: (token: string) => void
+  marcarInicializado: () => void
   limpar: () => void
 }
 
-/**
- * Store de autenticação global.
- *
- * Persistido no localStorage para sobreviver ao refresh de página.
- *
- * @example
- * const { usuario, autenticado } = useAuthStore()
- */
-export const useAuthStore = create<AuthStore>()(
-  persist(
-    (set) => ({
-      usuario: null,
-      token: null,
-      refreshToken: null,
-      autenticado: false,
+export const useAuthStore = create<AuthStore>()((set) => ({
+  usuario: null,
+  token: null,
+  autenticado: false,
+  inicializado: false,
 
-      setAutenticado: (usuario, token, refreshToken) => {
-        localStorage.setItem('token', token)
-        set({ usuario, token, refreshToken, autenticado: true })
-      },
+  setAutenticado: (usuario, token) => {
+    set({ usuario, token, autenticado: true, inicializado: true })
+  },
 
-      setToken: (token, refreshToken) => {
-        localStorage.setItem('token', token)
-        set({ token, refreshToken })
-      },
+  setToken: (token) => {
+    set({ token, autenticado: true, inicializado: true })
+  },
 
-      limpar: () => {
-        localStorage.removeItem('token')
-        set({ usuario: null, token: null, refreshToken: null, autenticado: false })
-      },
-    }),
-    {
-      name: 'auth-storage',
-      partialize: (state) => ({
-        usuario: state.usuario,
-        token: state.token,
-        refreshToken: state.refreshToken,
-        autenticado: state.autenticado,
-      }),
-    }
-  )
-)
+  marcarInicializado: () => {
+    set({ inicializado: true })
+  },
+
+  limpar: () => {
+    set({ usuario: null, token: null, autenticado: false, inicializado: true })
+  },
+}))

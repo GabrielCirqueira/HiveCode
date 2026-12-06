@@ -56,14 +56,16 @@ export function ModalAuth({ isOpen, onClose }: ModalAuthProps) {
       const meData = meResposta.data
       setAutenticado(
         {
+          uuid: String(meData.id),
+          nome: meData.nomeCompleto,
+          email: meData.username,
           id: meData.id,
           nomeCompleto: meData.nomeCompleto,
           username: meData.username,
           roles: meData.roles,
           criadoEm: meData.criadoEm,
         },
-        loginData.token,
-        loginData.refresh_token
+        loginData.token
       )
     },
     onSuccess: () => {
