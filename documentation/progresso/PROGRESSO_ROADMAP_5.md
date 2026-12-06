@@ -190,5 +190,11 @@
   - Alinhados os esquemas Zod centralizados em `cli/packages/core/src/infra/servidor/esquemas/esquemasDoServidor.ts` e `ClienteDoServidorHttp` ao contrato OpenAPI.
 - **Verificação**: `make openapi` + parse YAML válido (`OpenAPI 3.1.0 valid! paths=24`), teste real com `X-Hivecode-Cli: 0.0.1` (`HTTP 426 cli_desatualizado`) e `0.2.3` (`HTTP 200`), `php-cs-fixer` (0/111) e `bun run verificar` (209 testes) limpos.
 
-### ⏳ Tópico 100 — Roteiro de fumaça da Parte 4 e `doctor --web`
-- **Status**: Pendente
+### ✅ Tópico 100 — Roteiro de fumaça da Parte 4 e `doctor --web`
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Implementado `hivecode doctor --web [--perfil local|producao]` (`diagnosticarConexaoWeb.ts` e `verificacoesDoctorWeb.ts`), verificando TLS/HTTPS em produção, alcançabilidade do servidor (`/api/v1/saude`), compatibilidade de versão API/CLI, desvio de relógio (NTP), validade da credencial do dispositivo (`/api/v1/dispositivo/eu`, com limpeza em revogação) e resposta das chaves sincronizadas (`/models`), apontando correção concreta para cada falha e nunca vazando segredos.
+  - Adicionados testes unitários em `diagnosticarConexaoWeb.test.ts` e recompilado/instalado o binário `hivecode 0.2.3`.
+  - Criado e executado integralmente em localhost o roteiro numerado `documentation/progresso/roteiro-web.md`, que revelou e levou à correção de um bug de prefixo no firewall `dispositivo` em `config/packages/security.yaml` (`^/api/v1/dispositivo` → `^/api/v1/dispositivo/`), restaurando `/api/v1/dispositivos` no firewall JWT web.
+- **Verificação**: Roteiro E2E completo passando em localhost com binário real `hivecode 0.2.3` (cadastro → catálogo → cofre → token → `login` → `status` → `sincronizar` 200/304 → `doctor --web` → revogação na web → limpeza local de credencial e chaves → auditoria), além de `php-cs-fixer`, `doctrine:schema:validate`, `biome check web`, `npm run type-check`, `npm run build` e `bun run verificar` (210 testes) 100% limpos.

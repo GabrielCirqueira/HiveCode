@@ -1,5 +1,6 @@
 import { homedir } from 'node:os'
 import { aplicarAtualizacoesEmProvidersJson } from '@executavel/comandos/atualizarCatalogoDeModelos'
+import { diagnosticarConexaoWeb } from '@executavel/comandos/diagnosticarConexaoWeb'
 import {
   type ContextoDeDiagnostico,
   diagnosticarProvedorOnline,
@@ -30,6 +31,8 @@ export type OpcoesDoDoctor = {
   readonly ferramentas?: boolean
   readonly atualizar?: boolean
   readonly aplicar?: boolean
+  readonly web?: boolean
+  readonly perfil?: 'local' | 'producao'
   readonly provedorFiltro?: string
   readonly buscarHttp?: typeof fetch
 }
@@ -126,7 +129,7 @@ function criarContextoDeDiagnostico(
   }
 }
 
-export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<ResultadoDoDoctor> {
+async function executarDoctorLocal(opcoes: OpcoesDoDoctor): Promise<ResultadoDoDoctor> {
   const inicio = performance.now()
   const diretorioDoProjeto = opcoes.diretorioDoProjeto ?? process.cwd()
   const diretorioHome = opcoes.diretorioHome ?? homedir()
@@ -168,4 +171,15 @@ export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<Resul
   )
   linhas.push(...rodape.linhas)
   return { codigoDeSaida: rodape.codigoDeSaida, saida: `${linhas.join('\n')}\n` }
+}
+
+export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<ResultadoDoDoctor> {
+  if (opcoes.web) {
+    return await diagnosticarConexaoWeb({
+      ...(opcoes.perfil !== undefined ? { perfil: opcoes.perfil } : {}),
+      ...(opcoes.diretorioHome !== undefined ? { diretorioHome: opcoes.diretorioHome } : {}),
+      ...(opcoes.buscarHttp !== undefined ? { buscarHttp: opcoes.buscarHttp } : {}),
+    })
+  }
+  return await executarDoctorLocal(opcoes)
 }

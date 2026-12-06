@@ -48,7 +48,7 @@ const TEXTO_DE_AJUDA = [
   '  hivecode logout [--perfil local|producao]',
   '  hivecode status [--perfil local|producao]',
   '  hivecode sincronizar [--perfil local|producao]',
-  '  hivecode doctor [--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
+  '  hivecode doctor [--web|--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
   '  hivecode atualizar [--verificar]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',
   '  hivecode --version           Exibe a versão atual',
@@ -110,12 +110,16 @@ async function executarSubcomandoDoctor(
   dependencias: DependenciasDoCli,
 ): Promise<ResultadoDoCli> {
   const provedorFiltro = extrairValorDeFlag(argumentos, '--provedor')
+  const perfilRaw = extrairValorDeFlag(argumentos, '--perfil')
+  const perfil = perfilRaw === 'local' || perfilRaw === 'producao' ? perfilRaw : undefined
   return await executarDoctor({
     ...extrairOpcoesDeMontagem(dependencias),
+    web: argumentos.includes('--web'),
     offline: argumentos.includes('--offline'),
     ferramentas: argumentos.includes('--ferramentas'),
     atualizar: argumentos.includes('--atualizar'),
     aplicar: argumentos.includes('--aplicar'),
+    ...(perfil !== undefined ? { perfil } : {}),
     ...(provedorFiltro !== undefined ? { provedorFiltro } : {}),
     ...(dependencias.buscarHttp ? { buscarHttp: dependencias.buscarHttp } : {}),
   })

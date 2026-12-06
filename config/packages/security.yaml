@@ -30,7 +30,7 @@ security:
             security: false
 
         dispositivo:
-            pattern: ^/api/v1/dispositivo
+            pattern: ^/api/v1/dispositivo/
             stateless: true
             provider: app_usuario_provider
             custom_authenticators:
@@ -80,5 +80,5 @@ security:
         - { path: ^/api/v1/provedores,      roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/cli/versao$,     roles: PUBLIC_ACCESS }
         - { path: ^/api/v1/dispositivo/parear$, roles: PUBLIC_ACCESS }
-        - { path: ^/api/v1/dispositivo,     roles: ROLE_DISPOSITIVO }
+        - { path: ^/api/v1/dispositivo/,    roles: ROLE_DISPOSITIVO }
         - { path: ^/api,                    roles: IS_AUTHENTICATED_FULLY }

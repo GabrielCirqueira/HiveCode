@@ -41,7 +41,7 @@ function formatarResultado(
     case 'revogado':
       return {
         codigoDeSaida: 1,
-        saida: `✗ ${resultado.mensagem}\n  Execute "hivecode login" novamente para reconectar este dispositivo.\n`,
+        saida: `✗ ${resultado.mensagem}\n`,
       }
     case 'offline':
       return {
