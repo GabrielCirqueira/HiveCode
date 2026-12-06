@@ -12,69 +12,70 @@ export type ResultadoDaVinculacaoInicial = {
 
 export type OpcoesDeVinculacaoInicial = {
   readonly diretorioHome?: string
-  readonly possuiProvedoresLocais: boolean
   readonly lerLinha: (prompt: string) => Promise<string | null>
   readonly buscarHttp?: typeof fetch
 }
 
-function tentarCarregarCredencial(
+const MENSAGEM_SEM_CONTA =
+  'O Hivecode só inicia com uma conta da web vinculada. Gere o token em Dispositivos e execute "hivecode login".'
+
+function carregarVinculo(
   perfil: PerfilDeServidor,
-  exigirConta: boolean,
   diretorioHome?: string,
-): { readonly jaVinculado: boolean; readonly erro?: ResultadoDaVinculacaoInicial } {
-  const armazem = new ArmazemDeCredenciaisEmArquivo(diretorioHome)
+): ResultadoDaVinculacaoInicial | null {
   try {
-    return { jaVinculado: Boolean(armazem.carregar(perfil)) }
+    const credencial = new ArmazemDeCredenciaisEmArquivo(diretorioHome).carregar(perfil)
+    return credencial ? { permitirContinuar: true } : null
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : 'Credencial inválida.'
-    return { jaVinculado: false, erro: { permitirContinuar: !exigirConta, mensagem } }
+    return { permitirContinuar: false, mensagem }
   }
 }
 
-async function processarTokenInicial(
+async function vincularComToken(
   token: string,
   perfil: PerfilDeServidor,
-  exigirConta: boolean,
   opcoes: OpcoesDeVinculacaoInicial,
 ): Promise<ResultadoDaVinculacaoInicial> {
   if (token.length === 0) {
-    return exigirConta
-      ? {
-          permitirContinuar: false,
-          mensagem:
-            'Este ambiente exige uma conta vinculada (exigirConta: true). Execute "hivecode login".',
-        }
-      : { permitirContinuar: true }
+    return { permitirContinuar: false, mensagem: MENSAGEM_SEM_CONTA }
   }
   const resultado = await executarLogin({
     token,
     perfil,
     ...(opcoes.diretorioHome !== undefined ? { diretorioHome: opcoes.diretorioHome } : {}),
     ...(opcoes.buscarHttp ? { buscarHttp: opcoes.buscarHttp } : {}),
+    lerLinha: opcoes.lerLinha,
   })
   return {
-    permitirContinuar: resultado.codigoDeSaida === 0 || !exigirConta,
+    permitirContinuar: resultado.codigoDeSaida === 0,
     mensagem: resultado.saida.trim(),
   }
+}
+
+export async function exigirVinculoDaSessao(
+  diretorioHome: string | undefined,
+  lerLinha: (prompt: string) => Promise<string | null>,
+  escrever: (texto: string) => void,
+): Promise<boolean> {
+  const inicio = await verificarVinculacaoInicial({
+    ...(diretorioHome !== undefined ? { diretorioHome } : {}),
+    lerLinha,
+  })
+  if (inicio.mensagem) {
+    escrever(`${inicio.mensagem}\n`)
+  }
+  return inicio.permitirContinuar
 }
 
 export async function verificarVinculacaoInicial(
   opcoes: OpcoesDeVinculacaoInicial,
 ): Promise<ResultadoDaVinculacaoInicial> {
-  const cfg = carregarConfiguracaoDeUsuario(opcoes.diretorioHome)
-  const perfil = cfg.perfilWeb ?? 'producao'
-  const exigirConta = cfg.exigirConta === true
-  const estado = tentarCarregarCredencial(perfil, exigirConta, opcoes.diretorioHome)
-
-  if (estado.erro) {
-    return estado.erro
+  const perfil = carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
+  const existente = carregarVinculo(perfil, opcoes.diretorioHome)
+  if (existente) {
+    return existente
   }
-  if (estado.jaVinculado || (!exigirConta && opcoes.possuiProvedoresLocais)) {
-    return { permitirContinuar: true }
-  }
-
-  const resposta = await opcoes.lerLinha(
-    'Cole o token de vinculação ou Enter para continuar sem conta: ',
-  )
-  return await processarTokenInicial((resposta ?? '').trim(), perfil, exigirConta, opcoes)
+  const resposta = await opcoes.lerLinha('Cole o token de vinculação (HIVE-XXXX-XXXX): ')
+  return await vincularComToken((resposta ?? '').trim(), perfil, opcoes)
 }

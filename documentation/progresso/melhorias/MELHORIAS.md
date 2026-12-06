@@ -33,3 +33,4 @@
 | M20 | Transição de página e login em popup | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M21 | Popup de conta com abas e campos legíveis | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M22 | Login no navegador sem bloqueio de CSP | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M23 | CLI só inicia com conta da web vinculada | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |

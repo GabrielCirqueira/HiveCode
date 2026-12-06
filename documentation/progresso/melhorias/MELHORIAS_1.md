@@ -233,3 +233,13 @@
 - **Arquivos**: `web/config/api.ts`, `src/EventListener/CabecalhosDeSegurancaListener.php`, `web/shared/ui/CaixaDeEntrada.tsx`
 
 ---
+
+### ✅ Melhoria 23 — CLI só inicia com conta da web vinculada
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Com uma chave local ativa, o CLI abria direto e deixava a conta da web como opcional.
+- **Solução**: A sessão interativa só começa com um dispositivo já vinculado ou com um token informado na hora. Enter vazio e login cancelado encerram o processo. A montagem da sessão acontece depois do vínculo, para sincronizar com a web.
+- **Arquivos**: `cli/packages/executavel/src/comandos/verificarVinculacaoInicial.ts`, `cli/packages/executavel/src/comandos/executarLogin.ts`, `cli/packages/executavel/src/comandos/executarModoInterativo.ts`, `cli/packages/executavel/src/comandos/textoDeAjudaDoCli.ts`
+
+---

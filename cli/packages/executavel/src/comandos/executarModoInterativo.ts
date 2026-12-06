@@ -6,7 +6,7 @@ import {
   type EstadoDaSessaoInterativa,
   processarComandoDeBarraInterativo,
 } from '@executavel/comandos/processarComandoDeBarraInterativo'
-import { verificarVinculacaoInicial } from '@executavel/comandos/verificarVinculacaoInicial'
+import { exigirVinculoDaSessao } from '@executavel/comandos/verificarVinculacaoInicial'
 import { criarPonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import {
   type AplicacaoMontada,
@@ -85,30 +85,33 @@ async function processarEntrada(
 }
 
 async function iniciarTuiInterativa(opcoes: OpcoesDoModoInterativo): Promise<number> {
+  const leitor = criarLeitorPadrao()
+  try {
+    const permitido = await exigirVinculoDaSessao(
+      opcoes.montagem?.diretorioHome,
+      leitor.lerLinha,
+      (texto) => {
+        process.stdout.write(texto)
+      },
+    )
+    if (!permitido) {
+      return 1
+    }
+  } finally {
+    leitor.fechar()
+  }
   const ponte = criarPonteDeAprovacao()
   const aplicacao = await (opcoes.criarAplicacao ?? montarAplicacao)({
     solicitador: ponte,
     ...opcoes.montagem,
   })
-  const leitor = criarLeitorPadrao()
+  const leitorDaRetomada = criarLeitorPadrao()
   try {
-    const inicioConta = await verificarVinculacaoInicial({
-      diretorioHome: aplicacao.diretorioHome,
-      possuiProvedoresLocais: aplicacao.configuracao.provedores.some((p) => p.ligado),
-      lerLinha: leitor.lerLinha,
-    })
-    if (inicioConta.mensagem) {
-      process.stdout.write(`${inicioConta.mensagem}\n`)
-    }
-    if (!inicioConta.permitirContinuar) {
-      return 1
-    }
     const retomada = await resolverRetomadaInicial(
       aplicacao,
       opcoes.retomada ?? { continuarMaisRecente: false },
-      leitor.lerLinha,
+      leitorDaRetomada.lerLinha,
     )
-    leitor.fechar()
     if (retomada.erro) {
       process.stderr.write(`${retomada.erro}\n`)
       return 1
@@ -118,7 +121,7 @@ async function iniciarTuiInterativa(opcoes: OpcoesDoModoInterativo): Promise<num
     }
     return await executarModoTui(aplicacao, undefined, ponte, retomada.sessao)
   } finally {
-    leitor.fechar()
+    leitorDaRetomada.fechar()
     aplicacao.encerrar()
   }
 }
@@ -144,10 +147,18 @@ async function executarLacoRepl(
   }
 }
 
+function recusarSemConta(leitor: { fechar: () => void } | undefined): number {
+  leitor?.fechar()
+  return 1
+}
+
 async function iniciarReplInterativo(opcoes: OpcoesDoModoInterativo): Promise<number> {
   const leitorPadrao = opcoes.lerLinha ? undefined : criarLeitorPadrao()
   const lerLinha = opcoes.lerLinha ?? leitorPadrao?.lerLinha ?? (async () => null)
   const escrever = opcoes.escreverSaida ?? ((texto: string) => process.stdout.write(texto))
+  if (!(await exigirVinculoDaSessao(opcoes.montagem?.diretorioHome, lerLinha, escrever))) {
+    return recusarSemConta(leitorPadrao)
+  }
   const aplicacao = await (opcoes.criarAplicacao ?? montarAplicacao)({
     solicitador: criarSolicitadorTerminal(lerLinha),
     ...opcoes.montagem,

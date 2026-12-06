@@ -80,7 +80,11 @@ export async function executarLogin(
   const token = await obterTokenInformado(opcoes)
 
   if (token.length === 0) {
-    return { codigoDeSaida: 0, saida: 'Login cancelado. O CLI continua funcionando sem conta.\n' }
+    return {
+      codigoDeSaida: 1,
+      saida:
+        'Login cancelado. O Hivecode só inicia com uma conta da web vinculada. Gere o token em Dispositivos.\n',
+    }
   }
 
   const armazem = new ArmazemDeCredenciaisEmArquivo(opcoes.diretorioHome)
