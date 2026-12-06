@@ -1,7 +1,9 @@
 import { useVersaoCli } from '@/features/cli/hooks/useVersaoCli'
+import { useAbrirConta } from '@/features/conta/hooks/useAbrirConta'
 import { useProvedores } from '@/features/modelos/hooks/useProvedores'
 import {
   BotaoCortado,
+  CaixaDeEntrada,
   CartaoTecnico,
   EtiquetaDeStatus,
   PainelHud,
@@ -70,10 +72,11 @@ const RECURSOS = [
 export function Component() {
   const { data: versaoCli } = useVersaoCli()
   const { data: provedores, isLoading: carregandoProvedores } = useProvedores()
+  const abrirConta = useAbrirConta()
 
   return (
     <Container maxW="6xl" py={{ base: '10', md: '16' }}>
-      <VStack gap="16" align="stretch">
+      <CaixaDeEntrada emCascata display="flex" flexDirection="column" gap="16" alignItems="stretch">
         <PainelHud p={{ base: '6', md: '10' }}>
           <SimpleGrid columns={{ base: 1, lg: 2 }} gap="8" alignItems="center">
             <VStack align="start" gap="5">
@@ -106,8 +109,8 @@ export function Component() {
               </Text>
 
               <HStack gap="3" wrap="wrap" pt="2">
-                <BotaoCortado asChild variante="primario" size="lg">
-                  <Link to="/cadastrar">Criar conta</Link>
+                <BotaoCortado variante="primario" size="lg" onClick={() => abrirConta('criar')}>
+                  Criar conta
                 </BotaoCortado>
                 <BotaoCortado asChild variante="fantasma" size="lg">
                   <Link to="/cli">Conhecer o CLI</Link>
@@ -196,7 +199,7 @@ export function Component() {
           <TituloDeSecao numero="04." titulo="Perguntas frequentes" />
           <PerguntasFrequentes />
         </VStack>
-      </VStack>
+      </CaixaDeEntrada>
     </Container>
   )
 }

@@ -19,7 +19,7 @@ export function RotaProtegida() {
   }
 
   if (!autenticado) {
-    return <Navigate to="/entrar" replace state={{ de: location.pathname }} />
+    return <Navigate to="/" replace state={{ conta: 'entrar', de: location.pathname }} />
   }
 
   return <Outlet />

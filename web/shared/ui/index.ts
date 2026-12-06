@@ -1,4 +1,5 @@
 export { BotaoCortado } from './BotaoCortado'
+export { CaixaDeEntrada } from './CaixaDeEntrada'
 export { CampoDeCodigo } from './CampoDeCodigo'
 export { CartaoTecnico } from './CartaoTecnico'
 export { EstadoDeCarregamento } from './EstadoDeCarregamento'

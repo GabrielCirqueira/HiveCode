@@ -1,10 +1,13 @@
+import { DialogoDeConta } from '@/features/conta/DialogoDeConta'
+import type { AbaDeConta } from '@/features/conta/hooks/useAbrirConta'
 import { useUsuarioAtual } from '@/features/conta/hooks/useUsuarioAtual'
-import { BotaoCortado, GradeDePontos } from '@/shared/ui'
+import { BotaoCortado, CaixaDeEntrada, GradeDePontos } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
 import {
   Box,
   Button,
   Center,
+  Collapsible,
   Container,
   Flex,
   HStack,
@@ -14,7 +17,7 @@ import {
 } from '@chakra-ui/react'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 
 const LINKS_PUBLICOS = [
   { rotulo: 'Início', destino: '/' },
@@ -29,13 +32,46 @@ const DESTINO_DO_PAINEL: Record<string, string> = {
   '/hivecode': '/app/cli',
 }
 
+interface EstadoDaConta {
+  conta?: AbaDeConta
+  de?: string
+}
+
 export function LayoutPublico() {
   const autenticado = useAuthStore((estado) => estado.autenticado)
   const inicializado = useAuthStore((estado) => estado.inicializado)
   const { isLoading } = useUsuarioAtual()
   const location = useLocation()
+  const navigate = useNavigate()
   const [menuAberto, setMenuAberto] = useState(false)
   const destinoDoPainel = DESTINO_DO_PAINEL[location.pathname]
+  const estado = location.state as EstadoDaConta | null
+  const abaDaConta: AbaDeConta = estado?.conta === 'criar' ? 'criar' : 'entrar'
+  const contaAberta = estado?.conta === 'entrar' || estado?.conta === 'criar'
+
+  function abrirConta(aba: AbaDeConta) {
+    navigate(location.pathname, {
+      preventScrollReset: true,
+      state: { conta: aba, de: estado?.de },
+    })
+    setMenuAberto(false)
+  }
+
+  function trocarAba(aba: AbaDeConta) {
+    navigate(location.pathname, {
+      replace: true,
+      preventScrollReset: true,
+      state: { conta: aba, de: estado?.de },
+    })
+  }
+
+  function fecharConta() {
+    navigate(location.pathname, {
+      replace: true,
+      preventScrollReset: true,
+      state: estado?.de ? { de: estado.de } : null,
+    })
+  }
 
   if (!inicializado || isLoading) {
     return (
@@ -85,6 +121,7 @@ export function LayoutPublico() {
                     textTransform="uppercase"
                     letterSpacing="wider"
                     color={ativo ? 'hivecode.brand.200' : 'hivecode.grey.300'}
+                    transition="color 180ms ease"
                     _hover={{ color: 'hivecode.grey.50' }}
                   >
                     <Link to={item.destino}>{item.rotulo}</Link>
@@ -100,11 +137,11 @@ export function LayoutPublico() {
                 </BotaoCortado>
               ) : (
                 <>
-                  <BotaoCortado asChild variante="fantasma" size="sm">
-                    <Link to="/entrar">Entrar</Link>
+                  <BotaoCortado variante="fantasma" size="sm" onClick={() => abrirConta('entrar')}>
+                    Entrar
                   </BotaoCortado>
-                  <BotaoCortado asChild variante="primario" size="sm">
-                    <Link to="/cadastrar">Criar conta</Link>
+                  <BotaoCortado variante="primario" size="sm" onClick={() => abrirConta('criar')}>
+                    Criar conta
                   </BotaoCortado>
                 </>
               )}
@@ -122,73 +159,77 @@ export function LayoutPublico() {
             </Button>
           </Flex>
 
-          {menuAberto ? (
-            <VStack
-              display={{ base: 'flex', md: 'none' }}
-              align="stretch"
-              gap="3"
-              pt="4"
-              pb="2"
-              borderTopWidth="1px"
-              borderColor={'hivecode.grey.800'}
-              mt="3"
-            >
-              {LINKS_PUBLICOS.map((item) => (
-                <Text
-                  key={item.destino}
-                  asChild
-                  fontFamily="heading"
-                  fontSize="sm"
-                  textTransform="uppercase"
-                  color={
-                    location.pathname === item.destino ? 'hivecode.brand.200' : 'hivecode.grey.300'
-                  }
-                  onClick={() => setMenuAberto(false)}
-                >
-                  <Link to={item.destino}>{item.rotulo}</Link>
-                </Text>
-              ))}
-              <HStack gap="2" pt="2">
-                {autenticado ? (
-                  <BotaoCortado
+          <Collapsible.Root open={menuAberto}>
+            <Collapsible.Content>
+              <VStack
+                display={{ base: 'flex', md: 'none' }}
+                align="stretch"
+                gap="3"
+                pt="4"
+                pb="2"
+                borderTopWidth="1px"
+                borderColor={'hivecode.grey.800'}
+                mt="3"
+              >
+                {LINKS_PUBLICOS.map((item) => (
+                  <Text
+                    key={item.destino}
                     asChild
-                    variante="primario"
-                    size="sm"
-                    w="full"
+                    fontFamily="heading"
+                    fontSize="sm"
+                    textTransform="uppercase"
+                    color={
+                      location.pathname === item.destino
+                        ? 'hivecode.brand.200'
+                        : 'hivecode.grey.300'
+                    }
                     onClick={() => setMenuAberto(false)}
                   >
-                    <Link to="/app">Abrir painel</Link>
-                  </BotaoCortado>
-                ) : (
-                  <>
-                    <BotaoCortado
-                      asChild
-                      variante="fantasma"
-                      size="sm"
-                      flex="1"
-                      onClick={() => setMenuAberto(false)}
-                    >
-                      <Link to="/entrar">Entrar</Link>
-                    </BotaoCortado>
+                    <Link to={item.destino}>{item.rotulo}</Link>
+                  </Text>
+                ))}
+                <HStack gap="2" pt="2">
+                  {autenticado ? (
                     <BotaoCortado
                       asChild
                       variante="primario"
                       size="sm"
-                      flex="1"
+                      w="full"
                       onClick={() => setMenuAberto(false)}
                     >
-                      <Link to="/cadastrar">Criar conta</Link>
+                      <Link to="/app">Abrir painel</Link>
                     </BotaoCortado>
-                  </>
-                )}
-              </HStack>
-            </VStack>
-          ) : null}
+                  ) : (
+                    <>
+                      <BotaoCortado
+                        variante="fantasma"
+                        size="sm"
+                        flex="1"
+                        onClick={() => abrirConta('entrar')}
+                      >
+                        Entrar
+                      </BotaoCortado>
+                      <BotaoCortado
+                        variante="primario"
+                        size="sm"
+                        flex="1"
+                        onClick={() => abrirConta('criar')}
+                      >
+                        Criar conta
+                      </BotaoCortado>
+                    </>
+                  )}
+                </HStack>
+              </VStack>
+            </Collapsible.Content>
+          </Collapsible.Root>
         </Container>
       </Box>
 
       <Box as="main" flex="1">
-        <Outlet />
+        <CaixaDeEntrada key={location.pathname}>
+          <Outlet />
+        </CaixaDeEntrada>
       </Box>
 
       <Box
@@ -214,13 +255,26 @@ export function LayoutPublico() {
               <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
                 <Link to="/cli">CLI</Link>
               </Text>
-              <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
-                <Link to="/entrar">Entrar</Link>
+              <Text
+                as="button"
+                fontSize="xs"
+                color={'hivecode.grey.300'}
+                transition="color 180ms ease"
+                _hover={{ color: 'hivecode.grey.50' }}
+                onClick={() => abrirConta('entrar')}
+              >
+                Entrar
               </Text>
             </HStack>
           </Flex>
         </Container>
       </Box>
+      <DialogoDeConta
+        aberto={contaAberta}
+        aba={abaDaConta}
+        aoFechar={fecharConta}
+        aoTrocarAba={trocarAba}
+      />
     </GradeDePontos>
   )
 }

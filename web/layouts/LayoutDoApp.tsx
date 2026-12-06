@@ -1,6 +1,6 @@
 import { useSair } from '@/features/conta/hooks/useSair'
 import { useListarDispositivos } from '@/features/dispositivos/hooks/useDispositivos'
-import { EtiquetaDeStatus } from '@/shared/ui'
+import { CaixaDeEntrada, EtiquetaDeStatus } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
 import { Box, Button, Flex, HStack, Text, VStack } from '@chakra-ui/react'
 import {
@@ -162,6 +162,7 @@ export function LayoutDoApp() {
                     borderColor={ativo ? 'hivecode.brand.200' : 'transparent'}
                     bg={ativo ? 'hivecode.grey.950' : 'transparent'}
                     color={ativo ? 'hivecode.brand.200' : 'hivecode.grey.300'}
+                    transition="background-color 180ms ease, color 180ms ease, border-color 180ms ease"
                     _hover={{ bg: 'hivecode.grey.950', color: 'hivecode.grey.50' }}
                     onClick={() => setMenuMovelAberto(false)}
                   >
@@ -225,9 +226,9 @@ export function LayoutDoApp() {
         </Flex>
 
         <Box as="main" flex="1" px={{ base: '4', md: '8' }} py="6">
-          <Box maxW="6xl" mx="auto">
+          <CaixaDeEntrada key={location.pathname} maxW="6xl" mx="auto">
             <Outlet />
-          </Box>
+          </CaixaDeEntrada>
         </Box>
       </Flex>
     </Flex>

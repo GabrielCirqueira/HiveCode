@@ -203,3 +203,13 @@
 - **Arquivos**: `web/features/cli/Cli.tsx`, `web/features/modelos/Modelos.tsx`, `web/features/inicio/Inicio.tsx`, `web/features/inicio/components/PreviaModelos.tsx`, `web/layouts/LayoutPublico.tsx`, `web/features/modelos/hooks/useProvedores.ts`
 
 ---
+
+### ✅ Melhoria 20 — Transição de página e login em popup
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: A troca de página e os cliques trocavam o conteúdo de uma vez, sem transição. Entrar e criar conta abriam uma página inteira.
+- **Solução**: O conteúdo entra com fade e deslize. Cards sobem no hover, o menu mobile abre em colapso animado e os filtros do catálogo trocam com fade. Entrar e criar conta abrem um popup sobre a página atual. `/entrar` e `/cadastrar` continuam válidos e abrem o mesmo popup.
+- **Arquivos**: `web/shared/ui/CaixaDeEntrada.tsx`, `web/shared/ui/CartaoTecnico.tsx`, `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`, `web/features/conta/DialogoDeConta.tsx`, `web/features/conta/RedirecionarConta.tsx`, `web/features/conta/hooks/useAbrirConta.ts`, `web/features/inicio/Inicio.tsx`, `web/features/cli/Cli.tsx`, `web/features/modelos/Modelos.tsx`, `web/App.tsx`, `web/routes/RotaProtegida.tsx`
+
+---

@@ -29,7 +29,7 @@ export function MeusDados() {
     mutationFn: async () => api.delete('/api/v1/conta'),
     onSuccess: () => {
       limpar()
-      void navegar('/entrar')
+      void navegar('/', { replace: true })
     },
     onError: () => toast.danger('Não foi possível apagar a conta.'),
   })

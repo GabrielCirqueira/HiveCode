@@ -1,8 +1,8 @@
+import { RedirecionarConta } from '@/features/conta/RedirecionarConta'
 import { LayoutDoApp, LayoutPublico } from '@/layouts'
 import { RotaProtegida } from '@/routes'
 import { lazyWithRetry } from '@/shared/utils/lazyWithRetry'
 import {
-  Navigate,
   Route,
   RouterProvider,
   createBrowserRouter,
@@ -24,13 +24,10 @@ const router = createBrowserRouter(
           path="privacidade"
           lazy={() => lazyWithRetry(() => import('@/features/inicio/Privacidade'))}
         />
-        <Route path="entrar" lazy={() => lazyWithRetry(() => import('@/features/conta/Entrar'))} />
-        <Route
-          path="cadastrar"
-          lazy={() => lazyWithRetry(() => import('@/features/conta/Cadastrar'))}
-        />
-        <Route path="login" element={<Navigate to="/entrar" replace />} />
-        <Route path="cadastro" element={<Navigate to="/cadastrar" replace />} />
+        <Route path="entrar" element={<RedirecionarConta aba="entrar" />} />
+        <Route path="cadastrar" element={<RedirecionarConta aba="criar" />} />
+        <Route path="login" element={<RedirecionarConta aba="entrar" />} />
+        <Route path="cadastro" element={<RedirecionarConta aba="criar" />} />
         <Route path="*" lazy={() => lazyWithRetry(() => import('@/features/not-found/NotFound'))} />
       </Route>
 

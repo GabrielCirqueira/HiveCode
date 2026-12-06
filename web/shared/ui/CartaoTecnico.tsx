@@ -13,9 +13,19 @@ export function CartaoTecnico({ children, interativo = true, ...rest }: Propried
       borderWidth="1px"
       borderColor={'hivecode.grey.800'}
       p="5"
-      transition={interativo ? 'border-color 160ms ease, background-color 160ms ease' : undefined}
+      transition={
+        interativo
+          ? 'border-color 200ms ease, background-color 200ms ease, transform 200ms ease'
+          : undefined
+      }
       _hover={
-        interativo ? { borderColor: 'hivecode.brand.400', bg: 'hivecode.grey.950' } : undefined
+        interativo
+          ? {
+              borderColor: 'hivecode.brand.400',
+              bg: 'hivecode.grey.950',
+              transform: 'translateY(-3px)',
+            }
+          : undefined
       }
       _motionReduce={{ transition: 'none' }}
       {...rest}

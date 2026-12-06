@@ -1,8 +1,10 @@
 import { ModalAdicionarChave } from '@/features/chaves/components/ModalAdicionarChave'
 import { useListarChaves } from '@/features/chaves/hooks/useChaves'
+import { useAbrirConta } from '@/features/conta/hooks/useAbrirConta'
 import { PreviaModelos } from '@/features/inicio/components/PreviaModelos'
 import {
   BotaoCortado,
+  CaixaDeEntrada,
   EstadoDeCarregamento,
   EstadoDeErro,
   EstadoVazio,
@@ -59,6 +61,7 @@ function menorPrecoEntrada(provedor: ProvedorCatalogo): number {
 
 export function Component() {
   const autenticado = useAuthStore((estado) => estado.autenticado)
+  const abrirConta = useAbrirConta()
   const { data: provedores, isLoading, isError, refetch } = useProvedores()
   const { data: chaves } = useListarChaves(autenticado)
   const [filtro, setFiltro] = useState<FiltroChip>('todos')
@@ -111,7 +114,13 @@ export function Component() {
   if (!autenticado) {
     return (
       <Container maxW="6xl" py={{ base: '10', md: '16' }}>
-        <VStack gap="10" align="stretch">
+        <CaixaDeEntrada
+          emCascata
+          display="flex"
+          flexDirection="column"
+          gap="10"
+          alignItems="stretch"
+        >
           <PainelHud p={{ base: '6', md: '10' }}>
             <VStack align="start" gap="5">
               <EtiquetaDeStatus variante="rapido">PRODUTO</EtiquetaDeStatus>
@@ -131,8 +140,8 @@ export function Component() {
                 O catálogo completo, os filtros e o cofre abrem depois do login.
               </Text>
               <HStack gap="3" wrap="wrap">
-                <BotaoCortado asChild variante="primario" size="lg">
-                  <Link to="/cadastrar">Criar conta</Link>
+                <BotaoCortado variante="primario" size="lg" onClick={() => abrirConta('criar')}>
+                  Criar conta
                 </BotaoCortado>
                 <BotaoCortado asChild variante="fantasma" size="lg">
                   <Link to="/">Ver o produto</Link>
@@ -141,7 +150,7 @@ export function Component() {
             </VStack>
           </PainelHud>
           <PreviaModelos provedores={isError ? [] : provedores} carregando={isLoading} />
-        </VStack>
+        </CaixaDeEntrada>
       </Container>
     )
   }
@@ -174,6 +183,7 @@ export function Component() {
             <Button
               size="sm"
               borderRadius="0"
+              transition="background-color 180ms ease, color 180ms ease"
               bg={abaAtiva === 'catalogo' ? 'hivecode.brand.200' : 'hivecode.grey.950'}
               color={abaAtiva === 'catalogo' ? 'hivecode.grey.1000' : 'hivecode.grey.300'}
               onClick={() => setAbaAtiva('catalogo')}
@@ -183,6 +193,7 @@ export function Component() {
             <Button
               size="sm"
               borderRadius="0"
+              transition="background-color 180ms ease, color 180ms ease"
               bg={abaAtiva === 'pagos' ? 'hivecode.brand.200' : 'hivecode.grey.950'}
               color={abaAtiva === 'pagos' ? 'hivecode.grey.1000' : 'hivecode.grey.300'}
               onClick={() => setAbaAtiva('pagos')}
@@ -208,6 +219,7 @@ export function Component() {
                   size="xs"
                   borderRadius="0"
                   variant="outline"
+                  transition="border-color 180ms ease, color 180ms ease"
                   borderColor={ordenacao === opcao.id ? 'hivecode.brand.200' : 'hivecode.grey.800'}
                   color={ordenacao === opcao.id ? 'hivecode.brand.200' : 'hivecode.grey.300'}
                   onClick={() => setOrdenacao(opcao.id)}
@@ -228,6 +240,7 @@ export function Component() {
                   key={chip.id}
                   size="xs"
                   borderRadius="0"
+                  transition="background-color 180ms ease, border-color 180ms ease, color 180ms ease"
                   bg={ativo ? 'hivecode.brand.950' : 'hivecode.grey.975'}
                   borderWidth="1px"
                   borderColor={ativo ? 'hivecode.brand.200' : 'hivecode.grey.800'}
@@ -264,7 +277,15 @@ export function Component() {
         ) : null}
 
         {!isLoading && !isError && abaAtiva === 'catalogo' && filtrados.length > 0 ? (
-          <SimpleGrid columns={{ base: 1, lg: 2 }} gap="5">
+          <SimpleGrid
+            key={`${filtro}-${ordenacao}`}
+            columns={{ base: 1, lg: 2 }}
+            gap="5"
+            animationName="fade-in, slide-from-bottom"
+            animationDuration="0.35s"
+            animationTimingFunction="ease-out"
+            animationFillMode="both"
+          >
             {filtrados.map((provedor) => (
               <CartaoProvedor
                 key={provedor.slug}

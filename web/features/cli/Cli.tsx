@@ -1,5 +1,7 @@
+import { useAbrirConta } from '@/features/conta/hooks/useAbrirConta'
 import {
   BotaoCortado,
+  CaixaDeEntrada,
   CampoDeCodigo,
   CartaoTecnico,
   EstadoDeCarregamento,
@@ -63,6 +65,7 @@ function detectarSistemaPadrao(): SistemaOperacional {
 
 export function Component() {
   const autenticado = useAuthStore((estado) => estado.autenticado)
+  const abrirConta = useAbrirConta()
   const { data: manifesto, isLoading, isError } = useVersaoCli()
   const [sistema, setSistema] = useState<SistemaOperacional>(detectarSistemaPadrao)
   const noPainel = useLocation().pathname.startsWith('/app')
@@ -72,7 +75,7 @@ export function Component() {
   if (!autenticado) {
     return (
       <Container maxW="6xl" py={{ base: '10', md: '16' }}>
-        <VStack gap="10" align="stretch">
+        <CaixaDeEntrada emCascata display="flex" flexDirection="column" gap="10" alignItems="stretch">
           <PainelHud p={{ base: '6', md: '10' }}>
             <VStack align="start" gap="5">
               <EtiquetaDeStatus variante="rapido">PRODUTO</EtiquetaDeStatus>
@@ -92,8 +95,8 @@ export function Component() {
                 acaba. A instalação e o vínculo com a conta ficam disponíveis depois do login.
               </Text>
               <HStack gap="3" wrap="wrap">
-                <BotaoCortado asChild variante="primario" size="lg">
-                  <Link to="/cadastrar">Criar conta</Link>
+                <BotaoCortado variante="primario" size="lg" onClick={() => abrirConta('criar')}>
+                  Criar conta
                 </BotaoCortado>
                 <BotaoCortado asChild variante="fantasma" size="lg">
                   <Link to="/">Ver o produto</Link>
@@ -133,7 +136,7 @@ export function Component() {
               </VStack>
             </CartaoTecnico>
           </SimpleGrid>
-        </VStack>
+        </CaixaDeEntrada>
       </Container>
     )
   }
@@ -267,8 +270,13 @@ export function Component() {
                   <Link to="/app/dispositivos?vincular=1">Gerar token de vinculação</Link>
                 </BotaoCortado>
               ) : (
-                <BotaoCortado asChild variante="fantasma" size="sm" alignSelf="start">
-                  <Link to="/entrar">Entrar para gerar token</Link>
+                <BotaoCortado
+                  variante="fantasma"
+                  size="sm"
+                  alignSelf="start"
+                  onClick={() => abrirConta('entrar')}
+                >
+                  Entrar para gerar token
                 </BotaoCortado>
               )}
             </VStack>
@@ -285,7 +293,7 @@ export function Component() {
             <VStack align="stretch" gap="3">
               <Text fontSize="sm" color={'hivecode.grey.300'}>
                 Suba a stack com make web-dev, crie o usuário demo e o catálogo com make web-seed,
-                entre em /entrar e gere o token em Dispositivos. O perfil local aceita HTTP só em
+                entre na conta e gere o token em Dispositivos. O perfil local aceita HTTP só em
                 localhost. Produção exige HTTPS e o CLI recusa o contrário.
               </Text>
               <CampoDeCodigo
