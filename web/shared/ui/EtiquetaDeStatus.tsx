@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { Badge, type BadgeProps } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 
@@ -14,29 +13,29 @@ const ESTILOS_POR_VARIANTE: Record<
   { bg: string; color: string; borderColor: string }
 > = {
   gratis: {
-    bg: tokensHud.sucessoFundo,
-    color: tokensHud.sucessoTexto,
-    borderColor: tokensHud.sucessoBorda,
+    bg: 'hivecode.green.950',
+    color: 'hivecode.green.200',
+    borderColor: 'hivecode.green.700',
   },
   pago: {
-    bg: tokensHud.alertaFundo,
-    color: tokensHud.alertaTexto,
-    borderColor: tokensHud.alertaBorda,
+    bg: 'hivecode.yellow.950',
+    color: 'hivecode.yellow.200',
+    borderColor: 'hivecode.yellow.600',
   },
   treina: {
-    bg: tokensHud.perigoFundo,
-    color: tokensHud.perigoTexto,
-    borderColor: tokensHud.perigoBorda,
+    bg: 'hivecode.red.950',
+    color: 'hivecode.red.200',
+    borderColor: 'hivecode.red.700',
   },
   rapido: {
-    bg: tokensHud.destaqueFundoSuave,
-    color: tokensHud.destaque,
-    borderColor: tokensHud.bordaDestaque,
+    bg: 'hivecode.cyan.950',
+    color: 'hivecode.cyan.200',
+    borderColor: 'hivecode.cyan.400',
   },
   info: {
-    bg: tokensHud.superficieElevada,
-    color: tokensHud.textoSecundario,
-    borderColor: tokensHud.bordaFina,
+    bg: 'hivecode.grey.950',
+    color: 'hivecode.grey.300',
+    borderColor: 'hivecode.grey.800',
   },
 }
 

@@ -1,6 +1,5 @@
 import { ModalAdicionarChave } from '@/features/chaves/components/ModalAdicionarChave'
 import { useListarChaves } from '@/features/chaves/hooks/useChaves'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   EstadoDeCarregamento,
   EstadoDeErro,
@@ -117,12 +116,12 @@ export function Component() {
 
         <PainelHud p="4" destaqueSuperior={false}>
           <HStack justify="space-between" wrap="wrap" gap="3">
-            <Text fontSize="sm" color={tokensHud.textoSecundario}>
+            <Text fontSize="sm" color={'hivecode.grey.300'}>
               Limites, modelos gratuitos e preços mudam com frequência nas plataformas. Consulte
               sempre os termos oficiais antes de ativar.
             </Text>
             {dataUltimaVerificacao ? (
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
                 Última verificação: {formatarData(dataUltimaVerificacao)}
               </Text>
             ) : null}
@@ -134,12 +133,8 @@ export function Component() {
             <Button
               size="sm"
               borderRadius="0"
-              bg={abaAtiva === 'catalogo' ? tokensHud.destaque : tokensHud.superficieElevada}
-              color={
-                abaAtiva === 'catalogo'
-                  ? tokensHud.destaqueTextoSobreFundo
-                  : tokensHud.textoSecundario
-              }
+              bg={abaAtiva === 'catalogo' ? 'hivecode.cyan.200' : 'hivecode.grey.950'}
+              color={abaAtiva === 'catalogo' ? 'hivecode.grey.1000' : 'hivecode.grey.300'}
               onClick={() => setAbaAtiva('catalogo')}
             >
               Catálogo completo ({provedores?.length ?? 0})
@@ -147,10 +142,8 @@ export function Component() {
             <Button
               size="sm"
               borderRadius="0"
-              bg={abaAtiva === 'pagos' ? tokensHud.destaque : tokensHud.superficieElevada}
-              color={
-                abaAtiva === 'pagos' ? tokensHud.destaqueTextoSobreFundo : tokensHud.textoSecundario
-              }
+              bg={abaAtiva === 'pagos' ? 'hivecode.cyan.200' : 'hivecode.grey.950'}
+              color={abaAtiva === 'pagos' ? 'hivecode.grey.1000' : 'hivecode.grey.300'}
               onClick={() => setAbaAtiva('pagos')}
             >
               Pagos baratos (US$/1M)
@@ -159,7 +152,7 @@ export function Component() {
 
           {abaAtiva === 'catalogo' ? (
             <HStack gap="2" wrap="wrap">
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                 ORDENAR:
               </Text>
               {(
@@ -174,8 +167,8 @@ export function Component() {
                   size="xs"
                   borderRadius="0"
                   variant="outline"
-                  borderColor={ordenacao === opcao.id ? tokensHud.destaque : tokensHud.bordaFina}
-                  color={ordenacao === opcao.id ? tokensHud.destaque : tokensHud.textoSecundario}
+                  borderColor={ordenacao === opcao.id ? 'hivecode.cyan.200' : 'hivecode.grey.800'}
+                  color={ordenacao === opcao.id ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
                   onClick={() => setOrdenacao(opcao.id)}
                 >
                   {opcao.rotulo}
@@ -194,10 +187,10 @@ export function Component() {
                   key={chip.id}
                   size="xs"
                   borderRadius="0"
-                  bg={ativo ? tokensHud.destaqueFundoSuave : tokensHud.superficieBase}
+                  bg={ativo ? 'hivecode.cyan.950' : 'hivecode.grey.975'}
                   borderWidth="1px"
-                  borderColor={ativo ? tokensHud.destaque : tokensHud.bordaFina}
-                  color={ativo ? tokensHud.destaque : tokensHud.textoSecundario}
+                  borderColor={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.800'}
+                  color={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
                   onClick={() => setFiltro(chip.id)}
                 >
                   {chip.rotulo}

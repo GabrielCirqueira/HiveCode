@@ -1,6 +1,5 @@
 import { useSair } from '@/features/conta/hooks/useSair'
 import { useListarDispositivos } from '@/features/dispositivos/hooks/useDispositivos'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { EtiquetaDeStatus } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
 import { Box, Button, Flex, HStack, Text, VStack } from '@chakra-ui/react'
@@ -71,15 +70,15 @@ export function LayoutDoApp() {
   const totalDispositivos = dispositivos?.length ?? 0
 
   return (
-    <Flex minH="100vh" bg={tokensHud.superficieBase}>
+    <Flex minH="100vh" bg={'hivecode.grey.975'}>
       <Box
         as="aside"
         w={{ base: 'full', lg: '248px' }}
         flexShrink={0}
-        bg={tokensHud.fundoPreto}
+        bg={'hivecode.grey.1000'}
         borderRightWidth={{ base: '0', lg: '1px' }}
         borderBottomWidth={{ base: '1px', lg: '0' }}
-        borderColor={tokensHud.bordaFina}
+        borderColor={'hivecode.grey.800'}
         display="flex"
         flexDirection="column"
       >
@@ -89,7 +88,7 @@ export function LayoutDoApp() {
           px="4"
           py="4"
           borderBottomWidth="1px"
-          borderColor={tokensHud.bordaFina}
+          borderColor={'hivecode.grey.800'}
         >
           <Text
             asChild
@@ -97,7 +96,7 @@ export function LayoutDoApp() {
             fontWeight="bold"
             fontSize="md"
             letterSpacing="wider"
-            color={tokensHud.destaque}
+            color={'hivecode.cyan.200'}
           >
             <Link to="/app">{'< HIVECODE />'}</Link>
           </Text>
@@ -105,7 +104,7 @@ export function LayoutDoApp() {
             display={{ base: 'inline-flex', lg: 'none' }}
             variant="ghost"
             size="sm"
-            color={tokensHud.textoPrincipal}
+            color={'hivecode.grey.50'}
             aria-label="Alternar menu lateral"
             onClick={() => setMenuMovelAberto((atual) => !atual)}
           >
@@ -117,13 +116,13 @@ export function LayoutDoApp() {
           px="4"
           py="3"
           borderBottomWidth="1px"
-          borderColor={tokensHud.bordaFina}
+          borderColor={'hivecode.grey.800'}
           display={{ base: menuMovelAberto ? 'block' : 'none', lg: 'block' }}
         >
-          <Text fontFamily="heading" fontSize="sm" color={tokensHud.textoPrincipal} truncate>
+          <Text fontFamily="heading" fontSize="sm" color={'hivecode.grey.50'} truncate>
             {usuario?.nome || 'Conta ativa'}
           </Text>
-          <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave} truncate>
+          <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'} truncate>
             {usuario?.email || 'sem e-mail'}
           </Text>
         </Box>
@@ -145,7 +144,7 @@ export function LayoutDoApp() {
                 fontFamily="mono"
                 fontSize="xs"
                 letterSpacing="wider"
-                color={tokensHud.textoSuave}
+                color={'hivecode.grey.400'}
               >
                 {grupo.rotulo.toUpperCase()}
               </Text>
@@ -160,10 +159,10 @@ export function LayoutDoApp() {
                     py="2"
                     mx="2"
                     borderLeftWidth="2px"
-                    borderColor={ativo ? tokensHud.destaque : 'transparent'}
-                    bg={ativo ? tokensHud.superficieElevada : 'transparent'}
-                    color={ativo ? tokensHud.destaque : tokensHud.textoSecundario}
-                    _hover={{ bg: tokensHud.superficieElevada, color: tokensHud.textoPrincipal }}
+                    borderColor={ativo ? 'hivecode.cyan.200' : 'transparent'}
+                    bg={ativo ? 'hivecode.grey.950' : 'transparent'}
+                    color={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
+                    _hover={{ bg: 'hivecode.grey.950', color: 'hivecode.grey.50' }}
                     onClick={() => setMenuMovelAberto(false)}
                   >
                     <Link to={item.destino}>
@@ -185,7 +184,7 @@ export function LayoutDoApp() {
           px="4"
           py="3"
           borderTopWidth="1px"
-          borderColor={tokensHud.bordaFina}
+          borderColor={'hivecode.grey.800'}
           display={{ base: menuMovelAberto ? 'block' : 'none', lg: 'block' }}
         >
           <Button
@@ -193,8 +192,8 @@ export function LayoutDoApp() {
             size="sm"
             w="full"
             justifyContent="flex-start"
-            color={tokensHud.textoSecundario}
-            _hover={{ color: tokensHud.perigoTexto }}
+            color={'hivecode.grey.300'}
+            _hover={{ color: 'hivecode.red.200' }}
             loading={isPending}
             onClick={() => sair()}
           >
@@ -211,16 +210,16 @@ export function LayoutDoApp() {
           justify="space-between"
           px={{ base: '4', md: '8' }}
           py="3"
-          bg={tokensHud.fundoPreto}
+          bg={'hivecode.grey.1000'}
           borderBottomWidth="1px"
-          borderColor={tokensHud.bordaFina}
+          borderColor={'hivecode.grey.800'}
         >
           <EtiquetaDeStatus variante={totalDispositivos > 0 ? 'gratis' : 'info'}>
             {totalDispositivos > 0
               ? `${totalDispositivos} CLI vinculado${totalDispositivos > 1 ? 's' : ''}`
               : 'Nenhum CLI vinculado'}
           </EtiquetaDeStatus>
-          <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+          <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
             PAINEL
           </Text>
         </Flex>

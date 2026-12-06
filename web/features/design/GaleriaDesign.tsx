@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   BotaoCortado,
   CampoDeCodigo,
@@ -26,11 +25,11 @@ export function Component() {
             fontFamily="heading"
             textTransform="uppercase"
             letterSpacing="wider"
-            color={tokensHud.textoPrincipal}
+            color={'hivecode.grey.50'}
           >
             GALERIA DE COMPONENTES HUD
           </Heading>
-          <Text color={tokensHud.textoSecundario}>
+          <Text color={'hivecode.grey.300'}>
             Sistema visual preto com destaque âmbar da paleta gerada por
             scripts/gerar-paleta-brand.sh.
           </Text>
@@ -70,12 +69,12 @@ export function Component() {
             <CartaoTecnico>
               <VStack gap="2" align="start">
                 <HStack justify="space-between" w="full">
-                  <Heading as="h3" size="md" fontFamily="heading" color={tokensHud.textoPrincipal}>
+                  <Heading as="h3" size="md" fontFamily="heading" color={'hivecode.grey.50'}>
                     GROQ
                   </Heading>
                   <EtiquetaDeStatus variante="rapido">Rápido</EtiquetaDeStatus>
                 </HStack>
-                <Text fontSize="sm" color={tokensHud.textoSecundario}>
+                <Text fontSize="sm" color={'hivecode.grey.300'}>
                   Cartão técnico com borda fina e transição sutil no hover respeitando
                   prefers-reduced-motion.
                 </Text>
@@ -83,7 +82,7 @@ export function Component() {
             </CartaoTecnico>
             <CartaoTecnico>
               <VStack gap="3" align="stretch">
-                <Heading as="h3" size="md" fontFamily="heading" color={tokensHud.textoPrincipal}>
+                <Heading as="h3" size="md" fontFamily="heading" color={'hivecode.grey.50'}>
                   COMANDO DE VINCULAÇÃO
                 </Heading>
                 <CampoDeCodigo rotulo="Terminal" codigo="hivecode login --token HIVE-7K9M-2P4X" />

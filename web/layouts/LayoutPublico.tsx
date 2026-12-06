@@ -1,5 +1,4 @@
 import { useUsuarioAtual } from '@/features/conta/hooks/useUsuarioAtual'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, GradeDePontos } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
 import {
@@ -40,8 +39,8 @@ export function LayoutPublico() {
 
   if (!inicializado || isLoading) {
     return (
-      <Center minH="100vh" bg={tokensHud.fundoPreto}>
-        <Spinner size="lg" color={tokensHud.destaque} />
+      <Center minH="100vh" bg={'hivecode.grey.1000'}>
+        <Spinner size="lg" color={'hivecode.cyan.200'} />
       </Center>
     )
   }
@@ -57,9 +56,9 @@ export function LayoutPublico() {
         position="sticky"
         top="0"
         zIndex="sticky"
-        bg={tokensHud.fundoPreto}
+        bg={'hivecode.grey.1000'}
         borderBottomWidth="1px"
-        borderColor={tokensHud.bordaFina}
+        borderColor={'hivecode.grey.800'}
       >
         <Container maxW="6xl" py="3">
           <Flex align="center" justify="space-between" gap="4">
@@ -69,7 +68,7 @@ export function LayoutPublico() {
               fontWeight="bold"
               fontSize="lg"
               letterSpacing="wider"
-              color={tokensHud.destaque}
+              color={'hivecode.cyan.200'}
             >
               <Link to="/">{'< HIVECODE />'}</Link>
             </Text>
@@ -85,8 +84,8 @@ export function LayoutPublico() {
                     fontSize="sm"
                     textTransform="uppercase"
                     letterSpacing="wider"
-                    color={ativo ? tokensHud.destaque : tokensHud.textoSecundario}
-                    _hover={{ color: tokensHud.textoPrincipal }}
+                    color={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
+                    _hover={{ color: 'hivecode.grey.50' }}
                   >
                     <Link to={item.destino}>{item.rotulo}</Link>
                   </Text>
@@ -115,7 +114,7 @@ export function LayoutPublico() {
               display={{ base: 'inline-flex', md: 'none' }}
               variant="ghost"
               size="sm"
-              color={tokensHud.textoPrincipal}
+              color={'hivecode.grey.50'}
               aria-label="Alternar menu de navegação"
               onClick={() => setMenuAberto((atual) => !atual)}
             >
@@ -131,7 +130,7 @@ export function LayoutPublico() {
               pt="4"
               pb="2"
               borderTopWidth="1px"
-              borderColor={tokensHud.bordaFina}
+              borderColor={'hivecode.grey.800'}
               mt="3"
             >
               {LINKS_PUBLICOS.map((item) => (
@@ -142,9 +141,7 @@ export function LayoutPublico() {
                   fontSize="sm"
                   textTransform="uppercase"
                   color={
-                    location.pathname === item.destino
-                      ? tokensHud.destaque
-                      : tokensHud.textoSecundario
+                    location.pathname === item.destino ? 'hivecode.cyan.200' : 'hivecode.grey.300'
                   }
                   onClick={() => setMenuAberto(false)}
                 >
@@ -197,8 +194,8 @@ export function LayoutPublico() {
       <Box
         as="footer"
         borderTopWidth="1px"
-        borderColor={tokensHud.bordaFina}
-        bg={tokensHud.fundoPreto}
+        borderColor={'hivecode.grey.800'}
+        bg={'hivecode.grey.1000'}
       >
         <Container maxW="6xl" py="6">
           <Flex
@@ -207,17 +204,17 @@ export function LayoutPublico() {
             align={{ base: 'start', sm: 'center' }}
             gap="3"
           >
-            <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+            <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
               {'< HIVECODE />'} · Pool de IAs para programação no terminal
             </Text>
             <HStack gap="4">
-              <Text asChild fontSize="xs" color={tokensHud.textoSecundario}>
+              <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
                 <Link to="/modelos">Modelos</Link>
               </Text>
-              <Text asChild fontSize="xs" color={tokensHud.textoSecundario}>
+              <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
                 <Link to="/cli">Instalar CLI</Link>
               </Text>
-              <Text asChild fontSize="xs" color={tokensHud.textoSecundario}>
+              <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
                 <Link to="/entrar">Entrar</Link>
               </Text>
             </HStack>

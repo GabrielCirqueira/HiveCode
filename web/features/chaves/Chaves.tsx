@@ -1,5 +1,4 @@
 import { useProvedores } from '@/features/modelos/hooks/useProvedores'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   BotaoCortado,
   CartaoTecnico,
@@ -103,15 +102,15 @@ export function Component() {
         <PainelHud p="5">
           <VStack align="stretch" gap="3">
             <HStack justify="space-between" wrap="wrap" gap="2">
-              <Text fontFamily="heading" fontSize="md" color={tokensHud.textoPrincipal}>
+              <Text fontFamily="heading" fontSize="md" color={'hivecode.grey.50'}>
                 {totalConfigurados} de {totalCatalogo} provedores configurados
               </Text>
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
                 {percentual}% DO CATÁLOGO
               </Text>
             </HStack>
-            <Box w="full" h="6px" bg={tokensHud.superficieElevada} overflow="hidden">
-              <Box h="full" w={`${percentual}%`} bg={tokensHud.destaque} />
+            <Box w="full" h="6px" bg={'hivecode.grey.950'} overflow="hidden">
+              <Box h="full" w={`${percentual}%`} bg={'hivecode.cyan.200'} />
             </Box>
           </VStack>
         </PainelHud>
@@ -161,7 +160,7 @@ export function Component() {
                           size="sm"
                           fontFamily="heading"
                           textTransform="uppercase"
-                          color={tokensHud.textoPrincipal}
+                          color={'hivecode.grey.50'}
                         >
                           {provedor.nome}
                         </Heading>
@@ -176,22 +175,22 @@ export function Component() {
 
                       {chave ? (
                         <VStack align="start" gap="1">
-                          <Text fontFamily="mono" fontSize="sm" color={tokensHud.destaque}>
+                          <Text fontFamily="mono" fontSize="sm" color={'hivecode.cyan.200'}>
                             {chave.mascara}
                           </Text>
-                          <Text fontSize="xs" color={tokensHud.textoSuave}>
+                          <Text fontSize="xs" color={'hivecode.grey.400'}>
                             {chave.verificadaEm
                               ? `Verificada ${tempoRelativo(chave.verificadaEm)}`
                               : 'Ainda não verificada'}
                           </Text>
                           {chave.ultimaMensagemVerificacao ? (
-                            <Text fontSize="xs" color={tokensHud.textoSecundario}>
+                            <Text fontSize="xs" color={'hivecode.grey.300'}>
                               {chave.ultimaMensagemVerificacao}
                             </Text>
                           ) : null}
                         </VStack>
                       ) : (
-                        <Text fontSize="xs" color={tokensHud.textoSecundario}>
+                        <Text fontSize="xs" color={'hivecode.grey.300'}>
                           {provedor.limitesResumo}
                         </Text>
                       )}
@@ -202,7 +201,7 @@ export function Component() {
                       wrap="wrap"
                       pt="2"
                       borderTopWidth="1px"
-                      borderColor={tokensHud.bordaFina}
+                      borderColor={'hivecode.grey.800'}
                     >
                       {chave ? (
                         <>
@@ -227,8 +226,8 @@ export function Component() {
                               <Button
                                 size="xs"
                                 borderRadius="0"
-                                bg={tokensHud.perigoBorda}
-                                color={tokensHud.textoPrincipal}
+                                bg={'hivecode.red.700'}
+                                color={'hivecode.grey.50'}
                                 loading={removendo}
                                 onClick={() => {
                                   remover(chave.uuid)
@@ -240,7 +239,7 @@ export function Component() {
                               <Button
                                 size="xs"
                                 variant="ghost"
-                                color={tokensHud.textoSecundario}
+                                color={'hivecode.grey.300'}
                                 onClick={() => setConfirmandoRemocao(null)}
                               >
                                 Cancelar
@@ -250,7 +249,7 @@ export function Component() {
                             <Button
                               size="xs"
                               variant="ghost"
-                              color={tokensHud.perigoTexto}
+                              color={'hivecode.red.200'}
                               onClick={() => setConfirmandoRemocao(chave.uuid)}
                             >
                               <Trash2 size={13} />

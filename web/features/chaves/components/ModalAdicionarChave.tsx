@@ -1,5 +1,4 @@
 import type { ProvedorCatalogo } from '@/features/modelos/types'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, PainelHud } from '@/shared/ui'
 import {
   Box,
@@ -97,7 +96,7 @@ export function ModalAdicionarChave({
       justifyContent="center"
       p="4"
     >
-      <PainelHud maxW="lg" w="full" bg={tokensHud.fundoPreto}>
+      <PainelHud maxW="lg" w="full" bg={'hivecode.grey.1000'}>
         <VStack align="stretch" gap="5">
           <HStack justify="space-between" align="center">
             <Heading
@@ -106,14 +105,14 @@ export function ModalAdicionarChave({
               fontFamily="heading"
               textTransform="uppercase"
               letterSpacing="wider"
-              color={tokensHud.textoPrincipal}
+              color={'hivecode.grey.50'}
             >
               ADICIONAR OU SUBSTITUIR CHAVE
             </Heading>
             <Button
               variant="ghost"
               size="xs"
-              color={tokensHud.textoSecundario}
+              color={'hivecode.grey.300'}
               aria-label="Fechar modal"
               onClick={() => {
                 setChave('')
@@ -127,15 +126,15 @@ export function ModalAdicionarChave({
 
           <Box
             p="3"
-            bg={tokensHud.alertaFundo}
+            bg={'hivecode.yellow.950'}
             borderLeftWidth="2px"
-            borderColor={tokensHud.destaque}
+            borderColor={'hivecode.cyan.200'}
           >
             <HStack gap="2" align="start">
-              <Box color={tokensHud.destaque} pt="0.5">
+              <Box color={'hivecode.cyan.200'} pt="0.5">
                 <ShieldAlert size={16} />
               </Box>
-              <Text fontSize="xs" color={tokensHud.alertaTexto}>
+              <Text fontSize="xs" color={'hivecode.yellow.200'}>
                 Depois de salva, a chave é cifrada com libsodium e nunca mais volta ao navegador.
                 Chaves coladas em conversas ou prints devem ser rotacionadas no site do provedor.
               </Text>
@@ -145,7 +144,7 @@ export function ModalAdicionarChave({
           <Box as="form" onSubmit={aoSubmeter}>
             <VStack align="stretch" gap="4">
               <Field.Root required>
-                <Field.Label color={tokensHud.textoSecundario}>Provedor</Field.Label>
+                <Field.Label color={'hivecode.grey.300'}>Provedor</Field.Label>
                 <NativeSelect.Root>
                   <NativeSelect.Field
                     value={slugEfetivo}
@@ -153,9 +152,9 @@ export function ModalAdicionarChave({
                       setSlugSelecionado(e.target.value)
                       setErroFormato(null)
                     }}
-                    bg={tokensHud.superficieEntrada}
-                    borderColor={tokensHud.bordaAtiva}
-                    color={tokensHud.textoPrincipal}
+                    bg={'hivecode.grey.900'}
+                    borderColor={'hivecode.grey.700'}
+                    color={'hivecode.grey.50'}
                   >
                     {provedores.map((p) => (
                       <option key={p.slug} value={p.slug}>
@@ -167,7 +166,7 @@ export function ModalAdicionarChave({
               </Field.Root>
 
               <Field.Root required invalid={Boolean(erroFormato)}>
-                <Field.Label color={tokensHud.textoSecundario}>API Key</Field.Label>
+                <Field.Label color={'hivecode.grey.300'}>API Key</Field.Label>
                 <HStack gap="2">
                   <Input
                     type={revelar ? 'text' : 'password'}
@@ -179,15 +178,15 @@ export function ModalAdicionarChave({
                     placeholder="Cole a chave gerada na plataforma"
                     autoComplete="off"
                     fontFamily="mono"
-                    bg={tokensHud.superficieEntrada}
-                    borderColor={tokensHud.bordaAtiva}
-                    color={tokensHud.textoPrincipal}
+                    bg={'hivecode.grey.900'}
+                    borderColor={'hivecode.grey.700'}
+                    color={'hivecode.grey.50'}
                   />
                   <Button
                     type="button"
                     variant="outline"
-                    borderColor={tokensHud.bordaAtiva}
-                    color={tokensHud.textoSecundario}
+                    borderColor={'hivecode.grey.700'}
+                    color={'hivecode.grey.300'}
                     aria-label={revelar ? 'Ocultar chave' : 'Mostrar chave enquanto digita'}
                     onClick={() => setRevelar((atual) => !atual)}
                   >
@@ -198,15 +197,15 @@ export function ModalAdicionarChave({
               </Field.Root>
 
               <Field.Root>
-                <Field.Label color={tokensHud.textoSecundario}>Rótulo opcional</Field.Label>
+                <Field.Label color={'hivecode.grey.300'}>Rótulo opcional</Field.Label>
                 <Input
                   type="text"
                   value={rotulo}
                   onChange={(e) => setRotulo(e.target.value)}
                   placeholder={provedorAtual?.nome ?? 'Ex.: Conta pessoal'}
-                  bg={tokensHud.superficieEntrada}
-                  borderColor={tokensHud.bordaAtiva}
-                  color={tokensHud.textoPrincipal}
+                  bg={'hivecode.grey.900'}
+                  borderColor={'hivecode.grey.700'}
+                  color={'hivecode.grey.50'}
                 />
               </Field.Root>
 

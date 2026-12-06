@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   BotaoCortado,
   CampoDeCodigo,
@@ -82,12 +81,12 @@ export function Component() {
         {isLoading ? <EstadoDeCarregamento linhas={2} /> : null}
 
         {isError ? (
-          <PainelHud borderColor={tokensHud.alertaBorda}>
+          <PainelHud borderColor={'hivecode.yellow.600'}>
             <VStack align="start" gap="2">
-              <Heading as="h3" size="sm" fontFamily="heading" color={tokensHud.alertaTexto}>
+              <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.yellow.200'}>
                 Manifesto de versão indisponível no momento
               </Heading>
-              <Text fontSize="sm" color={tokensHud.textoSecundario}>
+              <Text fontSize="sm" color={'hivecode.grey.300'}>
                 O servidor não encontrou o manifesto de release atual. Você ainda pode baixar o binário diretamente pela aba Releases do GitHub ou rodar make build na pasta cli/.
               </Text>
             </VStack>
@@ -110,11 +109,11 @@ export function Component() {
                       key={aba.id}
                       size="xs"
                       borderRadius="0"
-                      bg={sistema === aba.id ? tokensHud.destaque : tokensHud.superficieElevada}
+                      bg={sistema === aba.id ? 'hivecode.cyan.200' : 'hivecode.grey.950'}
                       color={
                         sistema === aba.id
-                          ? tokensHud.destaqueTextoSobreFundo
-                          : tokensHud.textoSecundario
+                          ? 'hivecode.grey.1000'
+                          : 'hivecode.grey.300'
                       }
                       onClick={() => setSistema(aba.id)}
                     >
@@ -131,7 +130,7 @@ export function Component() {
                     codigo={plataformaAtual.comando}
                   />
                   <HStack justify="space-between" wrap="wrap" gap="2">
-                    <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+                    <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                       Integridade: {plataformaAtual.sha256}
                     </Text>
                     <BotaoCortado asChild variante="fantasma" size="xs">
@@ -150,13 +149,13 @@ export function Component() {
                   gap="1.5"
                   pt="3"
                   borderTopWidth="1px"
-                  borderColor={tokensHud.bordaFina}
+                  borderColor={'hivecode.grey.800'}
                 >
-                  <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+                  <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
                     NOVIDADES DA VERSÃO {manifesto.versao}
                   </Text>
                   {manifesto.notas.map((nota) => (
-                    <Text key={nota} fontSize="sm" color={tokensHud.textoSecundario}>
+                    <Text key={nota} fontSize="sm" color={'hivecode.grey.300'}>
                       · {nota}
                     </Text>
                   ))}
@@ -169,13 +168,13 @@ export function Component() {
         <SimpleGrid columns={{ base: 1, md: 2 }} gap="5">
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
-              <HStack gap="2" color={tokensHud.destaque}>
+              <HStack gap="2" color={'hivecode.cyan.200'}>
                 <Terminal size={16} />
                 <Heading as="h3" size="sm" fontFamily="heading" textTransform="uppercase">
                   02. Verifique a instalação
                 </Heading>
               </HStack>
-              <Text fontSize="sm" color={tokensHud.textoSecundario}>
+              <Text fontSize="sm" color={'hivecode.grey.300'}>
                 Confirme que o binário está no seu PATH exibindo a versão instalada.
               </Text>
               <CampoDeCodigo codigo="hivecode --version" />
@@ -184,13 +183,13 @@ export function Component() {
 
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
-              <HStack gap="2" color={tokensHud.destaque}>
+              <HStack gap="2" color={'hivecode.cyan.200'}>
                 <Terminal size={16} />
                 <Heading as="h3" size="sm" fontFamily="heading" textTransform="uppercase">
                   03. Vincule à sua conta
                 </Heading>
               </HStack>
-              <Text fontSize="sm" color={tokensHud.textoSecundario}>
+              <Text fontSize="sm" color={'hivecode.grey.300'}>
                 Gere um token HIVE-XXXX-XXXX na web e cole no comando abaixo para sincronizar suas chaves.
               </Text>
               <CampoDeCodigo codigo="hivecode login" />
@@ -215,7 +214,7 @@ export function Component() {
           />
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
-              <Text fontSize="sm" color={tokensHud.textoSecundario}>
+              <Text fontSize="sm" color={'hivecode.grey.300'}>
                 Suba a stack com make web-dev, crie o usuário demo e o catálogo com make web-seed,
                 entre em /entrar e gere o token em Dispositivos. O perfil local aceita HTTP só em
                 localhost. Produção exige HTTPS e o CLI recusa o contrário.
@@ -234,10 +233,10 @@ export function Component() {
             {FAQ_CLI.map((item) => (
               <CartaoTecnico key={item.pergunta} interativo={false}>
                 <VStack align="start" gap="2">
-                  <Heading as="h3" size="sm" fontFamily="heading" color={tokensHud.destaque}>
+                  <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.cyan.200'}>
                     {item.pergunta}
                   </Heading>
-                  <Text fontSize="sm" color={tokensHud.textoSecundario}>
+                  <Text fontSize="sm" color={'hivecode.grey.300'}>
                     {item.resposta}
                   </Text>
                 </VStack>

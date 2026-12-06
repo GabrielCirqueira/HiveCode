@@ -1,6 +1,5 @@
 import { useVersaoCli } from '@/features/cli/hooks/useVersaoCli'
 import { useProvedores } from '@/features/modelos/hooks/useProvedores'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   BotaoCortado,
   CartaoTecnico,
@@ -96,12 +95,12 @@ export function Component() {
                 fontFamily="heading"
                 textTransform="uppercase"
                 letterSpacing="wider"
-                color={tokensHud.textoPrincipal}
+                color={'hivecode.grey.50'}
               >
                 SEU POOL DE IAS GRATUITAS NO TERMINAL
               </Heading>
 
-              <Text fontSize={{ base: 'md', md: 'lg' }} color={tokensHud.textoSecundario}>
+              <Text fontSize={{ base: 'md', md: 'lg' }} color={'hivecode.grey.300'}>
                 Conecte várias APIs gratuitas de programação com troca automática quando uma cota
                 esgota — sem copiar .env entre máquinas.
               </Text>
@@ -134,7 +133,7 @@ export function Component() {
                     fontFamily="mono"
                     fontSize="xl"
                     fontWeight="bold"
-                    color={tokensHud.destaque}
+                    color={'hivecode.cyan.200'}
                   >
                     {passo.numero}
                   </Text>
@@ -143,11 +142,11 @@ export function Component() {
                     size="sm"
                     fontFamily="heading"
                     textTransform="uppercase"
-                    color={tokensHud.textoPrincipal}
+                    color={'hivecode.grey.50'}
                   >
                     {passo.titulo}
                   </Heading>
-                  <Text fontSize="sm" color={tokensHud.textoSecundario}>
+                  <Text fontSize="sm" color={'hivecode.grey.300'}>
                     {passo.descricao}
                   </Text>
                 </VStack>
@@ -168,18 +167,13 @@ export function Component() {
               return (
                 <CartaoTecnico key={recurso.titulo}>
                   <VStack align="start" gap="2.5">
-                    <Box color={tokensHud.destaque}>
+                    <Box color={'hivecode.cyan.200'}>
                       <Icone size={20} />
                     </Box>
-                    <Heading
-                      as="h3"
-                      size="sm"
-                      fontFamily="heading"
-                      color={tokensHud.textoPrincipal}
-                    >
+                    <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.grey.50'}>
                       {recurso.titulo}
                     </Heading>
-                    <Text fontSize="sm" color={tokensHud.textoSecundario}>
+                    <Text fontSize="sm" color={'hivecode.grey.300'}>
                       {recurso.descricao}
                     </Text>
                   </VStack>

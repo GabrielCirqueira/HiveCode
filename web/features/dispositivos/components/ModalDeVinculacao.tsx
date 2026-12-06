@@ -1,5 +1,4 @@
 import { useRelogioSegundo } from '@/shared/hooks/useRelogioSegundo'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, CampoDeCodigo, EtiquetaDeStatus, PainelHud } from '@/shared/ui'
 import { toast } from '@/shared/ui/toaster'
 import { Box, Button, HStack, Heading, Text, VStack } from '@chakra-ui/react'
@@ -58,7 +57,7 @@ export function ModalDeVinculacao({
       justifyContent="center"
       p="4"
     >
-      <PainelHud maxW="lg" w="full" bg={tokensHud.fundoPreto}>
+      <PainelHud maxW="lg" w="full" bg={'hivecode.grey.1000'}>
         <VStack align="stretch" gap="5">
           <HStack justify="space-between" align="center">
             <Heading
@@ -67,14 +66,14 @@ export function ModalDeVinculacao({
               fontFamily="heading"
               textTransform="uppercase"
               letterSpacing="wider"
-              color={tokensHud.textoPrincipal}
+              color={'hivecode.grey.50'}
             >
               VINCULAR NOVO CLI
             </Heading>
             <Button
               variant="ghost"
               size="xs"
-              color={tokensHud.textoSecundario}
+              color={'hivecode.grey.300'}
               aria-label="Fechar modal de vinculação"
               onClick={aoFechar}
             >
@@ -82,7 +81,7 @@ export function ModalDeVinculacao({
             </Button>
           </HStack>
 
-          <Text fontSize="sm" color={tokensHud.textoSecundario}>
+          <Text fontSize="sm" color={'hivecode.grey.300'}>
             Este token de uso único é exibido apenas uma vez e expira em 10 minutos. Cole-o no
             terminal para parear sua máquina.
           </Text>
@@ -91,9 +90,9 @@ export function ModalDeVinculacao({
             <VStack align="stretch" gap="4">
               <Box
                 p="5"
-                bg={tokensHud.superficieElevada}
+                bg={'hivecode.grey.950'}
                 borderWidth="1px"
-                borderColor={expirado ? tokensHud.perigoBorda : tokensHud.destaque}
+                borderColor={expirado ? 'hivecode.red.700' : 'hivecode.cyan.200'}
                 textAlign="center"
               >
                 <VStack gap="2">
@@ -102,7 +101,7 @@ export function ModalDeVinculacao({
                     fontSize={{ base: '2xl', sm: '3xl' }}
                     fontWeight="bold"
                     letterSpacing="widest"
-                    color={expirado ? tokensHud.perigoTexto : tokensHud.destaque}
+                    color={expirado ? 'hivecode.red.200' : 'hivecode.cyan.200'}
                   >
                     {dados.token}
                   </Text>

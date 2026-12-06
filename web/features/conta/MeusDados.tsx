@@ -1,5 +1,4 @@
 import { api } from '@/config/api'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { toast } from '@/shared/ui/toaster'
 import { useAuthStore } from '@/stores'
 import { Button, Text, VStack } from '@chakra-ui/react'
@@ -37,10 +36,10 @@ export function MeusDados() {
 
   return (
     <VStack align="stretch" gap="3">
-      <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+      <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
         MEUS DADOS
       </Text>
-      <Text fontSize="sm" color={tokensHud.textoSecundario}>
+      <Text fontSize="sm" color={'hivecode.grey.300'}>
         A exportação traz sessões e relatórios, sem chaves. Apagar a conta remove o cofre, os
         dispositivos, as sessões e revoga o CLI.
       </Text>

@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { CartaoTecnico } from '@/shared/ui'
 import { Heading, SimpleGrid, Text, VStack } from '@chakra-ui/react'
 
@@ -31,10 +30,10 @@ export function PerguntasFrequentes() {
       {PERGUNTAS_FAQ.map((item) => (
         <CartaoTecnico key={item.pergunta} interativo={false}>
           <VStack align="start" gap="2">
-            <Heading as="h3" size="sm" fontFamily="heading" color={tokensHud.destaque}>
+            <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.cyan.200'}>
               {item.pergunta}
             </Heading>
-            <Text fontSize="sm" color={tokensHud.textoSecundario}>
+            <Text fontSize="sm" color={'hivecode.grey.300'}>
               {item.resposta}
             </Text>
           </VStack>

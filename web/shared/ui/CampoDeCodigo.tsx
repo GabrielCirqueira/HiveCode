@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { toast } from '@/shared/ui/toaster'
 import { Box, Button, HStack, Text } from '@chakra-ui/react'
 import { Check, Copy } from 'lucide-react'
@@ -27,9 +26,9 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
 
   return (
     <Box
-      bg={tokensHud.fundoPreto}
+      bg={'hivecode.grey.1000'}
       borderWidth="1px"
-      borderColor={tokensHud.bordaFina}
+      borderColor={'hivecode.grey.800'}
       w="full"
       overflow="hidden"
     >
@@ -38,14 +37,14 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
           justify="space-between"
           px="3"
           py="1.5"
-          bg={tokensHud.superficieElevada}
+          bg={'hivecode.grey.950'}
           borderBottomWidth="1px"
-          borderColor={tokensHud.bordaFina}
+          borderColor={'hivecode.grey.800'}
         >
           <Text
             fontFamily="mono"
             fontSize="xs"
-            color={tokensHud.textoSecundario}
+            color={'hivecode.grey.300'}
             textTransform="uppercase"
             letterSpacing="wider"
           >
@@ -54,7 +53,7 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
           <Button
             size="xs"
             variant="ghost"
-            color={copiado ? tokensHud.sucessoTexto : tokensHud.destaque}
+            color={copiado ? 'hivecode.green.200' : 'hivecode.cyan.200'}
             onClick={copiar}
           >
             {copiado ? <Check size={14} /> : <Copy size={14} />}
@@ -67,7 +66,7 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
           as="pre"
           fontFamily="mono"
           fontSize="sm"
-          color={tokensHud.textoPrincipal}
+          color={'hivecode.grey.50'}
           whiteSpace="pre-wrap"
           wordBreak="break-all"
           flex="1"
@@ -78,7 +77,7 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
           <Button
             size="xs"
             variant="ghost"
-            color={copiado ? tokensHud.sucessoTexto : tokensHud.destaque}
+            color={copiado ? 'hivecode.green.200' : 'hivecode.cyan.200'}
             onClick={copiar}
             flexShrink={0}
           >

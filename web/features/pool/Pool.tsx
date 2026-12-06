@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   BotaoCortado,
   CartaoTecnico,
@@ -179,21 +178,21 @@ export function Component() {
           <HStack justify="space-between" wrap="wrap" gap="4">
             <HStack gap="6" wrap="wrap">
               <Box>
-                <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSecundario}>
+                <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>
                   PROVEDORES PRONTOS NO CLI
                 </Text>
-                <Heading size="xl" fontFamily="heading" color="hivecode.400">
+                <Heading size="xl" fontFamily="heading" color="hivecode.cyan.200">
                   {prontos}{' '}
-                  <Text as="span" fontSize="md" color={tokensHud.textoSecundario}>
+                  <Text as="span" fontSize="md" color={'hivecode.grey.300'}>
                     de {totalComChave} com chave
                   </Text>
                 </Heading>
               </Box>
               <Box>
-                <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSecundario}>
+                <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>
                   REGRA DE PRIVACIDADE
                 </Text>
-                <Text fontSize="sm" color={tokensHud.textoSecundario}>
+                <Text fontSize="sm" color={'hivecode.grey.300'}>
                   Provedores que podem treinar com seus dados vêm desligados e exigem confirmação
                   explícita.
                 </Text>
@@ -241,23 +240,23 @@ export function Component() {
                   <CartaoTecnico
                     borderColor={
                       aguardandoConfirmacao
-                        ? tokensHud.alertaBorda
+                        ? 'hivecode.yellow.600'
                         : item.temChave && item.ligado
-                          ? tokensHud.bordaAtiva
-                          : tokensHud.bordaFina
+                          ? 'hivecode.grey.700'
+                          : 'hivecode.grey.800'
                     }
                   >
                     <VStack gap="3" align="stretch">
                       <HStack justify="space-between" wrap="wrap" gap="4">
                         <HStack gap="3" align="center" flex="1" minW="260px">
-                          <Box color={tokensHud.textoSecundario} cursor="grab" aria-hidden="true">
+                          <Box color={'hivecode.grey.300'} cursor="grab" aria-hidden="true">
                             <GripVertical size={18} />
                           </Box>
                           <Text
                             fontFamily="mono"
                             fontWeight="bold"
                             fontSize="sm"
-                            color="hivecode.400"
+                            color="hivecode.cyan.200"
                             minW="32px"
                           >
                             #{indice + 1}
@@ -281,7 +280,7 @@ export function Component() {
                                 <EtiquetaDeStatus variante="gratis">Não treina</EtiquetaDeStatus>
                               )}
                             </HStack>
-                            <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSecundario}>
+                            <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>
                               Modelo padrão: {item.modelo}
                             </Text>
                           </VStack>
@@ -329,13 +328,13 @@ export function Component() {
                       {aguardandoConfirmacao ? (
                         <Box
                           p="3"
-                          bg={tokensHud.alertaFundo}
+                          bg={'hivecode.yellow.950'}
                           borderWidth="1px"
-                          borderColor={tokensHud.alertaBorda}
+                          borderColor={'hivecode.yellow.600'}
                           borderRadius="0"
                         >
                           <HStack justify="space-between" wrap="wrap" gap="3">
-                            <HStack gap="2" flex="1" minW="240px" color={tokensHud.alertaTexto}>
+                            <HStack gap="2" flex="1" minW="240px" color={'hivecode.yellow.200'}>
                               <ShieldAlert size={16} />
                               <Text fontSize="xs">
                                 Na camada gratuita, {item.provedorNome} pode usar seus prompts para

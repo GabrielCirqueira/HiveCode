@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado } from '@/shared/ui/BotaoCortado'
 import { PainelHud } from '@/shared/ui/PainelHud'
 import { Box, Heading, Text, VStack } from '@chakra-ui/react'
@@ -26,18 +25,18 @@ export function EstadoVazio({
   return (
     <PainelHud textAlign="center" py="10">
       <VStack gap="4" align="center" maxW="md" mx="auto">
-        <Box color={tokensHud.destaque}>{icone ?? <Inbox size={32} />}</Box>
+        <Box color={'hivecode.cyan.200'}>{icone ?? <Inbox size={32} />}</Box>
         <Heading
           as="h3"
           size="md"
           fontFamily="heading"
           textTransform="uppercase"
           letterSpacing="wider"
-          color={tokensHud.textoPrincipal}
+          color={'hivecode.grey.50'}
         >
           {titulo}
         </Heading>
-        <Text fontSize="sm" color={tokensHud.textoSecundario}>
+        <Text fontSize="sm" color={'hivecode.grey.300'}>
           {descricao}
         </Text>
         {rotuloAcao && destinoAcao ? (

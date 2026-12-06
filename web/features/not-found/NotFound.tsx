@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, PainelHud } from '@/shared/ui'
 import { Container, Heading, Text, VStack } from '@chakra-ui/react'
 import { Link } from 'react-router-dom'
@@ -8,7 +7,7 @@ export function Component() {
     <Container maxW="lg" py="16">
       <PainelHud textAlign="center" py="12">
         <VStack gap="5" align="center">
-          <Text fontFamily="mono" fontSize="5xl" fontWeight="bold" color={tokensHud.destaque}>
+          <Text fontFamily="mono" fontSize="5xl" fontWeight="bold" color={'hivecode.cyan.200'}>
             404
           </Text>
           <Heading
@@ -17,11 +16,11 @@ export function Component() {
             fontFamily="heading"
             textTransform="uppercase"
             letterSpacing="wider"
-            color={tokensHud.textoPrincipal}
+            color={'hivecode.grey.50'}
           >
             ROTA NÃO ENCONTRADA
           </Heading>
-          <Text fontSize="sm" color={tokensHud.textoSecundario}>
+          <Text fontSize="sm" color={'hivecode.grey.300'}>
             O endereço acessado não existe ou foi movido dentro do Hivecode.
           </Text>
           <BotaoCortado asChild variante="primario">

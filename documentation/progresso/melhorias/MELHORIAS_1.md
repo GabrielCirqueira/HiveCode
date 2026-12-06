@@ -174,13 +174,13 @@
 
 ---
 
-### ✅ Melhoria 17 — Acento laranja de volta no visual da web
+### ✅ Melhoria 17 — Acento ciano da paleta no visual da web
 
 - **Status**: Concluído
 - **Data**: 6 de dezembro de 2026
-- **Problema**: O visual da página ficou bom, mas o laranja da marca tinha sido trocado pelo ciano do tema Neon Grid (tópico 73). O destaque e a etiqueta de pool ativo saíam em ciano.
-- **Solução**: O acento do HUD voltou para a escala laranja (`orange.300` / `orange.400`). Alertas e a etiqueta rápida usam o mesmo laranja.
-- **Arquivos**: `web/shared/tema/tokensHud.ts`, `web/shared/ui/EtiquetaDeStatus.tsx`
+- **Problema**: O visual da web usava um mapa de cores paralelo (`tokensHud`) e chegou a pintar o acento de laranja. O tema padrão do CLI, desde o tópico 73, é o Neon Grid em ciano.
+- **Solução**: `tokensHud` foi removido. As telas usam a paleta de `web/config/theme/theme.ts` (`hivecode.cyan`, `hivecode.grey`, `hivecode.green`, `hivecode.yellow`, `hivecode.red`). O destaque segue o ciano do terminal.
+- **Arquivos**: `web/config/theme/theme.ts`, `web/shared/ui/BotaoCortado.tsx`, `web/shared/ui/EtiquetaDeStatus.tsx`, `web/shared/ui/GradeDePontos.tsx`, `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`
 
 ---
 

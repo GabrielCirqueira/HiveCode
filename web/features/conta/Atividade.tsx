@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   CartaoTecnico,
   EstadoDeCarregamento,
@@ -72,23 +71,23 @@ export function Atividade() {
                       {evento.rotulo}
                     </EtiquetaDeStatus>
                     {evento.dispositivoNome ? (
-                      <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSecundario}>
+                      <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>
                         CLI: {evento.dispositivoNome}
                       </Text>
                     ) : null}
                   </HStack>
                   {evento.detalhe ? (
-                    <Text fontSize="xs" color={tokensHud.textoSecundario}>
+                    <Text fontSize="xs" color={'hivecode.grey.300'}>
                       {evento.detalhe}
                     </Text>
                   ) : null}
                 </VStack>
 
                 <VStack align="end" gap="0.5">
-                  <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoPrincipal}>
+                  <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.50'}>
                     {formatarDataHora(evento.ocorridoEm)}
                   </Text>
-                  <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+                  <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                     IP: {evento.ip}
                   </Text>
                 </VStack>

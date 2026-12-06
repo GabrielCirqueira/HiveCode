@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { Box, type BoxProps } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 
@@ -11,9 +10,9 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
   return (
     <Box
       position="relative"
-      bg={tokensHud.superficieBase}
+      bg={'hivecode.grey.975'}
       borderWidth="1px"
-      borderColor={tokensHud.bordaFina}
+      borderColor={'hivecode.grey.800'}
       p="6"
       overflow="hidden"
       {...rest}
@@ -27,7 +26,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
           h="2px"
           bgGradient="to-r"
           gradientFrom="transparent"
-          gradientVia={tokensHud.destaque}
+          gradientVia={'hivecode.cyan.200'}
           gradientTo="transparent"
           pointerEvents="none"
         />
@@ -40,7 +39,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderTopWidth="2px"
         borderLeftWidth="2px"
-        borderColor={tokensHud.destaque}
+        borderColor={'hivecode.cyan.200'}
         pointerEvents="none"
       />
       <Box
@@ -51,7 +50,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderTopWidth="2px"
         borderRightWidth="2px"
-        borderColor={tokensHud.destaque}
+        borderColor={'hivecode.cyan.200'}
         pointerEvents="none"
       />
       <Box
@@ -62,7 +61,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderBottomWidth="2px"
         borderLeftWidth="2px"
-        borderColor={tokensHud.destaque}
+        borderColor={'hivecode.cyan.200'}
         pointerEvents="none"
       />
       <Box
@@ -73,7 +72,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderBottomWidth="2px"
         borderRightWidth="2px"
-        borderColor={tokensHud.destaque}
+        borderColor={'hivecode.cyan.200'}
         pointerEvents="none"
       />
       {children}

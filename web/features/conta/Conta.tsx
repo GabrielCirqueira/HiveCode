@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { PainelHud, TituloDeSecao } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/utils/formatarData'
 import { useAuthStore } from '@/stores'
@@ -20,26 +19,26 @@ export function Component() {
         <PainelHud>
           <SimpleGrid columns={{ base: 1, md: 3 }} gap="6">
             <VStack align="start" gap="1">
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                 NOME
               </Text>
-              <Text color={tokensHud.textoPrincipal} fontWeight="semibold">
+              <Text color={'hivecode.grey.50'} fontWeight="semibold">
                 {usuario?.nome || '—'}
               </Text>
             </VStack>
             <VStack align="start" gap="1">
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                 E-MAIL
               </Text>
-              <Text color={tokensHud.textoPrincipal} fontWeight="semibold">
+              <Text color={'hivecode.grey.50'} fontWeight="semibold">
                 {usuario?.email || '—'}
               </Text>
             </VStack>
             <VStack align="start" gap="1">
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                 CRIADA EM
               </Text>
-              <Text color={tokensHud.textoPrincipal} fontWeight="semibold">
+              <Text color={'hivecode.grey.50'} fontWeight="semibold">
                 {usuario?.criadoEm ? formatarDataHora(usuario.criadoEm) : '—'}
               </Text>
             </VStack>

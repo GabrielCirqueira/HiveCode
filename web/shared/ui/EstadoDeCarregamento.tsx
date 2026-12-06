@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { Box, SimpleGrid, Skeleton, VStack } from '@chakra-ui/react'
 
 export interface PropriedadesEstadoDeCarregamento {
@@ -19,9 +18,9 @@ export function EstadoDeCarregamento({
           <Box
             key={item}
             p="5"
-            bg={tokensHud.superficieBase}
+            bg={'hivecode.grey.975'}
             borderWidth="1px"
-            borderColor={tokensHud.bordaFina}
+            borderColor={'hivecode.grey.800'}
           >
             <VStack gap="3" align="stretch">
               <Skeleton height="20px" width="55%" />
@@ -40,9 +39,9 @@ export function EstadoDeCarregamento({
         <Box
           key={item}
           p="5"
-          bg={tokensHud.superficieBase}
+          bg={'hivecode.grey.975'}
           borderWidth="1px"
-          borderColor={tokensHud.bordaFina}
+          borderColor={'hivecode.grey.800'}
         >
           <VStack gap="2.5" align="stretch">
             <Skeleton height="18px" width="40%" />

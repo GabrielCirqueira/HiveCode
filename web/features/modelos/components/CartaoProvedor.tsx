@@ -1,5 +1,4 @@
 import type { ProvedorCatalogo } from '@/features/modelos/types'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, CartaoTecnico, EtiquetaDeStatus } from '@/shared/ui'
 import { formatarData } from '@/shared/utils/formatarData'
 import { Box, Button, HStack, Heading, Text, VStack } from '@chakra-ui/react'
@@ -59,15 +58,15 @@ export function CartaoProvedor({
                 fontFamily="heading"
                 textTransform="uppercase"
                 letterSpacing="wide"
-                color={tokensHud.textoPrincipal}
+                color={'hivecode.grey.50'}
               >
                 {provedor.nome}
               </Heading>
-              <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                 Reset: {provedor.resetDeCota} · Verificado em {formatarData(provedor.verificadoEm)}
               </Text>
             </VStack>
-            <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={tokensHud.destaque}>
+            <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={'hivecode.cyan.200'}>
               #{provedor.qualidadeParaCodigo}
             </Text>
           </HStack>
@@ -94,7 +93,7 @@ export function CartaoProvedor({
             ) : null}
           </HStack>
 
-          <Text fontSize="sm" color={tokensHud.textoSecundario}>
+          <Text fontSize="sm" color={'hivecode.grey.300'}>
             {provedor.limitesResumo}
           </Text>
 
@@ -102,19 +101,19 @@ export function CartaoProvedor({
             align="stretch"
             gap="1.5"
             p="3"
-            bg={tokensHud.fundoPreto}
+            bg={'hivecode.grey.1000'}
             borderWidth="1px"
-            borderColor={tokensHud.bordaFina}
+            borderColor={'hivecode.grey.800'}
           >
-            <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+            <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
               MELHORES MODELOS
             </Text>
             {provedor.modelos.map((modelo) => (
               <HStack key={modelo.idDoModelo} justify="space-between" gap="2" wrap="wrap">
-                <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoPrincipal}>
+                <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.50'}>
                   {modelo.nome}
                 </Text>
-                <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+                <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                   {Math.round(modelo.contexto / 1000)}k ctx
                   {modelo.notaDeCodigo ? ` · nota ${modelo.notaDeCodigo.toFixed(1)}` : ''}
                 </Text>
@@ -128,7 +127,7 @@ export function CartaoProvedor({
                 variant="ghost"
                 size="xs"
                 px="0"
-                color={tokensHud.destaque}
+                color={'hivecode.cyan.200'}
                 onClick={() => setPassosAbertos((atual) => !atual)}
               >
                 {passosAbertos ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -140,13 +139,13 @@ export function CartaoProvedor({
                   gap="1.5"
                   mt="2"
                   p="3"
-                  bg={tokensHud.superficieElevada}
+                  bg={'hivecode.grey.950'}
                   borderLeftWidth="2px"
-                  borderColor={tokensHud.destaque}
+                  borderColor={'hivecode.cyan.200'}
                 >
                   {provedor.passoAPasso.map((passo, indice) => (
-                    <Text key={passo} fontSize="xs" color={tokensHud.textoSecundario}>
-                      <Text as="span" fontFamily="mono" color={tokensHud.destaque}>
+                    <Text key={passo} fontSize="xs" color={'hivecode.grey.300'}>
+                      <Text as="span" fontFamily="mono" color={'hivecode.cyan.200'}>
                         {`${indice + 1}. `}
                       </Text>
                       {passo}
@@ -158,7 +157,7 @@ export function CartaoProvedor({
           ) : null}
         </VStack>
 
-        <HStack gap="2" wrap="wrap" pt="2" borderTopWidth="1px" borderColor={tokensHud.bordaFina}>
+        <HStack gap="2" wrap="wrap" pt="2" borderTopWidth="1px" borderColor={'hivecode.grey.800'}>
           {urlCadastroSegura ? (
             <BotaoCortado asChild variante="fantasma" size="xs">
               <a href={urlCadastroSegura} target="_blank" rel="noopener noreferrer">

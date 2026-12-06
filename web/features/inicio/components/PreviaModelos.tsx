@@ -1,5 +1,4 @@
 import type { ProvedorCatalogo } from '@/features/modelos/types'
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, CartaoTecnico, EstadoDeCarregamento, EtiquetaDeStatus } from '@/shared/ui'
 import { HStack, Heading, SimpleGrid, Text, VStack } from '@chakra-ui/react'
 import { Link } from 'react-router-dom'
@@ -32,7 +31,7 @@ export function PreviaModelos({ provedores, carregando }: PropriedadesPreviaMode
     return (
       <CartaoTecnico interativo={false}>
         <VStack align="start" gap="3">
-          <Text color={tokensHud.textoSecundario} fontSize="sm">
+          <Text color={'hivecode.grey.300'} fontSize="sm">
             O catálogo público de provedores está sendo sincronizado. Explore todos os detalhes na
             página de Modelos.
           </Text>
@@ -59,11 +58,11 @@ export function PreviaModelos({ provedores, carregando }: PropriedadesPreviaMode
                       size="md"
                       fontFamily="heading"
                       textTransform="uppercase"
-                      color={tokensHud.textoPrincipal}
+                      color={'hivecode.grey.50'}
                     >
                       {provedor.nome}
                     </Heading>
-                    <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+                    <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
                       #{provedor.qualidadeParaCodigo}
                     </Text>
                   </HStack>
@@ -77,12 +76,12 @@ export function PreviaModelos({ provedores, carregando }: PropriedadesPreviaMode
                     ) : null}
                   </HStack>
 
-                  <Text fontSize="sm" color={tokensHud.textoSecundario}>
+                  <Text fontSize="sm" color={'hivecode.grey.300'}>
                     {provedor.limitesResumo}
                   </Text>
                 </VStack>
 
-                <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+                <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                   {provedor.modelos[0]?.nome ?? 'Modelos compatíveis com ferramentas'}
                 </Text>
               </VStack>
@@ -92,7 +91,7 @@ export function PreviaModelos({ provedores, carregando }: PropriedadesPreviaMode
       </SimpleGrid>
 
       <HStack justify="space-between" wrap="wrap" gap="3">
-        <Text fontSize="sm" color={tokensHud.textoSecundario}>
+        <Text fontSize="sm" color={'hivecode.grey.300'}>
           Total no catálogo atual: {provedores?.length} provedores verificados.
         </Text>
         <BotaoCortado asChild variante="fantasma" size="sm">

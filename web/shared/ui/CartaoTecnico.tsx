@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { Box, type BoxProps } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 
@@ -10,15 +9,13 @@ export interface PropriedadesCartaoTecnico extends BoxProps {
 export function CartaoTecnico({ children, interativo = true, ...rest }: PropriedadesCartaoTecnico) {
   return (
     <Box
-      bg={tokensHud.superficieBase}
+      bg={'hivecode.grey.975'}
       borderWidth="1px"
-      borderColor={tokensHud.bordaFina}
+      borderColor={'hivecode.grey.800'}
       p="5"
       transition={interativo ? 'border-color 160ms ease, background-color 160ms ease' : undefined}
       _hover={
-        interativo
-          ? { borderColor: tokensHud.bordaDestaque, bg: tokensHud.superficieElevada }
-          : undefined
+        interativo ? { borderColor: 'hivecode.cyan.400', bg: 'hivecode.grey.950' } : undefined
       }
       _motionReduce={{ transition: 'none' }}
       {...rest}

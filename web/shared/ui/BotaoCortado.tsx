@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { Button, type ButtonProps } from '@chakra-ui/react'
 import type { ReactNode } from 'react'
 
@@ -15,26 +14,14 @@ export function BotaoCortado({
   const primario = variante === 'primario'
   const perigo = variante === 'perigo'
 
-  const bg = primario
-    ? tokensHud.destaque
-    : perigo
-      ? tokensHud.perigoFundo
-      : tokensHud.superficieElevada
-  const color = primario
-    ? tokensHud.destaqueTextoSobreFundo
-    : perigo
-      ? tokensHud.perigoTexto
-      : tokensHud.textoPrincipal
+  const bg = primario ? 'hivecode.cyan.200' : perigo ? 'hivecode.red.950' : 'hivecode.grey.950'
+  const color = primario ? 'hivecode.grey.1000' : perigo ? 'hivecode.red.200' : 'hivecode.grey.50'
   const borderColor = primario
-    ? tokensHud.destaque
+    ? 'hivecode.cyan.200'
     : perigo
-      ? tokensHud.perigoBorda
-      : tokensHud.bordaDestaque
-  const hoverBg = primario
-    ? tokensHud.destaqueHover
-    : perigo
-      ? tokensHud.perigoBorda
-      : tokensHud.destaqueFundoSuave
+      ? 'hivecode.red.700'
+      : 'hivecode.cyan.400'
+  const hoverBg = primario ? 'hivecode.cyan.100' : perigo ? 'hivecode.red.700' : 'hivecode.cyan.950'
 
   return (
     <Button
@@ -43,7 +30,9 @@ export function BotaoCortado({
       borderWidth="1px"
       borderColor={borderColor}
       borderRadius="0"
-      clipPath={tokensHud.clipBotaoCortado}
+      clipPath={
+        'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
+      }
       fontFamily="heading"
       fontWeight="bold"
       letterSpacing="wider"

@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   BotaoCortado,
   CartaoTecnico,
@@ -79,7 +78,7 @@ export function Component() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    color={tokensHud.textoSecundario}
+                    color={'hivecode.grey.300'}
                     onClick={() => setConfirmandoTodos(false)}
                   >
                     Cancelar
@@ -136,15 +135,15 @@ export function Component() {
                               size="sm"
                               value={novoNome}
                               onChange={(e) => setNovoNome(e.target.value)}
-                              bg={tokensHud.superficieEntrada}
-                              borderColor={tokensHud.bordaDestaque}
-                              color={tokensHud.textoPrincipal}
+                              bg={'hivecode.grey.900'}
+                              borderColor={'hivecode.cyan.400'}
+                              color={'hivecode.grey.50'}
                             />
                             <Button
                               size="sm"
                               borderRadius="0"
-                              bg={tokensHud.destaque}
-                              color={tokensHud.destaqueTextoSobreFundo}
+                              bg={'hivecode.cyan.200'}
+                              color={'hivecode.grey.1000'}
                               loading={renomeando}
                               onClick={() => {
                                 if (novoNome.trim().length >= 2) {
@@ -158,7 +157,7 @@ export function Component() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              color={tokensHud.textoSecundario}
+                              color={'hivecode.grey.300'}
                               onClick={() => setEditandoUuid(null)}
                             >
                               Cancelar
@@ -170,7 +169,7 @@ export function Component() {
                               as="h3"
                               size="md"
                               fontFamily="heading"
-                              color={tokensHud.textoPrincipal}
+                              color={'hivecode.grey.50'}
                             >
                               {dispositivo.nome}
                             </Heading>
@@ -191,7 +190,7 @@ export function Component() {
                           </HStack>
                         )}
 
-                        <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave}>
+                        <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.400'}>
                           Credencial {dispositivo.prefixoVisivel}… · Último acesso:{' '}
                           {dispositivo.ultimoAcessoEm
                             ? tempoRelativo(dispositivo.ultimoAcessoEm)
@@ -204,7 +203,7 @@ export function Component() {
                           <Button
                             size="xs"
                             variant="ghost"
-                            color={tokensHud.textoSecundario}
+                            color={'hivecode.grey.300'}
                             onClick={() => {
                               setEditandoUuid(dispositivo.uuid)
                               setNovoNome(dispositivo.nome)
@@ -220,8 +219,8 @@ export function Component() {
                             <Button
                               size="xs"
                               borderRadius="0"
-                              bg={tokensHud.perigoBorda}
-                              color={tokensHud.textoPrincipal}
+                              bg={'hivecode.red.700'}
+                              color={'hivecode.grey.50'}
                               loading={revogando}
                               onClick={() => {
                                 revogar(dispositivo.uuid)
@@ -233,7 +232,7 @@ export function Component() {
                             <Button
                               size="xs"
                               variant="ghost"
-                              color={tokensHud.textoSecundario}
+                              color={'hivecode.grey.300'}
                               onClick={() => setConfirmandoUuid(null)}
                             >
                               Cancelar
@@ -243,7 +242,7 @@ export function Component() {
                           <Button
                             size="xs"
                             variant="ghost"
-                            color={tokensHud.perigoTexto}
+                            color={'hivecode.red.200'}
                             onClick={() => setConfirmandoUuid(dispositivo.uuid)}
                           >
                             <Trash2 size={13} />

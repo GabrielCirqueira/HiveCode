@@ -1,4 +1,3 @@
-import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado } from '@/shared/ui/BotaoCortado'
 import { PainelHud } from '@/shared/ui/PainelHud'
 import { Box, Heading, Text, VStack } from '@chakra-ui/react'
@@ -16,9 +15,9 @@ export function EstadoDeErro({
   aoTentarNovamente,
 }: PropriedadesEstadoDeErro) {
   return (
-    <PainelHud borderColor={tokensHud.perigoBorda} textAlign="center" py="10">
+    <PainelHud borderColor={'hivecode.red.700'} textAlign="center" py="10">
       <VStack gap="4" align="center" maxW="md" mx="auto">
-        <Box color={tokensHud.perigoTexto}>
+        <Box color={'hivecode.red.200'}>
           <AlertTriangle size={32} />
         </Box>
         <Heading
@@ -27,11 +26,11 @@ export function EstadoDeErro({
           fontFamily="heading"
           textTransform="uppercase"
           letterSpacing="wider"
-          color={tokensHud.textoPrincipal}
+          color={'hivecode.grey.50'}
         >
           {titulo}
         </Heading>
-        <Text fontSize="sm" color={tokensHud.textoSecundario}>
+        <Text fontSize="sm" color={'hivecode.grey.300'}>
           {mensagem}
         </Text>
         {aoTentarNovamente ? (
