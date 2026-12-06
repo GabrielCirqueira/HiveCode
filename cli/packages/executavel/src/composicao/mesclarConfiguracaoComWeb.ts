@@ -1,3 +1,4 @@
+import { perfilDaUrlPublica, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
 import { gravarPreferenciasDaWeb } from '@executavel/composicao/preferenciasDaWeb'
 import {
   ArmazemDeChavesSincronizadasEmArquivo,
@@ -67,7 +68,7 @@ async function obterProvedoresDaWeb(
   opcoes: OpcoesDeMesclaWeb,
 ): Promise<readonly ProvedorSincronizadoDaWeb[]> {
   const cfg = carregarConfiguracaoDeUsuario(opcoes.diretorioHome)
-  const perfil = cfg.perfilWeb ?? 'producao'
+  const perfil = cfg.perfilWeb ?? perfilDaUrlPublica(resolverUrlDaWeb())
   const relogio = new RelogioDoSistema()
   const armazemChaves = new ArmazemDeChavesSincronizadasEmArquivo(opcoes.diretorioHome)
 

@@ -29,6 +29,8 @@ final class GerarOpenApiCommand extends Command
         private readonly string $versaoApp,
         #[Autowire('%hivecode_api_versao%')]
         private readonly string $apiVersao,
+        #[Autowire('%env(HIVECODE_URL_PUBLICA)%')]
+        private readonly string $urlPublica,
     ) {
         parent::__construct();
     }
@@ -59,8 +61,7 @@ final class GerarOpenApiCommand extends Command
                 'description' => 'Contrato versionado da API web e do pareamento do Hivecode CLI.',
             ],
             'servers' => [
-                ['url' => 'http://localhost:8010', 'description' => 'Ambiente local'],
-                ['url' => 'https://hivecode.dev', 'description' => 'Produção'],
+                ['url' => rtrim($this->urlPublica, '/'), 'description' => 'URL pública'],
             ],
             'components' => $this->montarComponentes(),
             'paths' => $paths,

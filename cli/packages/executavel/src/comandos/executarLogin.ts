@@ -1,12 +1,12 @@
 import { hostname } from 'node:os'
 import { createInterface } from 'node:readline/promises'
+import { perfilDaUrlPublica, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
 import {
   ArmazemDeCredenciaisEmArquivo,
   ClienteDoServidorHttp,
   carregarConfiguracaoDeUsuario,
   type PerfilDeServidor,
   RelogioDoSistema,
-  resolverUrlPadraoDoPerfil,
   ServicoDeContaDoCli,
   salvarConfiguracaoDeUsuario,
   VERSAO_DO_HIVECODE,
@@ -36,14 +36,8 @@ async function lerLinhaPadrao(prompt: string): Promise<string> {
   }
 }
 
-function resolverPerfil(opcoes: OpcoesDeLogin): PerfilDeServidor {
-  if (opcoes.perfil) {
-    return opcoes.perfil
-  }
-  if (opcoes.url?.includes('localhost') || opcoes.url?.includes('127.0.0.1')) {
-    return 'local'
-  }
-  return 'producao'
+function resolverPerfil(urlServidor: string, perfil?: PerfilDeServidor): PerfilDeServidor {
+  return perfil ?? perfilDaUrlPublica(urlServidor)
 }
 
 async function obterTokenInformado(opcoes: OpcoesDeLogin): Promise<string> {
@@ -75,8 +69,8 @@ async function perguntarSincronizacao(opcoes: OpcoesDeLogin): Promise<void> {
 export async function executarLogin(
   opcoes: OpcoesDeLogin = {},
 ): Promise<ResultadoDeComandoSimples> {
-  const perfil = resolverPerfil(opcoes)
-  const urlServidor = opcoes.url ?? resolverUrlPadraoDoPerfil(perfil, process.env.HIVECODE_URL)
+  const urlServidor = opcoes.url ?? resolverUrlDaWeb()
+  const perfil = resolverPerfil(urlServidor, opcoes.perfil)
   const token = await obterTokenInformado(opcoes)
 
   if (token.length === 0) {

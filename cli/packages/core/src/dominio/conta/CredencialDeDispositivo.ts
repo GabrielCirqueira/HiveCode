@@ -70,7 +70,6 @@ export type ResultadoDeConfiguracaoWeb =
 const PADRAO_TOKEN_VINCULACAO = /^HIVE-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/i
 const HOSTS_HTTP_PERMITIDOS = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
 const URL_PADRAO_LOCAL = 'http://localhost:8010'
-const URL_PADRAO_PRODUCAO = 'https://hivecode.dev'
 
 export function validarFormatoTokenDeVinculacao(token: string): boolean {
   return PADRAO_TOKEN_VINCULACAO.test(token.trim())
@@ -80,11 +79,11 @@ export function normalizarTokenDeVinculacao(token: string): string {
   return token.trim().toUpperCase()
 }
 
-export function resolverUrlPadraoDoPerfil(perfil: PerfilDeServidor, urlAmbiente?: string): string {
+export function resolverUrlPadraoDoPerfil(urlAmbiente?: string): string {
   if (urlAmbiente && urlAmbiente.trim().length > 0) {
     return urlAmbiente.trim().replace(/\/+$/, '')
   }
-  return perfil === 'local' ? URL_PADRAO_LOCAL : URL_PADRAO_PRODUCAO
+  return URL_PADRAO_LOCAL
 }
 
 export function validarUrlDeServidor(

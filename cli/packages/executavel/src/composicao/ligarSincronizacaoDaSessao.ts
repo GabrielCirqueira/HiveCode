@@ -1,3 +1,4 @@
+import { perfilDaUrlPublica, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
 import {
   ArmazemDeCredenciaisEmArquivo,
   ClienteDeIngestaoHttp,
@@ -22,7 +23,7 @@ export function definirModoOffline(ligado: boolean): void {
 
 function credencialAtual() {
   const cfg = carregarConfiguracaoDeUsuario(diretorioHomeAtual)
-  const perfil = cfg.perfilWeb ?? 'producao'
+  const perfil = cfg.perfilWeb ?? perfilDaUrlPublica(resolverUrlDaWeb())
   const credencial = new ArmazemDeCredenciaisEmArquivo(diretorioHomeAtual).carregar(perfil)
   if (!credencial) {
     return undefined

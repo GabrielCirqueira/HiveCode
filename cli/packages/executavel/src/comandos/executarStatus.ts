@@ -1,8 +1,8 @@
+import { perfilWebEfetivo } from '@executavel/comandos/urlPublicaDaWeb'
 import {
   ArmazemDeChavesSincronizadasEmArquivo,
   ArmazemDeCredenciaisEmArquivo,
   ClienteDoServidorHttp,
-  carregarConfiguracaoDeUsuario,
   type PerfilDeServidor,
   RelogioDoSistema,
   type ResumoDeStatusDaConta,
@@ -34,8 +34,7 @@ function formatarResumoDeStatus(status: ResumoDeStatusDaConta): string {
 export async function executarStatus(
   opcoes: OpcoesDeStatus = {},
 ): Promise<{ readonly codigoDeSaida: number; readonly saida: string }> {
-  const perfil =
-    opcoes.perfil ?? carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
+  const perfil = opcoes.perfil ?? perfilWebEfetivo(opcoes.diretorioHome)
   const armazem = new ArmazemDeCredenciaisEmArquivo(opcoes.diretorioHome)
   const armazemChaves = new ArmazemDeChavesSincronizadasEmArquivo(opcoes.diretorioHome)
   const cliente = new ClienteDoServidorHttp({

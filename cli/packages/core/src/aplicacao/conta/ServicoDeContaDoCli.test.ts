@@ -46,7 +46,7 @@ describe('ServicoDeContaDoCli', () => {
       sistema: 'linux',
       versaoDoCli: '0.2.3',
     })
-    expect(credencial.email).toBe('dev@hivecode.dev')
+    expect(credencial.email).toBe('dev@example.com')
     expect(armazem.carregar('local')?.credencial).toStartWith('hvc_')
 
     const status = await servico.consultarStatus('local')
@@ -64,7 +64,7 @@ describe('ServicoDeContaDoCli', () => {
       perfil: 'local',
       urlServidor: 'http://localhost:8010',
       credencial: 'hvc_teste_1234567890123456',
-      email: 'dev@hivecode.dev',
+      email: 'dev@example.com',
       dispositivoUuid: 'u1',
       nomeDispositivo: 'PC',
       vinculadoEmUtc: '2026-12-06T12:00:00.000Z',

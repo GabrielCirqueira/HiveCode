@@ -23,7 +23,7 @@ describe('tratarRevogacao e prazo offline', () => {
       perfil: 'local',
       urlServidor: 'http://localhost:8010',
       credencial: 'hvc_revogar_1234567890',
-      email: 'dev@hivecode.dev',
+      email: 'dev@example.com',
       dispositivoUuid: 'd1',
       nomeDispositivo: 'Notebook',
       vinculadoEmUtc: '2026-11-01T12:00:00.000Z',

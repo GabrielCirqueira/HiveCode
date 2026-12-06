@@ -253,3 +253,13 @@
 - **Arquivos**: `web/layouts/LayoutDoApp.tsx`
 
 ---
+
+### ✅ Melhoria 25 — CLI e OpenAPI usam a URL pública do ambiente
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: O CLI e o contrato da API apontavam para um domínio de produção que não existe.
+- **Solução**: A URL do servidor sai de `HIVECODE_URL_PUBLICA`. Sem essa variável, o padrão é `http://localhost:8010`. O OpenAPI lista só essa URL pública.
+- **Arquivos**: `cli/packages/executavel/src/comandos/urlPublicaDaWeb.ts`, `cli/packages/core/src/dominio/conta/CredencialDeDispositivo.ts`, `src/Command/GerarOpenApiCommand.php`, `documentation/api/openapi.yaml`
+
+---

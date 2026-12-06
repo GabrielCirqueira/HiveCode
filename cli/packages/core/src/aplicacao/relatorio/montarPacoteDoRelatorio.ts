@@ -30,7 +30,7 @@ export function montarPacoteDoRelatorio(
   return {
     ambiente: ambienteDe(registros),
     configuracao: {
-      perfil: contexto.perfil ?? 'producao',
+      perfil: contexto.perfil ?? 'local',
       provedores: (contexto.provedores ?? []).map(semChaves) as Record<string, unknown>[],
       hivecode: semChaves(contexto.hivecode ?? {}),
     },

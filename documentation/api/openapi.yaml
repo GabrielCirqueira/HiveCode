@@ -6,10 +6,7 @@ info:
 servers:
   -
     url: 'http://localhost:8010'
-    description: 'Ambiente local'
-  -
-    url: 'https://hivecode.dev'
-    description: Produção
+    description: 'URL pública'
 components:
   securitySchemes:
     bearerJwt:

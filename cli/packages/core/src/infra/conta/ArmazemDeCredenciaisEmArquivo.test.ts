@@ -16,14 +16,14 @@ describe('ArmazemDeCredenciaisEmArquivo', () => {
         perfil: 'local',
         urlServidor: 'http://localhost:8010',
         credencial: 'hvc_abc1234567890abcdef',
-        email: 'dev@hivecode.dev',
+        email: 'dev@example.com',
         dispositivoUuid: 'uuid-1',
         nomeDispositivo: 'Laptop',
         vinculadoEmUtc: '2026-12-06T12:00:00.000Z',
       })
       const caminho = obterCaminhoDeCredenciais('local', pasta)
       expect(statSync(caminho).mode & 0o777).toBe(0o600)
-      expect(armazem.carregar('local')?.email).toBe('dev@hivecode.dev')
+      expect(armazem.carregar('local')?.email).toBe('dev@example.com')
 
       chmodSync(caminho, 0o644)
       expect(() => armazem.carregar('local')).toThrow('chmod 600')

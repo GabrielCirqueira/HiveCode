@@ -42,7 +42,7 @@ export class ClienteDoServidorWebFalso implements ClienteDoServidorWeb {
     }
     return {
       credencial: 'hvc_credencial_teste_1234567890123456',
-      email: 'dev@hivecode.dev',
+      email: 'dev@example.com',
       dispositivoUuid: 'uuid-dispositivo-1',
       nomeDispositivo: pedido.nome,
     }
@@ -60,7 +60,7 @@ export class ClienteDoServidorWebFalso implements ClienteDoServidorWeb {
       nomeDispositivo: 'Notebook Dev',
       sistema: 'linux',
       versaoDoCli: '0.2.3',
-      email: 'dev@hivecode.dev',
+      email: 'dev@example.com',
       nomeConta: 'Gabriel',
     }
   }

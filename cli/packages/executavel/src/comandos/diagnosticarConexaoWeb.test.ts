@@ -18,7 +18,7 @@ describe('diagnosticarConexaoWeb (doctor --web)', () => {
         perfil: 'local',
         urlServidor: 'http://localhost:8010',
         credencial: 'hvc_credencial_secreta_123456',
-        email: 'dev@hivecode.dev',
+        email: 'dev@example.com',
         dispositivoUuid: 'd1',
         nomeDispositivo: 'Notebook',
         vinculadoEmUtc: '2026-12-06T12:00:00.000Z',
@@ -69,7 +69,7 @@ describe('diagnosticarConexaoWeb (doctor --web)', () => {
                   sistema: 'linux',
                   versaoDoCli: '0.2.3',
                 },
-                conta: { email: 'dev@hivecode.dev', nome: 'Gabriel' },
+                conta: { email: 'dev@example.com', nome: 'Gabriel' },
               },
             })
           }

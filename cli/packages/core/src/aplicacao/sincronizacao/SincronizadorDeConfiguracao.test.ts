@@ -34,7 +34,7 @@ function criarArmazensComCredencial() {
     perfil: 'local',
     urlServidor: 'http://localhost:8010',
     credencial: 'hvc_teste1234567890',
-    email: 'dev@hivecode.dev',
+    email: 'dev@example.com',
     dispositivoUuid: 'disp-1',
     nomeDispositivo: 'Notebook',
     vinculadoEmUtc: '2026-12-06T12:00:00.000Z',

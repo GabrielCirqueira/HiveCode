@@ -11,7 +11,7 @@ describe('markdown, destaque de sintaxe e tabelas', () => {
       '#### Visão Geral',
       '###### Nota Final',
       '',
-      'Veja **importante**, *detalhe*, \\*literal\\*, `npm test` e [docs](https://hivecode.dev).',
+      'Veja **importante**, *detalhe*, \\*literal\\*, `npm test` e [docs](https://example.com).',
       '',
       '- [x] Concluída',
       '  - [ ] Subtarefa',
@@ -50,7 +50,7 @@ describe('markdown, destaque de sintaxe e tabelas', () => {
     }
 
     const inline = analisarInlineMarkdown(
-      'Veja **importante**, *detalhe*, \\*literal\\*, `npm test` e [docs](https://hivecode.dev).',
+      'Veja **importante**, *detalhe*, \\*literal\\*, `npm test` e [docs](https://example.com).',
     )
     expect(inline.map((s) => s.tipo)).toContain('negrito')
     expect(inline.map((s) => s.tipo)).toContain('italico')

@@ -24,12 +24,12 @@ describe('verificarVinculacaoInicial', () => {
     const home = homeVazio()
     const pasta = join(home, '.config', 'hivecode')
     mkdirSync(pasta, { recursive: true })
-    const arquivo = join(pasta, 'credenciais.producao.json')
+    const arquivo = join(pasta, 'credenciais.local.json')
     writeFileSync(
       arquivo,
       JSON.stringify({
-        perfil: 'producao',
-        urlServidor: 'https://hivecode.dev',
+        perfil: 'local',
+        urlServidor: 'http://localhost:8010',
         credencial: 'hvc_teste_vinculo_inicial',
         email: 'conta@example.com',
         dispositivoUuid: 'disp-1',

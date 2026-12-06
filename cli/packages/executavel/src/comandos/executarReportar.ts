@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { createInterface } from 'node:readline/promises'
+import { perfilDaUrlPublica, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
 import {
   ArmazemDeCredenciaisEmArquivo,
   ClienteDeIngestaoHttp,
@@ -33,7 +34,8 @@ function lerFlag(argumentos: readonly string[], flag: string): string | undefine
 }
 
 function credencialDe(diretorioHome?: string) {
-  const perfil = carregarConfiguracaoDeUsuario(diretorioHome).perfilWeb ?? 'producao'
+  const perfil =
+    carregarConfiguracaoDeUsuario(diretorioHome).perfilWeb ?? perfilDaUrlPublica(resolverUrlDaWeb())
   const salva = new ArmazemDeCredenciaisEmArquivo(diretorioHome).carregar(perfil)
   if (!salva) {
     return undefined
@@ -160,7 +162,9 @@ export async function executarReportar(opcoes: OpcoesDeReportar): Promise<{
   if (recusa) {
     return { codigoDeSaida: 1, saida: recusa }
   }
-  const perfil = carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
+  const perfil =
+    carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ??
+    perfilDaUrlPublica(resolverUrlDaWeb())
   const aviso =
     perfil === 'producao' ? '' : 'Aviso: perfil local. Este envio não vai para a produção.\n'
   const avisos = `${aviso}${await reenviarPendentes(montagem)}`

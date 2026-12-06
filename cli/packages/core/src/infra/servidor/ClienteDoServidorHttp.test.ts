@@ -22,7 +22,7 @@ describe('ClienteDoServidorHttp (servidor falso)', () => {
               success: true,
               data: {
                 credencial: 'hvc_servidor_falso_1234567890',
-                email: 'dev@hivecode.dev',
+                email: 'dev@example.com',
                 dispositivo: { uuid: 'd-1', nome: 'PC' },
               },
             },

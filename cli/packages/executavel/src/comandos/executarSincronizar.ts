@@ -1,4 +1,5 @@
 import type { ResultadoDeComandoSimples } from '@executavel/comandos/executarLogin'
+import { perfilDaUrlPublica, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
 import {
   ArmazemDeChavesSincronizadasEmArquivo,
   ArmazemDeCredenciaisEmArquivo,
@@ -57,7 +58,7 @@ export async function executarSincronizar(
   opcoes: OpcoesDeSincronizacao = {},
 ): Promise<ResultadoDeComandoSimples> {
   const cfg = carregarConfiguracaoDeUsuario(opcoes.diretorioHome)
-  const perfil = opcoes.perfil ?? cfg.perfilWeb ?? 'producao'
+  const perfil = opcoes.perfil ?? cfg.perfilWeb ?? perfilDaUrlPublica(resolverUrlDaWeb())
   const sincronizador = new SincronizadorDeConfiguracao(
     new ArmazemDeCredenciaisEmArquivo(opcoes.diretorioHome),
     new ArmazemDeChavesSincronizadasEmArquivo(opcoes.diretorioHome),

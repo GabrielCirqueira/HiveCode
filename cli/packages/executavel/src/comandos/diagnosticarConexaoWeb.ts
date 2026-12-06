@@ -1,4 +1,5 @@
 import { homedir } from 'node:os'
+import { perfilWebEfetivo, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
 import {
   formatarRelatorioWeb,
   type ItemDeVerificacaoWeb,
@@ -11,11 +12,9 @@ import {
   ArmazemDeChavesSincronizadasEmArquivo,
   ArmazemDeCredenciaisEmArquivo,
   ClienteDoServidorHttp,
-  carregarConfiguracaoDeUsuario,
   ErroDeServidorWeb,
   type PerfilDeServidor,
   RelogioDoSistema,
-  resolverUrlPadraoDoPerfil,
   tratarRevogacaoDoDispositivo,
   VERSAO_DO_HIVECODE,
 } from '@hivecode/core'
@@ -148,12 +147,9 @@ function resolverUrlSalva(
   armazemCred: ArmazemDeCredenciaisEmArquivo,
 ): string {
   try {
-    return (
-      armazemCred.carregar(perfil)?.urlServidor ??
-      resolverUrlPadraoDoPerfil(perfil, process.env.HIVECODE_URL)
-    )
+    return armazemCred.carregar(perfil)?.urlServidor ?? resolverUrlDaWeb()
   } catch {
-    return resolverUrlPadraoDoPerfil(perfil, process.env.HIVECODE_URL)
+    return resolverUrlDaWeb()
   }
 }
 
@@ -161,7 +157,7 @@ export async function diagnosticarConexaoWeb(
   opcoes: OpcoesDoctorWeb = {},
 ): Promise<{ readonly codigoDeSaida: number; readonly saida: string }> {
   const home = opcoes.diretorioHome ?? homedir()
-  const perfil = opcoes.perfil ?? carregarConfiguracaoDeUsuario(home).perfilWeb ?? 'producao'
+  const perfil = opcoes.perfil ?? perfilWebEfetivo(home)
   const armazemCred = new ArmazemDeCredenciaisEmArquivo(home)
   const armazemChaves = new ArmazemDeChavesSincronizadasEmArquivo(home)
   const url = resolverUrlSalva(perfil, armazemCred)

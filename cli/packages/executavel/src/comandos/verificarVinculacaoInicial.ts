@@ -1,9 +1,6 @@
 import { executarLogin } from '@executavel/comandos/executarLogin'
-import {
-  ArmazemDeCredenciaisEmArquivo,
-  carregarConfiguracaoDeUsuario,
-  type PerfilDeServidor,
-} from '@hivecode/core'
+import { perfilWebEfetivo, resolverUrlDaWeb } from '@executavel/comandos/urlPublicaDaWeb'
+import { ArmazemDeCredenciaisEmArquivo, type PerfilDeServidor } from '@hivecode/core'
 
 export type ResultadoDaVinculacaoInicial = {
   readonly permitirContinuar: boolean
@@ -43,6 +40,7 @@ async function vincularComToken(
   const resultado = await executarLogin({
     token,
     perfil,
+    url: resolverUrlDaWeb(),
     ...(opcoes.diretorioHome !== undefined ? { diretorioHome: opcoes.diretorioHome } : {}),
     ...(opcoes.buscarHttp ? { buscarHttp: opcoes.buscarHttp } : {}),
     lerLinha: opcoes.lerLinha,
@@ -71,7 +69,7 @@ export async function exigirVinculoDaSessao(
 export async function verificarVinculacaoInicial(
   opcoes: OpcoesDeVinculacaoInicial,
 ): Promise<ResultadoDaVinculacaoInicial> {
-  const perfil = carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
+  const perfil = perfilWebEfetivo(opcoes.diretorioHome)
   const existente = carregarVinculo(perfil, opcoes.diretorioHome)
   if (existente) {
     return existente
