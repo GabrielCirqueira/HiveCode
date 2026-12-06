@@ -243,3 +243,13 @@
 - **Arquivos**: `cli/packages/executavel/src/comandos/verificarVinculacaoInicial.ts`, `cli/packages/executavel/src/comandos/executarLogin.ts`, `cli/packages/executavel/src/comandos/executarModoInterativo.ts`, `cli/packages/executavel/src/comandos/textoDeAjudaDoCli.ts`
 
 ---
+
+### ✅ Melhoria 24 — Ícone e texto alinhados no menu do painel
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: No menu lateral, o ícone ficava solto acima do nome e a barra do item ativo não acompanhava a linha.
+- **Solução**: Cada item do menu é uma linha flex, com ícone e texto no mesmo eixo e a marcação ciano na entrada aberta.
+- **Arquivos**: `web/layouts/LayoutDoApp.tsx`
+
+---

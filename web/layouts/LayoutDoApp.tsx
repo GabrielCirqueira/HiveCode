@@ -2,7 +2,7 @@ import { useSair } from '@/features/conta/hooks/useSair'
 import { useListarDispositivos } from '@/features/dispositivos/hooks/useDispositivos'
 import { CaixaDeEntrada, EtiquetaDeStatus } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
-import { Box, Button, Flex, HStack, Text, VStack } from '@chakra-ui/react'
+import { Box, Button, Flex, Text, VStack } from '@chakra-ui/react'
 import {
   Activity,
   Cpu,
@@ -155,6 +155,9 @@ export function LayoutDoApp() {
                   <Box
                     key={item.destino}
                     asChild
+                    display="flex"
+                    alignItems="center"
+                    gap="3"
                     px="3"
                     py="2"
                     mx="2"
@@ -167,12 +170,10 @@ export function LayoutDoApp() {
                     onClick={() => setMenuMovelAberto(false)}
                   >
                     <Link to={item.destino}>
-                      <HStack gap="3">
-                        <Icone size={15} />
-                        <Text fontFamily="heading" fontSize="sm" letterSpacing="wide">
-                          {item.rotulo}
-                        </Text>
-                      </HStack>
+                      <Icone size={15} />
+                      <Text fontFamily="heading" fontSize="sm" letterSpacing="wide">
+                        {item.rotulo}
+                      </Text>
                     </Link>
                   </Box>
                 )
