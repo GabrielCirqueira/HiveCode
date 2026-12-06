@@ -27,6 +27,7 @@ export type DependenciasDoCli = {
   readonly criarAplicacao?: OpcoesDoModoRun['criarAplicacao']
   readonly lerLinha?: OpcoesDoModoInterativo['lerLinha']
   readonly escreverSaida?: (texto: string) => void
+  readonly offline?: boolean
 }
 
 export type ResultadoDoCli = {
@@ -49,6 +50,7 @@ function extrairOpcoesDeMontagem(dep: DependenciasDoCli): OpcoesDeMontagem {
     ...(dep.diretorioDoProjeto !== undefined ? { diretorioDoProjeto: dep.diretorioDoProjeto } : {}),
     ...(dep.diretorioHome !== undefined ? { diretorioHome: dep.diretorioHome } : {}),
     ...(dep.caminhoProviders !== undefined ? { caminhoProviders: dep.caminhoProviders } : {}),
+    ...(dep.offline ? { offline: true } : {}),
   }
 }
 
@@ -168,21 +170,27 @@ async function despacharSubcomando(
   }
 }
 
+function semFlagOffline(argumentos: readonly string[]): readonly string[] {
+  return argumentos[0] === 'doctor' ? argumentos : argumentos.filter((item) => item !== '--offline')
+}
+
 export async function executarComandoCli(
   argumentos: readonly string[],
   dependencias: DependenciasDoCli = {},
 ): Promise<ResultadoDoCli> {
-  const resultadoDireto = await despacharSubcomando(
-    argumentos[0],
-    argumentos.slice(1),
-    dependencias,
-  )
+  const offline = argumentos.includes('--offline') && argumentos[0] !== 'doctor'
+  const usados = semFlagOffline(argumentos)
+  if (offline && ['login', 'sincronizar', 'reportar'].includes(usados[0] ?? '')) {
+    return { codigoDeSaida: 1, saida: 'O modo --offline não contata o servidor.\n' }
+  }
+  const deps = offline ? { ...dependencias, offline: true as const } : dependencias
+  const resultadoDireto = await despacharSubcomando(usados[0], usados.slice(1), deps)
   if (resultadoDireto) {
     return resultadoDireto
   }
   const codigoDeSaida = await executarModoInterativo({
-    montagem: extrairOpcoesDeMontagem(dependencias),
-    retomada: analisarArgumentosDeRetomada(argumentos),
+    montagem: extrairOpcoesDeMontagem(deps),
+    retomada: analisarArgumentosDeRetomada(usados),
     ...(dependencias.criarAplicacao ? { criarAplicacao: dependencias.criarAplicacao } : {}),
     ...(dependencias.lerLinha ? { lerLinha: dependencias.lerLinha } : {}),
     ...(dependencias.escreverSaida ? { escreverSaida: dependencias.escreverSaida } : {}),

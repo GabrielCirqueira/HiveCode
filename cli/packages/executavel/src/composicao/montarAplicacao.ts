@@ -10,6 +10,7 @@ import {
   type InfraestruturaDaAplicacao,
   obterMenorLimiteDeContexto,
 } from '@executavel/composicao/criarInfraestruturaDaAplicacao'
+import { definirModoOffline } from '@executavel/composicao/ligarSincronizacaoDaSessao'
 import { mesclarConfiguracaoComWeb } from '@executavel/composicao/mesclarConfiguracaoComWeb'
 import { lerPreferenciasDaWeb, verificacaoDaWeb } from '@executavel/composicao/preferenciasDaWeb'
 import { resolverCaminhoDeProvedores } from '@executavel/composicao/resolverCaminhoDeProvedores'
@@ -43,6 +44,7 @@ export type OpcoesDeMontagem = {
   readonly solicitador?: SolicitadorDeAprovacao
   readonly buscarHttp?: typeof fetch
   readonly clienteSubstituto?: ClienteDeProvedor
+  readonly offline?: boolean
 }
 
 export type AplicacaoMontada = {
@@ -138,7 +140,7 @@ async function carregarConfiguracaoFinal(
     diretorioHome: infra.diretorioHome,
     configuracaoLocal: aplicarCapacidadesNaConfiguracao(base, cap),
     leitorDeChaves: infra.leitorDeChaves,
-    tentarSincronizarOnline: opcoes.clienteSubstituto === undefined,
+    tentarSincronizarOnline: opcoes.offline !== true && opcoes.clienteSubstituto === undefined,
     ...(opcoes.buscarHttp !== undefined ? { buscarHttp: opcoes.buscarHttp } : {}),
     aoAvisar: (msg) => {
       infra.logger.registrar('aviso', msg)
@@ -150,7 +152,10 @@ async function carregarConfiguracaoFinal(
 export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<AplicacaoMontada> {
   const inicio = performance.now()
   const infra = criarInfraestruturaDaAplicacao(opcoes.diretorioDoProjeto, opcoes.diretorioHome)
-  void enviarRelatoriosPendentesDoInicio(infra.diretorioHome)
+  definirModoOffline(opcoes.offline === true)
+  if (opcoes.offline !== true) {
+    void enviarRelatoriosPendentesDoInicio(infra.diretorioHome)
+  }
   const configuracao = await carregarConfiguracaoFinal(infra, opcoes)
   const estado = {
     poolAtual: criarPoolDaAplicacao(infra, configuracao, opcoes.buscarHttp),

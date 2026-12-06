@@ -40,7 +40,7 @@ export type ContextoDeComandoDeBarra = {
   readonly marcarSessaoPrivada?: (idDaSessao: string) => void
   readonly enviarRelatorio?: (
     idDaSessao: string,
-    opcoes: { readonly nota: string; readonly apenasResumo: boolean },
+    opcoes: { readonly nota: string; readonly apenasResumo: boolean; readonly consentir?: boolean },
   ) => Promise<string>
 }
 

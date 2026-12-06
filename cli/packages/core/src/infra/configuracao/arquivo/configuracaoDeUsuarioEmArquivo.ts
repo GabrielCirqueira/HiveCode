@@ -19,6 +19,7 @@ const EsquemaDeConfiguracaoDeUsuario = z.object({
   exigirConta: z.boolean().optional(),
   diasMaximoOffline: z.number().int().positive().max(365).optional(),
   sincronizarSessoes: z.boolean().optional(),
+  consentiuRelatorio: z.boolean().optional(),
 })
 
 type DadosValidados = z.infer<typeof EsquemaDeConfiguracaoDeUsuario>
@@ -28,6 +29,7 @@ function extrasDeConta(d: DadosValidados): Partial<ConfiguracaoDeUsuario> {
     ...(d.exigirConta !== undefined ? { exigirConta: d.exigirConta } : {}),
     ...(d.diasMaximoOffline !== undefined ? { diasMaximoOffline: d.diasMaximoOffline } : {}),
     ...(d.sincronizarSessoes !== undefined ? { sincronizarSessoes: d.sincronizarSessoes } : {}),
+    ...(d.consentiuRelatorio !== undefined ? { consentiuRelatorio: d.consentiuRelatorio } : {}),
   }
 }
 

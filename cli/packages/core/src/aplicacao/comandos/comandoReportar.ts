@@ -14,8 +14,9 @@ export const comandoReportar: ComandoDeBarra = {
     const confirmar = argumentos.startsWith('confirmar')
     const nota = (confirmar ? argumentos.replace(/^confirmar\s*/, '') : argumentos).trim()
     const texto = await contexto.enviarRelatorio(contexto.sessaoAtualId, {
-      nota,
+      nota: nota.replace(/\bconsentir\b/, '').trim(),
       apenasResumo: !confirmar,
+      consentir: argumentos.includes('consentir'),
     })
     return {
       tipo: 'mensagem',

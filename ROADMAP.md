@@ -55,7 +55,7 @@
 - [x] **116. Preferências do CLI sincronizadas**
 - [x] **117. Ambientes: localhost e produção**
 - [x] **118. Deploy de produção**
-- [ ] **119. Privacidade e controle dos dados do usuário**
+- [x] **119. Privacidade e controle dos dados do usuário**
 - [ ] **120. Roteiro final, documentação, versão e release**
 
 ## Ordem recomendada e dependências

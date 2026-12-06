@@ -14,6 +14,11 @@ const ids = new Set<string>()
 let sincronizador: SincronizadorDeSessao | undefined
 let temporizador: ReturnType<typeof setInterval> | undefined
 let diretorioHomeAtual = ''
+let modoOffline = false
+
+export function definirModoOffline(ligado: boolean): void {
+  modoOffline = ligado
+}
 
 function credencialAtual() {
   const cfg = carregarConfiguracaoDeUsuario(diretorioHomeAtual)
@@ -37,6 +42,7 @@ function garantir(diretorioHome: string): SincronizadorDeSessao {
     cliente: new ClienteDeIngestaoHttp(VERSAO_DO_HIVECODE),
     obterCredencial: credencialAtual,
     sincronizacaoLigada: () =>
+      !modoOffline &&
       carregarConfiguracaoDeUsuario(diretorioHomeAtual).sincronizarSessoes !== false &&
       credencialAtual() !== undefined,
     agora: () => Date.now(),

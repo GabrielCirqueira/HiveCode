@@ -10,6 +10,7 @@ import {
   obterDiretorioPadraoDeJournals,
   type PedidoDeRelatorio,
   RepositorioDeJournalEmArquivo,
+  salvarConfiguracaoDeUsuario,
   VERSAO_DO_HIVECODE,
 } from '@hivecode/core'
 
@@ -129,6 +130,25 @@ export async function enviarRelatoriosPendentesDoInicio(diretorioHome?: string):
   await reenviarPendentes(montagem)
 }
 
+async function garantirConsentimento(opcoes: OpcoesDeReportar): Promise<string | undefined> {
+  if (carregarConfiguracaoDeUsuario(opcoes.diretorioHome).consentiuRelatorio) {
+    return undefined
+  }
+  if (opcoes.argumentos.includes('--consentir')) {
+    salvarConfiguracaoDeUsuario({ consentiuRelatorio: true }, opcoes.diretorioHome)
+    return undefined
+  }
+  if (!opcoes.lerLinha) {
+    return 'Confirme o envio do relatório com --consentir na primeira vez.\n'
+  }
+  const resposta = (await opcoes.lerLinha('Enviar este relatório para a web? (s/N): ')) ?? ''
+  if (resposta.trim().toLowerCase() !== 's') {
+    return 'Envio cancelado. O relatório não saiu da máquina.\n'
+  }
+  salvarConfiguracaoDeUsuario({ consentiuRelatorio: true }, opcoes.diretorioHome)
+  return undefined
+}
+
 export async function executarReportar(opcoes: OpcoesDeReportar): Promise<{
   readonly codigoDeSaida: number
   readonly saida: string
@@ -136,6 +156,10 @@ export async function executarReportar(opcoes: OpcoesDeReportar): Promise<{
   const montagem = montarDependencias(opcoes.diretorioHome, (resumo) =>
     confirmarNoTerminal(opcoes.lerLinha, resumo),
   )
+  const recusa = await garantirConsentimento(opcoes)
+  if (recusa) {
+    return { codigoDeSaida: 1, saida: recusa }
+  }
   const perfil = carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
   const aviso =
     perfil === 'producao' ? '' : 'Aviso: perfil local. Este envio não vai para a produção.\n'
@@ -162,8 +186,14 @@ export async function executarReportar(opcoes: OpcoesDeReportar): Promise<{
 export async function textoDoRelatorioDaSessao(
   diretorioHome: string,
   idDaSessao: string,
-  opcoes: { readonly nota: string; readonly apenasResumo: boolean },
+  opcoes: { readonly nota: string; readonly apenasResumo: boolean; readonly consentir?: boolean },
 ): Promise<string> {
+  if (!opcoes.apenasResumo && !carregarConfiguracaoDeUsuario(diretorioHome).consentiuRelatorio) {
+    if (!opcoes.consentir) {
+      return 'Na primeira vez, confirme com /reportar consentir confirmar.'
+    }
+    salvarConfiguracaoDeUsuario({ consentiuRelatorio: true }, diretorioHome)
+  }
   const { deps } = montarDependencias(diretorioHome, async () => true)
   const resultado = await enviarRelatorioDeSessao(
     {

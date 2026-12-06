@@ -15,6 +15,7 @@ export type ConfiguracaoDeUsuario = {
   readonly exigirConta?: boolean
   readonly diasMaximoOffline?: number
   readonly sincronizarSessoes?: boolean
+  readonly consentiuRelatorio?: boolean
 }
 
 export const CONFIGURACAO_DE_USUARIO_PADRAO: ConfiguracaoDeUsuario = {

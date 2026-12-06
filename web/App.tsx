@@ -20,6 +20,10 @@ const router = createBrowserRouter(
         />
         <Route path="cli" lazy={() => lazyWithRetry(() => import('@/features/cli/Cli'))} />
         <Route path="hivecode" lazy={() => lazyWithRetry(() => import('@/features/cli/Cli'))} />
+        <Route
+          path="privacidade"
+          lazy={() => lazyWithRetry(() => import('@/features/inicio/Privacidade'))}
+        />
         <Route path="entrar" lazy={() => lazyWithRetry(() => import('@/features/conta/Entrar'))} />
         <Route
           path="cadastrar"

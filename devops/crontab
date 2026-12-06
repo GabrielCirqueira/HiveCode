@@ -5,3 +5,6 @@
 
 # Limpa diariamente tokens de vinculação expirados e dispositivos revogados antigos.
 15 3 * * * root php /var/www/html/bin/console hivecode:vinculacoes:limpar --no-interaction >> /var/log/cron/command.log 2>&1
+
+# Apaga sessões com mais de 30 dias. Relatórios permanecem.
+45 3 * * * root php /var/www/html/bin/console hivecode:sessoes:aplicar-retencao --no-interaction >> /var/log/cron/command.log 2>&1

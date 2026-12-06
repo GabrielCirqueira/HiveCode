@@ -94,8 +94,10 @@
 - **Implementação**: A seção 23 de `documentation/ops/DEPLOY.md` cobre build, `make migrate-prod`, JWT, HTTPS com HSTS, o fluxo sem buffer, o corpo de 26 MB e a volta atrás com `make rollback-prod` mais o commit anterior. `documentation/ops/BACKUP.md` gera a chave mestra fora do repositório, guarda a cópia longe do banco e descreve o dump cifrado. `scripts/backup.sh` cifra com `HIVECODE_BACKUP_SENHA` quando ela existe. `GET /api/v1/saude` e o filtro de log sensível já cobrem versão e corpos. O cron de vinculação continua no container; a retenção entra com o comando do tópico 119.
 - **Arquivos**: `documentation/ops/DEPLOY.md`, `documentation/ops/BACKUP.md`, `devops/nginx/prod.conf`, `devops/php/nginx-internal.conf`, `scripts/backup.sh`
 
-### ⏳ Tópico 119 — Privacidade e controle dos dados do usuário
-- **Status**: Pendente
+### ✅ Tópico 119 — Privacidade e controle dos dados do usuário
+- **Status**: Concluído
+- **Implementação**: `hivecode:sessoes:aplicar-retencao` apaga sessões com mais de 30 dias que não têm relatório. O cron das 03:45 chama o comando. `GET /api/v1/conta/exportacao` devolve sessões, eventos e relatórios, sem chaves. `DELETE /api/v1/conta/sessoes` apaga as sessões e os relatórios ligados. `DELETE /api/v1/conta` remove a conta, o cofre, os dispositivos e os tokens. A aba Meus dados fica em `/app/conta`. `/privacidade` descreve o mesmo comportamento. O primeiro `hivecode login` já pergunta se as sessões sobem. O primeiro relatório pede confirmação (`--consentir` ou `/reportar consentir confirmar`). `--offline` não sincroniza, não reenvia relatório e recusa login, sincronizar e reportar.
+- **Arquivos**: `src/Command/AplicarRetencaoCommand.php`, `src/Service/Conta/AplicarRetencaoService.php`, `src/Service/Conta/ExportarDadosService.php`, `src/Service/Conta/ApagarDadosDaContaService.php`, `src/Controller/Conta/DadosDaContaController.php`, `web/features/conta/MeusDados.tsx`, `web/features/inicio/Privacidade.tsx`, `devops/crontab`
 
 ### ⏳ Tópico 120 — Roteiro final, documentação, versão e release
 - **Status**: Pendente
