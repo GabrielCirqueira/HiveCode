@@ -54,8 +54,10 @@
 - **Implementação**: O envio do `/reportar` monta o pacote com `ambiente` (o de `sessao_iniciada`: versão, sistema, Bun, shell, nome do projeto e git), `configuracao` (perfil, provedores e hivecode sem chaves, tokens ou segredos), `estadoDoPool` (trocas de provedor do journal) e `indiceDeErros`. Conteúdo de arquivo, saída, diff e texto acima de 64 KB fica só com início, `[CORTE]` e fim. Se o JSON comprimido passa de 25 MB, o meio dos maiores campos é cortado e o resumo avisa. O pacote vai no registro `relatorio_enviado`.
 - **Arquivos**: `cli/packages/core/src/dominio/relatorio/PacoteDoRelatorio.ts`, `cli/packages/core/src/aplicacao/relatorio/montarPacoteDoRelatorio.ts`, `cli/packages/core/src/aplicacao/relatorio/EnviarRelatorioDeSessao.ts`
 
-### ⏳ Tópico 111 — Backend de relatórios
-- **Status**: Pendente
+### ✅ Tópico 111 — Backend de relatórios
+- **Status**: Concluído
+- **Implementação**: `RelatorioDeSessao` (estado novo, em análise, corrigido ou descartado; causa; evento em foco; resumo) e `AnotacaoDeRelatorio`. Ao ingerir uma sessão com origem relatório, `CriarRelatorioService` grava ou atualiza o relatório. O resumo traz contagens, o primeiro erro, a última ferramenta e a troca de provedor mais próxima. Rotas: `GET /api/v1/relatorios` (filtro por estado e causa), `GET /api/v1/relatorios/{uuid}`, `POST .../anotacoes`, `PATCH` de estado e causa, `DELETE`. Frases em `RelatorioException`.
+- **Arquivos**: `src/Entity/RelatorioDeSessao.php`, `src/Entity/AnotacaoDeRelatorio.php`, `src/Controller/Relatorio/RelatoriosController.php`, `src/Service/Relatorio/CriarRelatorioService.php`, `src/Service/Relatorio/GerarResumoDoRelatorioService.php`, `migrations/Version20261206202606.php`
 
 ### ⏳ Tópico 112 — Página Relatórios: ver o erro
 - **Status**: Pendente

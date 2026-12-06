@@ -13,6 +13,7 @@ use App\Exception\Sessao\SessaoException;
 use App\Repository\EventoDeSessaoRepository;
 use App\Repository\SessaoRemotaRepository;
 use App\Service\Conta\RegistrarAuditoriaService;
+use App\Service\Relatorio\CriarRelatorioService;
 
 /**
  * @phpstan-type RegistroNovo array{
@@ -35,6 +36,7 @@ final class IngerirEventosService
         private readonly ValidarFormatoDoRegistroService $validador,
         private readonly VarrerSegredosDoRegistroService $redator,
         private readonly RegistrarAuditoriaService $auditoria,
+        private readonly CriarRelatorioService $relatorios,
     ) {
     }
 
@@ -56,6 +58,9 @@ final class IngerirEventosService
         $segredos = $this->persistir($sessao, $novos);
         $this->auditarSegredos($dispositivo, $ip, $segredos);
         $this->sessoes->flush();
+        if ($sessao->origem()->isRelatorio()) {
+            $this->relatorios->executar($sessao);
+        }
 
         return [
             'aceitos' => count($novos),

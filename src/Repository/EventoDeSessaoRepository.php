@@ -31,6 +31,34 @@ class EventoDeSessaoRepository extends ServiceEntityRepository
         return is_numeric($valor) ? (int) $valor : 0;
     }
 
+    public function primeiroDoTipo(SessaoRemota $sessao, string $tipo): ?EventoDeSessao
+    {
+        return $this->findOneBy(['sessao' => $sessao, 'tipo' => $tipo], ['sequencia' => 'ASC']);
+    }
+
+    public function ultimoDoTipo(SessaoRemota $sessao, string $tipo): ?EventoDeSessao
+    {
+        return $this->findOneBy(['sessao' => $sessao, 'tipo' => $tipo], ['sequencia' => 'DESC']);
+    }
+
+    public function provedorAntes(SessaoRemota $sessao, int $sequencia): ?EventoDeSessao
+    {
+        /** @var EventoDeSessao|null $evento */
+        $evento = $this->createQueryBuilder('e')
+            ->where('e.sessao = :sessao')
+            ->andWhere('e.tipo = :tipo')
+            ->andWhere('e.sequencia <= :sequencia')
+            ->setParameter('sessao', $sessao)
+            ->setParameter('tipo', 'provedor_trocado')
+            ->setParameter('sequencia', $sequencia)
+            ->orderBy('e.sequencia', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $evento;
+    }
+
     public function buscarInicio(SessaoRemota $sessao): ?EventoDeSessao
     {
         return $this->findOneBy(['sessao' => $sessao, 'tipo' => 'sessao_iniciada'], ['sequencia' => 'ASC']);
