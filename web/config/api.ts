@@ -8,8 +8,26 @@ interface RespostaRenovacao {
   token: string
 }
 
+function baseDaApi(): string {
+  const configurada = import.meta.env.VITE_API_URL ?? ''
+  if (typeof window === 'undefined' || configurada === '') {
+    return configurada
+  }
+
+  const destino = new URL(configurada, window.location.origin)
+  const pagina = new URL(window.location.origin)
+  const loopback = destino.hostname === 'localhost' || destino.hostname === '127.0.0.1'
+  const paginaLocal = pagina.hostname === 'localhost' || pagina.hostname === '127.0.0.1'
+
+  if (loopback && paginaLocal && destino.port === pagina.port) {
+    return ''
+  }
+
+  return configurada
+}
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '',
+  baseURL: baseDaApi(),
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',

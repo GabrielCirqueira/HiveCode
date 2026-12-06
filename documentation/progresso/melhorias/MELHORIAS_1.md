@@ -223,3 +223,13 @@
 - **Arquivos**: `web/features/conta/DialogoDeConta.tsx`
 
 ---
+
+### ✅ Melhoria 22 — Login no navegador sem bloqueio de CSP
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Com a página em `127.0.0.1`, o login ia para `localhost` e o navegador bloqueava o POST. Fontes do Google e o outro endereço local também caíam fora da política.
+- **Solução**: No loopback, a API usa o mesmo endereço da página. Em desenvolvimento, a política aceita `localhost` e `127.0.0.1` na mesma porta, além das fontes do Google.
+- **Arquivos**: `web/config/api.ts`, `src/EventListener/CabecalhosDeSegurancaListener.php`, `web/shared/ui/CaixaDeEntrada.tsx`
+
+---

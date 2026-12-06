@@ -32,3 +32,4 @@
 | M19 | Modelos e CLI públicos só como produto | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M20 | Transição de página e login em popup | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M21 | Popup de conta com abas e campos legíveis | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M22 | Login no navegador sem bloqueio de CSP | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
