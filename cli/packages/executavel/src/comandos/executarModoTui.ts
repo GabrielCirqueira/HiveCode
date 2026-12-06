@@ -65,7 +65,7 @@ function obterSessaoParaRetomar(gestor: GestorDeAbas, abaAtivaId: string): strin
   }
 }
 
-function criarEncerradorDaSessao(ctx: ContextoDoEncerrador) {
+export function criarEncerradorDaSessao(ctx: ContextoDoEncerrador) {
   return criarEncerradorSeguro({
     interromperExecucao: ctx.interromper,
     salvarSessoes: async () => {
@@ -112,7 +112,7 @@ function lerPreferenciasDaTui(aplicacao: AplicacaoMontada) {
   }
 }
 
-function montarOpcoesDaTui(
+export function montarOpcoesDaTui(
   aplicacao: AplicacaoMontada,
   gestor: GestorDeAbas,
   controles: {

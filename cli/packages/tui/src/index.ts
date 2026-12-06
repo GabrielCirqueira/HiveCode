@@ -5,6 +5,7 @@ import {
   VERSAO_DO_HIVECODE,
 } from '@hivecode/core'
 
+export type { IoDeAbertura } from '@tui/abertura/IoDeAbertura'
 export { AplicacaoTui, type PropriedadesDaAplicacaoTui } from '@tui/componentes/AplicacaoTui'
 export { BlocoDeCodigo, type PropriedadesDoBlocoDeCodigo } from '@tui/componentes/BlocoDeCodigo'
 export {
@@ -48,7 +49,7 @@ export {
   type TipoDeItemDeConversa,
 } from '@tui/estado/EstadoDaInterface'
 export { hidratarItensDaSessao } from '@tui/estado/hidratarItensDaSessao'
-export { iniciarTui, type OpcoesParaIniciarTui } from '@tui/iniciarTui'
+export { type AberturaDaTui, iniciarTui, type OpcoesParaIniciarTui } from '@tui/iniciarTui'
 export {
   calcularLayoutDoTerminal,
   type DimensoesDoTerminal,

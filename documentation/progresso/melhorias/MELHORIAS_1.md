@@ -263,3 +263,13 @@
 - **Arquivos**: `cli/packages/executavel/src/comandos/urlPublicaDaWeb.ts`, `cli/packages/core/src/dominio/conta/CredencialDeDispositivo.ts`, `src/Command/GerarOpenApiCommand.php`, `documentation/api/openapi.yaml`
 
 ---
+
+### ✅ Melhoria 26 — Vínculo e retomada dentro do tema do CLI
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: O token, a pergunta das sessões e a retomada apareciam como texto cru antes da interface. Com esse leitor ainda aberto, a tela enchia de sequências do terminal.
+- **Solução**: Essas perguntas passam a acontecer no painel do tema padrão. O leitor de linha fecha antes da interface, então as respostas do terminal não vazam para a tela.
+- **Arquivos**: `cli/packages/tui/src/abertura/TelaDeAbertura.tsx`, `cli/packages/executavel/src/comandos/executarAberturaDaTui.ts`, `cli/packages/executavel/src/comandos/vincularNaAbertura.ts`
+
+---

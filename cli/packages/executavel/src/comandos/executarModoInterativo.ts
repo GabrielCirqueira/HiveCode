@@ -1,13 +1,12 @@
 import { createInterface } from 'node:readline/promises'
 import type { OpcoesDeRetomadaCli } from '@executavel/comandos/analisarArgumentosDeRetomada'
-import { executarModoTui } from '@executavel/comandos/executarModoTui'
+import { executarAberturaDaTui } from '@executavel/comandos/executarAberturaDaTui'
 import { resolverRetomadaInicial } from '@executavel/comandos/executarRetomada'
 import {
   type EstadoDaSessaoInterativa,
   processarComandoDeBarraInterativo,
 } from '@executavel/comandos/processarComandoDeBarraInterativo'
 import { exigirVinculoDaSessao } from '@executavel/comandos/verificarVinculacaoInicial'
-import { criarPonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
 import {
   type AplicacaoMontada,
   montarAplicacao,
@@ -85,45 +84,7 @@ async function processarEntrada(
 }
 
 async function iniciarTuiInterativa(opcoes: OpcoesDoModoInterativo): Promise<number> {
-  const leitor = criarLeitorPadrao()
-  try {
-    const permitido = await exigirVinculoDaSessao(
-      opcoes.montagem?.diretorioHome,
-      leitor.lerLinha,
-      (texto) => {
-        process.stdout.write(texto)
-      },
-    )
-    if (!permitido) {
-      return 1
-    }
-  } finally {
-    leitor.fechar()
-  }
-  const ponte = criarPonteDeAprovacao()
-  const aplicacao = await (opcoes.criarAplicacao ?? montarAplicacao)({
-    solicitador: ponte,
-    ...opcoes.montagem,
-  })
-  const leitorDaRetomada = criarLeitorPadrao()
-  try {
-    const retomada = await resolverRetomadaInicial(
-      aplicacao,
-      opcoes.retomada ?? { continuarMaisRecente: false },
-      leitorDaRetomada.lerLinha,
-    )
-    if (retomada.erro) {
-      process.stderr.write(`${retomada.erro}\n`)
-      return 1
-    }
-    if (retomada.aviso) {
-      process.stdout.write(`${retomada.aviso}\n`)
-    }
-    return await executarModoTui(aplicacao, undefined, ponte, retomada.sessao)
-  } finally {
-    leitorDaRetomada.fechar()
-    aplicacao.encerrar()
-  }
+  return await executarAberturaDaTui(opcoes)
 }
 
 async function executarLacoRepl(

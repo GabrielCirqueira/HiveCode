@@ -36,3 +36,4 @@
 | M23 | CLI só inicia com conta da web vinculada | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M24 | Ícone e texto alinhados no menu do painel | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M25 | CLI e OpenAPI usam a URL pública do ambiente | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M26 | Vínculo e retomada dentro do tema do CLI | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
