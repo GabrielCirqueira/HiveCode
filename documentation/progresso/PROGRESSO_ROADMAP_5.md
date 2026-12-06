@@ -151,8 +151,15 @@
   - Adicionado `hivecode sincronizar`, sincronização automática na abertura com timeout de 3s (`mesclarConfiguracaoComWeb.ts`), precedência preservada do `.env`, registro de todas as chaves sincronizadas em `LeitorDeChavesDeAmbiente` (redação automática em logs/eventos/TUI), indicador de origem (`web`, `.env`, `arquivo`) em `/provedores` e suporte no `hivecode doctor`.
 - **Verificação**: Smoke test real em localhost (`200` com `ETag` + `Cache-Control: no-store`, `If-None-Match` retornando `304`), `php-cs-fixer` (0/93) e `bun run verificar` limpos (205 testes passando, 0 violações de camadas, 0 knip).
 
-### ⏳ Tópico 96 — Meu pool: ordem e liga/desliga sincronizados
-- **Status**: Pendente
+### ✅ Tópico 96 — Meu pool: ordem e liga/desliga sincronizados
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados entidade `PreferenciaDePool` (`usuario`, `provedor`, `modelo`, `ordem`, `ligado`, `papeis`, `privacidadeConfirmadaEm`), `PreferenciaDePoolRepository` e migration `Version20261206175357` via `doctrine:migrations:diff`.
+  - Criados `ItemDoPoolDTO`, `AtualizarPoolDTO`, `ObterPoolService`, `AtualizarPoolService` (bloqueando ativação de provedor sem chave e exigindo confirmação explícita de privacidade para provedores `pode_treinar`) e `PoolController` (`GET/PUT /api/v1/pool`), integrando as preferências em `MontarConfiguracaoDoDispositivoFeature`.
+  - Implementada a página `/app/pool` (`web/features/pool/Pool.tsx`, `api.ts`, `hooks/usePool.ts`, `types.ts`) com contagem de provedores prontos no topo, reordenação acessível por botões subir/descer e arrastar-e-soltar, confirmação inline de privacidade e botão **Ordenar por poder**.
+  - Atualizado `ordenarEntradasParaPedido.ts` no CLI para obedecer a ordem sincronizada da web preservando o rebaixamento de roteadores dinâmicos e a preferência fixada via `/modelo`, com testes em `ordenarEntradasParaPedido.test.ts`.
+- **Verificação**: Smoke test real (`prontos=1`, `googleLigado=false`, `422 provedor_sem_chave`, `422 privacidade_nao_confirmada`, `PUT 200` refletido em `/dispositivo/configuracao`), `doctrine:schema:validate`, `php-cs-fixer`, `biome check web`, `npm run type-check`, `npm run build` e `bun run verificar` (207 testes) limpos.
 
 ### ⏳ Tópico 97 — Revogação, expiração e reconexão
 - **Status**: Pendente

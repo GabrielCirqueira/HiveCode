@@ -6,13 +6,16 @@ namespace App\Feature\Dispositivo;
 
 use App\DataObject\Cofre\ChaveReveladaDTO;
 use App\Entity\Dispositivo;
+use App\Entity\PreferenciaDePool;
 use App\Entity\ProvedorDoCatalogo;
+use App\Repository\PreferenciaDePoolRepository;
 use App\Service\Cofre\RevelarChavesParaDispositivoService;
 
 final class MontarConfiguracaoDoDispositivoFeature
 {
     public function __construct(
         private readonly RevelarChavesParaDispositivoService $revelarChavesService,
+        private readonly PreferenciaDePoolRepository $preferenciaRepository,
     ) {
     }
 
@@ -21,11 +24,21 @@ final class MontarConfiguracaoDoDispositivoFeature
      */
     public function executar(Dispositivo $dispositivo): array
     {
-        $chaves = $this->revelarChavesService->executar($dispositivo->usuario());
+        $usuario = $dispositivo->usuario();
+        $chaves = $this->revelarChavesService->executar($usuario);
+        $preferencias = $this->indexarPreferencias($this->preferenciaRepository->listarPorUsuario($usuario));
 
         usort(
             $chaves,
-            static fn (ChaveReveladaDTO $a, ChaveReveladaDTO $b): int => $a->provedor()->qualidadeParaCodigo() <=> $b->provedor()->qualidadeParaCodigo(),
+            static function (ChaveReveladaDTO $a, ChaveReveladaDTO $b) use ($preferencias): int {
+                $prefA = $preferencias[$a->provedor()->slug()] ?? null;
+                $prefB = $preferencias[$b->provedor()->slug()] ?? null;
+                $ordemA = $prefA?->ordem() ?? (1000 + $a->provedor()->qualidadeParaCodigo());
+                $ordemB = $prefB?->ordem() ?? (1000 + $b->provedor()->qualidadeParaCodigo());
+
+                return [$ordemA, $a->provedor()->qualidadeParaCodigo()]
+                    <=> [$ordemB, $b->provedor()->qualidadeParaCodigo()];
+            },
         );
 
         $provedores = [];
@@ -37,7 +50,8 @@ final class MontarConfiguracaoDoDispositivoFeature
                 continue;
             }
 
-            $provedores[] = $this->montarItem($provedor, $item->chaveEmClaro(), $prioridade);
+            $pref = $preferencias[$provedor->slug()] ?? null;
+            $provedores[] = $this->montarItem($provedor, $item->chaveEmClaro(), $prioridade, $pref);
             ++$prioridade;
         }
 
@@ -51,20 +65,41 @@ final class MontarConfiguracaoDoDispositivoFeature
     }
 
     /**
+     * @param list<PreferenciaDePool> $preferencias
+     *
+     * @return array<string, PreferenciaDePool>
+     */
+    private function indexarPreferencias(array $preferencias): array
+    {
+        $mapa = [];
+        foreach ($preferencias as $pref) {
+            $mapa[$pref->provedor()->slug()] = $pref;
+        }
+
+        return $mapa;
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private function montarItem(ProvedorDoCatalogo $provedor, string $chaveEmClaro, int $prioridade): array
-    {
+    private function montarItem(
+        ProvedorDoCatalogo $provedor,
+        string $chaveEmClaro,
+        int $prioridade,
+        ?PreferenciaDePool $pref,
+    ): array {
         $modeloPadrao = $provedor->modeloPadrao();
+        $modeloId = $pref?->modelo() ?? ($modeloPadrao?->idDoModelo() ?? $provedor->slug());
+        $ligado = null !== $pref ? $pref->isLigado() : !$provedor->isPodeTreinar();
 
         return [
             'slug' => $provedor->slug(),
             'urlBase' => $provedor->urlBaseApi(),
             'formato' => $provedor->formato()->value,
-            'modelo' => $modeloPadrao?->idDoModelo() ?? $provedor->slug(),
+            'modelo' => $modeloId,
             'chave' => $chaveEmClaro,
             'prioridade' => $prioridade,
-            'ligado' => !$provedor->isPodeTreinar(),
+            'ligado' => $ligado,
             'privacidade' => $provedor->privacidade()->value,
             'suportaFerramentas' => $modeloPadrao?->isSuportaFerramentas() ?? true,
             'contexto' => $modeloPadrao?->contexto() ?? 64000,

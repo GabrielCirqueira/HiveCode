@@ -56,4 +56,22 @@ class CofreException extends \DomainException implements ExcecaoComCodigoInterfa
             'falha_decifrar_chave',
         );
     }
+
+    public static function provedorSemChaveParaLigar(string $nomeProvedor): self
+    {
+        return new self(
+            sprintf('Cadastre uma chave para %s antes de ativá-lo no seu pool.', $nomeProvedor),
+            422,
+            'provedor_sem_chave',
+        );
+    }
+
+    public static function privacidadeNaoConfirmada(string $nomeProvedor): self
+    {
+        return new self(
+            sprintf('Confirme o aviso de privacidade antes de ativar %s no seu pool.', $nomeProvedor),
+            422,
+            'privacidade_nao_confirmada',
+        );
+    }
 }

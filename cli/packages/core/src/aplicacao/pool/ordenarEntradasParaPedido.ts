@@ -24,25 +24,31 @@ function obterQualidadeEfetiva(config: ConfiguracaoDeProvedor): number {
   return ehModeloRoteadorDinamico(config.modelo) ? QUALIDADE_ROTEADOR_DINAMICO : QUALIDADE_PADRAO
 }
 
+function compararRoteadorDinamico(a: EntradaOrdenavel, b: EntradaOrdenavel): number {
+  const dinamicoA = ehModeloRoteadorDinamico(a.configuracao.modelo)
+  const dinamicoB = ehModeloRoteadorDinamico(b.configuracao.modelo)
+  if (dinamicoA === dinamicoB) {
+    return 0
+  }
+  const qualidadeDoDinamico = dinamicoA ? a.configuracao.qualidade : b.configuracao.qualidade
+  return qualidadeDoDinamico === undefined ? (dinamicoA ? 1 : -1) : 0
+}
+
 function compararEntradas(
   a: EntradaOrdenavel,
   b: EntradaOrdenavel,
   exigeFerramentas: boolean,
 ): number {
-  const dinamicoA = ehModeloRoteadorDinamico(a.configuracao.modelo)
-  const dinamicoB = ehModeloRoteadorDinamico(b.configuracao.modelo)
-  if (
-    dinamicoA !== dinamicoB &&
-    a.configuracao.qualidade === undefined &&
-    b.configuracao.qualidade === undefined
-  ) {
-    return dinamicoA ? 1 : -1
+  const diferencaDinamico = compararRoteadorDinamico(a, b)
+  if (diferencaDinamico !== 0) {
+    return diferencaDinamico
   }
-  if (exigeFerramentas) {
-    const qualidadeA = obterQualidadeEfetiva(a.configuracao)
-    const qualidadeB = obterQualidadeEfetiva(b.configuracao)
-    if (qualidadeA !== qualidadeB) {
-      return qualidadeB - qualidadeA
+  const ambosDaWeb = a.configuracao.origem === 'web' && b.configuracao.origem === 'web'
+  if (exigeFerramentas && !ambosDaWeb) {
+    const diferencaQualidade =
+      obterQualidadeEfetiva(b.configuracao) - obterQualidadeEfetiva(a.configuracao)
+    if (diferencaQualidade !== 0) {
+      return diferencaQualidade
     }
   }
   return a.configuracao.prioridade - b.configuracao.prioridade
