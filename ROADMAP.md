@@ -1,632 +1,610 @@
-# Roadmap — Hivecode · Parte 4
+# Roadmap — Hivecode · Parte 5
 
-> Substitua o `ROADMAP.md` da raiz por este arquivo quando a Parte 3 estiver encerrada.
+> Só comece depois de concluir a Parte 4.
 > O histórico concluído não fica aqui — ele vive em `documentation/progresso/`.
 > Spec: [README.md](documentation/progresso/README.md) · depois de preencher: `make progresso`
 >
-> **Origem:** pedido de 6 de dezembro de 2026: criar a interface web como mediadora do CLI (conta, catálogo de modelos, cofre de chaves, vinculação por token e sincronização) e poder testar tudo no localhost e em produção. Referências visuais: portfólio preto com destaque neon, cartões com etiquetas coloridas e o site do Cyberpunk (cantos cortados, estilo HUD). Os tópicos 81 a 100 constroem a base, o pareamento e a sincronização de chaves.
+> **Origem:** mesmo pedido, segunda metade: sessões do CLI visíveis na web, novo comando para enviar o histórico completo de uma sessão com erro, relatórios para corrigir depois, ambientes e entrega. As melhorias de qualidade do CLI e da TUI já foram concluídas nas Melhorias 1–20 e **não** entram aqui.
 >
 > **Regras valem como sempre, em duas faixas.** Código do **CLI** (`cli/`): limites do `Estruturacao` (arquivo ≤ 200 linhas, função ≤ 40, complexidade ≤ 10, ≤ 4 parâmetros), `bun run verificar` limpo e teste com fakes para todo comportamento novo do núcleo. Código da **web** (`src/` e `web/`): o guia *Como escrever código neste repositório* (Controller → Service → Repository, nomes em português, sem comentários, sem `useEffect`, só Chakra e paleta gerada, exceções com factory, migration só por `make doctrine-diff`). O guia proíbe testes automatizados na web: a prova é `make lint-all` mais o roteiro de fumaça manual de cada tópico.
 
-**Numeração:** tópicos 81–100.
+**Numeração:** tópicos 101–120.
 
 ## Índice
 
 | # | Tópico |
 |---|---|
-| 81 | Esqueleto da web: contextos, rotas e contrato JSON |
-| 82 | Contas: cadastro, login e renovação |
-| 83 | Tema futurista preto e componentes base |
-| 84 | Casca do app, rotas e estados de tela |
-| 85 | Página inicial pública |
-| 86 | Catálogo de provedores: backend e dados |
-| 87 | Página Modelos (pública) |
-| 88 | Cofre de chaves: backend criptografado |
-| 89 | Página Chaves: voltar com a API key |
-| 90 | Página CLI: instalação e versão |
-| 91 | Token de vinculação |
-| 92 | Credencial do dispositivo e autenticação do CLI |
-| 93 | Página Dispositivos |
-| 94 | CLI: `login`, `logout`, `status` e perfis local e produção |
-| 95 | Sincronização de chaves e provedores: web para o CLI |
-| 96 | Meu pool: ordem e liga/desliga sincronizados |
-| 97 | Revogação, expiração e reconexão |
-| 98 | Segurança: limites, auditoria, cabeçalhos e CORS |
-| 99 | Contrato da API e documentação do pareamento |
-| 100 | Roteiro de fumaça da Parte 4 e `doctor --web` |
+| 101 | Formato do registro de sessão |
+| 102 | Journal local append-only da sessão |
+| 103 | Redação de segredos antes de sair da máquina |
+| 104 | Backend de sessões: modelo e ingestão em lote |
+| 105 | Sincronização contínua das sessões com a web |
+| 106 | Página Sessões: lista e busca |
+| 107 | Detalhe da sessão: visualizador completo |
+| 108 | Sessão ao vivo (tempo real) |
+| 109 | Comando `/reportar` |
+| 110 | Conteúdo do relatório e limites de tamanho |
+| 111 | Backend de relatórios |
+| 112 | Página Relatórios: ver o erro |
+| 113 | Corrigir a partir do relatório: pacote pronto |
+| 114 | Painel (início autenticado) |
+| 115 | Uso e saúde dos provedores |
+| 116 | Preferências do CLI sincronizadas |
+| 117 | Ambientes: localhost e produção |
+| 118 | Deploy de produção |
+| 119 | Privacidade e controle dos dados do usuário |
+| 120 | Roteiro final, documentação, versão e release |
 
 ## Checklist
 
-- [ ] **81. Esqueleto da web: contextos, rotas e contrato JSON**
-- [ ] **82. Contas: cadastro, login e renovação**
-- [ ] **83. Tema futurista preto e componentes base**
-- [ ] **84. Casca do app, rotas e estados de tela**
-- [ ] **85. Página inicial pública**
-- [ ] **86. Catálogo de provedores: backend e dados**
-- [ ] **87. Página Modelos (pública)**
-- [ ] **88. Cofre de chaves: backend criptografado**
-- [ ] **89. Página Chaves: voltar com a API key**
-- [ ] **90. Página CLI: instalação e versão**
-- [ ] **91. Token de vinculação**
-- [ ] **92. Credencial do dispositivo e autenticação do CLI**
-- [ ] **93. Página Dispositivos**
-- [ ] **94. CLI: `login`, `logout`, `status` e perfis local e produção**
-- [ ] **95. Sincronização de chaves e provedores: web para o CLI**
-- [ ] **96. Meu pool: ordem e liga/desliga sincronizados**
-- [ ] **97. Revogação, expiração e reconexão**
-- [ ] **98. Segurança: limites, auditoria, cabeçalhos e CORS**
-- [ ] **99. Contrato da API e documentação do pareamento**
-- [ ] **100. Roteiro de fumaça da Parte 4 e `doctor --web`**
+- [ ] **101. Formato do registro de sessão**
+- [ ] **102. Journal local append-only da sessão**
+- [ ] **103. Redação de segredos antes de sair da máquina**
+- [ ] **104. Backend de sessões: modelo e ingestão em lote**
+- [ ] **105. Sincronização contínua das sessões com a web**
+- [ ] **106. Página Sessões: lista e busca**
+- [ ] **107. Detalhe da sessão: visualizador completo**
+- [ ] **108. Sessão ao vivo (tempo real)**
+- [ ] **109. Comando `/reportar`**
+- [ ] **110. Conteúdo do relatório e limites de tamanho**
+- [ ] **111. Backend de relatórios**
+- [ ] **112. Página Relatórios: ver o erro**
+- [ ] **113. Corrigir a partir do relatório: pacote pronto**
+- [ ] **114. Painel (início autenticado)**
+- [ ] **115. Uso e saúde dos provedores**
+- [ ] **116. Preferências do CLI sincronizadas**
+- [ ] **117. Ambientes: localhost e produção**
+- [ ] **118. Deploy de produção**
+- [ ] **119. Privacidade e controle dos dados do usuário**
+- [ ] **120. Roteiro final, documentação, versão e release**
 
 ## Ordem recomendada e dependências
 
-1. **Base:** 81 → 82 → 83 → 84. Sem contas, tema e casca, nenhuma tela nasce certa.
-2. **Catálogo e chaves:** 86 → 87 → 88 → 89. O 86 alimenta o 87 e o 88; o 89 fecha o ciclo "criar conta na plataforma e voltar com a chave".
-3. **Páginas de apoio:** 85 (depende do 86 e do 90) e 90.
-4. **Pareamento:** 91 → 92 → 93 → 94. O 94 é o lado do CLI e só funciona depois do 92.
-5. **Sincronização:** 95 → 96 → 97.
-6. **Fechamento:** 98 e 99 podem andar em paralelo com o 95–97; 100 só no fim.
-7. Os tópicos 88 e 98 compartilham a trilha de auditoria: faça a entidade de auditoria no 98 e use-a retroativamente no 88 e no 92.
-8. **Teste no localhost desde o começo:** o roteiro do 100 deve poder ser rodado em qualquer ponto a partir do 94.
+1. **Contrato antes de tudo:** 101 → 102 → 103. O formato, o journal e a redação de segredos precisam existir antes de qualquer envio.
+2. **Servidor:** 104 → 105. A ingestão idempotente vem antes da sincronização contínua.
+3. **Telas de sessão:** 106 → 107 → 108. O 108 (tempo real) é o último e pode ficar para o fim.
+4. **Reportar:** 109 → 110 → 111 → 112 → 113. O 109 só depende do 104; o 111 e o 112 reutilizam o visualizador do 107.
+5. **Painéis e preferências:** 114, 115, 116, em qualquer ordem depois do 111.
+6. **Entrega:** 117 → 118 → 119 → 120.
+7. O tópico 103 é obrigatório antes de **qualquer** envio para a web, inclusive em localhost.
 
 ## Detalhamento
 
-### Tópico 81 — Esqueleto da web: contextos, rotas e contrato JSON
+### Tópico 101 — Formato do registro de sessão
 
-**O que existe hoje:** O repositório já tem Symfony (`src/`) e React (`web/`) seguindo o guia de código. Não existe nenhum contexto do Hivecode no backend, nenhuma feature no front e o CLI não conversa com servidor algum.
+**O que existe hoje:** O CLI emite `EventoDoAgente` para a tela e grava a sessão em SQLite para retomar. Nenhum dos dois guarda **tudo** o que aconteceu (saída completa de comandos, arquivos lidos, trocas e erros) em um formato próprio para exportar.
 
-**Por que importa:** Sem um mapa fixo de contextos, rotas e formato de resposta, backend, front e CLI divergem e cada tópico seguinte recria decisões.
+**Por que importa:** O comando de reportar e a sincronização com a web dependem de um formato único, versionado e completo. Definir antes evita remendar depois.
 
 **O que precisa acontecer:**
 
-1. Criar os contextos do backend, **sempre em subpasta** (nada solto na raiz): `Conta`, `Dispositivo`, `Catalogo`, `Cofre`, `Sessao`, `Relatorio`, cada um com `Controller/`, `Service/`, `DataObject/`, `Serializer/` e `Exception/` conforme o guia. `Feature/` só quando houver orquestração real.
-2. Criar as features do front em `web/features/`: `inicio`, `modelos`, `chaves`, `cli`, `dispositivos`, `pool`, `sessoes`, `relatorios`, `painel`, `uso`, `conta`. Sem `web/pages/`.
-3. Registrar o contrato inicial em `documentation/api/contrato.md`: tabela rota, método, DTO de entrada, resposta. Prefixo `/api/v1/`, recurso no plural, envelope `{ success, data }` ou `{ success, error, code?, details? }`, chaves em inglês, `error` em frase completa em português.
-4. Definir **duas autenticações** em `security.yaml`: JWT de usuário para o navegador (`/api/v1/**`) e credencial de dispositivo para o CLI (`/api/v1/dispositivo/**`). Os dois firewalls não aceitam a credencial um do outro.
-5. Adicionar ao `.env.example` (sem valores reais): `HIVECODE_URL_PUBLICA`, `HIVECODE_CHAVE_MESTRA`, `HIVECODE_ORIGENS_PERMITIDAS`. Documentar como gerar cada uma.
-6. Criar `GET /api/v1/saude` devolvendo `{ success, data: { versao, ambiente, apiVersao } }`. O CLI usará essa rota no `doctor --web` (tópico 100).
+1. Criar o tipo `RegistroDeSessao`: `versaoDoFormato`, `sequencia` (inteiro crescente por sessão), `instante`, `tipo`, `dados`.
+2. Tipos mínimos: `sessao_iniciada`, `mensagem_do_usuario`, `resposta_do_assistente`, `ferramenta_iniciada` (nome e argumentos), `ferramenta_concluida` (resultado completo, duração), `arquivo_lido` (caminho, tamanho, conteúdo), `arquivo_alterado` (caminho e diff), `comando_executado` (comando, saída, código de saída, duração), `aprovacao` (pedido e decisão), `provedor_trocado` (de, para, motivo, quando volta), `erro_ocorrido`, `verificacao` (resultado do `tsc`), `compactacao`, `comando_slash`, `resposta_reiniciada`, `uso_de_tokens`, `relatorio_enviado`.
+3. Registro de abertura `sessao_iniciada` com o ambiente: versão e commit do CLI, sistema, Bun, shell, pasta do projeto (nome, sem caminho absoluto), branch e commit do git quando houver.
+4. Esquema zod único em `core/src/dominio/sessao/`, mais tabela documentada em `documentation/api/formato-de-sessao.md`. O servidor valida o mesmo formato (tópico 104).
+5. Mapeamento `EventoDoAgente` para `RegistroDeSessao` em função pura, com tabela de casos. Princípio: **registrar tudo; ocultar segredos só na saída** (tópico 103).
 
-**Arquivos envolvidos (prováveis):** `src/Controller/*/`, `src/Service/*/`, `src/DataObject/*/`, `config/packages/security.yaml`, `.env.example`, `web/App.tsx`, `web/features/*/`, `documentation/api/contrato.md`.
+**Arquivos envolvidos (prováveis):** `cli/packages/core/src/dominio/sessao/RegistroDeSessao.ts`, `cli/packages/core/src/dominio/sessao/mapearEventoParaRegistro.ts`, `documentation/api/formato-de-sessao.md`.
 
 **Critérios de aceite:**
-- Árvore de pastas criada sem arquivo solto nas raízes proibidas.
-- `GET /api/v1/saude` responde com envelope correto em localhost.
-- `make lint-all` passa.
+- Todo `EventoDoAgente` existente tem tipo de registro correspondente ou é documentado como ignorado.
+- O esquema valida e rejeita registros inválidos.
+- Documento do formato e esquema coincidem.
 
-**Verificação:** `curl` na rota de saúde e `make lint-all`.
+**Verificação:** Testes de tabela do mapeamento e do esquema; `bun run verificar`.
 
-**Depende de:** Nenhum (pode andar em paralelo à Parte 3, exceto do 94 em diante). **Bloqueia:** 82 a 100.
+**Depende de:** Parte 4 (94, 99). **Bloqueia:** 102 a 113.
 
 ---
 
-### Tópico 82 — Contas: cadastro, login e renovação
+### Tópico 102 — Journal local append-only da sessão
 
-**O que existe hoje:** O guia cita JWT (`AUTH.md`). Confirme o que já existe antes de criar qualquer coisa: se houver entidade de usuário e login, estenda em vez de duplicar.
+**O que existe hoje:** O SQLite guarda o necessário para retomar a conversa, mas resume saídas e não registra cada evento com ordem confiável. Em caso de falha do CLI, parte do contexto se perde (relacionado ao tópico 69).
 
-**Por que importa:** Toda a vinculação parte de uma conta. É a primeira peça que o usuário toca e a que mais precisa ser segura.
+**Por que importa:** Para reportar um erro é preciso ter o que aconteceu, inclusive quando o CLI quebrou no meio.
 
 **O que precisa acontecer:**
 
-1. Entidade `Usuario` (UUID, e-mail único, nome, senha com hash `argon2id` pelo hasher do Symfony, `criadoEm`). Migration somente via `make doctrine-diff`; revisar o SQL e garantir `UNIQUE` no e-mail.
-2. DTOs `CadastrarContaDTO` e `EntrarDTO` com `#[Assert]` (e-mail válido, senha com no mínimo 10 caracteres). Entrada por `#[MapRequestPayload]`.
-3. Services atômicos `CadastrarContaService` e `AutenticarUsuarioService`; erros em `ContaException` com factories descritivos (`emailJaCadastrado()`, `credenciaisInvalidas()`). A mensagem de credenciais inválidas **não revela** se o e-mail existe.
-4. Rotas: `POST /api/v1/conta/cadastro`, `/entrar`, `/renovar`, `/sair` e `GET /api/v1/conta/eu`. Token de acesso JWT curto (15 min) e renovação em cookie `HttpOnly`, `SameSite=Lax`, `Secure` em produção, com rotação a cada uso.
-5. Rate limit nos endpoints de cadastro e login (limiter do Symfony), por IP e por e-mail.
-6. Front: `web/features/conta/` com `types.ts`, `api.ts`, hooks `useEntrar`, `useCadastrar`, `useUsuarioAtual`, páginas `Entrar` e `Cadastrar`. `useAuthStore` (Zustand) guarda o token **em memória**, nunca em `localStorage`. Toast nos hooks.
-7. Fora do escopo agora: login com Google e verificação de e-mail. Deixar o ponto de extensão documentado no `AUTH.md`.
+1. Gravar cada registro em `~/.local/share/hivecode/sessoes/<id>.jsonl` (uma linha JSON por registro), com descarga a cada linha, para sobreviver a queda.
+2. `OuvinteDeRegistro` assina o `BarramentoDeEventos` e grava por uma fila assíncrona, **sem bloquear o loop do agente**. Falha de gravação gera aviso único e não interrompe o trabalho.
+3. Limite por registro de 256 KB com marcador explícito (`truncado: true`, `bytesOriginais`), e limite por sessão de 50 MB com aviso ao se aproximar. Truncamento preserva início e fim.
+4. Porta `RepositorioDeJournal` com fake para testes. Leitura em fluxo (não carrega o arquivo inteiro na memória).
+5. `hivecode sessoes` lista sessões gravadas (id, início, projeto, tamanho). Retomar conversa continua usando o SQLite como hoje.
+6. Arquivo com modo 0600 e pasta fora do projeto, para não ser commitado por engano.
 
-**Arquivos envolvidos (prováveis):** `src/Entity/Usuario.php`, `src/Controller/Conta/`, `src/Service/Conta/`, `src/DataObject/Conta/`, `src/Exception/Conta/`, `src/Serializer/Conta/`, `web/features/conta/`, `web/stores/useAuthStore.ts`, `web/routes/RotaProtegida.tsx`.
+**Arquivos envolvidos (prováveis):** `cli/packages/core/src/infra/sessoes/RepositorioDeJournalEmArquivo.ts`, `cli/packages/core/src/aplicacao/sessao/OuvinteDeRegistro.ts`, `cli/packages/executavel/src/comandos/executarSessoes.ts`.
 
 **Critérios de aceite:**
-- Cadastro, login, renovação e saída funcionam em localhost.
-- Atualizar a página mantém a sessão pela renovação por cookie.
-- Erro de login não diferencia e-mail inexistente de senha errada.
-- Nenhum token em `localStorage`.
+- Matar o processo no meio deixa um journal legível até o último evento.
+- Saída enorme é truncada com marcador, sem estourar memória.
+- A TUI não perde fluidez com o journal ativo.
 
-**Verificação:** Roteiro manual de cadastro e login; `make doctrine-validate`; `make lint-all`.
+**Verificação:** Testes com fakes e com arquivo temporário; matar o processo durante uma tarefa e ler o journal; `bun run verificar`.
 
-**Depende de:** 81. **Bloqueia:** 83 a 100.
+**Depende de:** 101. **Bloqueia:** 103, 105, 109.
 
 ---
 
-### Tópico 83 — Tema futurista preto e componentes base
+### Tópico 103 — Redação de segredos antes de sair da máquina
 
-**O que existe hoje:** O front usa a paleta gerada (`hivecode.grey.*`, `hivecode.brand.*`) por `scripts/gerar-paleta-brand.sh`. As três referências enviadas mostram: portfólio preto com destaque verde e etiquetas coloridas, cartões de habilidades com borda fina, e o site de Cyberpunk com botões de cantos cortados e painéis estilo HUD.
+**O que existe hoje:** Já existe `ocultarSegredosEmEstruturas` e a redação da saída de comandos (Melhoria 12). Ela cobre chaves do próprio Hivecode, mas não o que o usuário lê ou digita durante a sessão.
 
-**Por que importa:** O visual é a identidade do produto e precisa nascer como sistema de componentes, não como estilo repetido em cada página.
+**Por que importa:** Uma sessão completa contém `.env` lidos, tokens colados e saídas de comandos. Enviar isso sem filtro seria vazar as chaves do próprio usuário.
 
 **O que precisa acontecer:**
 
-1. Definir a cor de destaque (padrão proposto: **âmbar**, que remete à colmeia) e regenerar a paleta com `bash scripts/gerar-paleta-brand.sh`. Trocar a cor depois deve exigir só rodar o script de novo. Proibido hex solto.
-2. Tokens semânticos: fundo preto puro com gradiente radial sutil na cor de destaque no topo; superfícies quase pretas; borda de 1 px cinza escuro; texto principal quase branco e secundário cinza médio com contraste mínimo de 4,5:1.
-3. Tipografia: títulos em fonte técnica larga e em caixa alta (por exemplo Chakra Petch), corpo em Inter, e fonte mono (JetBrains Mono) para comandos, tokens e chaves. Carregar só os pesos usados.
-4. Componentes em `web/shared/ui/`: `PainelHud` (cantos em L e linha de brilho), `BotaoCortado` (canto cortado via `clipPath` do Chakra, com variantes primário e fantasma), `EtiquetaDeStatus` (grátis em verde, pago em âmbar, treina dados em vermelho, rápido em ciano), `TituloDeSecao` (número `01.` + título + linha fina), `CartaoTecnico`, `CampoDeCodigo` (bloco mono com botão de copiar), `GradeDePontos` (fundo).
-5. Movimento sutil (brilho em hover, entrada suave) respeitando `prefers-reduced-motion`. Sem animação que dependa de `useEffect`.
-6. Página interna de galeria dos componentes em `/app/design`, visível **somente em desenvolvimento**, para revisar o visual sem montar telas reais.
+1. Função pura `redigirRegistro` aplicada a **todos** os registros antes de qualquer envio. O journal local continua completo; só o que sai da máquina é redigido.
+2. Detectores: chaves conhecidas por prefixo (lista vinda do catálogo `padraoDaChave` mais padrões fixos), JWT, `Authorization: Bearer`, URLs com usuário e senha, chaves privadas PEM, valores de variáveis de ambiente cujo nome termina em `KEY`, `TOKEN`, `SECRET` ou `PASSWORD`.
+3. Marcador `[REDIGIDO:tipo]` no lugar do valor, e contador `segredosOcultados` por registro e por relatório.
+4. Lista de exclusão configurável em `hivecode.json` (`relatorio.excluir`), padrão `.env*`, `*.pem`, `*.key`, `id_rsa*`: o conteúdo desses arquivos é trocado por `[ARQUIVO EXCLUÍDO]`, mantendo só o caminho.
+5. Rede de segurança no servidor: ao ingerir, varrer os mesmos padrões e substituir o que escapar, registrando o fato na auditoria.
+6. Exibir no resumo do `/reportar` a contagem de segredos ocultados e de arquivos excluídos.
 
-**Arquivos envolvidos (prováveis):** `scripts/gerar-paleta-brand.sh`, `web/shared/ui/*.tsx`, `web/shared/tema/`, `web/layouts/`.
+**Arquivos envolvidos (prováveis):** `cli/packages/core/src/dominio/seguranca/redigirRegistro.ts`, `ocultarSegredosEmEstruturas.ts`, `src/Service/Sessao/VarrerSegredosDoRegistroService.php`.
 
 **Critérios de aceite:**
-- Trocar a cor de destaque exige apenas rodar o script de paleta.
-- Todos os componentes passam em contraste 4,5:1.
-- Nenhum `<div>`, `className` ou hex no JSX.
-- A galeria não aparece em produção.
+- Uma sessão com um `.env` lido e uma chave colada sai sem nenhum desses valores.
+- Arquivos da lista de exclusão nunca têm o conteúdo enviado.
+- O resumo mostra quantos itens foram ocultados.
 
-**Verificação:** Revisão visual da galeria nos tamanhos de tela 360, 768 e 1280 px; `make lint-all`.
+**Verificação:** Testes de tabela com chaves reais de cada provedor (valores fictícios no formato correto); inspecionar um envio de ponta a ponta; `bun run verificar`.
 
-**Depende de:** 81. **Bloqueia:** 84 a 100.
+**Depende de:** 101, 102. **Bloqueia:** 105, 109.
 
 ---
 
-### Tópico 84 — Casca do app, rotas e estados de tela
+### Tópico 104 — Backend de sessões: modelo e ingestão em lote
 
-**O que existe hoje:** Não há layouts nem rotas do Hivecode. O guia manda rotas só em `web/App.tsx`, guard em `web/routes/` e header/footer em `web/layouts/`.
+**O que existe hoje:** O servidor não tem nada sobre sessões.
 
-**Por que importa:** Todas as páginas dos próximos tópicos entram nessa casca. Estados de carregando, vazio e erro padronizados evitam retrabalho.
+**Por que importa:** Recebe o histórico vindo do CLI de forma confiável, sem duplicar nem perder eventos quando a rede cai.
 
 **O que precisa acontecer:**
 
-1. `LayoutPublico`: header com logo `< HIVECODE />`, navegação (Início, Modelos, CLI) e botões Entrar e Criar conta; footer curto. Páginas públicas: `/`, `/modelos`, `/cli`, `/entrar`, `/cadastrar`.
-2. `LayoutDoApp`: barra lateral (Painel, Modelos, Chaves, Meu pool, CLI, Dispositivos, Sessões, Relatórios, Uso, Conta) e topo com o estado do dispositivo vinculado. Em telas estreitas a barra vira menu.
-3. Rotas lazy em `App.tsx` com `lazyWithRetry`. As autenticadas ficam sob `/app/*` envolvidas por `RotaProtegida`. Rota 404 própria.
-4. Componentes de estado em `web/shared/ui/`: `EstadoDeCarregamento` (esqueleto), `EstadoVazio` (com ação sugerida) e `EstadoDeErro` (com botão de tentar de novo).
-5. Redirecionamento: usuário logado que abre `/entrar` vai ao painel; deslogado em `/app/*` vai a `/entrar` e volta ao destino depois.
+1. Entidade `SessaoRemota`: UUID, usuário, dispositivo, `idLocal`, `titulo`, `projeto`, `iniciadaEm`, `encerradaEm`, `estado` (ativa, encerrada, relatada), `provedoresUsados`, `totalDeEventos`, `tokens`, `origem` (sincronizada ou relatório).
+2. Entidade `EventoDeSessao`: sessão, `sequencia`, `instante`, `tipo`, `dados` em `jsonb`. Índice único (`sessao`, `sequencia`) e índice por `tipo`.
+3. Rota `POST /api/v1/dispositivo/sessoes/{idLocal}/eventos`: lote de até 500 registros ou 2 MB, aceitando `gzip`. **Idempotente**: reenviar sequências já gravadas é ignorado; resposta `{ aceitos, ultimaSequencia }`.
+4. Rota `PUT /api/v1/dispositivo/sessoes/{idLocal}` para metadados (título, encerramento).
+5. Validação do formato do tópico 101 e varredura de segredos do tópico 103. Quota de armazenamento por usuário (padrão 500 MB) com erro claro.
+6. Toda consulta no `SessaoRepository`; inserção em lote com um único `flush`.
 
-**Arquivos envolvidos (prováveis):** `web/App.tsx`, `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`, `web/routes/RotaProtegida.tsx`, `web/shared/ui/Estado*.tsx`.
+**Arquivos envolvidos (prováveis):** `src/Entity/SessaoRemota.php`, `src/Entity/EventoDeSessao.php`, `src/Controller/Sessao/IngestaoController.php`, `src/Service/Sessao/IngerirEventosService.php`, `src/Repository/`.
 
 **Critérios de aceite:**
-- Navegação pública e autenticada funciona em desktop e celular.
-- Cada página futura reaproveita os três estados sem recriar.
-- Nenhuma página monta header ou footer por conta própria.
+- Enviar o mesmo lote duas vezes não duplica eventos.
+- Lote fora de ordem é recusado com mensagem clara.
+- Quota excedida devolve erro tratável pelo CLI.
 
-**Verificação:** Navegação manual com e sem login; `make lint-all`.
+**Verificação:** `curl` com lotes repetidos e fora de ordem; `make doctrine-validate`; `make lint-all`.
 
-**Depende de:** 82, 83. **Bloqueia:** 85 a 100.
+**Depende de:** 92, 101. **Bloqueia:** 105, 106, 107, 109, 111.
 
 ---
 
-### Tópico 85 — Página inicial pública
+### Tópico 105 — Sincronização contínua das sessões com a web
 
-**O que existe hoje:** Não existe página de apresentação. É a primeira coisa que alguém vê antes de criar conta.
+**O que existe hoje:** Nada do que o usuário faz no CLI chega à web.
 
-**Por que importa:** Explica o que é o Hivecode, o que é grátis e o que a pessoa precisa fazer, em menos de um minuto de leitura.
+**Por que importa:** É o pedido central: ver na web tudo o que foi feito no CLI.
 
 **O que precisa acontecer:**
 
-1. Hero: selo com a versão atual (vinda de `/api/v1/cli/versao`, tópico 90), título forte em caixa alta, uma frase sobre o pool de IAs gratuitas com troca automática quando uma esgota, e dois botões (Criar conta, Instalar o CLI).
-2. Seção **Como funciona** em 4 passos numerados: criar conta, pegar chaves nas plataformas, instalar o CLI e vincular com o token, programar com troca automática de modelo.
-3. Seção de recursos (cada um com ícone e uma linha): troca automática entre provedores, espera inteligente de cotas, verificação de erros de TypeScript depois de editar, sessões na web, relatório de erro com um comando.
-4. Prévia de modelos: três provedores reais do catálogo (tópico 86) com etiquetas, e link para `/modelos`.
-5. Demonstração de terminal em componente estático com animação por CSS (sem `useEffect`), mostrando uma troca de provedor.
-6. FAQ curta: é grátis, o que acontece com meu código, onde ficam minhas chaves, funciona offline. Respostas fiéis ao que o sistema faz de fato (tópicos 88, 103 e 119).
-7. Regra de conteúdo: **nenhum número inventado**. Contagens (quantidade de provedores, etc.) vêm da API.
+1. Opção `sincronizarSessoes` (padrão **ligada** quando o CLI está vinculado, perguntando no primeiro `login`). Desligável com `hivecode config`. Slash `/privado` desliga o envio **só da sessão atual**.
+2. Fila persistente por sessão: arquivo de offset com a última sequência enviada. Envio em lote a cada 2 segundos ou 50 registros, com backoff exponencial e retomada depois de ficar offline.
+3. Todo registro passa por `redigirRegistro` (tópico 103) antes de sair.
+4. Indicador na barra de status: `web ✓` (em dia), `web …` (enviando), `web ✗` (offline). A falha de sincronização **nunca** interrompe o agente.
+5. Ao fechar o CLI, tentar enviar o que falta e registrar o estado final da sessão.
 
-**Arquivos envolvidos (prováveis):** `web/features/inicio/Inicio.tsx`, `web/features/inicio/components/`, `web/features/modelos/api.ts` (reuso).
+**Arquivos envolvidos (prováveis):** `cli/packages/core/src/aplicacao/sincronizacao/SincronizadorDeSessao.ts`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/executavel/src/comandos/`.
 
 **Critérios de aceite:**
-- Página legível em celular e desktop.
-- Todos os números exibidos vêm da API.
-- Os dois botões levam a cadastro e instalação.
+- Com rede, a sessão aparece na web em poucos segundos.
+- Desligar a rede por um minuto e religar completa o envio sem duplicar.
+- `/privado` impede qualquer envio da sessão.
 
-**Verificação:** Revisão visual e leitura de ponta a ponta; `make lint-all`.
+**Verificação:** Testes com servidor falso (queda e retomada, 401, quota); roteiro manual; `bun run verificar`.
 
-**Depende de:** 84, 86 (prévia de modelos) e 90 (versão). **Bloqueia:** Nenhum.
+**Depende de:** 102, 103, 104. **Bloqueia:** 108.
 
 ---
 
-### Tópico 86 — Catálogo de provedores: backend e dados
+### Tópico 106 — Página Sessões: lista e busca
 
-**O que existe hoje:** O conhecimento sobre provedores (links, planos, limites, privacidade, ordem de poder) está só em conversas e em `hivecode-providers.json`. O sistema não sabe nada disso.
+**O que existe hoje:** Não existe visão das conversas do CLI na web.
 
-**Por que importa:** A página de Modelos, o cofre de chaves e o pool precisam de uma fonte única e versionada sobre cada provedor.
+**Por que importa:** Entrada para tudo o que foi feito: o usuário precisa achar rápido uma sessão antiga.
 
 **O que precisa acontecer:**
 
-1. Entidade `ProvedorDoCatalogo`: `slug` único, `nome`, `urlCadastro`, `urlChaves`, `urlDocumentacao`, `urlBaseApi`, `formato` (OpenAI-compatível, Gemini, Cohere), `plano` (grátis, grátis com cartão, crédito inicial, pago), `limitesResumo`, `resetDeCota` (UTC, Pacífico, rolante), `privacidade` (não treina, pode treinar, exige aceite), `exigeCartao`, `exigeTelefone`, `qualidadeParaCodigo` (posição na ordem de poder), `padraoDaChave` (prefixo ou expressão para validar o formato), `notas`, `verificadoEm`, `ativo`.
-2. Entidade `ModeloDoCatalogo` ligada ao provedor: `idDoModelo`, `nome`, `contexto`, `suportaFerramentas`, `gratis`, `precoEntradaPorMilhao`, `precoSaidaPorMilhao`, `notaDeCodigo` e `fonteDaNota`.
-3. Migration por `make doctrine-diff`. Seed por comando `bin/console hivecode:catalogo:importar`, idempotente por `slug`, lendo `documentation/catalogo/provedores.json` **versionado no Git e sem nenhuma chave**.
-4. Dados iniciais: Groq, OpenRouter, Google AI Studio, Mistral, Cerebras, NVIDIA NIM, Kilo, Z.ai, Cohere, Ollama Cloud (pago), SiliconFlow (pago), DeepSeek, MiniMax e Moonshot (Kimi). Cada um com `verificadoEm` e a fonte. A ordem de poder inicial vem do benchmark de 6 de dezembro de 2026 (3 tarefas) e deve ser marcada como tal.
-5. Rotas públicas `GET /api/v1/provedores` e `GET /api/v1/provedores/{slug}`, com cache HTTP de 1 hora e `Serializer` próprio.
-6. Regra de manutenção: limites e preços mudam. A página mostra a data de verificação, e o JSON do catálogo é a única coisa a editar para atualizar.
+1. Rota `/app/sessoes` com `GET /api/v1/sessoes` paginado por cursor.
+2. Filtros por projeto, provedor, estado, período e texto do título. Ordenação padrão pela mais recente.
+3. Linha por sessão: título (primeira mensagem), projeto, dispositivo, início, duração, provedores usados, contagens de mensagens, ferramentas e erros, tokens, selo **tem erro** e selo **ao vivo**.
+4. Ação de excluir sessão com confirmação clara de que a exclusão é definitiva.
+5. Estado vazio com instruções de vincular o CLI.
 
-**Arquivos envolvidos (prováveis):** `src/Entity/ProvedorDoCatalogo.php`, `src/Entity/ModeloDoCatalogo.php`, `src/Repository/`, `src/Service/Catalogo/ImportarCatalogoService.php`, `src/Controller/Catalogo/`, `documentation/catalogo/provedores.json`.
+**Arquivos envolvidos (prováveis):** `web/features/sessoes/Sessoes.tsx`, `web/features/sessoes/hooks/`, `src/Controller/Sessao/SessoesController.php`, `src/Serializer/Sessao/`.
 
 **Critérios de aceite:**
-- Importar duas vezes não duplica registros.
-- A API pública não devolve nada que seja segredo.
-- Cada provedor tem links de cadastro e de chave funcionando (conferidos à mão uma vez).
+- Lista pagina sem recarregar tudo.
+- Filtros combinam entre si.
+- Selo de erro aparece quando há `erro_ocorrido`.
 
-**Verificação:** Rodar o importador duas vezes; `curl` nas duas rotas; `make doctrine-validate`.
+**Verificação:** Sessões de teste de tamanhos diferentes; revisão visual; `make lint-all`.
 
-**Depende de:** 81. **Bloqueia:** 87, 88, 95, 96.
+**Depende de:** 84, 104. **Bloqueia:** 107.
 
 ---
 
-### Tópico 87 — Página Modelos (pública)
+### Tópico 107 — Detalhe da sessão: visualizador completo
 
-**O que existe hoje:** Não existe uma tela que mostre quais IAs gratuitas a pessoa pode usar nem onde pegar a chave.
+**O que existe hoje:** Não há tela que reproduza uma sessão inteira.
 
-**Por que importa:** É a porta de entrada: a pessoa vê as opções, entra no site de cada plataforma, cria a conta e volta com a chave.
+**Por que importa:** É onde o usuário vê, corrige e entende o que aconteceu: mensagens, comandos, arquivos, trocas de modelo e erros.
 
 **O que precisa acontecer:**
 
-1. Rota pública `/modelos` usando `GET /api/v1/provedores`.
-2. Filtros por chips: todos, grátis sem cartão, grátis com cartão, pagos baratos, não treina com meus dados, com ferramentas. Ordenação padrão **melhor para programar**; alternativas por preço e velocidade.
-3. Cartão por provedor: nome, posição na ordem de poder, etiquetas (grátis, treina dados, exige cartão ou telefone), limites resumidos, melhores modelos e a data de verificação.
-4. Botões **Criar conta** (`urlCadastro`) e **Onde pegar a chave** (`urlChaves`) abrindo em nova aba com `rel="noopener noreferrer"`; aceitar apenas `https`.
-5. Passo a passo expansível por provedor (3 a 5 linhas: entrar com Google, abrir a área de chaves, criar, copiar).
-6. Quando logado: selo **chave cadastrada** no cartão e botão **Já tenho a chave** abrindo o modal do tópico 89.
-7. Aba **Pagos baratos** com preço por milhão de tokens (entrada e saída) e aviso de que o código vai para servidores do provedor.
-8. Aviso fixo: limites e preços mudam; a página sempre mostra a data da última verificação.
+1. Rota `/app/sessoes/:uuid` com cabeçalho-resumo (modelos usados, duração, tokens, ambiente do CLI).
+2. Linha do tempo no formato de conversa: mensagens com markdown, blocos de ferramenta recolhidos (nome, argumentos, resultado), comando com código de saída colorido e saída completa, arquivo lido com caminho e trecho, edição com diff lado a lado, troca de provedor como marcador com o motivo, erros em destaque, verificações do `tsc`.
+3. Filtros por tipo (chips) e atalho **só erros**; botão para pular ao próximo erro; link direto para cada evento (`#sequencia`); botão de copiar evento.
+4. Carregamento por janelas: `GET /api/v1/sessoes/{uuid}/eventos?depois=<seq>&limite=200`, com virtualização da lista para sessões longas.
+5. Reutilizar o renderizador de markdown já usado no `web/`, sem nova biblioteca.
 
-**Arquivos envolvidos (prováveis):** `web/features/modelos/Modelos.tsx`, `web/features/modelos/components/`, `web/features/modelos/hooks/useProvedores.ts`.
+**Arquivos envolvidos (prováveis):** `web/features/sessoes/DetalheDaSessao.tsx`, `web/features/sessoes/components/Evento*.tsx`, `src/Controller/Sessao/EventosController.php`.
 
 **Critérios de aceite:**
-- Todos os links externos abrem em nova aba e só em `https`.
-- O filtro por privacidade esconde provedores que podem treinar com dados.
-- Página usável em celular.
+- Sessão com milhares de eventos abre sem travar.
+- Cada tipo de registro tem uma apresentação própria e legível.
+- Link direto para um evento abre já posicionado nele.
 
-**Verificação:** Clicar em todos os links do catálogo; revisão visual; `make lint-all`.
+**Verificação:** Sessão longa de teste (5.000 eventos); revisão visual; `make lint-all`.
 
-**Depende de:** 83, 84, 86. **Bloqueia:** 89.
+**Depende de:** 83, 106. **Bloqueia:** 108, 112, 113.
 
 ---
 
-### Tópico 88 — Cofre de chaves: backend criptografado
+### Tópico 108 — Sessão ao vivo (tempo real)
 
-**O que existe hoje:** As chaves ficam em `.env` local do CLI. Nada guarda chaves de forma segura do lado do servidor.
+**O que existe hoje:** A web só mostra o que já foi sincronizado quando a pessoa recarrega a página.
 
-**Por que importa:** Guardar chaves de terceiros é a parte mais sensível do sistema. Um erro aqui vaza acesso às contas do usuário.
+**Por que importa:** Acompanhar o CLI em tempo real ajuda a ver o erro acontecendo e saber se o dispositivo está online.
 
 **O que precisa acontecer:**
 
-1. Entidade `ChaveDeProvedor`: UUID, usuário, provedor, `rotulo`, `textoCifrado`, `nonce`, `idDaChaveMestra`, `ultimosQuatro`, `estado` (não verificada, válida, inválida, sem cota), `verificadaEm`, `criadoEm`, `removidaEm`.
-2. `CifradorDeChaves` em `src/Infra/Cofre/`: libsodium `secretbox` com a chave mestra de `HIVECODE_CHAVE_MESTRA` (32 bytes em base64). Nonce novo por registro. `idDaChaveMestra` permite rotacionar sem perder dados.
-3. Services atômicos: `GuardarChaveService`, `RemoverChaveService`, `VerificarChaveService`, `RevelarChavesParaDispositivoService` (usado só pelo sync do tópico 95). Falhas em `CofreException` com factories descritivos.
-4. `VerificadorDeChave` em `src/Infra/Provedores/`: chama a rota de listagem de modelos do provedor com timeout curto. **Só a chave sai do servidor**, nenhum dado do usuário. O resultado atualiza o `estado`.
-5. Rotas: `GET /api/v1/chaves` (somente máscara e `ultimosQuatro`), `POST /api/v1/chaves`, `DELETE /api/v1/chaves/{uuid}`, `POST /api/v1/chaves/{uuid}/verificar`. **Depois de salva, a chave nunca volta ao navegador.**
-6. Comando `hivecode:cofre:rotacionar-chave-mestra` para recifrar tudo com uma nova chave mestra.
-7. Documentar o risco: sem a chave mestra as chaves são irrecuperáveis (backup no tópico 118). Avisar na interface que chaves coladas em conversas ou prints devem ser rotacionadas.
+1. Rota `GET /api/v1/sessoes/{uuid}/fluxo` em `text/event-stream`. `Last-Event-ID` é a sequência; o servidor consulta eventos novos a cada segundo (sem broker novo) e envia batimento a cada 15 segundos.
+2. Configuração de proxy sem buffer (`X-Accel-Buffering: no`) e limite de conexões simultâneas por usuário.
+3. Hook `useFluxoDaSessao` encapsulando o `EventSource` (sem `useEffect` solto), com reconexão automática e retomada pela última sequência.
+4. Indicador **ao vivo** no detalhe e na lista. Dispositivo marcado como online quando houve evento nos últimos 30 segundos.
 
-**Arquivos envolvidos (prováveis):** `src/Entity/ChaveDeProvedor.php`, `src/Infra/Cofre/CifradorDeChaves.php`, `src/Infra/Provedores/VerificadorDeChave.php`, `src/Service/Cofre/`, `src/Controller/Cofre/`, `src/Exception/Cofre/`.
+**Arquivos envolvidos (prováveis):** `src/Controller/Sessao/FluxoController.php`, `web/features/sessoes/hooks/useFluxoDaSessao.ts`.
 
 **Critérios de aceite:**
-- Nenhuma resposta da API contém a chave em claro, exceto o sync autenticado por dispositivo.
-- Banco e logs não contêm a chave em claro.
-- Rotacionar a chave mestra mantém todas as chaves legíveis.
+- Eventos novos aparecem na web em até 2 segundos.
+- Cair e voltar a conexão não duplica nem perde eventos.
+- Fechar a aba encerra a consulta no servidor.
 
-**Verificação:** Inspecionar a tabela no banco; checar logs após salvar; rodar a rotação; `make doctrine-validate`; `make lint-all`.
+**Verificação:** Rodar uma tarefa no CLI com a página aberta; derrubar a rede do navegador; `make lint-all`.
 
-**Depende de:** 82, 86. **Bloqueia:** 89, 95.
+**Depende de:** 105, 107. **Bloqueia:** Nenhum.
 
 ---
 
-### Tópico 89 — Página Chaves: voltar com a API key
+### Tópico 109 — Comando `/reportar`
 
-**O que existe hoje:** Não há tela para a pessoa trazer a chave que criou na plataforma.
+**O que existe hoje:** Quando algo dá errado no meio de uma sessão, o usuário não tem como mandar o histórico completo para a web com um comando.
 
-**Por que importa:** É a segunda metade do fluxo: o usuário foi ao site do provedor, criou a conta e volta aqui com a chave.
+**Por que importa:** É o pedido novo: um comando que envia **tudo** da sessão para a interface web, onde o erro pode ser visto e corrigido depois.
 
 **O que precisa acontecer:**
 
-1. Rota `/app/chaves` com um cartão por provedor do catálogo: estado, últimos 4 caracteres, verificada há quanto tempo e ações Verificar, Substituir e Remover.
-2. Modal **Adicionar chave**: seletor de provedor (já preenchido quando vem de `/modelos`), campo de senha com botão de revelar apenas enquanto digita, validação do formato por `padraoDaChave`, botão **Salvar e verificar**.
-3. Resultado claro após verificar: válida, inválida ou sem cota, com a mensagem do provedor traduzida em frase curta.
-4. Progresso no topo: `3 de 8 provedores configurados` e estado vazio chamativo com link para `/modelos`.
-5. Hooks da feature chamam a API; toast no hook; a chave digitada some do estado do componente assim que a requisição é enviada.
+1. Slash `/reportar` na TUI e `hivecode reportar [--sessao <id> | --ultima] [--nota "texto"] [--sem-conteudo]`. Aparece em `/ajuda`.
+2. Fluxo: ler o journal completo, aplicar a redação (103), **mostrar resumo** (quantidade de registros, tamanho, segredos ocultados, arquivos excluídos, servidor e conta de destino), pedir confirmação e uma nota curta opcional ("o que deu errado").
+3. Envio pela ingestão em lote do tópico 104, com `origem = relatório`. Ao fim, imprimir e copiar o link `.../app/relatorios/<uuid>`.
+4. Sem vínculo: instrui `hivecode login`. Sem rede: guarda em fila local de relatórios pendentes e envia no próximo início, avisando o usuário.
+5. Pode ser usado com a sessão ainda aberta; registra `relatorio_enviado` no journal e **não interrompe** o agente.
+6. `--sem-conteudo` envia só metadados e estrutura (sem conteúdo de arquivos e saídas) para quem quiser.
 
-**Arquivos envolvidos (prováveis):** `web/features/chaves/Chaves.tsx`, `web/features/chaves/components/ModalAdicionarChave.tsx`, `web/features/chaves/hooks/`.
+**Arquivos envolvidos (prováveis):** `cli/packages/executavel/src/comandos/executarReportar.ts`, `cli/packages/core/src/aplicacao/relatorio/EnviarRelatorioDeSessao.ts`, `cli/packages/tui/src/comandos/`.
 
 **Critérios de aceite:**
-- Depois de salvar, a chave não aparece em nenhum lugar da interface.
-- Prefixo errado para o provedor é recusado antes de enviar.
-- Estado da chave reflete a verificação real.
+- Um comando envia a sessão inteira e devolve o link.
+- O resumo antes do envio mostra o que foi ocultado.
+- Sem rede, o relatório fica pendente e é enviado depois.
 
-**Verificação:** Fluxo manual com uma chave válida e uma inválida; revisão visual; `make lint-all`.
+**Verificação:** Testes com fakes (envio, offline, sem vínculo, 401, quota); roteiro manual; `bun run verificar`.
 
-**Depende de:** 87, 88. **Bloqueia:** 95, 96.
+**Depende de:** 102, 103, 104. **Bloqueia:** 110, 111.
 
 ---
 
-### Tópico 90 — Página CLI: instalação e versão
+### Tópico 110 — Conteúdo do relatório e limites de tamanho
 
-**O que existe hoje:** O instalador existe (tópico 78, com checksum), mas não há página que explique a instalação nem entregue o comando certo para cada sistema.
+**O que existe hoje:** O formato de sessão existe, mas falta definir o que mais acompanha um relatório para o erro ser reproduzível.
 
-**Por que importa:** Depois de criar conta e chaves, o próximo passo do usuário é instalar o CLI e vincular. A página precisa ser curta e copiável.
+**Por que importa:** Um erro só é corrigível com contexto: versão, ambiente, configuração efetiva e estado do pool no momento da falha.
 
 **O que precisa acontecer:**
 
-1. Backend: `GET /api/v1/cli/versao` devolve versão atual, data, notas, e para cada plataforma a URL de download e o checksum. Fonte: `documentation/release/manifesto.json`, gerado no release (tópico 120).
-2. Abas por sistema (Linux, macOS, WSL, Windows) pré-selecionadas pelo navegador, cada uma com o comando em `CampoDeCodigo` e botão de copiar.
-3. Passo **Verifique**: `hivecode --versao`. Passo **Vincule**: `hivecode login`, com botão **Gerar token** (se logado) ou link para entrar.
-4. Seção para desenvolvimento: como apontar o CLI para o localhost (`hivecode login --url http://localhost:<porta>`).
-5. FAQ: requisitos, WSL e cópia no `clip.exe`, como atualizar, como desinstalar.
+1. Bloco `ambiente`: versão e commit do CLI, sistema, Bun, shell, pasta do projeto (nome), git (branch e commit curto).
+2. Bloco `configuracao`: `providers.json` efetivo **sem chaves**, perfil, `hivecode.json` (já redigido).
+3. Bloco `estadoDoPool`: provedores em espera e quando voltam, tetos observados, provedor fixo da sessão.
+4. Arquivos lidos incluídos com conteúdo (já redigido), com limite de 64 KB por arquivo; acima disso, início e fim com marcador de corte.
+5. Índice de erros: lista das posições dos registros de erro para a web destacar.
+6. Tamanho máximo de 25 MB comprimido. Se exceder, cortar o meio dos registros maiores preservando o começo e o fim, e avisar no resumo.
 
-**Arquivos envolvidos (prováveis):** `src/Controller/Catalogo/CliController.php`, `web/features/cli/Cli.tsx`, `documentation/release/manifesto.json`.
+**Arquivos envolvidos (prováveis):** `cli/packages/core/src/aplicacao/relatorio/montarPacoteDoRelatorio.ts`, `cli/packages/core/src/dominio/sessao/PacoteDoRelatorio.ts`.
 
 **Critérios de aceite:**
-- Os comandos copiados funcionam em cada sistema.
-- A versão mostrada é a do manifesto, não um texto fixo.
-- Sem manifesto, a página mostra aviso claro e não quebra.
+- O pacote não contém nenhuma chave.
+- Sessões grandes são cortadas de forma previsível e avisada.
+- A web consegue montar a tela de erro só com o pacote.
 
-**Verificação:** Executar cada comando copiado em ambiente limpo; `make lint-all`.
+**Verificação:** Testes com sessões grandes e com segredos plantados; `bun run verificar`.
 
-**Depende de:** 84; manifesto final no 120. **Bloqueia:** 93.
+**Depende de:** 101, 103, 109. **Bloqueia:** 111, 112.
 
 ---
 
-### Tópico 91 — Token de vinculação
+### Tópico 111 — Backend de relatórios
 
-**O que existe hoje:** O CLI não tem como provar a qual conta pertence.
+**O que existe hoje:** O servidor recebe eventos, mas não distingue um relatório de uma sessão comum.
 
-**Por que importa:** O token curto, de uso único, é a ponte entre o navegador logado e o terminal.
+**Por que importa:** Relatório precisa de estado, causa e anotações para virar um fluxo de correção.
 
 **O que precisa acontecer:**
 
-1. Entidade `TokenDeVinculacao`: UUID, usuário, `hashDoToken` (SHA-256), `expiraEm` (10 minutos), `usadoEm`, `criadoEm`, `ipDeCriacao`. O token em claro **nunca** é gravado.
-2. Formato legível `HIVE-XXXX-XXXX` com alfabeto sem caracteres ambíguos (sem I, L, O, U). Gerado com fonte criptográfica.
-3. `GerarTokenDeVinculacaoService`: no máximo 5 tokens ativos por usuário; o mais antigo é invalidado ao passar disso.
-4. Rota `POST /api/v1/vinculacoes` (JWT de usuário) devolve o token em claro **uma única vez** e o horário de expiração. Rate limit por usuário.
-5. Front: modal com contagem regressiva, botão copiar, botão **Gerar outro** e o comando pronto para colar (`hivecode login`).
-6. Filtro de log para nunca registrar o corpo dessa resposta.
+1. Entidade `RelatorioDeSessao`: UUID, usuário, sessão, `titulo`, `nota`, `estado` (novo, em análise, corrigido, descartado), `causa` (modelo, provedor, ferramenta, prompt, bug do CLI, ambiente, outra), `eventoEmFoco`, `resumo` (contagens, primeiro erro, provedor no erro), `criadoEm`, `resolvidoEm`.
+2. Entidade `AnotacaoDeRelatorio`: relatório, `sequenciaDoEvento` (opcional), `texto`, `criadoEm`.
+3. Services atômicos: `CriarRelatorioService` (chamado ao fim do envio), `GerarResumoDoRelatorioService` (acha o primeiro erro, a última ferramenta e a troca de provedor mais próxima), `AnotarRelatorioService`, `MudarEstadoDoRelatorioService`.
+4. Rotas: `GET /api/v1/relatorios` (filtros), `GET /api/v1/relatorios/{uuid}`, `POST /api/v1/relatorios/{uuid}/anotacoes`, `PATCH /api/v1/relatorios/{uuid}` (estado e causa), `DELETE /api/v1/relatorios/{uuid}`.
+5. Exceções em `RelatorioException` com frases em português.
 
-**Arquivos envolvidos (prováveis):** `src/Entity/TokenDeVinculacao.php`, `src/Service/Dispositivo/GerarTokenDeVinculacaoService.php`, `src/Controller/Dispositivo/`, `web/features/dispositivos/components/ModalDeVinculacao.tsx`.
+**Arquivos envolvidos (prováveis):** `src/Entity/RelatorioDeSessao.php`, `src/Entity/AnotacaoDeRelatorio.php`, `src/Service/Relatorio/`, `src/Controller/Relatorio/`, `src/Serializer/Relatorio/`.
 
 **Critérios de aceite:**
-- Token expira em 10 minutos.
-- Só o hash aparece no banco.
-- Gerar o sexto token invalida o mais antigo.
+- Cada envio de `/reportar` cria um relatório com resumo correto.
+- Estado e causa ficam salvos e filtráveis.
 
-**Verificação:** Gerar tokens, esperar a expiração, conferir o banco; `make lint-all`.
+**Verificação:** `curl` nas rotas após um envio real; `make doctrine-validate`; `make lint-all`.
 
-**Depende de:** 82, 88 (padrões de segurança). **Bloqueia:** 92, 93, 94.
+**Depende de:** 104, 109, 110. **Bloqueia:** 112, 113.
 
 ---
 
-### Tópico 92 — Credencial do dispositivo e autenticação do CLI
+### Tópico 112 — Página Relatórios: ver o erro
 
-**O que existe hoje:** Não existe forma de o CLI se autenticar na API.
+**O que existe hoje:** Não há onde abrir um relatório e entender o problema.
 
-**Por que importa:** Depois de vincular, o CLI precisa de uma credencial própria, revogável, separada da senha e do JWT do navegador.
+**Por que importa:** É a tela que responde "o que deu errado" sem precisar ler a sessão inteira.
 
 **O que precisa acontecer:**
 
-1. Entidade `Dispositivo`: UUID, usuário, `nome` (padrão o nome da máquina), `sistema`, `versaoDoCli`, `hashDaCredencial`, `prefixoVisivel` (`hvc_xxxx`), `ultimoAcessoEm`, `ultimoIp`, `criadoEm`, `revogadoEm`.
-2. Rota pública `POST /api/v1/dispositivo/parear` com `{ token, nome, sistema, versaoDoCli }` e rate limit forte por IP. `ParearDispositivoService` valida o hash e a expiração e marca o token como usado com **atualização condicional** (evita duas vinculações simultâneas com o mesmo token).
-3. A credencial é `hvc_` mais 32 bytes aleatórios em base64url, devolvida em claro **uma única vez** junto com o e-mail da conta. No banco fica só o hash.
-4. `AutenticadorDeDispositivo`: authenticator do Symfony para `Authorization: Bearer hvc_...`. Atualiza `ultimoAcessoEm` no máximo uma vez por minuto.
-5. `GET /api/v1/dispositivo/eu` para o CLI validar a credencial. Credencial revogada devolve 401 com `code: dispositivo_revogado`.
-6. Exceções em `DispositivoException` com frases completas em português (`tokenExpirado()`, `tokenJaUtilizado()`).
+1. Rota `/app/relatorios` com lista, filtros por estado e causa, e contador de abertos.
+2. Detalhe: nota do usuário, primeiro erro em destaque, provedor e modelo no momento do erro, ambiente, e a **linha do tempo ao redor do erro** (alguns eventos antes e depois), reutilizando o visualizador do tópico 107.
+3. Clicar em um evento permite anotar; painel lateral lista as anotações.
+4. Controles de estado e causa; link para a sessão completa; botão de copiar o link do relatório.
 
-**Arquivos envolvidos (prováveis):** `src/Entity/Dispositivo.php`, `src/Security/AutenticadorDeDispositivo.php`, `src/Service/Dispositivo/ParearDispositivoService.php`, `src/Exception/Dispositivo/`.
+**Arquivos envolvidos (prováveis):** `web/features/relatorios/Relatorios.tsx`, `web/features/relatorios/DetalheDoRelatorio.tsx`, `web/features/relatorios/hooks/`.
 
 **Critérios de aceite:**
-- Usar o mesmo token duas vezes falha na segunda.
-- Duas requisições simultâneas com o mesmo token geram no máximo um dispositivo.
-- A credencial do dispositivo não acessa rotas do navegador, e o JWT não acessa rotas do dispositivo.
+- Abrir um relatório mostra o erro em até dois cliques.
+- Anotações ficam presas ao evento escolhido.
 
-**Verificação:** `curl` com token válido, expirado e repetido; tentativa de corrida com duas chamadas paralelas; `make lint-all`.
+**Verificação:** Relatórios de teste com erros diferentes; revisão visual; `make lint-all`.
 
-**Depende de:** 91. **Bloqueia:** 93, 94, 95, 97, 104.
+**Depende de:** 107, 111. **Bloqueia:** 113.
 
 ---
 
-### Tópico 93 — Página Dispositivos
+### Tópico 113 — Corrigir a partir do relatório: pacote pronto
 
-**O que existe hoje:** Não há tela para ver ou controlar quais máquinas estão vinculadas.
+**O que existe hoje:** Depois de entender o erro, a pessoa precisa montar à mão o texto para pedir a correção a uma IA ou para abrir uma tarefa.
 
-**Por que importa:** Dá controle ao usuário: ele precisa conseguir ver e cortar o acesso de qualquer terminal.
+**Por que importa:** Transforma o relatório em ação: um texto pronto, completo e sem segredos.
 
 **O que precisa acontecer:**
 
-1. Rota `/app/dispositivos`: lista com nome, sistema, versão do CLI, último acesso ("há 3 min") e indicador de versão desatualizada (compara com `/api/v1/cli/versao`).
-2. Ações: renomear, revogar (com confirmação clara) e **Vincular novo CLI** abrindo o modal do tópico 91.
-3. Botão **Sair de todos os dispositivos** (usado também no tópico 97).
-4. Rotas `GET /api/v1/dispositivos`, `PATCH /api/v1/dispositivos/{uuid}` e `DELETE /api/v1/dispositivos/{uuid}` (revogação lógica).
-5. Estado vazio explicando como vincular o primeiro CLI.
+1. Rota `GET /api/v1/relatorios/{uuid}/pacote?formato=markdown|json`.
+2. O Markdown tem: título, sintoma (nota do usuário), ambiente, erro exato, trecho dos eventos relevantes (tamanho escolhível), hipótese de causa (anotações), arquivos provavelmente envolvidos (lidos e alterados) e critérios de aceite.
+3. Interface: seleção dos eventos a incluir, botões **Copiar prompt de correção**, **Baixar Markdown** e **Baixar JSON**.
+4. Marcar o relatório como **corrigido** com um campo opcional "corrigido na versão".
+5. Integração direta com o GitHub (criar issue) fica fora do escopo; deixar o ponto de extensão descrito.
 
-**Arquivos envolvidos (prováveis):** `web/features/dispositivos/Dispositivos.tsx`, `src/Controller/Dispositivo/DispositivosController.php`, `src/Service/Dispositivo/RevogarDispositivoService.php`.
+**Arquivos envolvidos (prováveis):** `src/Service/Relatorio/MontarPacoteDeCorrecaoService.php`, `web/features/relatorios/components/PainelDePacote.tsx`.
 
 **Critérios de aceite:**
-- Revogar corta o acesso do CLI na requisição seguinte.
-- Lista mostra só dispositivos do próprio usuário.
+- O prompt copiado traz contexto suficiente para outra IA reproduzir o erro.
+- O pacote não contém segredo.
+- Tamanho do trecho é ajustável.
 
-**Verificação:** Vincular, revogar e conferir que o CLI recebe `dispositivo_revogado`; `make lint-all`.
+**Verificação:** Gerar o pacote de um relatório real e colar em uma IA para conferir se o contexto basta; `make lint-all`.
 
-**Depende de:** 91, 92, 90. **Bloqueia:** 97.
+**Depende de:** 107, 111, 112. **Bloqueia:** Nenhum.
 
 ---
 
-### Tópico 94 — CLI: `login`, `logout`, `status` e perfis local e produção
+### Tópico 114 — Painel (início autenticado)
 
-**O que existe hoje:** O CLI funciona sem conta. Configuração e chaves vêm de arquivos locais e do `.env`.
+**O que existe hoje:** Depois do login a pessoa cai numa rota vazia.
 
-**Por que importa:** Este é o lado do terminal do pareamento. Precisa funcionar contra o localhost e contra produção sem mexer em código.
+**Por que importa:** Mostra de relance o estado do sistema e leva ao próximo passo.
 
 **O que precisa acontecer:**
 
-1. Porta `ArmazemDeCredenciais` e implementação em arquivo `~/.config/hivecode/credenciais.<perfil>.json` com **modo 0600**. Se a permissão estiver mais aberta, o CLI recusa usar e explica como corrigir. Fake para testes.
-2. `ClienteDoServidor` em `infra/servidor/`: `fetch` com timeout, erros tipados, cabeçalho `User-Agent` com versão. Respostas validadas com zod (esquemas em `infra/servidor/esquemas/`).
-3. `hivecode login`: pede o token (aceita `--token`, `--url`, `--perfil`, `--nome`), valida o formato `HIVE-XXXX-XXXX` localmente, chama `/dispositivo/parear`, grava a credencial e mostra a conta vinculada.
-4. `hivecode logout` apaga a credencial local e avisa o servidor se estiver online (melhor esforço). `hivecode status` mostra perfil, servidor, conta, dispositivo, última sincronização e se está online.
-5. Perfis: `local` (padrão `http://localhost:<porta>` do compose) e `producao` (URL compilada, sobreposta por `HIVECODE_URL`). Regra de segurança: **recusar `http` exceto para localhost, 127.0.0.1 e [::1]**.
-6. Primeiro uso interativo: o CLI pergunta "Cole o token de vinculação ou Enter para continuar sem conta". Enter segue offline. Opção `exigirConta` na configuração para quem quiser tornar o login obrigatório.
-7. Slash `/conta` na TUI com o mesmo resumo do `status`. A barra de status mostra o perfil ativo (`web: local`) para evitar confundir ambientes.
+1. Rota `/app` com `GET /api/v1/painel` agregando os dados.
+2. Cartões: dispositivos (total e online), chaves (válidas sobre total e alertas), sessões recentes (5) e relatórios abertos.
+3. Checklist de começo guiado: criar chave, instalar o CLI, vincular, rodar a primeira sessão. Cada item leva à tela certa e some quando concluído.
+4. Resumo da semana por provedor (pedidos, trocas e erros 429) calculado no servidor, e provedores em espera agora.
+5. Gráficos simples com componentes Chakra, sem nova biblioteca.
 
-**Arquivos envolvidos (prováveis):** `cli/packages/core/src/aplicacao/conta/`, `cli/packages/core/src/infra/servidor/`, `cli/packages/executavel/src/comandos/executarLogin.ts`, `executarStatus.ts`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`.
+**Arquivos envolvidos (prováveis):** `src/Controller/Sessao/PainelController.php`, `src/Feature/Sessao/MontarPainelFeature.php`, `web/features/painel/Painel.tsx`.
 
 **Critérios de aceite:**
-- `hivecode login` funciona contra localhost e contra produção.
-- Arquivo de credenciais criado com 0600.
-- `http` para host remoto é recusado.
-- Sem conta o CLI continua funcionando.
+- Usuário novo vê só o checklist; usuário ativo vê os resumos.
+- Números vêm do banco, sem valores fixos.
 
-**Verificação:** Testes com servidor HTTP falso (token válido, expirado, rede fora); `bun run verificar`.
+**Verificação:** Contas em estados diferentes (nova, só com chave, completa); `make lint-all`.
 
-**Depende de:** 92. **Bloqueia:** 95, 97, 100.
+**Depende de:** 93, 89, 106, 111. **Bloqueia:** Nenhum.
 
 ---
 
-### Tópico 95 — Sincronização de chaves e provedores: web para o CLI
+### Tópico 115 — Uso e saúde dos provedores
 
-**O que existe hoje:** As chaves do CLI vêm de `.env` e `providers.json` editados à mão.
+**O que existe hoje:** O usuário não enxerga qual provedor falha mais nem por quê.
 
-**Por que importa:** É o ponto do pedido: o usuário cadastra as chaves na web e o CLI passa a usá-las sem copiar nada.
+**Por que importa:** Com os dados das sessões é possível recomendar uma ordem melhor para o pool.
 
 **O que precisa acontecer:**
 
-1. Backend: `GET /api/v1/dispositivo/configuracao` (autenticação de dispositivo) devolve `{ versao, provedores: [{ slug, urlBase, formato, modelo, chave, prioridade, ligado, privacidade, suportaFerramentas, limites }] }`. `ETag` e `If-None-Match`, `Cache-Control: no-store`. Corpo **nunca** vai para log.
-2. `MontarConfiguracaoDoDispositivoFeature` orquestra catálogo, cofre e preferências de pool (tópico 96). A auditoria registra cada entrega de chaves (tópico 98).
-3. CLI: `hivecode sincronizar` e sincronização automática ao abrir (timeout de 3 s). Falha de rede **não bloqueia** o uso: segue com a última configuração.
-4. Armazenamento das chaves sincronizadas em `~/.config/hivecode/chaves.<perfil>.json` com modo 0600, separado das credenciais. O `.env` continua prevalecendo para quem preferir.
-5. Mesclagem com `providers.json`: provedores vindos da web substituem os de mesmo `id`; os locais extras continuam. `/provedores` indica a origem de cada um (web, `.env`, arquivo).
-6. Chave removida na web some do CLI no próximo sync. `doctor` testa as chaves sincronizadas.
-7. Chaves nunca aparecem em log, evento, TUI nem mensagem ao modelo (reaproveitar `ocultarSegredosEmEstruturas`).
+1. Rota `/app/uso` com período (24 h, 7 dias, 30 dias) e `GET /api/v1/uso`.
+2. Por provedor: pedidos, falhas por tipo (429, 400, 404, tempo esgotado), trocas, tempo médio de resposta, tokens estimados e último erro.
+3. Cálculo com consultas agregadas no Repository (não em memória do PHP); materializar por dia (`UsoDiario`) com comando agendado se ficar lento.
+4. Recomendações automáticas em frase ("63% das falhas do Groq são limite; considere colocá-lo depois do Gemini") e botão que abre o **Meu pool** (tópico 96).
 
-**Arquivos envolvidos (prováveis):** `src/Controller/Dispositivo/ConfiguracaoController.php`, `src/Feature/Dispositivo/MontarConfiguracaoDoDispositivoFeature.php`, `cli/packages/core/src/aplicacao/sincronizacao/`, `cli/packages/executavel/src/comandos/executarSincronizar.ts`, `cli/providers.json`.
+**Arquivos envolvidos (prováveis):** `src/Repository/UsoRepository.php`, `src/Controller/Sessao/UsoController.php`, `web/features/uso/Uso.tsx`.
 
 **Critérios de aceite:**
-- Cadastrar uma chave na web e rodar `hivecode sincronizar` deixa o provedor utilizável.
-- Sem rede, o CLI usa a última configuração.
-- Nenhuma chave aparece em saída, log ou evento.
+- Os números batem com os eventos de uma sessão de teste.
+- Recomendação só aparece com volume mínimo de dados.
 
-**Verificação:** Testes com fakes (sync com e sem mudança, rede fora, 401); roteiro manual do tópico 100; `bun run verificar`.
+**Verificação:** Comparar os totais da tela com a contagem direta no banco; `make lint-all`.
 
-**Depende de:** 86, 88, 89, 92, 94. **Bloqueia:** 96, 97, 100.
+**Depende de:** 96, 104. **Bloqueia:** Nenhum.
 
 ---
 
-### Tópico 96 — Meu pool: ordem e liga/desliga sincronizados
+### Tópico 116 — Preferências do CLI sincronizadas
 
-**O que existe hoje:** A ordem e o estado dos provedores ficam em `providers.json`, editado à mão.
+**O que existe hoje:** As preferências do CLI (permissões, verificação, limite de passos, idioma) vivem em arquivos locais.
 
-**Por que importa:** O usuário quer ver e ordenar seu pool pela web, do melhor para programar ao reserva, e que o CLI obedeça.
+**Por que importa:** Pedido do usuário: ter acesso, na web, ao que ele configura no CLI.
 
 **O que precisa acontecer:**
 
-1. Entidade `PreferenciaDePool`: usuário, provedor, `modelo`, `ordem`, `ligado`, `papeis` (editar, explorar, compactar).
-2. Rotas `GET /api/v1/pool` e `PUT /api/v1/pool` (substitui a lista inteira, validando que todo item tem chave ou é opção local).
-3. Página `/app/pool`: lista reordenável (arrastar e soltar acessível, mais botões subir e descer), alternância de ligado, selo de chave presente e botão **Ordenar por poder** (usa `qualidadeParaCodigo`).
-4. Provedores que podem treinar com dados vêm **desligados** e só ligam com confirmação explícita.
-5. O CLI aplica a ordem no sync preservando as regras do pool existentes (rebaixar roteadores dinâmicos, esperas curtas). O comando local `/modelo` continua fixando um provedor na sessão.
-6. Mostrar no topo quantos provedores estão prontos (com chave e ligados).
+1. Conjunto limitado e documentado de preferências sincronizáveis: `verificacao.quando`, limite de passos, idioma, `sincronizarSessoes`, `relatorio.excluir`, política de aprovação de comandos de leitura.
+2. Entidade `PreferenciaDoCli` por usuário; rotas `GET` e `PUT /api/v1/preferencias`; página `/app/preferencias` com formulário gerado a partir de um esquema único.
+3. O CLI recebe as preferências no sync (tópico 95). **Precedência:** arquivo do projeto, depois preferência da web, depois padrão. O CLI mostra de onde veio cada valor (`hivecode config --origem`).
+4. Nunca sincronizar caminhos locais nem segredos.
 
-**Arquivos envolvidos (prováveis):** `src/Entity/PreferenciaDePool.php`, `src/Controller/Cofre/PoolController.php`, `web/features/pool/Pool.tsx`, `cli/packages/core/src/aplicacao/pool/ordenarEntradasParaPedido.ts`.
+**Arquivos envolvidos (prováveis):** `src/Entity/PreferenciaDoCli.php`, `web/features/conta/Preferencias.tsx`, `cli/packages/core/src/aplicacao/configuracao/`.
 
 **Critérios de aceite:**
-- Reordenar na web muda a ordem real no CLI após o sync.
-- Provedor sem chave não pode ser ligado.
-- Provedor que treina dados nunca vem ligado por padrão.
+- Mudar uma preferência na web altera o comportamento do CLI após o sync.
+- A precedência está visível e documentada.
 
-**Verificação:** Reordenar, sincronizar e rodar um pedido no CLI observando o primeiro provedor; `make lint-all`; `bun run verificar`.
+**Verificação:** Testes de precedência com fakes; roteiro manual; `bun run verificar`; `make lint-all`.
 
-**Depende de:** 87, 89, 95. **Bloqueia:** 115.
+**Depende de:** 95. **Bloqueia:** Nenhum.
 
 ---
 
-### Tópico 97 — Revogação, expiração e reconexão
+### Tópico 117 — Ambientes: localhost e produção
 
-**O que existe hoje:** Sem vínculo não existe o que revogar. Com o vínculo, o CLI precisa reagir bem a perder o acesso.
+**O que existe hoje:** O pedido exige testar no localhost e em produção, mas hoje não há perfis nem separação clara de contas e credenciais.
 
-**Por que importa:** Um dispositivo perdido ou revogado não pode continuar com chaves de terceiros na máquina.
+**Por que importa:** Evitar o erro clássico de enviar dados de teste para produção ou de apontar o CLI para o servidor errado.
 
 **O que precisa acontecer:**
 
-1. CLI: ao receber 401 com `dispositivo_revogado`, apaga a credencial **e as chaves sincronizadas**, avisa uma vez e orienta a rodar `hivecode login` de novo.
-2. Modo offline: se o servidor estiver fora do ar, o CLI usa a última configuração sincronizada por até 30 dias (valor configurável) e depois avisa que precisa reconectar.
-3. Credencial expira após 90 dias sem uso, com renovação deslizante a cada acesso. A web avisa quando um dispositivo está há mais de 60 dias sem aparecer.
-4. **Sair de todos os dispositivos** revoga tudo de uma vez.
-5. Comando `hivecode:vinculacoes:limpar` remove tokens expirados e dispositivos revogados antigos, agendado por cron.
+1. Alvo `make web-dev` subindo Symfony, front e banco conforme `DOCKER.md`, e `make web-seed` criando usuário demo e importando o catálogo.
+2. Arquivos de ambiente separados (`.env.local`, `.env.prod`) documentados, com `HIVECODE_URL_PUBLICA`, `HIVECODE_ORIGENS_PERMITIDAS` e `HIVECODE_CHAVE_MESTRA` distintos por ambiente.
+3. CLI: perfis `local` e `producao` (tópico 94), credenciais e chaves **separadas por perfil**, `--perfil` em todos os comandos relevantes e o perfil sempre visível na barra de status.
+4. Aviso explícito quando o perfil não for o de produção ao rodar `/reportar` e `sincronizar`.
+5. Cookies, CORS e HTTPS por ambiente: localhost aceita `http`; produção exige `https` e o CLI recusa o contrário.
+6. Seção no guia do usuário "testando no localhost" com o passo a passo completo.
 
-**Arquivos envolvidos (prováveis):** `cli/packages/core/src/aplicacao/conta/tratarRevogacao.ts`, `src/Command/LimparVinculacoesCommand.php`, `src/Service/Dispositivo/`.
+**Arquivos envolvidos (prováveis):** `Makefile`, `docker-compose*.yml`, `.env.example`, `cli/packages/core/src/aplicacao/conta/perfis.ts`, `documentation/ops/AMBIENTES.md`.
 
 **Critérios de aceite:**
-- Revogar na web faz o CLI limpar credencial e chaves na próxima chamada.
-- Sem rede, o CLI continua funcionando dentro do prazo.
-- Dispositivos sem uso por 90 dias deixam de funcionar.
+- O fluxo completo roda no localhost com um comando para subir.
+- Trocar de perfil nunca mistura credenciais.
+- O perfil ativo está sempre visível.
 
-**Verificação:** Testes com fakes de 401 e rede fora; roteiro manual de revogação; `bun run verificar`.
+**Verificação:** Executar o roteiro completo nos dois perfis; `make lint-all`; `bun run verificar`.
 
-**Depende de:** 93, 94, 95. **Bloqueia:** 100.
+**Depende de:** 94, 95. **Bloqueia:** 118, 120.
 
 ---
 
-### Tópico 98 — Segurança: limites, auditoria, cabeçalhos e CORS
+### Tópico 118 — Deploy de produção
 
-**O que existe hoje:** Cada tópico anterior aplicou sua parte; falta a camada comum e a trilha de auditoria.
+**O que existe hoje:** Existe `DEPLOY.md`, mas ele não conhece os novos segredos nem o fluxo contínuo de eventos.
 
-**Por que importa:** O sistema guarda chaves de terceiros e código do usuário. Precisa deixar rastro do que foi acessado e resistir a abuso.
+**Por que importa:** Um deploy errado pode perder todas as chaves (se a chave mestra se perder) ou expor chaves em logs.
 
 **O que precisa acontecer:**
 
-1. Rate limiters nomeados e centralizados: login, cadastro, vinculação, pareamento, verificação de chave, ingestão de sessão.
-2. Entidade `EventoDeAuditoria` (usuário, dispositivo, tipo, IP, instante): login e falha, chave criada, verificada e removida, **chave entregue ao dispositivo**, token gerado e usado, dispositivo revogado.
-3. Página **Atividade de segurança** dentro de Conta, listando os eventos recentes.
-4. Cabeçalhos: CSP restritiva, `X-Content-Type-Options`, `Referrer-Policy: no-referrer`, HSTS em produção. CORS restrito às origens de `HIVECODE_ORIGENS_PERMITIDAS`.
-5. Logs **sem corpo** de requisição para `/chaves`, `/vinculacoes`, `/dispositivo/*` e `/conta/*`. Revisar manualmente um log real.
-6. Proteção contra enumeração de contas nas mensagens de cadastro e login.
+1. Seguir o `DEPLOY.md` e acrescentar a seção do Hivecode web: build do front, `make migrate`, JWT, HTTPS com HSTS.
+2. Gerar `HIVECODE_CHAVE_MESTRA` fora do repositório, guardar em local seguro com **cópia de segurança separada do banco**, e documentar a recuperação.
+3. Proxy: desligar buffer para a rota de SSE, aumentar o limite de corpo para relatórios (25 MB) e manter timeouts adequados.
+4. Cron: limpeza de vinculações (tópico 97), retenção de sessões (tópico 119) e backup do banco criptografado.
+5. Saúde e observabilidade: `GET /api/v1/saude` com versão, logs rotativos **sem corpos sensíveis** e alerta para falhas de ingestão.
+6. Checklist de entrada em produção e plano de volta atrás (rollback de migration e de versão).
 
-**Arquivos envolvidos (prováveis):** `config/packages/rate_limiter.yaml`, `src/Entity/EventoDeAuditoria.php`, `src/EventListener/`, `web/features/conta/Atividade.tsx`.
+**Arquivos envolvidos (prováveis):** `documentation/ops/DEPLOY.md`, `Makefile`, configuração do proxy, `documentation/ops/BACKUP.md`.
 
 **Critérios de aceite:**
-- Cada chave entregue a um dispositivo gera linha de auditoria.
-- Nenhum corpo sensível aparece em log.
-- Origem não listada recebe erro de CORS.
+- Restaurar um backup recupera as chaves legíveis (com a chave mestra).
+- SSE funciona atrás do proxy de produção.
+- Nenhum log de produção contém corpo de requisição sensível.
 
-**Verificação:** Disparar os limites; conferir cabeçalhos com `curl -I`; ler o log após um fluxo completo; `make lint-all`.
+**Verificação:** Ensaio de restauração em ambiente separado; leitura de log real; roteiro em produção.
 
-**Depende de:** 82, 88, 91, 92. **Bloqueia:** 100, 118.
+**Depende de:** 98, 117. **Bloqueia:** 120.
 
 ---
 
-### Tópico 99 — Contrato da API e documentação do pareamento
+### Tópico 119 — Privacidade e controle dos dados do usuário
 
-**O que existe hoje:** O contrato existe só no código e na tabela inicial do tópico 81.
+**O que existe hoje:** O sistema passa a guardar chaves e históricos completos de trabalho. Não existe política nem controle sobre isso.
 
-**Por que importa:** CLI e web evoluem em ritmos diferentes. Um contrato escrito e versionado evita quebrar quem está com CLI antigo.
+**Por que importa:** Sem controle claro, o usuário não tem como confiar em enviar suas sessões.
 
 **O que precisa acontecer:**
 
-1. Gerar `documentation/api/openapi.yaml` por comando do Makefile e mantê-lo atualizado junto com os controllers.
-2. Diagramas de sequência (Mermaid) em `documentation/api/fluxos.md`: cadastro, vinculação, sincronização de chaves, revogação.
-3. Tabela de `code` estáveis em `snake_case` e em inglês (`dispositivo_revogado`, `token_expirado`, `chave_invalida`, `cli_desatualizado`) com o significado e o que o CLI faz ao recebê-los.
-4. Versionamento: campo `apiVersao` na saúde e cabeçalho `X-Hivecode-Cli` com a versão do CLI. CLI antigo demais recebe **426** com mensagem pedindo atualização, e o CLI exibe isso de forma clara.
-5. Esquemas zod do CLI correspondentes a cada resposta, num único lugar (`infra/servidor/esquemas/`), citando a seção do contrato.
+1. Retenção configurável de sessões (padrão 30 dias; relatórios ficam até serem apagados), com comando agendado de limpeza.
+2. Página Conta, aba **Meus dados**: exportar tudo em JSON, apagar sessões, apagar a conta (remove cofre, dispositivos, sessões e revoga credenciais).
+3. Texto curto e fiel em `/privacidade`: o que é enviado, o que é ocultado, onde fica, por quanto tempo, e quem pode ver.
+4. Consentimento explícito para sincronizar sessões, exibido no primeiro `hivecode login` e no primeiro `/reportar`, com os mesmos controles `/privado` e `--sem-conteudo`.
+5. Modo totalmente local (`--offline`) que nunca contata o servidor.
 
-**Arquivos envolvidos (prováveis):** `documentation/api/openapi.yaml`, `documentation/api/fluxos.md`, `Makefile`, `cli/packages/core/src/infra/servidor/esquemas/`.
+**Arquivos envolvidos (prováveis):** `src/Service/Conta/ExportarDadosService.php`, `src/Command/AplicarRetencaoCommand.php`, `web/features/conta/MeusDados.tsx`, `web/features/inicio/Privacidade.tsx`.
 
 **Critérios de aceite:**
-- Toda rota `/api/v1/` aparece no OpenAPI.
-- Um CLI com versão simulada antiga recebe 426 e mostra a mensagem correta.
+- Apagar a conta remove tudo e o CLI vinculado perde o acesso.
+- A exportação contém todas as sessões e relatórios, sem chaves.
+- O texto de privacidade descreve exatamente o que o código faz.
 
-**Verificação:** Validar o YAML; chamar o servidor com versão antiga simulada; `bun run verificar`.
+**Verificação:** Apagar uma conta de teste e conferir o banco; ler o texto contra o código; `make lint-all`.
 
-**Depende de:** 92, 95. **Bloqueia:** 100.
+**Depende de:** 98, 104, 111. **Bloqueia:** 120.
 
 ---
 
-### Tópico 100 — Roteiro de fumaça da Parte 4 e `doctor --web`
+### Tópico 120 — Roteiro final, documentação, versão e release
 
-**O que existe hoje:** O guia proíbe criar testes automatizados no sistema web, mas o fluxo de vinculação precisa ser provado em localhost e produção.
+**O que existe hoje:** Cada tópico tem sua verificação, mas falta a prova do conjunto e a entrega.
 
-**Por que importa:** Fecha a Parte 4 com prova de ponta a ponta de que o pareamento e a sincronização funcionam.
+**Por que importa:** Fecha a Parte 5 com o sistema inteiro validado em localhost e em produção.
 
 **O que precisa acontecer:**
 
-1. Escrever `documentation/progresso/roteiro-web.md` com o roteiro numerado: subir o ambiente, criar conta, abrir Modelos, salvar uma chave, gerar token, `hivecode login --url http://localhost:<porta>`, `hivecode status`, `hivecode sincronizar`, rodar um pedido simples, revogar na web e ver o CLI reagir.
-2. `hivecode doctor --web`: servidor alcançável, versão da API compatível, credencial válida, relógio do sistema coerente, TLS válido em produção, chaves sincronizadas respondendo.
-3. Executar o roteiro em localhost e depois em produção (ou homologação), registrando data e resultado.
-4. Garantir `make lint-all` e `bun run verificar` limpos e corrigir o que o roteiro apontar.
+1. Roteiro de fumaça completo em `documentation/progresso/roteiro-web.md`: conta, catálogo, chave, token, login, sincronização de chaves, sessão ao vivo, `/reportar`, relatório, pacote de correção, revogação, retenção. Executar em localhost e em produção, registrando data e resultado.
+2. `hivecode doctor --web` completo, com instrução de correção para cada falha.
+3. `make lint-all` e `bun run verificar` limpos; `make progresso` atualizado.
+4. Documentação: README da web, guia do usuário na rota `/cli`, seções novas na `DOCUMENTACAO_TECNICA` (contextos, contrato, segurança, ambientes) e `CHANGELOG`.
+5. Versão: CLI 0.3.0 e web 1.0. Gerar `documentation/release/manifesto.json` com versão, checksums e URLs (consumido pela página do tópico 90).
+6. **Rotacionar todas as chaves de teste** usadas durante o desenvolvimento (principalmente as que passaram por conversas ou prints) e confirmar que nenhuma aparece em arquivo versionado.
 
-**Arquivos envolvidos (prováveis):** `documentation/progresso/roteiro-web.md`, `cli/packages/executavel/src/comandos/executarDoctor.ts`.
+**Arquivos envolvidos (prováveis):** `documentation/progresso/roteiro-web.md`, `documentation/release/manifesto.json`, `CHANGELOG.md`, `README.md`.
 
 **Critérios de aceite:**
-- Roteiro completo passa em localhost.
-- `doctor --web` aponta cada falha com uma instrução de correção.
-- Lint e verificação sem avisos.
+- Roteiro completo passa nos dois ambientes.
+- Release publicado com manifesto e checksums.
+- Nenhuma chave de teste continua válida.
 
-**Verificação:** O próprio roteiro.
+**Verificação:** O próprio roteiro mais uma busca por padrões de chave no repositório.
 
-**Depende de:** 81 a 99. **Bloqueia:** Parte 5.
+**Depende de:** 101 a 119. **Bloqueia:** Nenhum.
 
 ---

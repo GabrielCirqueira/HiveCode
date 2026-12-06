@@ -10,6 +10,7 @@
 > - **Tópicos 41+** → [PROGRESSO_ROADMAP_3.md](PROGRESSO_ROADMAP_3.md)
 > - **Tópicos 61+** → [PROGRESSO_ROADMAP_4.md](PROGRESSO_ROADMAP_4.md)
 > - **Tópicos 81+** → [PROGRESSO_ROADMAP_5.md](PROGRESSO_ROADMAP_5.md)
+> - **Tópicos 101+** → [PROGRESSO_ROADMAP_6.md](PROGRESSO_ROADMAP_6.md)
 
 | ID | Tarefa | Status | Documentação |
 |---|---|---|---|
@@ -113,3 +114,23 @@
 | 98 | Segurança: limites, auditoria, cabeçalhos e CORS | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 99 | Contrato da API e documentação do pareamento | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 100 | Roteiro de fumaça da Parte 4 e `doctor --web` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
+| 101 | Formato do registro de sessão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 102 | Journal local append-only da sessão | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 103 | Redação de segredos antes de sair da máquina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 104 | Backend de sessões: modelo e ingestão em lote | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 105 | Sincronização contínua das sessões com a web | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 106 | Página Sessões: lista e busca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 107 | Detalhe da sessão: visualizador completo | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 108 | Sessão ao vivo (tempo real) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 109 | Comando `/reportar` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 110 | Conteúdo do relatório e limites de tamanho | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 111 | Backend de relatórios | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 112 | Página Relatórios: ver o erro | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 113 | Corrigir a partir do relatório: pacote pronto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 114 | Painel (início autenticado) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 115 | Uso e saúde dos provedores | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 116 | Preferências do CLI sincronizadas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 117 | Ambientes: localhost e produção | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 118 | Deploy de produção | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 119 | Privacidade e controle dos dados do usuário | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 120 | Roteiro final, documentação, versão e release | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
