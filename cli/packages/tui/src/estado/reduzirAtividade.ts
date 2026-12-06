@@ -23,6 +23,7 @@ export type GrupoDePasso = {
   readonly comandos: number
   readonly falhas: number
   readonly itens: readonly ItemDeGrupoDePasso[]
+  readonly notas?: readonly string[]
   readonly expandido: boolean
 }
 
@@ -37,6 +38,18 @@ function criarGrupoDePassoVazio(id: string): GrupoDePasso {
     falhas: 0,
     itens: [],
     expandido: false,
+  }
+}
+
+export function registrarNotaNoGrupo(
+  grupoAtual: GrupoDePasso | undefined,
+  idSeNovo: string,
+  nota: string,
+): GrupoDePasso {
+  const base = grupoAtual ?? criarGrupoDePassoVazio(idSeNovo)
+  return {
+    ...base,
+    notas: [...(base.notas ?? []), nota],
   }
 }
 

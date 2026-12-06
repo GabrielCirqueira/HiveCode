@@ -12,6 +12,7 @@ import {
   formatarResumoDoGrupo,
   type GrupoDePasso,
   registrarConclusaoNoGrupo,
+  registrarNotaNoGrupo,
 } from '@tui/estado/reduzirAtividade'
 import type {
   EstadoDaInterface,
@@ -19,12 +20,15 @@ import type {
   TipoDeItemDeConversa,
 } from '@tui/estado/TiposDaInterface'
 
+const DURACAO_AVISO_TROCA_MS = 6_000
+
 export function adicionarItemNaInterface(
   estado: EstadoDaInterface,
   tipo: TipoDeItemDeConversa,
   texto: string,
   extras: {
     readonly titulo?: string
+    readonly compacto?: boolean
     readonly alteracao?: AlteracaoVisualDeArquivo
     readonly grupo?: GrupoDePasso
   } = {},
@@ -34,6 +38,7 @@ export function adicionarItemNaInterface(
     tipo,
     texto,
     ...(extras.titulo !== undefined ? { titulo: extras.titulo } : {}),
+    ...(extras.compacto ? { compacto: true } : {}),
     ...(extras.alteracao !== undefined ? { alteracao: extras.alteracao } : {}),
     ...(extras.grupo !== undefined ? { grupo: extras.grupo } : {}),
   }
@@ -165,13 +170,33 @@ export function aplicarEventoNaInterface(
     }),
     FerramentaIniciada: (e) => aplicarInicioDeFerramenta(estado, e),
     FerramentaConcluida: (e) => aplicarConclusaoDeFerramenta(estado, e),
-    ProvedorTrocado: (e) => ({
-      ...adicionarItemNaInterface(estado, 'sistema', formatarMensagemDeTrocaDeProvedor(e)),
-      provedorAtivo: e.para,
-      modeloAtivo: e.modeloPara,
+    ProvedorTrocado: (e) => {
+      const mensagem = formatarMensagemDeTrocaDeProvedor(e)
+      const grupoAtualizado = registrarNotaNoGrupo(
+        estado.grupoEmAndamento,
+        `grupo-${estado.proximoId}`,
+        `troca: ${mensagem}`,
+      )
+      return {
+        ...adicionarItemNaInterface(estado, 'sistema', mensagem, { compacto: true }),
+        provedorAtivo: e.para,
+        modeloAtivo: e.modeloPara,
+        grupoEmAndamento: grupoAtualizado,
+        avisoDeStatus: { texto: mensagem, expiraEmMs: Date.now() + DURACAO_AVISO_TROCA_MS },
+      }
+    },
+    AprovacaoSolicitada: (e) => ({
+      ...estado,
+      grupoEmAndamento: registrarNotaNoGrupo(
+        estado.grupoEmAndamento,
+        `grupo-${estado.proximoId}`,
+        `aprovação (${e.acao}): ${e.detalhe}`,
+      ),
+      avisoDeStatus: {
+        texto: `Aguardando aprovação (${e.acao})`,
+        expiraEmMs: Date.now() + DURACAO_AVISO_TROCA_MS,
+      },
     }),
-    AprovacaoSolicitada: (e) =>
-      adicionarItemNaInterface(estado, 'sistema', `Aprovação solicitada (${e.acao}): ${e.detalhe}`),
     ArquivoAlterado: (e) => registrarArquivoAlterado(estado, e),
     ErroOcorrido: (e) => limparAtividadeAtual(adicionarItemNaInterface(estado, 'erro', e.mensagem)),
   })

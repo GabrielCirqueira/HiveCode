@@ -159,4 +159,41 @@ describe('reduzirEstadoDaInterface', () => {
     expect(expandido?.grupo?.expandido).toBe(true)
     expect(expandido?.texto.startsWith('▾')).toBe(true)
   })
+
+  it('evita_spam_de_sistema_em_troca_de_provedor_e_aprovacao_solicitada', () => {
+    let estado = criarEstadoInicialDaInterface({
+      provedorInicial: 'groq',
+      modeloInicial: 'qwen',
+      tituloInicialDaSessao: 'Nova sessão',
+      nomeDoTemaInicial: 'escuro',
+    })
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: {
+        tipo: 'AprovacaoSolicitada',
+        acao: 'executar_comando',
+        detalhe: 'git status',
+      },
+    })
+    expect(estado.itens).toHaveLength(0)
+    expect(estado.avisoDeStatus?.texto).toContain('Aguardando aprovação')
+    expect(estado.grupoEmAndamento?.notas?.[0]).toContain('git status')
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: {
+        tipo: 'ProvedorTrocado',
+        de: 'groq',
+        para: 'mistral',
+        modeloDe: 'qwen',
+        modeloPara: 'codestral-latest',
+        motivo: 'limite',
+        voltaEmSegundos: 30,
+      },
+    })
+    expect(estado.itens).toHaveLength(1)
+    expect(estado.itens[0]?.compacto).toBe(true)
+    expect(estado.avisoDeStatus?.texto).toContain('groq → mistral')
+    expect(estado.grupoEmAndamento?.notas).toHaveLength(2)
+  })
 })

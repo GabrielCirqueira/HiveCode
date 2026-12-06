@@ -93,3 +93,13 @@
 - **Arquivos**: `cli/packages/core/src/aplicacao/pool/ordenarEntradasParaPedido.ts`, `cli/packages/core/src/index.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.test.ts`, `cli/providers.json`
 
 ---
+
+### ✅ Melhoria 10 — Reduzir spam de `[SISTEMA]` em trocas de provedor e aprovações
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Cada evento `ProvedorTrocado` e `AprovacaoSolicitada` criava um bloco `[SISTEMA]` de 3 linhas na área de conversa, poluindo o histórico com múltiplos blocos seguidos.
+- **Solução**: `AprovacaoSolicitada` não insere mais bloco `[SISTEMA]` no chat (vai para `avisoDeStatus` e para as notas do `GrupoRecolhido`, visíveis com `Ctrl+O`); `ProvedorTrocado` atualiza o aviso temporário, registra a troca nas notas do grupo recolhido e exibe no chat apenas uma linha discreta (`compacto: true`, cor suave, sem cabeçalho `[SISTEMA]`).
+- **Arquivos**: `cli/packages/tui/src/estado/TiposDaInterface.ts`, `cli/packages/tui/src/estado/reduzirAtividade.ts`, `cli/packages/tui/src/estado/aplicarEventoNaInterface.ts`, `cli/packages/tui/src/componentes/AreaDeConversa.tsx`, `cli/packages/tui/src/componentes/GrupoRecolhido.tsx`, `cli/packages/tui/src/estado/EstadoDaInterface.test.ts`
+
+---

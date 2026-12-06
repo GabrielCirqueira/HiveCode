@@ -17,6 +17,7 @@ export type ItemDeConversa = {
   readonly tipo: TipoDeItemDeConversa
   readonly texto: string
   readonly titulo?: string
+  readonly compacto?: boolean
   readonly alteracao?: AlteracaoVisualDeArquivo
   readonly grupo?: GrupoDePasso
 }

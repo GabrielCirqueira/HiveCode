@@ -118,6 +118,15 @@ function CartaoDeItem({
       />
     )
   }
+  if (item.compacto) {
+    return (
+      <box paddingLeft={1} paddingRight={1}>
+        <text fg={tema.paleta.textoSuave} selectable={false}>
+          {`${tema.icones.separador} ${item.texto}`}
+        </text>
+      </box>
+    )
+  }
   const estilo = obterEstiloDoItem(item.tipo, tema)
   return (
     <box

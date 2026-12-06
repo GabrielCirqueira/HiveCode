@@ -33,20 +33,31 @@ function LinhaDeItemDoGrupo({
 export function GrupoRecolhido({ grupo, tema }: PropriedadesDoGrupoRecolhido) {
   const { paleta } = tema
   const cabecalho = formatarResumoDoGrupo(grupo)
+  const notasComChave = (grupo.notas ?? []).map((texto, ordem) => ({
+    id: `${grupo.id}-nota-${ordem + 1}-${texto.slice(0, 12)}`,
+    texto,
+  }))
 
   return (
     <box flexDirection="column" paddingLeft={1} paddingRight={1} marginBottom={1}>
-      <text fg={paleta.textoSecundario}>
+      <text fg={paleta.textoSecundario} selectable={false}>
         {cabecalho} <span fg={paleta.borda}>(Ctrl+O detalhes)</span>
       </text>
       {grupo.expandido
-        ? grupo.itens.map((item) => (
-            <LinhaDeItemDoGrupo
-              key={`${grupo.id}-${item.ferramenta}-${item.alvo ?? ''}-${item.duracaoMs}`}
-              item={item}
-              tema={tema}
-            />
-          ))
+        ? [
+            ...grupo.itens.map((item) => (
+              <LinhaDeItemDoGrupo
+                key={`${grupo.id}-${item.ferramenta}-${item.alvo ?? ''}-${item.duracaoMs}`}
+                item={item}
+                tema={tema}
+              />
+            )),
+            ...notasComChave.map((nota) => (
+              <text key={nota.id} fg={paleta.textoSuave}>
+                {`  ${tema.icones.separador} ${nota.texto}`}
+              </text>
+            )),
+          ]
         : null}
     </box>
   )
