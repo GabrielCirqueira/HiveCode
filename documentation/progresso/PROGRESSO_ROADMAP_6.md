@@ -59,8 +59,10 @@
 - **Implementação**: `RelatorioDeSessao` (estado novo, em análise, corrigido ou descartado; causa; evento em foco; resumo) e `AnotacaoDeRelatorio`. Ao ingerir uma sessão com origem relatório, `CriarRelatorioService` grava ou atualiza o relatório. O resumo traz contagens, o primeiro erro, a última ferramenta e a troca de provedor mais próxima. Rotas: `GET /api/v1/relatorios` (filtro por estado e causa), `GET /api/v1/relatorios/{uuid}`, `POST .../anotacoes`, `PATCH` de estado e causa, `DELETE`. Frases em `RelatorioException`.
 - **Arquivos**: `src/Entity/RelatorioDeSessao.php`, `src/Entity/AnotacaoDeRelatorio.php`, `src/Controller/Relatorio/RelatoriosController.php`, `src/Service/Relatorio/CriarRelatorioService.php`, `src/Service/Relatorio/GerarResumoDoRelatorioService.php`, `migrations/Version20261206202606.php`
 
-### ⏳ Tópico 112 — Página Relatórios: ver o erro
-- **Status**: Pendente
+### ✅ Tópico 112 — Página Relatórios: ver o erro
+- **Status**: Concluído
+- **Implementação**: `/app/relatorios` lista com filtro de estado e causa e mostra quantos estão abertos. O detalhe traz a nota, o primeiro erro, o provedor na hora do erro, o ambiente da sessão e os eventos em volta do erro no mesmo visualizador da sessão. Dá para anotar o evento escolhido, ver as anotações ao lado, mudar estado e causa, abrir a sessão completa e copiar o link do relatório.
+- **Arquivos**: `web/features/relatorios/Relatorios.tsx`, `web/features/relatorios/DetalheDoRelatorio.tsx`, `web/features/relatorios/hooks/useRelatorios.ts`, `web/App.tsx`
 
 ### ⏳ Tópico 113 — Corrigir a partir do relatório: pacote pronto
 - **Status**: Pendente
