@@ -6,6 +6,6 @@ export function useProvedores() {
     queryKey: ['catalogo', 'provedores'],
     queryFn: listarProvedoresCatalogo,
     staleTime: 5 * 60_000,
-    retry: false,
+    retry: 1,
   })
 }

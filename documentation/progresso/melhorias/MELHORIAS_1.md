@@ -178,8 +178,8 @@
 
 - **Status**: Concluído
 - **Data**: 6 de dezembro de 2026
-- **Problema**: O visual da web usava um mapa de cores paralelo (`tokensHud`) e chegou a pintar o acento de laranja. O tema padrão do CLI, desde o tópico 73, é o Neon Grid em ciano.
-- **Solução**: `tokensHud` foi removido. As telas usam a paleta de `web/config/theme/theme.ts` (`hivecode.cyan`, `hivecode.grey`, `hivecode.green`, `hivecode.yellow`, `hivecode.red`). O destaque segue o ciano do terminal.
+- **Problema**: O visual da web usava um mapa de cores paralelo (`tokensHud`) e chegou a pintar o acento de laranja e de amarelo. O tema padrão do CLI, desde o tópico 73, é o Neon Grid em ciano (`#00E5FF`).
+- **Solução**: `tokensHud` foi removido. A escala `brand` de `web/config/theme/theme.ts` foi gerada de novo com âncora `#00E5FF` no degrau 200. As telas usam só a paleta (`hivecode.brand`, `hivecode.grey`, `hivecode.green`, `hivecode.red`). Hexadecimal fica só dentro da paleta gerada.
 - **Arquivos**: `web/config/theme/theme.ts`, `web/shared/ui/BotaoCortado.tsx`, `web/shared/ui/EtiquetaDeStatus.tsx`, `web/shared/ui/GradeDePontos.tsx`, `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`
 
 ---
@@ -191,5 +191,15 @@
 - **Problema**: A página inicial de apresentação continuava acessível depois do login, e as telas de gestão repetiam o formato de marketing.
 - **Solução**: Visitante vê a página inicial, Modelos e CLI. Depois de entrar ou criar conta, `/`, `/modelos` e `/cli` levam ao painel. O painel abre com os dados da conta (nome, e-mail, dispositivos, chaves, sessões e semana). O menu do app ficou agrupado (Início, Catálogo, Operação, Conta) e os títulos internos perderam a numeração de landing. Sair da conta volta para a página inicial.
 - **Arquivos**: `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`, `web/features/painel/Painel.tsx`, `web/shared/ui/TituloDeSecao.tsx`, `web/features/modelos/Modelos.tsx`, `web/features/cli/Cli.tsx`, `web/features/conta/hooks/useSair.ts`, `web/features/preferencias/Preferencias.tsx`, `web/features/relatorios/DetalheDoRelatorio.tsx`, `web/features/sessoes/DetalheDaSessao.tsx`
+
+---
+
+### ✅ Melhoria 19 — Modelos e CLI públicos só como produto
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Sem login, `/modelos` abria o catálogo operacional (filtros e o painel de erro) e `/cli` mostrava a instalação do Hivecode CLI. Essas informações são da conta, não da apresentação.
+- **Solução**: Visitante vê as duas rotas no mesmo formato da página inicial: o produto, os botões de criar conta e de ver o produto. A instalação do CLI, os comandos, os filtros e o catálogo completo só aparecem em `/app/cli` e `/app/modelos`, depois do login.
+- **Arquivos**: `web/features/cli/Cli.tsx`, `web/features/modelos/Modelos.tsx`, `web/features/inicio/Inicio.tsx`, `web/features/inicio/components/PreviaModelos.tsx`, `web/layouts/LayoutPublico.tsx`, `web/features/modelos/hooks/useProvedores.ts`
 
 ---

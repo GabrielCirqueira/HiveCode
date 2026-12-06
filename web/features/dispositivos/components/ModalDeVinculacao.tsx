@@ -92,7 +92,7 @@ export function ModalDeVinculacao({
                 p="5"
                 bg={'hivecode.grey.950'}
                 borderWidth="1px"
-                borderColor={expirado ? 'hivecode.red.700' : 'hivecode.cyan.200'}
+                borderColor={expirado ? 'hivecode.red.700' : 'hivecode.brand.200'}
                 textAlign="center"
               >
                 <VStack gap="2">
@@ -101,7 +101,7 @@ export function ModalDeVinculacao({
                     fontSize={{ base: '2xl', sm: '3xl' }}
                     fontWeight="bold"
                     letterSpacing="widest"
-                    color={expirado ? 'hivecode.red.200' : 'hivecode.cyan.200'}
+                    color={expirado ? 'hivecode.red.200' : 'hivecode.brand.200'}
                   >
                     {dados.token}
                   </Text>

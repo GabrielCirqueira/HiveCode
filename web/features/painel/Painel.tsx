@@ -65,8 +65,8 @@ export function Component() {
   return (
     <VStack gap="6" align="stretch">
       <Flex justify="space-between" align={{ base: 'start', md: 'end' }} gap="4" wrap="wrap">
-        <Box borderLeftWidth="3px" borderColor={'hivecode.cyan.200'} pl="4">
-          <Text fontFamily="mono" fontSize="xs" letterSpacing="wider" color={'hivecode.cyan.200'}>
+        <Box borderLeftWidth="3px" borderColor={'hivecode.brand.200'} pl="4">
+          <Text fontFamily="mono" fontSize="xs" letterSpacing="wider" color={'hivecode.brand.200'}>
             SUA CONTA
           </Text>
           <Heading
@@ -89,7 +89,7 @@ export function Component() {
       {dados && dados.checklist.length > 0 ? (
         <CartaoTecnico interativo={false}>
           <VStack align="stretch" gap="2">
-            <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+            <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
               COMEÇO GUIADO
             </Text>
             {dados.checklist.map((item) => (
@@ -157,7 +157,7 @@ export function Component() {
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap="4">
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
-              <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                 SEMANA POR PROVEDOR
               </Text>
               {dados.semana.length === 0 ? (
@@ -174,7 +174,7 @@ export function Component() {
                     <Box h="2" mt="1" bg={'hivecode.grey.950'}>
                       <Box
                         h="2"
-                        bg={'hivecode.cyan.200'}
+                        bg={'hivecode.brand.200'}
                         width={`${Math.round((item.pedidos / maior) * 100)}%`}
                       />
                     </Box>
@@ -185,7 +185,7 @@ export function Component() {
           </CartaoTecnico>
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="2">
-              <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                 SESSÕES RECENTES
               </Text>
               {dados.sessoesRecentes.length === 0 ? (
@@ -213,7 +213,7 @@ export function Component() {
           return (
             <CartaoTecnico key={atalho.destino} interativo={false}>
               <VStack align="start" gap="3">
-                <HStack gap="2" color={'hivecode.cyan.200'}>
+                <HStack gap="2" color={'hivecode.brand.200'}>
                   <Icone size={16} />
                   <Heading as="h2" size="sm" fontFamily="heading" textTransform="uppercase">
                     {atalho.titulo}

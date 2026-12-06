@@ -14,14 +14,18 @@ export function BotaoCortado({
   const primario = variante === 'primario'
   const perigo = variante === 'perigo'
 
-  const bg = primario ? 'hivecode.cyan.200' : perigo ? 'hivecode.red.950' : 'hivecode.grey.950'
+  const bg = primario ? 'hivecode.brand.200' : perigo ? 'hivecode.red.950' : 'hivecode.grey.950'
   const color = primario ? 'hivecode.grey.1000' : perigo ? 'hivecode.red.200' : 'hivecode.grey.50'
   const borderColor = primario
-    ? 'hivecode.cyan.200'
+    ? 'hivecode.brand.200'
     : perigo
       ? 'hivecode.red.700'
-      : 'hivecode.cyan.400'
-  const hoverBg = primario ? 'hivecode.cyan.100' : perigo ? 'hivecode.red.700' : 'hivecode.cyan.950'
+      : 'hivecode.brand.400'
+  const hoverBg = primario
+    ? 'hivecode.brand.100'
+    : perigo
+      ? 'hivecode.red.700'
+      : 'hivecode.brand.950'
 
   return (
     <Button

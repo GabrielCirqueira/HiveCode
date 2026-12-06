@@ -12,7 +12,7 @@ export function DemonstracaoTerminal() {
         borderBottomWidth="1px"
         borderColor={'hivecode.grey.800'}
       >
-        <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+        <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
           ◆ HIVECODE TERMINAL · TROCA AUTOMÁTICA DE PROVEDOR
         </Text>
         <EtiquetaDeStatus variante="rapido">POOL ATIVO</EtiquetaDeStatus>
@@ -20,7 +20,7 @@ export function DemonstracaoTerminal() {
 
       <VStack align="stretch" gap="2.5" p="5" fontFamily="mono" fontSize="sm">
         <Text color={'hivecode.grey.50'}>
-          <Text as="span" color={'hivecode.cyan.200'}>
+          <Text as="span" color={'hivecode.brand.200'}>
             {'❯ '}
           </Text>
           corrija a validação de e-mail e rode a verificação de tipos
@@ -33,13 +33,13 @@ export function DemonstracaoTerminal() {
         <Box
           px="3"
           py="2"
-          bg={'hivecode.yellow.950'}
+          bg={'hivecode.brand.950'}
           borderLeftWidth="2px"
-          borderColor={'hivecode.cyan.200'}
+          borderColor={'hivecode.brand.200'}
           transition="opacity 300ms ease"
           _motionReduce={{ transition: 'none' }}
         >
-          <Text fontSize="xs" color={'hivecode.yellow.200'}>
+          <Text fontSize="xs" color={'hivecode.brand.200'}>
             · groq → mistral (codestral-latest) · limite atingido, volta em 45s
           </Text>
         </Box>
@@ -59,7 +59,7 @@ export function DemonstracaoTerminal() {
           <Box
             w="8px"
             h="14px"
-            bg={'hivecode.cyan.200'}
+            bg={'hivecode.brand.200'}
             animation="pulse 1.2s ease-in-out infinite"
             _motionReduce={{ animation: 'none' }}
           />

@@ -25,8 +25,8 @@ export function TabelaPagosBaratos({ provedores }: PropriedadesTabelaPagosBarato
 
   return (
     <VStack align="stretch" gap="4">
-      <PainelHud borderColor={'hivecode.yellow.600'} p="4">
-        <Text fontSize="sm" color={'hivecode.yellow.200'}>
+      <PainelHud borderColor={'hivecode.brand.600'} p="4">
+        <Text fontSize="sm" color={'hivecode.brand.200'}>
           Aviso de privacidade e envio: ao usar provedores pagos ou gratuitos em nuvem, os trechos
           de código necessários para cada pedido são enviados aos servidores da plataforma
           escolhida.
@@ -59,10 +59,10 @@ export function TabelaPagosBaratos({ provedores }: PropriedadesTabelaPagosBarato
                 <Table.Cell fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>
                   {modelo.nome}
                 </Table.Cell>
-                <Table.Cell fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+                <Table.Cell fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                   {formatarPreco(modelo.precoEntradaPorMilhao)}
                 </Table.Cell>
-                <Table.Cell fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+                <Table.Cell fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                   {formatarPreco(modelo.precoSaidaPorMilhao)}
                 </Table.Cell>
                 <Table.Cell fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>

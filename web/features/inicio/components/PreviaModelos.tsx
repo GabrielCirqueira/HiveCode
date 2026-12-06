@@ -62,7 +62,7 @@ export function PreviaModelos({ provedores, carregando }: PropriedadesPreviaMode
                     >
                       {provedor.nome}
                     </Heading>
-                    <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+                    <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                       #{provedor.qualidadeParaCodigo}
                     </Text>
                   </HStack>

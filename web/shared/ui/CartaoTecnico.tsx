@@ -15,7 +15,7 @@ export function CartaoTecnico({ children, interativo = true, ...rest }: Propried
       p="5"
       transition={interativo ? 'border-color 160ms ease, background-color 160ms ease' : undefined}
       _hover={
-        interativo ? { borderColor: 'hivecode.cyan.400', bg: 'hivecode.grey.950' } : undefined
+        interativo ? { borderColor: 'hivecode.brand.400', bg: 'hivecode.grey.950' } : undefined
       }
       _motionReduce={{ transition: 'none' }}
       {...rest}

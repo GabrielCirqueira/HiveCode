@@ -26,7 +26,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
           h="2px"
           bgGradient="to-r"
           gradientFrom="transparent"
-          gradientVia={'hivecode.cyan.200'}
+          gradientVia={'hivecode.brand.200'}
           gradientTo="transparent"
           pointerEvents="none"
         />
@@ -39,7 +39,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderTopWidth="2px"
         borderLeftWidth="2px"
-        borderColor={'hivecode.cyan.200'}
+        borderColor={'hivecode.brand.200'}
         pointerEvents="none"
       />
       <Box
@@ -50,7 +50,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderTopWidth="2px"
         borderRightWidth="2px"
-        borderColor={'hivecode.cyan.200'}
+        borderColor={'hivecode.brand.200'}
         pointerEvents="none"
       />
       <Box
@@ -61,7 +61,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderBottomWidth="2px"
         borderLeftWidth="2px"
-        borderColor={'hivecode.cyan.200'}
+        borderColor={'hivecode.brand.200'}
         pointerEvents="none"
       />
       <Box
@@ -72,7 +72,7 @@ export function PainelHud({ children, destaqueSuperior = true, ...rest }: Propri
         h="12px"
         borderBottomWidth="2px"
         borderRightWidth="2px"
-        borderColor={'hivecode.cyan.200'}
+        borderColor={'hivecode.brand.200'}
         pointerEvents="none"
       />
       {children}

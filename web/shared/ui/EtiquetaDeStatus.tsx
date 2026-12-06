@@ -18,9 +18,9 @@ const ESTILOS_POR_VARIANTE: Record<
     borderColor: 'hivecode.green.700',
   },
   pago: {
-    bg: 'hivecode.yellow.950',
-    color: 'hivecode.yellow.200',
-    borderColor: 'hivecode.yellow.600',
+    bg: 'hivecode.brand.950',
+    color: 'hivecode.brand.200',
+    borderColor: 'hivecode.brand.600',
   },
   treina: {
     bg: 'hivecode.red.950',
@@ -28,9 +28,9 @@ const ESTILOS_POR_VARIANTE: Record<
     borderColor: 'hivecode.red.700',
   },
   rapido: {
-    bg: 'hivecode.cyan.950',
-    color: 'hivecode.cyan.200',
-    borderColor: 'hivecode.cyan.400',
+    bg: 'hivecode.brand.950',
+    color: 'hivecode.brand.200',
+    borderColor: 'hivecode.brand.400',
   },
   info: {
     bg: 'hivecode.grey.950',

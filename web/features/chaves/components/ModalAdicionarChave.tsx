@@ -126,15 +126,15 @@ export function ModalAdicionarChave({
 
           <Box
             p="3"
-            bg={'hivecode.yellow.950'}
+            bg={'hivecode.brand.950'}
             borderLeftWidth="2px"
-            borderColor={'hivecode.cyan.200'}
+            borderColor={'hivecode.brand.200'}
           >
             <HStack gap="2" align="start">
-              <Box color={'hivecode.cyan.200'} pt="0.5">
+              <Box color={'hivecode.brand.200'} pt="0.5">
                 <ShieldAlert size={16} />
               </Box>
-              <Text fontSize="xs" color={'hivecode.yellow.200'}>
+              <Text fontSize="xs" color={'hivecode.brand.200'}>
                 Depois de salva, a chave é cifrada com libsodium e nunca mais volta ao navegador.
                 Chaves coladas em conversas ou prints devem ser rotacionadas no site do provedor.
               </Text>

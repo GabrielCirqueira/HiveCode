@@ -69,6 +69,75 @@ export function Component() {
 
   const plataformaAtual = manifesto?.plataformas?.[sistema]
 
+  if (!autenticado) {
+    return (
+      <Container maxW="6xl" py={{ base: '10', md: '16' }}>
+        <VStack gap="10" align="stretch">
+          <PainelHud p={{ base: '6', md: '10' }}>
+            <VStack align="start" gap="5">
+              <EtiquetaDeStatus variante="rapido">PRODUTO</EtiquetaDeStatus>
+              <Heading
+                as="h1"
+                fontSize={{ base: '3xl', md: '5xl' }}
+                lineHeight="1.08"
+                fontFamily="heading"
+                textTransform="uppercase"
+                letterSpacing="wider"
+                color="hivecode.grey.50"
+              >
+                Um CLI para programar sem trocar de ferramenta
+              </Heading>
+              <Text fontSize={{ base: 'md', md: 'lg' }} color="hivecode.grey.300">
+                O Hivecode fica no terminal, usa o seu pool de IAs e troca de provedor quando a cota
+                acaba. A instalação e o vínculo com a conta ficam disponíveis depois do login.
+              </Text>
+              <HStack gap="3" wrap="wrap">
+                <BotaoCortado asChild variante="primario" size="lg">
+                  <Link to="/cadastrar">Criar conta</Link>
+                </BotaoCortado>
+                <BotaoCortado asChild variante="fantasma" size="lg">
+                  <Link to="/">Ver o produto</Link>
+                </BotaoCortado>
+              </HStack>
+            </VStack>
+          </PainelHud>
+          <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
+            <CartaoTecnico interativo={false}>
+              <VStack align="start" gap="2">
+                <Heading as="h2" size="sm" fontFamily="heading" textTransform="uppercase">
+                  Troca automática
+                </Heading>
+                <Text fontSize="sm" color="hivecode.grey.300">
+                  Quando um modelo bate o limite, o próximo do pool continua a tarefa.
+                </Text>
+              </VStack>
+            </CartaoTecnico>
+            <CartaoTecnico interativo={false}>
+              <VStack align="start" gap="2">
+                <Heading as="h2" size="sm" fontFamily="heading" textTransform="uppercase">
+                  Chaves no cofre
+                </Heading>
+                <Text fontSize="sm" color="hivecode.grey.300">
+                  As API keys ficam na web. O terminal só recebe o que a conta autorizar.
+                </Text>
+              </VStack>
+            </CartaoTecnico>
+            <CartaoTecnico interativo={false}>
+              <VStack align="start" gap="2">
+                <Heading as="h2" size="sm" fontFamily="heading" textTransform="uppercase">
+                  Um binário só
+                </Heading>
+                <Text fontSize="sm" color="hivecode.grey.300">
+                  Linux, macOS, WSL e Windows. Sem Node e sem copiar .env entre máquinas.
+                </Text>
+              </VStack>
+            </CartaoTecnico>
+          </SimpleGrid>
+        </VStack>
+      </Container>
+    )
+  }
+
   return (
     <Container maxW="6xl" py={noPainel ? '0' : '8'} px={noPainel ? '0' : undefined}>
       <VStack gap="10" align="stretch">
@@ -81,9 +150,9 @@ export function Component() {
         {isLoading ? <EstadoDeCarregamento linhas={2} /> : null}
 
         {isError ? (
-          <PainelHud borderColor={'hivecode.yellow.600'}>
+          <PainelHud borderColor={'hivecode.brand.600'}>
             <VStack align="start" gap="2">
-              <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.yellow.200'}>
+              <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.brand.200'}>
                 Manifesto de versão indisponível no momento
               </Heading>
               <Text fontSize="sm" color={'hivecode.grey.300'}>
@@ -109,7 +178,7 @@ export function Component() {
                       key={aba.id}
                       size="xs"
                       borderRadius="0"
-                      bg={sistema === aba.id ? 'hivecode.cyan.200' : 'hivecode.grey.950'}
+                      bg={sistema === aba.id ? 'hivecode.brand.200' : 'hivecode.grey.950'}
                       color={
                         sistema === aba.id
                           ? 'hivecode.grey.1000'
@@ -151,7 +220,7 @@ export function Component() {
                   borderTopWidth="1px"
                   borderColor={'hivecode.grey.800'}
                 >
-                  <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+                  <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                     NOVIDADES DA VERSÃO {manifesto.versao}
                   </Text>
                   {manifesto.notas.map((nota) => (
@@ -168,7 +237,7 @@ export function Component() {
         <SimpleGrid columns={{ base: 1, md: 2 }} gap="5">
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
-              <HStack gap="2" color={'hivecode.cyan.200'}>
+              <HStack gap="2" color={'hivecode.brand.200'}>
                 <Terminal size={16} />
                 <Heading as="h3" size="sm" fontFamily="heading" textTransform="uppercase">
                   02. Verifique a instalação
@@ -183,7 +252,7 @@ export function Component() {
 
           <CartaoTecnico interativo={false}>
             <VStack align="stretch" gap="3">
-              <HStack gap="2" color={'hivecode.cyan.200'}>
+              <HStack gap="2" color={'hivecode.brand.200'}>
                 <Terminal size={16} />
                 <Heading as="h3" size="sm" fontFamily="heading" textTransform="uppercase">
                   03. Vincule à sua conta
@@ -233,7 +302,7 @@ export function Component() {
             {FAQ_CLI.map((item) => (
               <CartaoTecnico key={item.pergunta} interativo={false}>
                 <VStack align="start" gap="2">
-                  <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.cyan.200'}>
+                  <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.brand.200'}>
                     {item.pergunta}
                   </Heading>
                   <Text fontSize="sm" color={'hivecode.grey.300'}>

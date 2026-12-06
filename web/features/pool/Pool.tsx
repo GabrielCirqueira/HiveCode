@@ -181,7 +181,7 @@ export function Component() {
                 <Text fontFamily="mono" fontSize="xs" color={'hivecode.grey.300'}>
                   PROVEDORES PRONTOS NO CLI
                 </Text>
-                <Heading size="xl" fontFamily="heading" color="hivecode.cyan.200">
+                <Heading size="xl" fontFamily="heading" color="hivecode.brand.200">
                   {prontos}{' '}
                   <Text as="span" fontSize="md" color={'hivecode.grey.300'}>
                     de {totalComChave} com chave
@@ -240,7 +240,7 @@ export function Component() {
                   <CartaoTecnico
                     borderColor={
                       aguardandoConfirmacao
-                        ? 'hivecode.yellow.600'
+                        ? 'hivecode.brand.600'
                         : item.temChave && item.ligado
                           ? 'hivecode.grey.700'
                           : 'hivecode.grey.800'
@@ -256,7 +256,7 @@ export function Component() {
                             fontFamily="mono"
                             fontWeight="bold"
                             fontSize="sm"
-                            color="hivecode.cyan.200"
+                            color="hivecode.brand.200"
                             minW="32px"
                           >
                             #{indice + 1}
@@ -328,13 +328,13 @@ export function Component() {
                       {aguardandoConfirmacao ? (
                         <Box
                           p="3"
-                          bg={'hivecode.yellow.950'}
+                          bg={'hivecode.brand.950'}
                           borderWidth="1px"
-                          borderColor={'hivecode.yellow.600'}
+                          borderColor={'hivecode.brand.600'}
                           borderRadius="0"
                         >
                           <HStack justify="space-between" wrap="wrap" gap="3">
-                            <HStack gap="2" flex="1" minW="240px" color={'hivecode.yellow.200'}>
+                            <HStack gap="2" flex="1" minW="240px" color={'hivecode.brand.200'}>
                               <ShieldAlert size={16} />
                               <Text fontSize="xs">
                                 Na camada gratuita, {item.provedorNome} pode usar seus prompts para

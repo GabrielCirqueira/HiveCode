@@ -7,7 +7,7 @@ export function Component() {
     <Container maxW="lg" py="16">
       <PainelHud textAlign="center" py="12">
         <VStack gap="5" align="center">
-          <Text fontFamily="mono" fontSize="5xl" fontWeight="bold" color={'hivecode.cyan.200'}>
+          <Text fontFamily="mono" fontSize="5xl" fontWeight="bold" color={'hivecode.brand.200'}>
             404
           </Text>
           <Heading

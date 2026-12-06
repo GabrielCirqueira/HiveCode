@@ -66,7 +66,7 @@ export function CartaoProvedor({
                 Reset: {provedor.resetDeCota} · Verificado em {formatarData(provedor.verificadoEm)}
               </Text>
             </VStack>
-            <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={'hivecode.cyan.200'}>
+            <Text fontFamily="mono" fontSize="sm" fontWeight="bold" color={'hivecode.brand.200'}>
               #{provedor.qualidadeParaCodigo}
             </Text>
           </HStack>
@@ -105,7 +105,7 @@ export function CartaoProvedor({
             borderWidth="1px"
             borderColor={'hivecode.grey.800'}
           >
-            <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+            <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
               MELHORES MODELOS
             </Text>
             {provedor.modelos.map((modelo) => (
@@ -127,7 +127,7 @@ export function CartaoProvedor({
                 variant="ghost"
                 size="xs"
                 px="0"
-                color={'hivecode.cyan.200'}
+                color={'hivecode.brand.200'}
                 onClick={() => setPassosAbertos((atual) => !atual)}
               >
                 {passosAbertos ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -141,11 +141,11 @@ export function CartaoProvedor({
                   p="3"
                   bg={'hivecode.grey.950'}
                   borderLeftWidth="2px"
-                  borderColor={'hivecode.cyan.200'}
+                  borderColor={'hivecode.brand.200'}
                 >
                   {provedor.passoAPasso.map((passo, indice) => (
                     <Text key={passo} fontSize="xs" color={'hivecode.grey.300'}>
-                      <Text as="span" fontFamily="mono" color={'hivecode.cyan.200'}>
+                      <Text as="span" fontFamily="mono" color={'hivecode.brand.200'}>
                         {`${indice + 1}. `}
                       </Text>
                       {passo}

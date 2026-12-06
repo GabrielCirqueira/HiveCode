@@ -388,7 +388,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                   </Progress.Track>
                 </Progress.Root>
 
-                <Progress.Root value={92} colorPalette="orange" size="sm">
+                <Progress.Root value={92} colorPalette="brand" size="sm">
                   <HStack justify="space-between" w="full">
                     <Progress.Label>Disco</Progress.Label>
                     <Progress.ValueText />

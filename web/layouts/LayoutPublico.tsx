@@ -40,7 +40,7 @@ export function LayoutPublico() {
   if (!inicializado || isLoading) {
     return (
       <Center minH="100vh" bg={'hivecode.grey.1000'}>
-        <Spinner size="lg" color={'hivecode.cyan.200'} />
+        <Spinner size="lg" color={'hivecode.brand.200'} />
       </Center>
     )
   }
@@ -68,7 +68,7 @@ export function LayoutPublico() {
               fontWeight="bold"
               fontSize="lg"
               letterSpacing="wider"
-              color={'hivecode.cyan.200'}
+              color={'hivecode.brand.200'}
             >
               <Link to="/">{'< HIVECODE />'}</Link>
             </Text>
@@ -84,7 +84,7 @@ export function LayoutPublico() {
                     fontSize="sm"
                     textTransform="uppercase"
                     letterSpacing="wider"
-                    color={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
+                    color={ativo ? 'hivecode.brand.200' : 'hivecode.grey.300'}
                     _hover={{ color: 'hivecode.grey.50' }}
                   >
                     <Link to={item.destino}>{item.rotulo}</Link>
@@ -141,7 +141,7 @@ export function LayoutPublico() {
                   fontSize="sm"
                   textTransform="uppercase"
                   color={
-                    location.pathname === item.destino ? 'hivecode.cyan.200' : 'hivecode.grey.300'
+                    location.pathname === item.destino ? 'hivecode.brand.200' : 'hivecode.grey.300'
                   }
                   onClick={() => setMenuAberto(false)}
                 >
@@ -212,7 +212,7 @@ export function LayoutPublico() {
                 <Link to="/modelos">Modelos</Link>
               </Text>
               <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
-                <Link to="/cli">Instalar CLI</Link>
+                <Link to="/cli">CLI</Link>
               </Text>
               <Text asChild fontSize="xs" color={'hivecode.grey.300'}>
                 <Link to="/entrar">Entrar</Link>

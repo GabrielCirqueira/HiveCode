@@ -53,7 +53,7 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
           <Button
             size="xs"
             variant="ghost"
-            color={copiado ? 'hivecode.green.200' : 'hivecode.cyan.200'}
+            color={copiado ? 'hivecode.green.200' : 'hivecode.brand.200'}
             onClick={copiar}
           >
             {copiado ? <Check size={14} /> : <Copy size={14} />}
@@ -77,7 +77,7 @@ export function CampoDeCodigo({ codigo, rotulo, aoCopiar }: PropriedadesCampoDeC
           <Button
             size="xs"
             variant="ghost"
-            color={copiado ? 'hivecode.green.200' : 'hivecode.cyan.200'}
+            color={copiado ? 'hivecode.green.200' : 'hivecode.brand.200'}
             onClick={copiar}
             flexShrink={0}
           >

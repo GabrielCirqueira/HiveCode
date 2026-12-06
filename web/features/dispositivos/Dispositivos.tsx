@@ -136,13 +136,13 @@ export function Component() {
                               value={novoNome}
                               onChange={(e) => setNovoNome(e.target.value)}
                               bg={'hivecode.grey.900'}
-                              borderColor={'hivecode.cyan.400'}
+                              borderColor={'hivecode.brand.400'}
                               color={'hivecode.grey.50'}
                             />
                             <Button
                               size="sm"
                               borderRadius="0"
-                              bg={'hivecode.cyan.200'}
+                              bg={'hivecode.brand.200'}
                               color={'hivecode.grey.1000'}
                               loading={renomeando}
                               onClick={() => {

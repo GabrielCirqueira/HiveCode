@@ -105,12 +105,12 @@ export function Component() {
               <Text fontFamily="heading" fontSize="md" color={'hivecode.grey.50'}>
                 {totalConfigurados} de {totalCatalogo} provedores configurados
               </Text>
-              <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                 {percentual}% DO CATÁLOGO
               </Text>
             </HStack>
             <Box w="full" h="6px" bg={'hivecode.grey.950'} overflow="hidden">
-              <Box h="full" w={`${percentual}%`} bg={'hivecode.cyan.200'} />
+              <Box h="full" w={`${percentual}%`} bg={'hivecode.brand.200'} />
             </Box>
           </VStack>
         </PainelHud>
@@ -175,7 +175,7 @@ export function Component() {
 
                       {chave ? (
                         <VStack align="start" gap="1">
-                          <Text fontFamily="mono" fontSize="sm" color={'hivecode.cyan.200'}>
+                          <Text fontFamily="mono" fontSize="sm" color={'hivecode.brand.200'}>
                             {chave.mascara}
                           </Text>
                           <Text fontSize="xs" color={'hivecode.grey.400'}>

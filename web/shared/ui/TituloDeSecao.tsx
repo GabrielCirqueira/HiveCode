@@ -12,7 +12,7 @@ export function TituloDeSecao({ numero, titulo, subtitulo }: PropriedadesTituloD
 
   if (noPainel) {
     return (
-      <Box w="full" borderLeftWidth="3px" borderColor={'hivecode.cyan.200'} pl="4">
+      <Box w="full" borderLeftWidth="3px" borderColor={'hivecode.brand.200'} pl="4">
         <Heading
           as="h2"
           fontSize={{ base: 'lg', md: 'xl' }}
@@ -35,7 +35,7 @@ export function TituloDeSecao({ numero, titulo, subtitulo }: PropriedadesTituloD
   return (
     <Box w="full">
       <HStack gap="3" align="center" w="full">
-        <Text fontFamily="mono" fontSize="sm" fontWeight="semibold" color={'hivecode.cyan.200'}>
+        <Text fontFamily="mono" fontSize="sm" fontWeight="semibold" color={'hivecode.brand.200'}>
           {numero}
         </Text>
         <Heading

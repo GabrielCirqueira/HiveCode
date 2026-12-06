@@ -12,7 +12,7 @@ export function GradeDePontos({ children, ...rest }: PropriedadesGradeDePontos) 
       minH="100vh"
       bg={'hivecode.grey.1000'}
       color={'hivecode.grey.50'}
-      backgroundImage="radial-gradient(circle at 50% 0%, var(--chakra-colors-hivecode-cyan-950) 0%, transparent 45%), radial-gradient(var(--chakra-colors-hivecode-grey-900) 1px, transparent 1px)"
+      backgroundImage="radial-gradient(circle at 50% 0%, var(--chakra-colors-hivecode-brand-950) 0%, transparent 45%), radial-gradient(var(--chakra-colors-hivecode-grey-900) 1px, transparent 1px)"
       backgroundSize="100% 100%, 24px 24px"
       {...rest}
     >

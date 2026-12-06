@@ -25,7 +25,7 @@ export function EstadoVazio({
   return (
     <PainelHud textAlign="center" py="10">
       <VStack gap="4" align="center" maxW="md" mx="auto">
-        <Box color={'hivecode.cyan.200'}>{icone ?? <Inbox size={32} />}</Box>
+        <Box color={'hivecode.brand.200'}>{icone ?? <Inbox size={32} />}</Box>
         <Heading
           as="h3"
           size="md"

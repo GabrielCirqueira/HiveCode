@@ -110,7 +110,7 @@ export function Component() {
                   <Link to="/cadastrar">Criar conta</Link>
                 </BotaoCortado>
                 <BotaoCortado asChild variante="fantasma" size="lg">
-                  <Link to="/cli">Instalar o CLI</Link>
+                  <Link to="/cli">Conhecer o CLI</Link>
                 </BotaoCortado>
               </HStack>
             </VStack>
@@ -133,7 +133,7 @@ export function Component() {
                     fontFamily="mono"
                     fontSize="xl"
                     fontWeight="bold"
-                    color={'hivecode.cyan.200'}
+                    color={'hivecode.brand.200'}
                   >
                     {passo.numero}
                   </Text>
@@ -167,7 +167,7 @@ export function Component() {
               return (
                 <CartaoTecnico key={recurso.titulo}>
                   <VStack align="start" gap="2.5">
-                    <Box color={'hivecode.cyan.200'}>
+                    <Box color={'hivecode.brand.200'}>
                       <Icone size={20} />
                     </Box>
                     <Heading as="h3" size="sm" fontFamily="heading" color={'hivecode.grey.50'}>

@@ -1,17 +1,20 @@
 import { ModalAdicionarChave } from '@/features/chaves/components/ModalAdicionarChave'
 import { useListarChaves } from '@/features/chaves/hooks/useChaves'
+import { PreviaModelos } from '@/features/inicio/components/PreviaModelos'
 import {
+  BotaoCortado,
   EstadoDeCarregamento,
   EstadoDeErro,
   EstadoVazio,
+  EtiquetaDeStatus,
   PainelHud,
   TituloDeSecao,
 } from '@/shared/ui'
 import { formatarData } from '@/shared/utils/formatarData'
 import { useAuthStore } from '@/stores'
-import { Button, Container, HStack, SimpleGrid, Text, VStack } from '@chakra-ui/react'
+import { Button, Container, HStack, Heading, SimpleGrid, Text, VStack } from '@chakra-ui/react'
 import { useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { CartaoProvedor } from './components/CartaoProvedor'
 import { TabelaPagosBaratos } from './components/TabelaPagosBaratos'
 import { useProvedores } from './hooks/useProvedores'
@@ -105,6 +108,44 @@ export function Component() {
     })
   }, [provedores, filtro, ordenacao])
 
+  if (!autenticado) {
+    return (
+      <Container maxW="6xl" py={{ base: '10', md: '16' }}>
+        <VStack gap="10" align="stretch">
+          <PainelHud p={{ base: '6', md: '10' }}>
+            <VStack align="start" gap="5">
+              <EtiquetaDeStatus variante="rapido">PRODUTO</EtiquetaDeStatus>
+              <Heading
+                as="h1"
+                fontSize={{ base: '3xl', md: '5xl' }}
+                lineHeight="1.08"
+                fontFamily="heading"
+                textTransform="uppercase"
+                letterSpacing="wider"
+                color="hivecode.grey.50"
+              >
+                O catálogo das IAs do seu pool
+              </Heading>
+              <Text fontSize={{ base: 'md', md: 'lg' }} color="hivecode.grey.300">
+                Veja quais provedores entram no Hivecode, o que é gratuito e onde a chave é criada.
+                O catálogo completo, os filtros e o cofre abrem depois do login.
+              </Text>
+              <HStack gap="3" wrap="wrap">
+                <BotaoCortado asChild variante="primario" size="lg">
+                  <Link to="/cadastrar">Criar conta</Link>
+                </BotaoCortado>
+                <BotaoCortado asChild variante="fantasma" size="lg">
+                  <Link to="/">Ver o produto</Link>
+                </BotaoCortado>
+              </HStack>
+            </VStack>
+          </PainelHud>
+          <PreviaModelos provedores={isError ? [] : provedores} carregando={isLoading} />
+        </VStack>
+      </Container>
+    )
+  }
+
   return (
     <Container maxW="6xl" py={noPainel ? '0' : '8'} px={noPainel ? '0' : undefined}>
       <VStack gap="8" align="stretch">
@@ -121,7 +162,7 @@ export function Component() {
               sempre os termos oficiais antes de ativar.
             </Text>
             {dataUltimaVerificacao ? (
-              <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+              <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
                 Última verificação: {formatarData(dataUltimaVerificacao)}
               </Text>
             ) : null}
@@ -133,7 +174,7 @@ export function Component() {
             <Button
               size="sm"
               borderRadius="0"
-              bg={abaAtiva === 'catalogo' ? 'hivecode.cyan.200' : 'hivecode.grey.950'}
+              bg={abaAtiva === 'catalogo' ? 'hivecode.brand.200' : 'hivecode.grey.950'}
               color={abaAtiva === 'catalogo' ? 'hivecode.grey.1000' : 'hivecode.grey.300'}
               onClick={() => setAbaAtiva('catalogo')}
             >
@@ -142,7 +183,7 @@ export function Component() {
             <Button
               size="sm"
               borderRadius="0"
-              bg={abaAtiva === 'pagos' ? 'hivecode.cyan.200' : 'hivecode.grey.950'}
+              bg={abaAtiva === 'pagos' ? 'hivecode.brand.200' : 'hivecode.grey.950'}
               color={abaAtiva === 'pagos' ? 'hivecode.grey.1000' : 'hivecode.grey.300'}
               onClick={() => setAbaAtiva('pagos')}
             >
@@ -167,8 +208,8 @@ export function Component() {
                   size="xs"
                   borderRadius="0"
                   variant="outline"
-                  borderColor={ordenacao === opcao.id ? 'hivecode.cyan.200' : 'hivecode.grey.800'}
-                  color={ordenacao === opcao.id ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
+                  borderColor={ordenacao === opcao.id ? 'hivecode.brand.200' : 'hivecode.grey.800'}
+                  color={ordenacao === opcao.id ? 'hivecode.brand.200' : 'hivecode.grey.300'}
                   onClick={() => setOrdenacao(opcao.id)}
                 >
                   {opcao.rotulo}
@@ -187,10 +228,10 @@ export function Component() {
                   key={chip.id}
                   size="xs"
                   borderRadius="0"
-                  bg={ativo ? 'hivecode.cyan.950' : 'hivecode.grey.975'}
+                  bg={ativo ? 'hivecode.brand.950' : 'hivecode.grey.975'}
                   borderWidth="1px"
-                  borderColor={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.800'}
-                  color={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
+                  borderColor={ativo ? 'hivecode.brand.200' : 'hivecode.grey.800'}
+                  color={ativo ? 'hivecode.brand.200' : 'hivecode.grey.300'}
                   onClick={() => setFiltro(chip.id)}
                 >
                   {chip.rotulo}

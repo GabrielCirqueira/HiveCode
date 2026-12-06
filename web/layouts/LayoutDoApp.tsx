@@ -96,7 +96,7 @@ export function LayoutDoApp() {
             fontWeight="bold"
             fontSize="md"
             letterSpacing="wider"
-            color={'hivecode.cyan.200'}
+            color={'hivecode.brand.200'}
           >
             <Link to="/app">{'< HIVECODE />'}</Link>
           </Text>
@@ -159,9 +159,9 @@ export function LayoutDoApp() {
                     py="2"
                     mx="2"
                     borderLeftWidth="2px"
-                    borderColor={ativo ? 'hivecode.cyan.200' : 'transparent'}
+                    borderColor={ativo ? 'hivecode.brand.200' : 'transparent'}
                     bg={ativo ? 'hivecode.grey.950' : 'transparent'}
-                    color={ativo ? 'hivecode.cyan.200' : 'hivecode.grey.300'}
+                    color={ativo ? 'hivecode.brand.200' : 'hivecode.grey.300'}
                     _hover={{ bg: 'hivecode.grey.950', color: 'hivecode.grey.50' }}
                     onClick={() => setMenuMovelAberto(false)}
                   >
@@ -219,7 +219,7 @@ export function LayoutDoApp() {
               ? `${totalDispositivos} CLI vinculado${totalDispositivos > 1 ? 's' : ''}`
               : 'Nenhum CLI vinculado'}
           </EtiquetaDeStatus>
-          <Text fontFamily="mono" fontSize="xs" color={'hivecode.cyan.200'}>
+          <Text fontFamily="mono" fontSize="xs" color={'hivecode.brand.200'}>
             PAINEL
           </Text>
         </Flex>
