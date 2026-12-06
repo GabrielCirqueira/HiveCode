@@ -161,8 +161,14 @@
   - Atualizado `ordenarEntradasParaPedido.ts` no CLI para obedecer a ordem sincronizada da web preservando o rebaixamento de roteadores dinâmicos e a preferência fixada via `/modelo`, com testes em `ordenarEntradasParaPedido.test.ts`.
 - **Verificação**: Smoke test real (`prontos=1`, `googleLigado=false`, `422 provedor_sem_chave`, `422 privacidade_nao_confirmada`, `PUT 200` refletido em `/dispositivo/configuracao`), `doctrine:schema:validate`, `php-cs-fixer`, `biome check web`, `npm run type-check`, `npm run build` e `bun run verificar` (207 testes) limpos.
 
-### ⏳ Tópico 97 — Revogação, expiração e reconexão
-- **Status**: Pendente
+### ✅ Tópico 97 — Revogação, expiração e reconexão
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criado `tratarRevogacao.ts` no CLI (`tratarRevogacaoDoDispositivo` e `avaliarPrazoOffline`) com remoção simultânea de `credenciais.<perfil>.json` e `chaves.<perfil>.json` em respostas `401 dispositivo_revogado`/`dispositivo_expirado`, aviso único orientando `hivecode login` e janela offline configurável (`diasMaximoOffline`, padrão 30 dias).
+  - Integrado tratamento de revogação e limpeza local em `SincronizadorDeConfiguracao`, `ServicoDeContaDoCli`, `executarLogout`, `executarStatus` e `mesclarConfiguracaoComWeb`, com testes unitários em `tratarRevogacao.test.ts`.
+  - Criados `LimparVinculacoesService` e o comando `hivecode:vinculacoes:limpar` (`src/Command/LimparVinculacoesCommand.php`) para remover tokens expirados e dispositivos revogados antigos, agendado diariamente em `devops/crontab`.
+- **Verificação**: Execução real de `php bin/console hivecode:vinculacoes:limpar`, `php-cs-fixer` (0/102) e `bun run verificar` limpos (209 testes passando, 0 violações de camadas, 0 knip).
 
 ### ⏳ Tópico 98 — Segurança: limites, auditoria, cabeçalhos e CORS
 - **Status**: Pendente

@@ -1,4 +1,5 @@
 import {
+  ArmazemDeChavesSincronizadasEmArquivo,
   ArmazemDeCredenciaisEmArquivo,
   ClienteDoServidorHttp,
   carregarConfiguracaoDeUsuario,
@@ -20,11 +21,12 @@ export async function executarLogout(
   const perfil =
     opcoes.perfil ?? carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
   const armazem = new ArmazemDeCredenciaisEmArquivo(opcoes.diretorioHome)
+  const armazemChaves = new ArmazemDeChavesSincronizadasEmArquivo(opcoes.diretorioHome)
   const cliente = new ClienteDoServidorHttp({
     versaoDoCli: VERSAO_DO_HIVECODE,
     ...(opcoes.buscarHttp ? { buscarHttp: opcoes.buscarHttp } : {}),
   })
-  const servico = new ServicoDeContaDoCli(armazem, cliente, new RelogioDoSistema())
+  const servico = new ServicoDeContaDoCli(armazem, cliente, new RelogioDoSistema(), armazemChaves)
   const resultado = await servico.desvincular(perfil)
   const notaServidor = resultado.avisouServidor
     ? 'Dispositivo revogado também no servidor.'

@@ -1,3 +1,4 @@
+import { tratarRevogacaoDoDispositivo } from '@/aplicacao/conta/tratarRevogacao'
 import {
   type CredencialDeDispositivo,
   normalizarTokenDeVinculacao,
@@ -6,6 +7,7 @@ import {
   validarUrlDeServidor,
 } from '@/dominio/conta/CredencialDeDispositivo'
 import { ErroDeServidorWeb } from '@/dominio/erros/ErroDeServidorWeb'
+import type { ArmazemDeChavesSincronizadas } from '@/portas/conta/ArmazemDeChavesSincronizadas'
 import type { ArmazemDeCredenciais } from '@/portas/conta/ArmazemDeCredenciais'
 import type { ClienteDoServidorWeb } from '@/portas/conta/ClienteDoServidorWeb'
 import type { Relogio } from '@/portas/sistema/Relogio'
@@ -35,11 +37,20 @@ export class ServicoDeContaDoCli {
   private readonly armazem: ArmazemDeCredenciais
   private readonly cliente: ClienteDoServidorWeb
   private readonly relogio: Relogio
+  private readonly armazemChaves?: ArmazemDeChavesSincronizadas
 
-  constructor(armazem: ArmazemDeCredenciais, cliente: ClienteDoServidorWeb, relogio: Relogio) {
+  constructor(
+    armazem: ArmazemDeCredenciais,
+    cliente: ClienteDoServidorWeb,
+    relogio: Relogio,
+    armazemChaves?: ArmazemDeChavesSincronizadas,
+  ) {
     this.armazem = armazem
     this.cliente = cliente
     this.relogio = relogio
+    if (armazemChaves) {
+      this.armazemChaves = armazemChaves
+    }
   }
 
   async vincular(opcoes: OpcoesDeVinculacao): Promise<CredencialDeDispositivo> {
@@ -84,6 +95,7 @@ export class ServicoDeContaDoCli {
       }
     }
     this.armazem.remover(perfil)
+    this.armazemChaves?.remover(perfil)
     return { avisouServidor }
   }
 
@@ -121,21 +133,35 @@ export class ServicoDeContaDoCli {
         mensagem: 'Conectado e autenticado.',
       }
     } catch (erro) {
-      if (erro instanceof ErroDeServidorWeb && erro.codigoServidor === 'dispositivo_revogado') {
-        return {
-          ...base,
-          vinculado: false,
-          online: true,
-          revogado: true,
-          mensagem: erro.message,
-        }
-      }
-      return {
-        ...base,
-        vinculado: true,
-        online: false,
-        mensagem: erro instanceof Error ? erro.message : 'Servidor indisponível (modo offline).',
-      }
+      return this.tratarErroDeStatus(atual, base, erro)
+    }
+  }
+
+  private tratarErroDeStatus(
+    atual: CredencialDeDispositivo,
+    base: Omit<ResumoDeStatusDaConta, 'vinculado' | 'online' | 'mensagem'>,
+    erro: unknown,
+  ): ResumoDeStatusDaConta {
+    if (
+      erro instanceof ErroDeServidorWeb &&
+      (erro.codigoServidor === 'dispositivo_revogado' ||
+        erro.codigoServidor === 'dispositivo_expirado')
+    ) {
+      const mensagem = this.armazemChaves
+        ? tratarRevogacaoDoDispositivo(
+            atual.perfil,
+            this.armazem,
+            this.armazemChaves,
+            erro.codigoServidor,
+          ).mensagem
+        : erro.message
+      return { ...base, vinculado: false, online: true, revogado: true, mensagem }
+    }
+    return {
+      ...base,
+      vinculado: true,
+      online: false,
+      mensagem: erro instanceof Error ? erro.message : 'Servidor indisponível (modo offline).',
     }
   }
 }

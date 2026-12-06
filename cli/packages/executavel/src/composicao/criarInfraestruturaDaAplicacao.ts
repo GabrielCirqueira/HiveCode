@@ -3,9 +3,12 @@ import { join } from 'node:path'
 import {
   BarramentoDeEventosEmMemoria,
   ClienteOpenAiCompativel,
+  type ConfiguracaoDeProjeto,
   type ConfiguracaoDeProvedor,
   type ConfiguracaoDoHivecode,
+  construirAmbienteSeguro,
   type EntradaDeProvedorNoPool,
+  ExecutorDeComandosLocal,
   HistoricoDeAlteracoes,
   LeitorDeChavesDeAmbiente,
   obterCaminhoPadraoDoBancoDeSessoes,
@@ -18,6 +21,7 @@ import {
   RepositorioDeSessaoSqlite,
   SessaoAtiva,
   SistemaDeArquivosLocal,
+  VerificadorDeProjeto,
 } from '@hivecode/core'
 
 const LIMITE_DE_CONTEXTO_PADRAO = 64_000
@@ -116,6 +120,38 @@ export function criarExtensorDePassos(
     })
     return decisao === 'permitir_uma_vez' || decisao === 'permitir_sempre' ? 10 : undefined
   }
+}
+
+export function criarExecutorSeguro(
+  configuracao: ConfiguracaoDoHivecode,
+  permitir: readonly string[],
+): ExecutorDeComandosLocal {
+  return new ExecutorDeComandosLocal(
+    construirAmbienteSeguro({
+      ambiente: process.env,
+      variaveisBloqueadas: configuracao.provedores.map((p) => p.variavelDaChave),
+      permitir,
+    }),
+  )
+}
+
+export function criarVerificadorDoLoop(
+  infra: InfraestruturaDaAplicacao,
+  executorDeComandos: ExecutorDeComandosLocal,
+  verificacao: ConfiguracaoDeProjeto['verificacao'],
+): VerificadorDeProjeto {
+  return new VerificadorDeProjeto({
+    configuracao: verificacao ?? {
+      comandos: [],
+      quando: 'apos_editar',
+      tempoLimiteMs: 180_000,
+      rodadasDeCorrecao: 2,
+    },
+    executorDeComandos,
+    sistemaDeArquivos: infra.sistemaDeArquivos,
+    barramentoDeEventos: infra.barramento,
+    segredos: infra.leitorDeChaves.listarSegredosConhecidos(),
+  })
 }
 
 export function obterMenorLimiteDeContexto(provedores: readonly ConfiguracaoDeProvedor[]): number {

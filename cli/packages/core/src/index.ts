@@ -18,6 +18,13 @@ export {
   ServicoDeContaDoCli,
 } from '@/aplicacao/conta/ServicoDeContaDoCli'
 export {
+  avaliarPrazoOffline,
+  DIAS_MAXIMO_OFFLINE_PADRAO,
+  type ResultadoDePrazoOffline,
+  type ResultadoDeRevogacaoLocal,
+  tratarRevogacaoDoDispositivo,
+} from '@/aplicacao/conta/tratarRevogacao'
+export {
   CompactadorDeHistorico,
   type EtapaDeCompactacao,
   type ResultadoDaCompactacao,

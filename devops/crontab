@@ -2,3 +2,6 @@
 
 # Executa um comando de teste a cada hora.
 0 * * * * root php /var/www/html/bin/console app:cron:heartbeat --no-interaction >> /var/log/cron/command.log 2>&1
+
+# Limpa diariamente tokens de vinculação expirados e dispositivos revogados antigos.
+15 3 * * * root php /var/www/html/bin/console hivecode:vinculacoes:limpar --no-interaction >> /var/log/cron/command.log 2>&1

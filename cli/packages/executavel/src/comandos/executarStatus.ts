@@ -1,4 +1,5 @@
 import {
+  ArmazemDeChavesSincronizadasEmArquivo,
   ArmazemDeCredenciaisEmArquivo,
   ClienteDoServidorHttp,
   carregarConfiguracaoDeUsuario,
@@ -36,11 +37,12 @@ export async function executarStatus(
   const perfil =
     opcoes.perfil ?? carregarConfiguracaoDeUsuario(opcoes.diretorioHome).perfilWeb ?? 'producao'
   const armazem = new ArmazemDeCredenciaisEmArquivo(opcoes.diretorioHome)
+  const armazemChaves = new ArmazemDeChavesSincronizadasEmArquivo(opcoes.diretorioHome)
   const cliente = new ClienteDoServidorHttp({
     versaoDoCli: VERSAO_DO_HIVECODE,
     ...(opcoes.buscarHttp ? { buscarHttp: opcoes.buscarHttp } : {}),
   })
-  const servico = new ServicoDeContaDoCli(armazem, cliente, new RelogioDoSistema())
+  const servico = new ServicoDeContaDoCli(armazem, cliente, new RelogioDoSistema(), armazemChaves)
   try {
     const status = await servico.consultarStatus(perfil)
     return { codigoDeSaida: status.revogado ? 1 : 0, saida: `${formatarResumoDeStatus(status)}\n` }

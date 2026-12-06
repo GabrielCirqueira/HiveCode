@@ -1,3 +1,4 @@
+import { tratarRevogacaoDoDispositivo } from '@/aplicacao/conta/tratarRevogacao'
 import type { ConfiguracaoSincronizadaLocal } from '@/dominio/conta/ConfiguracaoSincronizada'
 import type {
   CredencialDeDispositivo,
@@ -56,7 +57,7 @@ export class SincronizadorDeConfiguracao {
       )
       return this.processarSucesso(perfil, credencial, anterior, resposta)
     } catch (erro) {
-      return this.tratarErroDeSincronizacao(erro, anterior)
+      return this.tratarErroDeSincronizacao(perfil, erro, anterior)
     }
   }
 
@@ -101,6 +102,7 @@ export class SincronizadorDeConfiguracao {
   }
 
   private tratarErroDeSincronizacao(
+    perfil: PerfilDeServidor,
     erro: unknown,
     anterior: ConfiguracaoSincronizadaLocal | undefined,
   ): ResultadoDaSincronizacao {
@@ -109,10 +111,16 @@ export class SincronizadorDeConfiguracao {
       (erro.codigoServidor === 'dispositivo_revogado' ||
         erro.codigoServidor === 'dispositivo_expirado')
     ) {
+      const tratado = tratarRevogacaoDoDispositivo(
+        perfil,
+        this.armazemCredenciais,
+        this.armazemChaves,
+        erro.codigoServidor,
+      )
       return {
         situacao: 'revogado',
-        codigo: erro.codigoServidor,
-        mensagem: erro.message,
+        codigo: tratado.codigo,
+        mensagem: tratado.mensagem,
       }
     }
     const mensagem =

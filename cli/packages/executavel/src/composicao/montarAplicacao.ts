@@ -1,9 +1,11 @@
 import { criarControlesMutaveis } from '@executavel/composicao/controlesDaAplicacaoMontada'
 import { criarFerramentasDaAplicacao } from '@executavel/composicao/criarFerramentasDaAplicacao'
 import {
+  criarExecutorSeguro,
   criarExtensorDePassos,
   criarInfraestruturaDaAplicacao,
   criarPoolDaAplicacao,
+  criarVerificadorDoLoop,
   type InfraestruturaDaAplicacao,
   obterMenorLimiteDeContexto,
 } from '@executavel/composicao/criarInfraestruturaDaAplicacao'
@@ -21,9 +23,7 @@ import {
   carregarConfiguracaoDeProjeto,
   carregarConfiguracaoDeUsuario,
   carregarPromptDeSistema,
-  construirAmbienteSeguro,
   criarRegistroPadraoDeComandosDeBarra,
-  ExecutorDeComandosLocal,
   FonteDeConfiguracaoEmArquivo,
   LoopDoAgente,
   obterCaminhoPadraoDeCapacidades,
@@ -31,7 +31,6 @@ import {
   type SessaoAtiva,
   type SistemaDeArquivos,
   type SolicitadorDeAprovacao,
-  VerificadorDeProjeto,
 } from '@hivecode/core'
 
 export type OpcoesDeMontagem = {
@@ -65,38 +64,6 @@ type ParametrosDoLoop = {
   readonly opcoes: OpcoesDeMontagem
   readonly obterCliente: () => ClienteDeProvedor
   readonly obterSessaoAtualId: () => string
-}
-
-function criarExecutorSeguro(
-  configuracao: ConfiguracaoDoHivecode,
-  permitir: readonly string[],
-): ExecutorDeComandosLocal {
-  return new ExecutorDeComandosLocal(
-    construirAmbienteSeguro({
-      ambiente: process.env,
-      variaveisBloqueadas: configuracao.provedores.map((p) => p.variavelDaChave),
-      permitir,
-    }),
-  )
-}
-
-function criarVerificadorDoLoop(
-  infra: InfraestruturaDaAplicacao,
-  executorDeComandos: ExecutorDeComandosLocal,
-  verificacao: ReturnType<typeof carregarConfiguracaoDeProjeto>['verificacao'],
-): VerificadorDeProjeto {
-  return new VerificadorDeProjeto({
-    configuracao: verificacao ?? {
-      comandos: [],
-      quando: 'apos_editar',
-      tempoLimiteMs: 180_000,
-      rodadasDeCorrecao: 2,
-    },
-    executorDeComandos,
-    sistemaDeArquivos: infra.sistemaDeArquivos,
-    barramentoDeEventos: infra.barramento,
-    segredos: infra.leitorDeChaves.listarSegredosConhecidos(),
-  })
 }
 
 async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAgente> {
@@ -154,15 +121,17 @@ async function carregarConfiguracaoFinal(
     ...(opcoes.caminhoProviders !== undefined ? { caminhoExplicito: opcoes.caminhoProviders } : {}),
   })
   const base = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
-  const capacidades = carregarCapacidadesDeArquivo(
-    obterCaminhoPadraoDeCapacidades(infra.diretorioHome),
-  )
+  const cap = carregarCapacidadesDeArquivo(obterCaminhoPadraoDeCapacidades(infra.diretorioHome))
   return await mesclarConfiguracaoComWeb({
     diretorioHome: infra.diretorioHome,
-    configuracaoLocal: aplicarCapacidadesNaConfiguracao(base, capacidades),
+    configuracaoLocal: aplicarCapacidadesNaConfiguracao(base, cap),
     leitorDeChaves: infra.leitorDeChaves,
     tentarSincronizarOnline: opcoes.clienteSubstituto === undefined,
     ...(opcoes.buscarHttp !== undefined ? { buscarHttp: opcoes.buscarHttp } : {}),
+    aoAvisar: (msg) => {
+      infra.logger.registrar('aviso', msg)
+      process.stderr.write(`⚠ ${msg}\n`)
+    },
   })
 }
 
