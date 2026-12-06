@@ -19,8 +19,10 @@
 - **Implementação**: `redigirRegistro` é pura e só vale para o que sai da máquina; o journal local continua completo. Detecta prefixos de chave (`gsk_`, `sk-or-v1-`, `sk-`, `AIza`, `nvapi-`, `csk-`, `mstrl_`, `kilo_pat_`, `AQ.`), JWT, `Authorization: Bearer`, URL com usuário e senha, PEM e valores cuja chave termina em `KEY`, `TOKEN`, `SECRET` ou `PASSWORD`, trocando por `[REDIGIDO:tipo]`. Arquivos de `relatorio.excluir` (padrão `.env*`, `*.pem`, `*.key`, `id_rsa*`) viram `[ARQUIVO EXCLUÍDO]`, com o caminho preservado. `formatarResumoDaRedacao` conta segredos e arquivos. O servidor repete a varredura em `VarrerSegredosDoRegistroService`. O texto do resumo entra no `/reportar` no tópico 109.
 - **Arquivos**: `cli/packages/core/src/dominio/seguranca/redigirRegistro.ts`, `cli/packages/core/src/dominio/seguranca/redigirRegistro.test.ts`, `cli/packages/core/src/dominio/projeto/ConfiguracaoDeProjeto.ts`, `cli/packages/core/src/infra/configuracao/arquivo/configuracaoDeProjetoEmArquivo.ts`, `cli/packages/core/src/index.ts`, `src/Service/Sessao/VarrerSegredosDoRegistroService.php`
 
-### ⏳ Tópico 104 — Backend de sessões: modelo e ingestão em lote
-- **Status**: Pendente
+### ✅ Tópico 104 — Backend de sessões: modelo e ingestão em lote
+- **Status**: Concluído
+- **Implementação**: `SessaoRemota` e `EventoDeSessao` (JSON do MySQL no lugar do jsonb, índice único de sessão+sequência e índice por tipo). `POST /api/v1/dispositivo/sessoes/{idLocal}/eventos` aceita até 500 registros ou 2 MB, inclusive gzip, ignora sequências já gravadas e recusa buraco na ordem. A resposta é `{ aceitos, ultimaSequencia }`. `PUT` atualiza título, projeto e encerramento. O lote passa pelo formato do tópico 101 e por `VarrerSegredosDoRegistroService`, com auditoria quando algo é ocultado. A quota é 500 MB por usuário. A gravação usa um único flush.
+- **Arquivos**: `src/Entity/SessaoRemota.php`, `src/Entity/EventoDeSessao.php`, `src/Repository/SessaoRemotaRepository.php`, `src/Repository/EventoDeSessaoRepository.php`, `src/Controller/Sessao/IngestaoController.php`, `src/Service/Sessao/IngerirEventosService.php`, `src/Service/Sessao/ValidarFormatoDoRegistroService.php`, `src/Service/Sessao/AtualizarMetadadosDaSessaoService.php`, `migrations/Version20261206193607.php`
 
 ### ⏳ Tópico 105 — Sincronização contínua das sessões com a web
 - **Status**: Pendente

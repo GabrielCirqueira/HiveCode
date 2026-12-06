@@ -15,6 +15,7 @@ enum TipoEventoAuditoria: string
     case TOKEN_GERADO = 'token_gerado';
     case TOKEN_USADO = 'token_usado';
     case DISPOSITIVO_REVOGADO = 'dispositivo_revogado';
+    case SEGREDOS_OCULTADOS_NA_INGESTAO = 'segredos_ocultados_na_ingestao';
 
     public function rotulo(): string
     {
@@ -28,6 +29,7 @@ enum TipoEventoAuditoria: string
             self::TOKEN_GERADO => 'Token de vinculação gerado',
             self::TOKEN_USADO => 'Dispositivo CLI vinculado',
             self::DISPOSITIVO_REVOGADO => 'Dispositivo revogado',
+            self::SEGREDOS_OCULTADOS_NA_INGESTAO => 'Segredos ocultados na ingestão da sessão',
         };
     }
 }

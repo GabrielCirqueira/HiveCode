@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 #[AsEventListener(event: KernelEvents::EXCEPTION)]
 final class KernelExceptionListener
 {
-    private const array STATUS_DOMINIO_PERMITIDOS = [400, 401, 403, 404, 409, 422, 426, 429, 500, 502];
+    private const array STATUS_DOMINIO_PERMITIDOS = [400, 401, 403, 404, 409, 413, 422, 426, 429, 500, 502];
 
     public function __construct(
         private readonly LoggerInterface $logger,
