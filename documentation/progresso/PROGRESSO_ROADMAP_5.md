@@ -85,8 +85,15 @@
   - Criados os services atômicos (`GuardarChaveService`, `RemoverChaveService`, `VerificarChaveService`, `ListarChavesService`, `RevelarChavesParaDispositivoService`, `RotacionarChaveMestraService`), `CofreFeature`, `CofreException`, `ChaveDeProvedorSerializer` (sempre mascarado, nunca devolve chave em claro), `ChavesController` (`/api/v1/chaves`), comando `hivecode:cofre:rotacionar-chave-mestra` e documentação de riscos em `documentation/seguranca/cofre.md`.
 - **Verificação**: Teste real de prefixo inválido (422), salvamento cifrado (201), listagem mascarada, inspeção SQL confirmando ciphertext libsodium, rotação ida e volta da chave mestra (1 chave recifrada) e remoção (204); `doctrine:schema:validate` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 89 — Página Chaves: voltar com a API key
-- **Status**: Pendente
+### ✅ Tópico 89 — Página Chaves: voltar com a API key
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Implementada a feature `web/features/chaves/` (`types.ts`, `api.ts`, `hooks/useChaves.ts`, `components/ModalAdicionarChave.tsx` e `Chaves.tsx`).
+  - Cartão por provedor do catálogo exibindo estado (`válida`, `inválida`, `sem cota`, `não verificada`), máscara `••••XXXX`, tempo relativo da verificação, mensagem traduzida e ações Verificar, Substituir e Remover (com confirmação inline).
+  - `ModalAdicionarChave` pré-seleciona o provedor vindo de `/modelos`, permite revelar apenas enquanto digita, valida localmente contra `padraoDaChave` antes de enviar e limpa o estado do segredo imediatamente no disparo da requisição.
+  - Barra de progresso `X de Y provedores configurados` no topo, estado vazio com link para `/app/modelos` e integração do selo **Chave cadastrada** + modal direto em `Modelos.tsx`.
+- **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 90 — Página CLI: instalação e versão
 - **Status**: Pendente

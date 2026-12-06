@@ -1,3 +1,5 @@
+import { ModalAdicionarChave } from '@/features/chaves/components/ModalAdicionarChave'
+import { useListarChaves } from '@/features/chaves/hooks/useChaves'
 import { tokensHud } from '@/shared/tema/tokensHud'
 import {
   EstadoDeCarregamento,
@@ -55,9 +57,13 @@ function menorPrecoEntrada(provedor: ProvedorCatalogo): number {
 export function Component() {
   const autenticado = useAuthStore((estado) => estado.autenticado)
   const { data: provedores, isLoading, isError, refetch } = useProvedores()
+  const { data: chaves } = useListarChaves(autenticado)
   const [filtro, setFiltro] = useState<FiltroChip>('todos')
   const [ordenacao, setOrdenacao] = useState<OrdenacaoCatalogo>('poder')
   const [abaAtiva, setAbaAtiva] = useState<'catalogo' | 'pagos'>('catalogo')
+  const [slugModalChave, setSlugModalChave] = useState<string | undefined>(undefined)
+
+  const slugsComChave = useMemo(() => new Set((chaves ?? []).map((c) => c.provedorSlug)), [chaves])
 
   const dataUltimaVerificacao = useMemo(() => {
     if (!provedores || provedores.length === 0) {
@@ -228,11 +234,20 @@ export function Component() {
                 key={provedor.slug}
                 provedor={provedor}
                 autenticado={autenticado}
-                temChaveCadastrada={false}
+                temChaveCadastrada={slugsComChave.has(provedor.slug)}
+                aoAbrirModalChave={(slug) => setSlugModalChave(slug)}
               />
             ))}
           </SimpleGrid>
         ) : null}
+
+        <ModalAdicionarChave
+          key={slugModalChave ?? 'modal-modelos'}
+          aberto={Boolean(slugModalChave)}
+          provedores={provedores ?? []}
+          provedorInicialSlug={slugModalChave}
+          aoFechar={() => setSlugModalChave(undefined)}
+        />
       </VStack>
     </Container>
   )
