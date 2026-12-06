@@ -104,8 +104,15 @@
   - Implementada a página `/cli` (e `/app/cli`) em `web/features/cli/Cli.tsx` com abas por sistema operacional pré-selecionadas pelo navegador, blocos `CampoDeCodigo` copiáveis, aviso resiliente quando sem manifesto, passos **Verifique** e **Vincule** (com botão **Gerar token** quando logado ou link para entrar), seção de desenvolvimento local (`--url http://localhost:8010`) e FAQ.
 - **Verificação**: `curl /api/v1/cli/versao` (HTTP 200), `php-cs-fixer`, `biome check web`, `npm run type-check` e `npm run build` limpos.
 
-### ⏳ Tópico 91 — Token de vinculação
-- **Status**: Pendente
+### ✅ Tópico 91 — Token de vinculação
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados entidade `TokenDeVinculacao` (apenas hash SHA-256 no banco, TTL 10 min, `ipDeCriacao`) e `TokenDeVinculacaoRepository` (incluindo atualização condicional atômica para o pareamento), com migration via `doctrine:migrations:diff`.
+  - Implementado `GerarTokenDeVinculacaoService` com formato `HIVE-XXXX-XXXX` sem caracteres ambíguos (sem `I`, `L`, `O`, `U`, `0`, `1`), fonte criptográfica `random_int` e teto de 5 tokens ativos (o 6º invalida automaticamente o mais antigo).
+  - Criado `VinculacoesController` (`POST /api/v1/vinculacoes`, JWT + rate limit `vinculacao_gerar_usuario`, `Cache-Control: no-store`) e `FiltroDeLogSensivelProcessor` (Monolog) redigindo tokens, credenciais `hvc_*` e API keys de logs.
+  - Criado `ModalDeVinculacao.tsx` com contagem regressiva (`useRelogioSegundo` via `useMountEffect`), botão copiar, botão **Gerar outro** e `CampoDeCodigo` pronto para `hivecode login`.
+- **Verificação**: Geração de 6 tokens reais em localhost (6º invalidou o 1º no banco; apenas hashes SHA-256 na tabela `token_vinculacao`), `doctrine:schema:validate`, `php-cs-fixer`, `biome check web` e `npm run type-check` limpos.
 
 ### ⏳ Tópico 92 — Credencial do dispositivo e autenticação do CLI
 - **Status**: Pendente
