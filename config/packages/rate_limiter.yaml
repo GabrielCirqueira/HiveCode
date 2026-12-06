@@ -29,3 +29,8 @@ framework:
             policy: 'sliding_window'
             limit: 8
             interval: '5 minutes'
+
+        cofre_verificar_chave:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '5 minutes'

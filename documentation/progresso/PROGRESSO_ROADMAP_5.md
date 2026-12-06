@@ -75,8 +75,15 @@
   - Criada a aba **Pagos baratos** (`TabelaPagosBaratos.tsx`) com preços entrada/saída por 1M tokens e aviso explícito de envio de código para servidores do provedor, além do aviso fixo com a data da última verificação.
 - **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 88 — Cofre de chaves: backend criptografado
-- **Status**: Pendente
+### ✅ Tópico 88 — Cofre de chaves: backend criptografado
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados `EstadoDaChave`, entidade `ChaveDeProvedor` e `ChaveDeProvedorRepository` com migration via `doctrine:migrations:diff` (`Version20261206172411`).
+  - Implementado `CifradorDeChaves` (`src/Infra/Cofre/`) usando libsodium `secretbox` com nonce aleatório único por gravação, `idDaChaveMestra`, limpeza de memória (`sodium_memzero`) e chave mestra via `HIVECODE_CHAVE_MESTRA`.
+  - Implementado `VerificadorDeChave` (`src/Infra/Provedores/`) validando chaves contra `/models` com timeout curto enviando apenas a chave.
+  - Criados os services atômicos (`GuardarChaveService`, `RemoverChaveService`, `VerificarChaveService`, `ListarChavesService`, `RevelarChavesParaDispositivoService`, `RotacionarChaveMestraService`), `CofreFeature`, `CofreException`, `ChaveDeProvedorSerializer` (sempre mascarado, nunca devolve chave em claro), `ChavesController` (`/api/v1/chaves`), comando `hivecode:cofre:rotacionar-chave-mestra` e documentação de riscos em `documentation/seguranca/cofre.md`.
+- **Verificação**: Teste real de prefixo inválido (422), salvamento cifrado (201), listagem mascarada, inspeção SQL confirmando ciphertext libsodium, rotação ida e volta da chave mestra (1 chave recifrada) e remoção (204); `doctrine:schema:validate` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 89 — Página Chaves: voltar com a API key
 - **Status**: Pendente
