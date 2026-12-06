@@ -7,9 +7,11 @@ namespace App\Controller\Dispositivo;
 use App\Controller\Common\DefaultController;
 use App\DataObject\Dispositivo\ParearDispositivoDTO;
 use App\Entity\Dispositivo;
+use App\Enum\TipoEventoAuditoria;
 use App\Exception\Conta\ContaException;
 use App\Exception\Dispositivo\DispositivoException;
 use App\Serializer\Dispositivo\DispositivoSerializer;
+use App\Service\Conta\RegistrarAuditoriaService;
 use App\Service\Dispositivo\ParearDispositivoService;
 use App\Service\Dispositivo\RevogarProprioDispositivoService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -26,6 +28,7 @@ final class DispositivoCliController extends DefaultController
         private readonly ParearDispositivoService $parearService,
         private readonly RevogarProprioDispositivoService $revogarProprioService,
         private readonly DispositivoSerializer $serializer,
+        private readonly RegistrarAuditoriaService $auditoriaService,
         #[Autowire(service: 'limiter.dispositivo_parear_ip')]
         private readonly RateLimiterFactoryInterface $limiterParear,
     ) {
@@ -40,6 +43,13 @@ final class DispositivoCliController extends DefaultController
         }
 
         $resultado = $this->parearService->executar($dto, $ip);
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::TOKEN_USADO,
+            $ip,
+            $resultado->dispositivo()->usuario(),
+            $resultado->dispositivo(),
+            sprintf('Dispositivo: %s (%s)', $resultado->dispositivo()->nome(), $resultado->dispositivo()->sistema()),
+        );
         $resposta = $this->created([
             'credencial' => $resultado->credencialEmClaro(),
             'email' => $resultado->email(),
@@ -70,10 +80,17 @@ final class DispositivoCliController extends DefaultController
     }
 
     #[Route('/sair', name: 'sair', methods: ['POST'])]
-    public function sair(): Response
+    public function sair(Request $request): Response
     {
         $dispositivo = $this->dispositivoAutenticado();
         $this->revogarProprioService->executar($dispositivo);
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::DISPOSITIVO_REVOGADO,
+            $request->getClientIp() ?? 'desconhecido',
+            $dispositivo->usuario(),
+            $dispositivo,
+            'Encerrado pelo próprio CLI',
+        );
 
         return $this->success(['revogado' => true]);
     }

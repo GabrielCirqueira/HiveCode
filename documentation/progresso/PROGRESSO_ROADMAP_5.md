@@ -170,8 +170,15 @@
   - Criados `LimparVinculacoesService` e o comando `hivecode:vinculacoes:limpar` (`src/Command/LimparVinculacoesCommand.php`) para remover tokens expirados e dispositivos revogados antigos, agendado diariamente em `devops/crontab`.
 - **Verificação**: Execução real de `php bin/console hivecode:vinculacoes:limpar`, `php-cs-fixer` (0/102) e `bun run verificar` limpos (209 testes passando, 0 violações de camadas, 0 knip).
 
-### ⏳ Tópico 98 — Segurança: limites, auditoria, cabeçalhos e CORS
-- **Status**: Pendente
+### ✅ Tópico 98 — Segurança: limites, auditoria, cabeçalhos e CORS
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Centralizados os rate limiters nomeados em `config/packages/rate_limiter.yaml` (incluindo `sessao_ingestao_dispositivo` além de cadastro, login, vinculação, pareamento e verificação de chave).
+  - Criados enum `TipoEventoAuditoria`, entidade `EventoDeAuditoria` (`usuario`, `dispositivo`, `tipo`, `detalhe`, `ip`, `ocorridoEm`), `EventoDeAuditoriaRepository`, migration `Version20261206180501`, `RegistrarAuditoriaService` e `ListarAtividadeService`, registrando login/falha, chave criada/verificada/removida, entrega de chaves ao dispositivo (`/dispositivo/configuracao`), token gerado/usado e revogação de dispositivo.
+  - Exposto `GET /api/v1/conta/atividade` e criada a seção **Atividade de Segurança** (`web/features/conta/Atividade.tsx`) integrada em `/app/conta`.
+  - Criados `CabecalhosDeSegurancaListener` (CSP restritiva, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS em `prod` e `Cache-Control: no-store` nas rotas sensíveis) e `CorsRestritoListener` restringindo CORS exatamente às origens de `HIVECODE_ORIGENS_PERMITIDAS`.
+- **Verificação**: Verificação real com `curl -I` (todos os cabeçalhos de segurança), origem não listada bloqueada (`403 origem_nao_permitida`), trilha completa em `/api/v1/conta/atividade` (`login_falha`, `login_sucesso`, `chave_criada`, `token_gerado`, `token_usado`, `chaves_entregues_dispositivo`), auditoria do `var/log/dev.log` sem vazamento (0 ocorrências), `doctrine:schema:validate`, `php-cs-fixer`, `biome check web`, `npm run type-check` e `npm run build` limpos.
 
 ### ⏳ Tópico 99 — Contrato da API e documentação do pareamento
 - **Status**: Pendente

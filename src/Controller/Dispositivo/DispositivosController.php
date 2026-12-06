@@ -7,11 +7,14 @@ namespace App\Controller\Dispositivo;
 use App\Controller\Common\DefaultController;
 use App\DataObject\Dispositivo\RenomearDispositivoDTO;
 use App\Entity\Usuario;
+use App\Enum\TipoEventoAuditoria;
 use App\Exception\Catalogo\CatalogoException;
 use App\Exception\Conta\ContaException;
 use App\Feature\Dispositivo\DispositivoFeature;
 use App\Serializer\Dispositivo\DispositivoSerializer;
 use App\Service\Catalogo\ObterVersaoCliService;
+use App\Service\Conta\RegistrarAuditoriaService;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,6 +26,7 @@ final class DispositivosController extends DefaultController
         private readonly DispositivoFeature $dispositivoFeature,
         private readonly DispositivoSerializer $serializer,
         private readonly ObterVersaoCliService $obterVersaoCliService,
+        private readonly RegistrarAuditoriaService $auditoriaService,
     ) {
     }
 
@@ -47,17 +51,33 @@ final class DispositivosController extends DefaultController
     }
 
     #[Route('/{uuid}', name: 'revogar', methods: ['DELETE'])]
-    public function revogar(string $uuid): Response
+    public function revogar(string $uuid, Request $request): Response
     {
-        $this->dispositivoFeature->revogar($this->usuarioAutenticado(), $uuid);
+        $usuario = $this->usuarioAutenticado();
+        $this->dispositivoFeature->revogar($usuario, $uuid);
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::DISPOSITIVO_REVOGADO,
+            $request->getClientIp() ?? 'desconhecido',
+            $usuario,
+            null,
+            'Revogado pelo painel web',
+        );
 
         return $this->noContent();
     }
 
     #[Route('', name: 'revogar_todos', methods: ['DELETE'])]
-    public function revogarTodos(): Response
+    public function revogarTodos(Request $request): Response
     {
-        $revogados = $this->dispositivoFeature->revogarTodos($this->usuarioAutenticado());
+        $usuario = $this->usuarioAutenticado();
+        $revogados = $this->dispositivoFeature->revogarTodos($usuario);
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::DISPOSITIVO_REVOGADO,
+            $request->getClientIp() ?? 'desconhecido',
+            $usuario,
+            null,
+            sprintf('Saída global (%d dispositivo(s))', $revogados),
+        );
 
         return $this->success(['revogados' => $revogados]);
     }

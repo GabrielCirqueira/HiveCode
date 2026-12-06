@@ -28,7 +28,22 @@ export async function sairDaConta(): Promise<RespostaSairConta> {
   return data.data
 }
 
+export interface EventoDeAtividade {
+  uuid: string
+  tipo: string
+  rotulo: string
+  detalhe: string | null
+  dispositivoNome: string | null
+  ip: string
+  ocorridoEm: string
+}
+
 export async function obterUsuarioAtual(): Promise<Usuario> {
   const { data } = await api.get<RespostaApi<Usuario>>('/api/v1/conta/eu')
+  return data.data
+}
+
+export async function listarAtividadeDeSeguranca(): Promise<EventoDeAtividade[]> {
+  const { data } = await api.get<RespostaApi<EventoDeAtividade[]>>('/api/v1/conta/atividade')
   return data.data
 }

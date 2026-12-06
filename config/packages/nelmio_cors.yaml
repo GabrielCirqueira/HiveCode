@@ -1,17 +1,10 @@
 nelmio_cors:
     defaults:
-        origin_regex: true
-        allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+        origin_regex: false
+        allow_origin: []
         allow_credentials: true
         allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
         allow_headers: ['Content-Type', 'Authorization', 'X-Hivecode-Cli']
         expose_headers: ['Link', 'ETag']
         max_age: 3600
-    paths:
-        '^/api/':
-            allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
-            allow_credentials: true
-            allow_headers: ['Content-Type', 'Authorization', 'X-Hivecode-Cli']
-            allow_methods: ['POST', 'PUT', 'GET', 'DELETE', 'OPTIONS', 'PATCH']
-            expose_headers: ['Link', 'ETag']
-            max_age: 3600
+    paths: []

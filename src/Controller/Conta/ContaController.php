@@ -9,9 +9,13 @@ use App\DataObject\Conta\CadastrarContaDTO;
 use App\DataObject\Conta\EntrarDTO;
 use App\DataObject\Conta\ResultadoAutenticacaoDTO;
 use App\Entity\Usuario;
+use App\Enum\TipoEventoAuditoria;
 use App\Exception\Conta\ContaException;
 use App\Feature\Conta\ContaFeature;
+use App\Repository\UsuarioRepository;
 use App\Serializer\Conta\UsuarioSerializer;
+use App\Service\Conta\ListarAtividadeService;
+use App\Service\Conta\RegistrarAuditoriaService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +34,9 @@ final class ContaController extends DefaultController
     public function __construct(
         private readonly ContaFeature $contaFeature,
         private readonly UsuarioSerializer $usuarioSerializer,
+        private readonly RegistrarAuditoriaService $auditoriaService,
+        private readonly ListarAtividadeService $listarAtividadeService,
+        private readonly UsuarioRepository $usuarioRepository,
         #[Autowire(service: 'limiter.conta_cadastro_ip')]
         private readonly RateLimiterFactoryInterface $limiterCadastroIp,
         #[Autowire(service: 'limiter.conta_cadastro_email')]
@@ -57,10 +64,29 @@ final class ContaController extends DefaultController
     #[Route('/entrar', name: 'entrar', methods: ['POST'])]
     public function entrar(#[MapRequestPayload] EntrarDTO $dto, Request $request): Response
     {
-        $this->garantirLimite($this->limiterLoginIp, $request->getClientIp() ?? 'desconhecido');
+        $ip = $request->getClientIp() ?? 'desconhecido';
+        $this->garantirLimite($this->limiterLoginIp, $ip);
         $this->garantirLimite($this->limiterLoginEmail, $dto->email());
 
-        $resultado = $this->contaFeature->entrar($dto);
+        try {
+            $resultado = $this->contaFeature->entrar($dto);
+        } catch (ContaException $erro) {
+            $usuarioAlvo = $this->usuarioRepository->buscarPorEmail($dto->email());
+            $this->auditoriaService->registrar(
+                TipoEventoAuditoria::LOGIN_FALHA,
+                $ip,
+                $usuarioAlvo,
+                null,
+                'Falha de autenticação',
+            );
+            throw $erro;
+        }
+
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::LOGIN_SUCESSO,
+            $ip,
+            $resultado->usuario(),
+        );
 
         return $this->responderComSessao($resultado, Response::HTTP_OK);
     }
@@ -95,6 +121,17 @@ final class ContaController extends DefaultController
         }
 
         return $this->success($this->usuarioSerializer->serializar($usuario));
+    }
+
+    #[Route('/atividade', name: 'atividade', methods: ['GET'])]
+    public function atividade(): Response
+    {
+        $usuario = $this->getUser();
+        if (!$usuario instanceof Usuario) {
+            throw ContaException::sessaoExpirada();
+        }
+
+        return $this->success($this->listarAtividadeService->executar($usuario));
     }
 
     private function garantirLimite(RateLimiterFactoryInterface $factory, string $chave): void

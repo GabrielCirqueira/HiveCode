@@ -6,6 +6,7 @@
 parameters:
     app_version_padrao: '5.0.0'
     hivecode_api_versao: '1.0'
+    env(HIVECODE_ORIGENS_PERMITIDAS): 'http://localhost:8010,http://127.0.0.1:8010,http://localhost:5173'
 
 services:
     # default configuration for services in *this* file

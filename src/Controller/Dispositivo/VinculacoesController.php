@@ -6,7 +6,9 @@ namespace App\Controller\Dispositivo;
 
 use App\Controller\Common\DefaultController;
 use App\Entity\Usuario;
+use App\Enum\TipoEventoAuditoria;
 use App\Exception\Conta\ContaException;
+use App\Service\Conta\RegistrarAuditoriaService;
 use App\Service\Dispositivo\GerarTokenDeVinculacaoService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,6 +21,7 @@ final class VinculacoesController extends DefaultController
 {
     public function __construct(
         private readonly GerarTokenDeVinculacaoService $gerarTokenService,
+        private readonly RegistrarAuditoriaService $auditoriaService,
         #[Autowire(service: 'limiter.vinculacao_gerar_usuario')]
         private readonly RateLimiterFactoryInterface $limiterVinculacao,
     ) {
@@ -36,9 +39,12 @@ final class VinculacoesController extends DefaultController
             throw ContaException::limiteDeTentativasAtingido();
         }
 
-        $resultado = $this->gerarTokenService->executar(
+        $ip = $request->getClientIp() ?? 'desconhecido';
+        $resultado = $this->gerarTokenService->executar($usuario, $ip);
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::TOKEN_GERADO,
+            $ip,
             $usuario,
-            $request->getClientIp() ?? 'desconhecido',
         );
 
         $resposta = $this->created([

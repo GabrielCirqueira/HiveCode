@@ -6,8 +6,10 @@ namespace App\Controller\Dispositivo;
 
 use App\Controller\Common\DefaultController;
 use App\Entity\Dispositivo;
+use App\Enum\TipoEventoAuditoria;
 use App\Exception\Dispositivo\DispositivoException;
 use App\Feature\Dispositivo\MontarConfiguracaoDoDispositivoFeature;
+use App\Service\Conta\RegistrarAuditoriaService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,6 +19,7 @@ final class ConfiguracaoController extends DefaultController
 {
     public function __construct(
         private readonly MontarConfiguracaoDoDispositivoFeature $montarFeature,
+        private readonly RegistrarAuditoriaService $auditoriaService,
     ) {
     }
 
@@ -38,6 +41,14 @@ final class ConfiguracaoController extends DefaultController
                 'Cache-Control' => 'no-store',
             ]);
         }
+
+        $this->auditoriaService->registrar(
+            TipoEventoAuditoria::CHAVES_ENTREGUES_DISPOSITIVO,
+            $request->getClientIp() ?? 'desconhecido',
+            $principal->usuario(),
+            $principal,
+            sprintf('%d provedor(es) entregues (versão %s)', count($resultado['provedores']), $resultado['versao']),
+        );
 
         $resposta = $this->success([
             'versao' => $resultado['versao'],

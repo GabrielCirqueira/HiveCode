@@ -3,6 +3,7 @@ import { PainelHud, TituloDeSecao } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/utils/formatarData'
 import { useAuthStore } from '@/stores'
 import { Container, SimpleGrid, Text, VStack } from '@chakra-ui/react'
+import { Atividade } from './Atividade'
 
 export function Component() {
   const usuario = useAuthStore((estado) => estado.usuario)
@@ -43,6 +44,7 @@ export function Component() {
             </VStack>
           </SimpleGrid>
         </PainelHud>
+        <Atividade />
       </VStack>
     </Container>
   )
