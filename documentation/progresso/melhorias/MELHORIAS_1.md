@@ -113,3 +113,13 @@
 - **Arquivos**: `cli/packages/core/src/dominio/seguranca/ehComandoSomenteLeitura.ts`, `cli/packages/core/src/dominio/seguranca/ehComandoSomenteLeitura.test.ts`, `cli/packages/core/src/aplicacao/permissoes/AvaliadorDePermissao.ts`, `cli/packages/executavel/src/composicao/criarPonteDeAprovacao.ts`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/tui/src/teclado/useControleDaTui.ts`
 
 ---
+
+### ✅ Melhoria 12 — Respostas com evidência, saída recolhida de comandos e desambiguação
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: O agente resumia projetos apenas listando pastas sem ler `README.md`/`package.json`/`Makefile`, explicava falhas de comandos como `make push` sem exibir nem citar o código de saída e as últimas linhas reais, e assumia alvos silenciosamente em pedidos ambíguos (como "página home" em monorepo com `web/` e `cli/`).
+- **Solução**: Adicionado `saidaResumida` (redigida contra segredos, com código de saída e últimas 4 linhas) ao evento `FerramentaConcluida` para `executarComando`, exibida no `GrupoRecolhido` ao expandir (`Ctrl+O`); atualizadas as regras do prompt de sistema em `montarPromptDeSistema.ts` exigindo leitura de manifestos/README antes de resumir, citação da saída real ao explicar comandos e pergunta/declaração de suposição em pedidos ambíguos.
+- **Arquivos**: `cli/packages/core/src/dominio/eventos/EventoDoAgente.ts`, `cli/packages/core/src/dominio/seguranca/ocultarSegredosEmEstruturas.ts`, `cli/packages/core/src/aplicacao/agente/suporteDeChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/agente/executarChamadaDeFerramenta.ts`, `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.ts`, `cli/packages/tui/src/estado/reduzirAtividade.ts`, `cli/packages/tui/src/estado/aplicarEventoNaInterface.ts`, `cli/packages/tui/src/componentes/GrupoRecolhido.tsx`, `cli/packages/tui/src/estado/EstadoDaInterface.test.ts`
+
+---

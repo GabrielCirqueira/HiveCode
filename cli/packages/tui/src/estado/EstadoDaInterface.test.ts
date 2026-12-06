@@ -195,5 +195,17 @@ describe('reduzirEstadoDaInterface', () => {
     expect(estado.itens[0]?.compacto).toBe(true)
     expect(estado.avisoDeStatus?.texto).toContain('groq → mistral')
     expect(estado.grupoEmAndamento?.notas).toHaveLength(2)
+
+    estado = reduzirEstadoDaInterface(estado, {
+      tipo: 'AplicarEventoDoAgente',
+      evento: {
+        tipo: 'FerramentaConcluida',
+        nome: 'executarComando',
+        sucesso: true,
+        alvo: 'make push',
+        saidaResumida: 'Código de saída: 1\nstderr: erro de autenticação',
+      },
+    })
+    expect(estado.grupoEmAndamento?.itens.at(-1)?.saidaResumida).toContain('Código de saída: 1')
   })
 })

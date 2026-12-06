@@ -63,6 +63,9 @@ export function ocultarSegredosEmEvento(
         ...(evento.motivo !== undefined
           ? { motivo: ocultarSegredos(evento.motivo, segredos) }
           : {}),
+        ...(evento.saidaResumida !== undefined
+          ? { saidaResumida: ocultarSegredos(evento.saidaResumida, segredos) }
+          : {}),
       }
     case 'ProvedorTrocado':
       return evento

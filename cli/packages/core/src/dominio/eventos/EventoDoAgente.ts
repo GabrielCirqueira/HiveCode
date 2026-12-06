@@ -19,6 +19,7 @@ export type EventoDoAgente =
       readonly sucesso: boolean
       readonly alvo?: string
       readonly motivo?: string
+      readonly saidaResumida?: string
     }
   | {
       readonly tipo: 'ProvedorTrocado'

@@ -21,12 +21,23 @@ function LinhaDeItemDoGrupo({
   const marca = item.sucesso ? icones.sucesso : icones.erro
   const alvo = item.alvo ? ` ${item.alvo}` : ''
   const motivo = !item.sucesso && item.motivo ? ` — ${item.motivo}` : ''
+  const linhasSaida = (item.saidaResumida ?? '')
+    .split('\n')
+    .filter((l) => l.trim().length > 0)
+    .map((texto, ordem) => ({ id: `${item.ferramenta}-s-${ordem + 1}`, texto }))
   return (
-    <text fg={item.sucesso ? paleta.textoSecundario : paleta.erro}>
-      {'  '}
-      {marca} {item.ferramenta}
-      {alvo} ({item.duracaoMs}ms){motivo}
-    </text>
+    <box flexDirection="column">
+      <text fg={item.sucesso ? paleta.textoSecundario : paleta.erro}>
+        {'  '}
+        {marca} {item.ferramenta}
+        {alvo} ({item.duracaoMs}ms){motivo}
+      </text>
+      {linhasSaida.map((linha) => (
+        <text key={linha.id} fg={paleta.textoSuave}>
+          {`    ${tema.destaqueLateral} ${linha.texto}`}
+        </text>
+      ))}
+    </box>
   )
 }
 

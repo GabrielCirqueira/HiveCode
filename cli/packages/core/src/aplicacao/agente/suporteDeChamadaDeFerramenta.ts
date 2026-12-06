@@ -1,8 +1,31 @@
 import type { z } from 'zod'
+import type { ResultadoDaFerramenta } from '@/dominio/ferramentas/ResultadoDaFerramenta'
 import { ocultarSegredos } from '@/dominio/seguranca/ocultarSegredos'
 import type { ConsultaDePermissao } from '@/dominio/seguranca/Permissao'
 
 const LIMITE_MOTIVO_EVENTO = 160
+const LIMITE_SAIDA_COMANDO_EVENTO = 320
+
+export function resumirSaidaDeComando(
+  nome: string,
+  resultado: ResultadoDaFerramenta,
+  segredos: readonly string[],
+): string | undefined {
+  if (nome !== 'executarComando' || resultado.tipo !== 'sucesso') {
+    return undefined
+  }
+  const linhas = ocultarSegredos(resultado.saida, segredos)
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim().length > 0)
+  if (linhas.length === 0) {
+    return undefined
+  }
+  const cabecalho = linhas[0] ?? ''
+  const ultimas = linhas.length > 1 ? linhas.slice(-4) : []
+  const combinadas = ultimas[0] === cabecalho ? ultimas : [cabecalho, ...ultimas]
+  return combinadas.join('\n').slice(0, LIMITE_SAIDA_COMANDO_EVENTO)
+}
 
 export function resumirMotivoDeFerramenta(motivo: string, segredos: readonly string[]): string {
   const limpo = ocultarSegredos(motivo, segredos).replace(/\s+/g, ' ').trim()

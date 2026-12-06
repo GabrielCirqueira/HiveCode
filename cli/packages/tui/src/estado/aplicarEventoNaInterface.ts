@@ -138,6 +138,7 @@ function aplicarConclusaoDeFerramenta(
       duracaoMs,
       ...(evento.alvo !== undefined ? { alvo: evento.alvo } : {}),
       ...(evento.motivo !== undefined ? { motivo: evento.motivo } : {}),
+      ...(evento.saidaResumida !== undefined ? { saidaResumida: evento.saidaResumida } : {}),
     },
   )
   const comGrupo: EstadoDaInterface = { ...limpo, grupoEmAndamento: grupoAtualizado }

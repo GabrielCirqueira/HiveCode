@@ -12,6 +12,7 @@ export type ItemDeGrupoDePasso = {
   readonly sucesso: boolean
   readonly duracaoMs: number
   readonly motivo?: string
+  readonly saidaResumida?: string
 }
 
 export type GrupoDePasso = {

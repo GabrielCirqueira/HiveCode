@@ -22,3 +22,4 @@
 | M9 | Evitar `openrouter/free` e roteadores dinâmicos como provedor inicial | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M10 | Reduzir spam de `[SISTEMA]` em trocas de provedor e aprovações | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M11 | Aprovação ancorada acima do input, comandos compostos somente leitura e escopo | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M12 | Respostas com evidência, saída recolhida de comandos e desambiguação | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |

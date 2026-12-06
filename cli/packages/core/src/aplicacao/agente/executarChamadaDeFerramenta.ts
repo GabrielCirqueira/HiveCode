@@ -4,6 +4,7 @@ import {
   formatarErrosDeValidacao,
   montarConsultaDePermissao,
   resumirMotivoDeFerramenta,
+  resumirSaidaDeComando,
 } from '@/aplicacao/agente/suporteDeChamadaDeFerramenta'
 import type { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
 import type { ChamadaDeFerramenta } from '@/dominio/conversa/ChamadaDeFerramenta'
@@ -67,6 +68,29 @@ function extrairAlvoSeguro(
   return bruto !== undefined ? ocultarSegredos(bruto, segredos).slice(0, 80) : undefined
 }
 
+function emitirConclusaoDeFerramenta(
+  barramento: BarramentoDeEventos | undefined,
+  nome: string,
+  alvo: string | undefined,
+  detalhes: {
+    readonly resultado: ResultadoDaFerramenta
+    readonly segredos: readonly string[]
+  },
+): void {
+  const { resultado, segredos } = detalhes
+  const saidaResumida = resumirSaidaDeComando(nome, resultado, segredos)
+  barramento?.emitir({
+    tipo: 'FerramentaConcluida',
+    nome,
+    sucesso: resultado.tipo === 'sucesso',
+    ...(alvo !== undefined ? { alvo } : {}),
+    ...(saidaResumida !== undefined ? { saidaResumida } : {}),
+    ...(resultado.tipo === 'falha_esperada'
+      ? { motivo: resumirMotivoDeFerramenta(resultado.motivo, segredos) }
+      : {}),
+  })
+}
+
 async function rodarFerramentaComSeguranca(
   ferramenta: Ferramenta<unknown>,
   argumentosValidados: unknown,
@@ -81,14 +105,9 @@ async function rodarFerramentaComSeguranca(
   })
   try {
     const resultado = await ferramenta.executar(argumentosValidados, contextoDeExecucao)
-    barramentoDeEventos?.emitir({
-      tipo: 'FerramentaConcluida',
-      nome: ferramenta.nome,
-      sucesso: resultado.tipo === 'sucesso',
-      ...(alvo !== undefined ? { alvo } : {}),
-      ...(resultado.tipo === 'falha_esperada'
-        ? { motivo: resumirMotivoDeFerramenta(resultado.motivo, segredos) }
-        : {}),
+    emitirConclusaoDeFerramenta(barramentoDeEventos, ferramenta.nome, alvo, {
+      resultado,
+      segredos,
     })
     return resultado
   } catch (erro) {
