@@ -114,8 +114,15 @@
   - Criado `ModalDeVinculacao.tsx` com contagem regressiva (`useRelogioSegundo` via `useMountEffect`), botão copiar, botão **Gerar outro** e `CampoDeCodigo` pronto para `hivecode login`.
 - **Verificação**: Geração de 6 tokens reais em localhost (6º invalidou o 1º no banco; apenas hashes SHA-256 na tabela `token_vinculacao`), `doctrine:schema:validate`, `php-cs-fixer`, `biome check web` e `npm run type-check` limpos.
 
-### ⏳ Tópico 92 — Credencial do dispositivo e autenticação do CLI
-- **Status**: Pendente
+### ✅ Tópico 92 — Credencial do dispositivo e autenticação do CLI
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados entidade `Dispositivo` (implementando `UserInterface` com `ROLE_DISPOSITIVO`, apenas hash SHA-256 e `prefixoVisivel`, expiração por 90 dias de inatividade e aviso aos 60 dias) e `DispositivoRepository`, com migration via `doctrine:migrations:diff`.
+  - Implementado `ParearDispositivoService` com atualização condicional atômica (`consumirAtomicamentePorHash`) impedindo corrida em requisições simultâneas e emitindo credencial `hvc_` + 32 bytes base64url uma única vez.
+  - Atualizado `AutenticadorDeDispositivo` para autenticar `Authorization: Bearer hvc_*`, atualizar `ultimoAcessoEm` no máximo 1x por minuto e retornar 401 com `code: dispositivo_revogado` ou `dispositivo_expirado`.
+  - Criados `DispositivoCliController` (`POST /api/v1/dispositivo/parear` com rate limit `dispositivo_parear_ip`, `GET /api/v1/dispositivo/eu` e `POST /api/v1/dispositivo/sair`), `DispositivoException` e `DispositivoSerializer`.
+- **Verificação**: Pareamento real (`201`), reuso de token bloqueado (`409 token_ja_utilizado`), `/dispositivo/eu` (`200`), isolamento cruzado de firewalls (JWT no dispositivo `401`, `hvc_*` em `/conta/eu` `401`) e revogação (`401 dispositivo_revogado`); `doctrine:schema:validate` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 93 — Página Dispositivos
 - **Status**: Pendente
