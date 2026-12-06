@@ -155,13 +155,13 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               lineHeight="1"
             >
               HiveCode{' '}
-              <Text as="span" color="catalist.brand.700">
+              <Text as="span" color="hivecode.brand.700">
                 Skeleton
               </Text>
             </Heading>
-            <Text fontSize="lg" color="catalist.grey.600" maxW="xl">
+            <Text fontSize="lg" color="hivecode.grey.600" maxW="xl">
               Fundação opinativa para aplicações{' '}
-              <Text as="span" color="catalist.grey.900" fontWeight="semibold">
+              <Text as="span" color="hivecode.grey.900" fontWeight="semibold">
                 Symfony + React
               </Text>
               . Core enxuto, módulos opt-in, pronto para produção.
@@ -173,10 +173,10 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               px="4"
               py="2"
               rounded="xl"
-              bg="catalist.green.100"
+              bg="hivecode.green.100"
               borderWidth="1px"
-              borderColor="catalist.green.200"
-              color="catalist.green.700"
+              borderColor="hivecode.green.200"
+              color="hivecode.green.700"
               fontSize="sm"
               fontWeight="medium"
             >
@@ -216,7 +216,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
           <Heading as="h2" size="2xl">
             Tudo que você precisa, pronto
           </Heading>
-          <Text color="catalist.grey.600" fontSize="sm" maxW="md">
+          <Text color="hivecode.grey.600" fontSize="sm" maxW="md">
             Chakra UI v3. Veja os componentes em ação.
           </Text>
         </VStack>
@@ -225,14 +225,14 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
           <Card.Root>
             <Card.Header pb="2">
               <HStack mb="1">
-                <Center boxSize="7" rounded="lg" bg="catalist.brand.100" color="catalist.brand.700">
+                <Center boxSize="7" rounded="lg" bg="hivecode.brand.100" color="hivecode.brand.700">
                   <Shield size={16} strokeWidth={1.5} />
                 </Center>
                 <Card.Title fontSize="sm" fontWeight="semibold">
                   Autenticação
                 </Card.Title>
               </HStack>
-              <Text fontSize="xs" color="catalist.grey.600">
+              <Text fontSize="xs" color="hivecode.grey.600">
                 JWT RS256 com refresh token integrado
               </Text>
             </Card.Header>
@@ -266,11 +266,11 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               </Button>
 
               <HStack gap="3">
-                <Box flex="1" h="1px" bg="catalist.grey.200" />
-                <Text as="span" fontSize="xs" color="catalist.grey.600">
+                <Box flex="1" h="1px" bg="hivecode.grey.200" />
+                <Text as="span" fontSize="xs" color="hivecode.grey.600">
                   ou
                 </Text>
-                <Box flex="1" h="1px" bg="catalist.grey.200" />
+                <Box flex="1" h="1px" bg="hivecode.grey.200" />
               </HStack>
 
               <SimpleGrid columns={2} gap="2">
@@ -301,14 +301,14 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
           <Card.Root>
             <Card.Header pb="2">
               <HStack mb="1">
-                <Center boxSize="7" rounded="lg" bg="catalist.brand.100" color="catalist.brand.700">
+                <Center boxSize="7" rounded="lg" bg="hivecode.brand.100" color="hivecode.brand.700">
                   <Activity size={16} strokeWidth={1.5} />
                 </Center>
                 <Card.Title fontSize="sm" fontWeight="semibold">
                   Controles & Progresso
                 </Card.Title>
               </HStack>
-              <Text fontSize="xs" color="catalist.grey.600">
+              <Text fontSize="xs" color="hivecode.grey.600">
                 Switches, barras de progresso e tema
               </Text>
             </Card.Header>
@@ -404,14 +404,14 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
           <Card.Root>
             <Card.Header pb="2">
               <HStack mb="1">
-                <Center boxSize="7" rounded="lg" bg="catalist.green.100" color="catalist.green.700">
+                <Center boxSize="7" rounded="lg" bg="hivecode.green.100" color="hivecode.green.700">
                   <Zap size={16} strokeWidth={1.5} />
                 </Center>
                 <Card.Title fontSize="sm" fontWeight="semibold">
                   Botões & Feedback
                 </Card.Title>
               </HStack>
-              <Text fontSize="xs" color="catalist.grey.600">
+              <Text fontSize="xs" color="hivecode.grey.600">
                 Variantes, estados e notificações
               </Text>
             </Card.Header>
@@ -436,7 +436,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               <Separator />
 
               <Box>
-                <Text fontSize="xs" fontWeight="medium" color="catalist.grey.600" mb="3">
+                <Text fontSize="xs" fontWeight="medium" color="hivecode.grey.600" mb="3">
                   Time do projeto
                 </Text>
                 <HStack wrap="wrap" gap="3">
@@ -457,7 +457,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                         <Text fontSize="xs" fontWeight="semibold" lineHeight="1">
                           {m.name}
                         </Text>
-                        <Text fontSize="xs" color="catalist.grey.600">
+                        <Text fontSize="xs" color="hivecode.grey.600">
                           {m.role}
                         </Text>
                       </VStack>
@@ -502,7 +502,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               p="4"
               rounded="xl"
               borderWidth="1px"
-              bg="catalist.grey.0"
+              bg="hivecode.grey.0"
               boxShadow="sm"
             >
               <Center
@@ -518,7 +518,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                 <Text fontSize="2xl" fontWeight="black" fontFamily="heading" lineHeight="1">
                   {s.value}
                 </Text>
-                <Text fontSize="xs" color="catalist.grey.600">
+                <Text fontSize="xs" color="hivecode.grey.600">
                   {s.label}
                 </Text>
               </VStack>
@@ -529,7 +529,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
 
       <Separator />
 
-      <Box as="section" id="stack" bg="catalist.grey.100" borderBottomWidth="1px">
+      <Box as="section" id="stack" bg="hivecode.grey.100" borderBottomWidth="1px">
         <Container px="6" py="16">
           <VStack align="center" gap="2" mb="10" textAlign="center">
             <Badge variant="subtle" colorPalette="brand">
@@ -547,8 +547,8 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                   <Center
                     boxSize="8"
                     rounded="lg"
-                    bg="catalist.brand.100"
-                    color="catalist.brand.700"
+                    bg="hivecode.brand.100"
+                    color="hivecode.brand.700"
                     flexShrink="0"
                   >
                     <t.icon size={16} />
@@ -556,7 +556,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                   <Text as="span" fontWeight="semibold" fontSize="sm">
                     {t.category}
                   </Text>
-                  <Text as="span" ml="auto" fontSize="xs" color="catalist.grey.600">
+                  <Text as="span" ml="auto" fontSize="xs" color="hivecode.grey.600">
                     {t.items.length} tecnologias
                   </Text>
                   <Accordion.ItemIndicator />
@@ -597,7 +597,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               p="6"
               rounded="2xl"
               borderWidth="1px"
-              bg="catalist.grey.0"
+              bg="hivecode.grey.0"
               boxShadow="sm"
               align="start"
             >
@@ -608,7 +608,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                   top="8"
                   right="0"
                   transform="translateX(50%)"
-                  color="catalist.grey.300"
+                  color="hivecode.grey.300"
                 >
                   <ArrowRight size={16} />
                 </Box>
@@ -616,16 +616,16 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
               <Center
                 boxSize="10"
                 rounded="xl"
-                bg="catalist.brand.100"
+                bg="hivecode.brand.100"
                 borderWidth="1px"
-                borderColor="catalist.brand.200"
+                borderColor="hivecode.brand.200"
               >
                 <Text
                   as="span"
                   fontSize="sm"
                   fontWeight="black"
                   fontFamily="heading"
-                  color="catalist.brand.700"
+                  color="hivecode.brand.700"
                 >
                   {s.n}
                 </Text>
@@ -634,7 +634,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
                 <Heading as="h3" size="sm" mb="2">
                   {s.title}
                 </Heading>
-                <Text fontSize="xs" color="catalist.grey.600" lineHeight="relaxed">
+                <Text fontSize="xs" color="hivecode.grey.600" lineHeight="relaxed">
                   {s.desc}
                 </Text>
               </Box>
@@ -643,13 +643,13 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
         </SimpleGrid>
       </Box>
 
-      <Box as="section" borderTopWidth="1px" bg="catalist.grey.0">
+      <Box as="section" borderTopWidth="1px" bg="hivecode.grey.0">
         <VStack maxW="6xl" mx="auto" px="6" py="20" align="center" gap="6" textAlign="center">
           <Center
             boxSize="16"
             rounded="2xl"
-            bg="catalist.brand.500"
-            color="catalist.grey.0"
+            bg="hivecode.brand.500"
+            color="hivecode.grey.0"
             boxShadow="lg"
           >
             <Rocket size={32} color="currentColor" />
@@ -659,13 +659,13 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
             <Heading as="h2" size="4xl" fontWeight="black" mb="3">
               Pronto para começar?
             </Heading>
-            <Text color="catalist.grey.600" maxW="md" fontSize="sm">
+            <Text color="hivecode.grey.600" maxW="md" fontSize="sm">
               Clone, configure e tenha um projeto full-stack profissional rodando em minutos.
             </Text>
           </Box>
 
           <HStack
-            bg="catalist.grey.100"
+            bg="hivecode.grey.100"
             borderWidth="1px"
             rounded="xl"
             px="5"
@@ -676,7 +676,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
             maxW="lg"
           >
             <Terminal size={16} />
-            <Text as="span" color="catalist.grey.600" userSelect="none">
+            <Text as="span" color="hivecode.grey.600" userSelect="none">
               $
             </Text>
             <Text as="span">git clone hivecode && ./setup.sh</Text>
@@ -703,7 +703,7 @@ const HomeContent = memo(function HomeContent({ onAbrirModal }: { onAbrirModal: 
             </Button>
           </HStack>
 
-          <HStack gap="2" fontSize="xs" color="catalist.grey.600">
+          <HStack gap="2" fontSize="xs" color="hivecode.grey.600">
             <CheckCircle2 size={12} />
             MIT License · Open Source · Sem vendor lock-in
           </HStack>

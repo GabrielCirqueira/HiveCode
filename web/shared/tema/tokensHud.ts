@@ -1,0 +1,33 @@
+import { paletteToken } from '@/config/theme/theme'
+
+export const tokensHud = {
+  fundoPreto: paletteToken('grey', 1000),
+  superficieBase: paletteToken('grey', 975),
+  superficieElevada: paletteToken('grey', 950),
+  superficieEntrada: paletteToken('grey', 900),
+  bordaFina: paletteToken('grey', 800),
+  bordaAtiva: paletteToken('grey', 700),
+  bordaDestaque: paletteToken('brand', 400),
+  textoPrincipal: paletteToken('grey', 50),
+  textoSecundario: paletteToken('grey', 300),
+  textoSuave: paletteToken('grey', 400),
+  destaque: paletteToken('brand', 300),
+  destaqueHover: paletteToken('brand', 200),
+  destaqueFundoSuave: paletteToken('brand', 950),
+  destaqueTextoSobreFundo: paletteToken('grey', 1000),
+  sucessoFundo: paletteToken('green', 950),
+  sucessoBorda: paletteToken('green', 700),
+  sucessoTexto: paletteToken('green', 200),
+  alertaFundo: paletteToken('brand', 950),
+  alertaBorda: paletteToken('brand', 600),
+  alertaTexto: paletteToken('brand', 200),
+  perigoFundo: paletteToken('red', 950),
+  perigoBorda: paletteToken('red', 700),
+  perigoTexto: paletteToken('red', 200),
+  cianoFundo: paletteToken('cyan', 950),
+  cianoBorda: paletteToken('cyan', 700),
+  cianoTexto: paletteToken('cyan', 200),
+  clipBotaoCortado:
+    'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))',
+  clipPainelCortado: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)',
+} as const

@@ -34,6 +34,12 @@ const router = createBrowserRouter(
       <Route element={<MainLayout />}>
         <Route element={<RotaProtegida />}>
           <Route path="app" lazy={() => lazyWithRetry(() => import('@/features/home/Home'))} />
+          {import.meta.env.DEV ? (
+            <Route
+              path="app/design"
+              lazy={() => lazyWithRetry(() => import('@/features/design/GaleriaDesign'))}
+            />
+          ) : null}
         </Route>
       </Route>
     </Route>

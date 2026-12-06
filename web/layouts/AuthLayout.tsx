@@ -11,8 +11,8 @@ export function AuthLayout() {
             <Center
               boxSize="8"
               rounded="xl"
-              bg="catalist.brand.500"
-              color="catalist.grey.0"
+              bg="hivecode.brand.500"
+              color="hivecode.grey.0"
               boxShadow="md"
             >
               <Code2 size={16} color="currentColor" strokeWidth={2.5} />

@@ -45,7 +45,7 @@ const SEMANTIC = {
 
 const PALETTE_ORDER = ['brand', ...Object.keys(NEUTRALS), ...Object.keys(SEMANTIC)]
 
-const GREY_STEPS = [0, 25, ...STEPS]
+const GREY_STEPS = [0, 25, ...STEPS, 975, 1000]
 
 function parseArgs(argv) {
   const args = { hex: '', anchor: 'auto', out: '', name: 'skeleton', prevName: '', web: '' }
@@ -441,8 +441,9 @@ const config = defineConfig({
   theme: {
     tokens: {
       fonts: {
-        heading: { value: 'Poppins, ui-sans-serif, system-ui, sans-serif' },
-        body: { value: 'Lato, ui-sans-serif, system-ui, sans-serif' },
+        heading: { value: '"Chakra Petch", ui-sans-serif, system-ui, sans-serif' },
+        body: { value: 'Inter, ui-sans-serif, system-ui, sans-serif' },
+        mono: { value: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace' },
       },
       colors: {
         ${ns}: {
@@ -535,6 +536,8 @@ function generate(hex, requestedAnchor) {
     0: '#ffffff',
     25: mixHex('#ffffff', palettes.grey[50], 0.45),
     ...palettes.grey,
+    975: '#0a0b0d',
+    1000: '#000000',
   }
 
   return { palettes, anchorStep, warnings: validate(palettes, brand.H) }

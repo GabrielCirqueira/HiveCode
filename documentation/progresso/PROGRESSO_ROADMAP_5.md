@@ -27,8 +27,15 @@
   - Documentado o novo fluxo e pontos de extensão (Google OAuth e verificação de e-mail) em `documentation/stack/AUTH.md`.
 - **Verificação**: Fluxo real `cadastro → eu → login inválido (existente vs inexistente) → renovar (rotação) → replay bloqueado (401) → sair`, `doctrine:schema:validate`, `php-cs-fixer`, `biome check web` e `npm run type-check` limpos.
 
-### ⏳ Tópico 83 — Tema futurista preto e componentes base
-- **Status**: Pendente
+### ✅ Tópico 83 — Tema futurista preto e componentes base
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Regenerada a paleta `hivecode` com cor de destaque âmbar (`#f59e0b`) via `bash scripts/gerar-paleta-brand.sh`, atualizando `scripts/gerar-paleta-brand.mjs` com degraus `grey.975`/`grey.1000` e tipografia `Chakra Petch`, `Inter` e `JetBrains Mono` (carregadas em `templates/base.html.twig` somente nos pesos usados).
+  - Criados os tokens semânticos HUD em `web/shared/tema/tokensHud.ts` (zero hex no JSX, contraste ≥ 4,5:1).
+  - Criados os componentes base em `web/shared/ui/`: `PainelHud`, `BotaoCortado`, `EtiquetaDeStatus`, `TituloDeSecao`, `CartaoTecnico`, `CampoDeCodigo` e `GradeDePontos`, todos com Chakra UI e suporte a `prefers-reduced-motion`.
+  - Criada a galeria interna `/app/design` (`web/features/design/GaleriaDesign.tsx`) restrita a `import.meta.env.DEV`.
+- **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 84 — Casca do app, rotas e estados de tela
 - **Status**: Pendente

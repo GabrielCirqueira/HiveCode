@@ -32,7 +32,7 @@ function BlocoDeComando({ comando }: { readonly comando: string }) {
   const [copiado, setCopiado] = useState(false)
   return (
     <HStack
-      bg="catalist.grey.100"
+      bg="hivecode.grey.100"
       borderWidth="1px"
       rounded="xl"
       px="4"
@@ -88,7 +88,7 @@ function Secao({
         <Heading as="h2" size="2xl">
           {titulo}
         </Heading>
-        <Text color="catalist.grey.600" fontSize="sm" maxW="2xl">
+        <Text color="hivecode.grey.600" fontSize="sm" maxW="2xl">
           {descricao}
         </Text>
       </VStack>
@@ -100,7 +100,7 @@ function Secao({
 export function Component() {
   return (
     <Box>
-      <Box as="section" borderBottomWidth="1px" bg="catalist.grey.0">
+      <Box as="section" borderBottomWidth="1px" bg="hivecode.grey.0">
         <VStack maxW="6xl" mx="auto" px="6" pt="16" pb="12" align="start" gap="5" textAlign="left">
           <Badge variant="subtle" colorPalette="brand">
             <Rocket size={12} />
@@ -114,12 +114,12 @@ export function Component() {
           >
             Instale o Hivecode
           </Heading>
-          <Text color="catalist.grey.600" maxW="2xl" fontSize="md">
+          <Text color="hivecode.grey.600" maxW="2xl" fontSize="md">
             Agente de código no terminal com pool de provedores, TUI e fallback automático quando a
             cota acaba. Um comando instala o binário; o resto é configurar as chaves e começar.
           </Text>
           <BlocoDeComando comando={COMANDO_DE_INSTALACAO} />
-          <Text fontSize="xs" color="catalist.grey.600">
+          <Text fontSize="xs" color="hivecode.grey.600">
             O script detecta o SO, baixa a release `hivecode-v*` e instala em `~/.local/bin`.
           </Text>
         </VStack>
@@ -137,7 +137,7 @@ export function Component() {
               p="4"
               rounded="xl"
               borderWidth="1px"
-              bg="catalist.grey.0"
+              bg="hivecode.grey.0"
               align="start"
               gap="3"
             >
@@ -148,7 +148,7 @@ export function Component() {
         </SimpleGrid>
       </Secao>
 
-      <Box bg="catalist.grey.100" borderYWidth="1px">
+      <Box bg="hivecode.grey.100" borderYWidth="1px">
         <Secao
           badge=".env"
           titulo="Configure as chaves"
@@ -160,8 +160,8 @@ export function Component() {
                 <Box
                   boxSize="8"
                   rounded="lg"
-                  bg="catalist.brand.100"
-                  color="catalist.brand.700"
+                  bg="hivecode.brand.100"
+                  color="hivecode.brand.700"
                   display="flex"
                   alignItems="center"
                   justifyContent="center"
@@ -178,7 +178,7 @@ export function Component() {
                       {passo.titulo}
                     </Text>
                   </HStack>
-                  <Text fontSize="sm" color="catalist.grey.600">
+                  <Text fontSize="sm" color="hivecode.grey.600">
                     {passo.detalhe}
                   </Text>
                 </Box>
@@ -195,11 +195,11 @@ export function Component() {
       >
         <VStack align="stretch" gap="3">
           {primeiroUso.map((item) => (
-            <Box key={item.comando} p="4" rounded="xl" borderWidth="1px" bg="catalist.grey.0">
+            <Box key={item.comando} p="4" rounded="xl" borderWidth="1px" bg="hivecode.grey.0">
               <Code fontSize="sm" mb="2">
                 {item.comando}
               </Code>
-              <Text fontSize="sm" color="catalist.grey.600">
+              <Text fontSize="sm" color="hivecode.grey.600">
                 {item.descricao}
               </Text>
             </Box>
@@ -207,7 +207,7 @@ export function Component() {
         </VStack>
       </Secao>
 
-      <Box bg="catalist.grey.100" borderTopWidth="1px">
+      <Box bg="hivecode.grey.100" borderTopWidth="1px">
         <Secao
           badge="Atalhos"
           titulo="Atalhos da TUI"
@@ -221,7 +221,7 @@ export function Component() {
                 p="3"
                 rounded="lg"
                 borderWidth="1px"
-                bg="catalist.grey.0"
+                bg="hivecode.grey.0"
               >
                 <HStack gap="2">
                   <Keyboard size={14} />
