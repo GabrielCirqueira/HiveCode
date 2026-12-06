@@ -16,6 +16,7 @@ export type PropriedadesDaBarraDeStatus = {
   readonly modoDeDiff: ModoDeDiff
   readonly painelAberto?: boolean
   readonly perfilWeb?: string
+  readonly rotuloDaWeb?: string
   readonly tema: TemaDoHivecode
   readonly layout: LayoutDoTerminal
 }
@@ -94,6 +95,7 @@ export function BarraDeStatus(props: PropriedadesDaBarraDeStatus) {
         {textoEsquerdo}
       </text>
       <text fg={paleta.textoSecundario} selectable={false}>
+        {props.rotuloDaWeb ? `${props.rotuloDaWeb}${sep}` : ''}
         {props.perfilWeb ? `web:${props.perfilWeb}${sep}` : ''}
         {icones.tema} {tema.nome}
         {layout.modoCompacto ? '' : `${sep}${rotuloDiff}${sep}${rotuloPainel}`}

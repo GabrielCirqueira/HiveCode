@@ -58,6 +58,14 @@ const EsquemaProvedorSincronizado = z.object({
   contexto: z.number().int().positive().optional(),
 })
 
+export const EsquemaRespostaIngestao = z.object({
+  success: z.literal(true),
+  data: z.object({
+    aceitos: z.number().int().nonnegative(),
+    ultimaSequencia: z.number().int(),
+  }),
+})
+
 export const EsquemaRespostaConfiguracao = z.object({
   success: z.literal(true),
   data: z.object({

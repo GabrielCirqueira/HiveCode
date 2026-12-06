@@ -3,6 +3,7 @@ import {
   criarPoolDaAplicacao,
   type InfraestruturaDaAplicacao,
 } from '@executavel/composicao/criarInfraestruturaDaAplicacao'
+import { marcarSessaoPrivada } from '@executavel/composicao/ligarSincronizacaoDaSessao'
 import type {
   ConfiguracaoDoHivecode,
   ContextoDeComandoDeBarra,
@@ -51,6 +52,7 @@ function montarContextoDeComando(
     listarComandos: () => comandosDeBarra.listar(),
     obterStatusDaConta: async () =>
       (await executarStatus({ diretorioHome: infra.diretorioHome })).saida.trim(),
+    marcarSessaoPrivada,
   }
 }
 

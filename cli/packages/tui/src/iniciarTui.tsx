@@ -1,5 +1,6 @@
 import type {
   BarramentoDeEventos,
+  EstadoDaSincronizacaoWeb,
   ModoDeAnimacoes,
   ModoDeFerramentas,
   ResumoDeSessao,
@@ -41,6 +42,7 @@ export type OpcoesParaIniciarTui = {
   readonly fonteDoPainel?: FonteDoPainelLateral
   readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
   readonly obterAgoraEmMs?: () => number
+  readonly obterEstadoDaWeb?: () => EstadoDaSincronizacaoWeb
   readonly aoRegistrarEncerramento?: (encerrar: () => void) => void
   readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
   readonly aoCriarAbaBackend: CriadorDeAbaBackend

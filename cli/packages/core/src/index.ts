@@ -48,6 +48,11 @@ export {
   SincronizadorDeConfiguracao,
 } from '@/aplicacao/sincronizacao/SincronizadorDeConfiguracao'
 export {
+  type CredencialDeEnvio,
+  type DependenciasDoSincronizador,
+  SincronizadorDeSessao,
+} from '@/aplicacao/sincronizacao/SincronizadorDeSessao'
+export {
   type OpcoesDoVerificadorDeProjeto,
   type ResultadoDaVerificacao,
   VerificadorDeProjeto,
@@ -190,6 +195,10 @@ export {
   VERSAO_DO_FORMATO_DE_SESSAO,
 } from '@/dominio/sessao/RegistroDeSessao'
 export { truncarRegistro } from '@/dominio/sessao/truncarRegistro'
+export {
+  type EstadoDaSincronizacaoWeb,
+  rotuloDaSincronizacaoWeb,
+} from '@/dominio/sincronizacao/EstadoDaSincronizacaoWeb'
 export { LeitorDeChavesDeAmbiente } from '@/infra/configuracao/ambiente/LeitorDeChavesDeAmbiente'
 export {
   carregarCapacidadesDeArquivo,
@@ -241,6 +250,8 @@ export {
   obterCaminhoPadraoDoBancoDeSessoes,
   RepositorioDeSessaoSqlite,
 } from '@/infra/sessoes/RepositorioDeSessaoSqlite'
+export { ClienteDeIngestaoHttp } from '@/infra/sincronizacao/ClienteDeIngestaoHttp'
+export { RepositorioDeOffsetEmArquivo } from '@/infra/sincronizacao/RepositorioDeOffsetEmArquivo'
 export { SistemaDeArquivosLocal } from '@/infra/sistema/arquivos/SistemaDeArquivosLocal'
 export { ExecutorDeComandosLocal } from '@/infra/sistema/comandos/ExecutorDeComandosLocal'
 export { BarramentoDeEventosEmMemoria } from '@/infra/sistema/eventos/BarramentoDeEventosEmMemoria'

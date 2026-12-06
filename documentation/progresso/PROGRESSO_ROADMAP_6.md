@@ -24,8 +24,10 @@
 - **Implementação**: `SessaoRemota` e `EventoDeSessao` (JSON do MySQL no lugar do jsonb, índice único de sessão+sequência e índice por tipo). `POST /api/v1/dispositivo/sessoes/{idLocal}/eventos` aceita até 500 registros ou 2 MB, inclusive gzip, ignora sequências já gravadas e recusa buraco na ordem. A resposta é `{ aceitos, ultimaSequencia }`. `PUT` atualiza título, projeto e encerramento. O lote passa pelo formato do tópico 101 e por `VarrerSegredosDoRegistroService`, com auditoria quando algo é ocultado. A quota é 500 MB por usuário. A gravação usa um único flush.
 - **Arquivos**: `src/Entity/SessaoRemota.php`, `src/Entity/EventoDeSessao.php`, `src/Repository/SessaoRemotaRepository.php`, `src/Repository/EventoDeSessaoRepository.php`, `src/Controller/Sessao/IngestaoController.php`, `src/Service/Sessao/IngerirEventosService.php`, `src/Service/Sessao/ValidarFormatoDoRegistroService.php`, `src/Service/Sessao/AtualizarMetadadosDaSessaoService.php`, `migrations/Version20261206193607.php`
 
-### ⏳ Tópico 105 — Sincronização contínua das sessões com a web
-- **Status**: Pendente
+### ✅ Tópico 105 — Sincronização contínua das sessões com a web
+- **Status**: Concluído
+- **Implementação**: `sincronizarSessoes` fica ligada por padrão quando há conta (o primeiro `hivecode login` pergunta; `hivecode config sincronizarSessoes on|off` desliga). O offset fica ao lado do journal. O envio sai a cada 2 segundos, em lotes de 50, com backoff até 60 segundos. Cada registro passa por `redigirRegistro` antes de sair. Falha de rede, 401 ou quota marcam `web ✗` e não param o agente. `/privado` impede o envio da sessão atual. Ao fechar, o CLI tenta esvaziar a fila e gravar o encerramento. A barra mostra `web ✓`, `web …` ou `web ✗`.
+- **Arquivos**: `cli/packages/core/src/aplicacao/sincronizacao/SincronizadorDeSessao.ts`, `cli/packages/core/src/infra/sincronizacao/ClienteDeIngestaoHttp.ts`, `cli/packages/core/src/infra/sincronizacao/RepositorioDeOffsetEmArquivo.ts`, `cli/packages/executavel/src/composicao/ligarSincronizacaoDaSessao.ts`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/core/src/aplicacao/comandos/comandoPrivado.ts`
 
 ### ⏳ Tópico 106 — Página Sessões: lista e busca
 - **Status**: Pendente

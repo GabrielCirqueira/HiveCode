@@ -41,7 +41,7 @@
 - [x] **102. Journal local append-only da sessão**
 - [x] **103. Redação de segredos antes de sair da máquina**
 - [x] **104. Backend de sessões: modelo e ingestão em lote**
-- [ ] **105. Sincronização contínua das sessões com a web**
+- [x] **105. Sincronização contínua das sessões com a web**
 - [ ] **106. Página Sessões: lista e busca**
 - [ ] **107. Detalhe da sessão: visualizador completo**
 - [ ] **108. Sessão ao vivo (tempo real)**

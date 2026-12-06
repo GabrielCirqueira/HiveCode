@@ -177,6 +177,7 @@ function montarRetornoDoControle(
     modoDeAnimacoes: resolverModoDeAnimacao(props.animacoes ?? 'completas', props.ambiente ?? {}),
     limiteDePassos: props.limiteDePassos ?? 20,
     ...(props.perfilWeb !== undefined ? { perfilWeb: props.perfilWeb } : {}),
+    ...(props.obterEstadoDaWeb !== undefined ? { obterEstadoDaWeb: props.obterEstadoDaWeb } : {}),
     tema: obterTema(n.conversa.estado.nomeDoTema, props.capacidades),
     ajudaDeAtalhos: listarAtalhosParaAjuda(n.mapa),
     layout: montarLayoutAtual(props, dimensoes, n.entrada, {

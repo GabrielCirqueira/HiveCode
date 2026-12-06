@@ -70,7 +70,7 @@ describe('RegistroDeComandosDeBarra', () => {
 
     expect(registro.ehComandoDeBarra('/ajuda')).toBe(true)
     expect(registro.ehComandoDeBarra('olá')).toBe(false)
-    expect(registro.listar()).toHaveLength(16)
+    expect(registro.listar()).toHaveLength(17)
 
     const modeloLista = await registro.executar('/modelo', contexto)
     expect(modeloLista.tipo).toBe('mensagem')
@@ -178,6 +178,16 @@ describe('RegistroDeComandosDeBarra', () => {
 
     const conta = await registro.executar('/conta', contexto)
     expect(conta.tipo).toBe('mensagem')
+
+    let privada = ''
+    const privado = await registro.executar('/privado', {
+      ...contexto,
+      marcarSessaoPrivada: (id) => {
+        privada = id
+      },
+    })
+    expect(privado.texto).toContain('privada')
+    expect(privada).toBe('s1')
 
     const sair = await registro.executar('/sair', contexto)
     expect(sair.tipo).toBe('encerrar')

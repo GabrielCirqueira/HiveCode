@@ -11,6 +11,10 @@ import {
 import { executarEntradaDaAba } from '@executavel/comandos/mapearAcaoDaAba'
 import { carregarAtalhosPersonalizados } from '@executavel/composicao/carregarAtalhosPersonalizados'
 import type { PonteDeAprovacao } from '@executavel/composicao/criarPonteDeAprovacao'
+import {
+  descarregarSessoesObservadas,
+  estadoDaWeb,
+} from '@executavel/composicao/ligarSincronizacaoDaSessao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
 import {
@@ -66,6 +70,7 @@ function criarEncerradorDaSessao(ctx: ContextoDoEncerrador) {
     interromperExecucao: ctx.interromper,
     salvarSessoes: async () => {
       await ctx.aplicacao.sessaoAtiva.aguardarSalvamentosPendentes()
+      await descarregarSessoesObservadas()
     },
     restaurarTerminal: () => {
       if (process.stdout.isTTY) {
@@ -139,6 +144,7 @@ function montarOpcoesDaTui(
       aplicacao.sistemaDeArquivos,
       aplicacao.diretorioDoProjeto,
     ),
+    obterEstadoDaWeb: estadoDaWeb,
     fonteDoPainel: criarFonteDoPainel(
       aplicacao,
       () => gestor.obter(controles.obterAbaAtiva()).sessao.id,

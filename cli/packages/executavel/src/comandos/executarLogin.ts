@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline/promises'
 import {
   ArmazemDeCredenciaisEmArquivo,
   ClienteDoServidorHttp,
+  carregarConfiguracaoDeUsuario,
   type PerfilDeServidor,
   RelogioDoSistema,
   resolverUrlPadraoDoPerfil,
@@ -54,6 +55,23 @@ async function obterTokenInformado(opcoes: OpcoesDeLogin): Promise<string> {
   return (resposta ?? '').trim()
 }
 
+async function perguntarSincronizacao(opcoes: OpcoesDeLogin): Promise<void> {
+  const atual = carregarConfiguracaoDeUsuario(opcoes.diretorioHome)
+  if (atual.sincronizarSessoes !== undefined) {
+    return
+  }
+  if (!opcoes.lerLinha && !process.stdin.isTTY) {
+    salvarConfiguracaoDeUsuario({ sincronizarSessoes: true }, opcoes.diretorioHome)
+    return
+  }
+  const ler = opcoes.lerLinha ?? lerLinhaPadrao
+  const resposta = (await ler('Enviar as sessões para a web? (S/n): ')) ?? ''
+  salvarConfiguracaoDeUsuario(
+    { sincronizarSessoes: resposta.trim().toLowerCase() !== 'n' },
+    opcoes.diretorioHome,
+  )
+}
+
 export async function executarLogin(
   opcoes: OpcoesDeLogin = {},
 ): Promise<ResultadoDeComandoSimples> {
@@ -82,6 +100,7 @@ export async function executarLogin(
       versaoDoCli: VERSAO_DO_HIVECODE,
     })
     salvarConfiguracaoDeUsuario({ perfilWeb: perfil }, opcoes.diretorioHome)
+    await perguntarSincronizacao(opcoes)
     return {
       codigoDeSaida: 0,
       saida: [

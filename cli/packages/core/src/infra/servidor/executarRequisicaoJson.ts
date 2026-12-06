@@ -4,12 +4,14 @@ import { EsquemaErroDoServidor } from '@/infra/servidor/esquemas/esquemasDoServi
 export type FuncaoHttpDoServidor = (entrada: string | URL, init?: RequestInit) => Promise<Response>
 
 export type OpcoesDeRequisicaoJson = {
-  readonly metodo: 'GET' | 'POST'
+  readonly metodo: 'GET' | 'POST' | 'PUT'
   readonly versaoDoCli: string
   readonly timeoutMs: number
   readonly buscarHttp: FuncaoHttpDoServidor
   readonly credencial?: string
   readonly corpo?: unknown
+  readonly corpoBinario?: string | Uint8Array
+  readonly codificacaoDeConteudo?: string
   readonly etagAnterior?: string
 }
 
@@ -46,7 +48,12 @@ function montarCabecalhos(opcoes: OpcoesDeRequisicaoJson): Record<string, string
   }
   if (opcoes.credencial) cabecalhos.Authorization = `Bearer ${opcoes.credencial}`
   if (opcoes.etagAnterior) cabecalhos['If-None-Match'] = opcoes.etagAnterior
-  if (opcoes.corpo !== undefined) cabecalhos['Content-Type'] = 'application/json'
+  if (opcoes.corpo !== undefined || opcoes.corpoBinario !== undefined) {
+    cabecalhos['Content-Type'] = 'application/json'
+  }
+  if (opcoes.codificacaoDeConteudo) {
+    cabecalhos['Content-Encoding'] = opcoes.codificacaoDeConteudo
+  }
   return cabecalhos
 }
 
@@ -71,6 +78,18 @@ function lancarErroHttp(status: number, dados: unknown): never {
   throw new ErroDeServidorWeb(mensagem, codigo, status)
 }
 
+function corpoDaRequisicao(opcoes: OpcoesDeRequisicaoJson): {
+  readonly body?: string | Uint8Array
+} {
+  if (opcoes.corpoBinario !== undefined) {
+    return { body: opcoes.corpoBinario }
+  }
+  if (opcoes.corpo !== undefined) {
+    return { body: JSON.stringify(opcoes.corpo) }
+  }
+  return {}
+}
+
 export async function executarRequisicaoJson(
   url: string,
   opcoes: OpcoesDeRequisicaoJson,
@@ -80,7 +99,7 @@ export async function executarRequisicaoJson(
     resposta = await opcoes.buscarHttp(url, {
       method: opcoes.metodo,
       headers: montarCabecalhos(opcoes),
-      ...(opcoes.corpo !== undefined ? { body: JSON.stringify(opcoes.corpo) } : {}),
+      ...corpoDaRequisicao(opcoes),
       signal: AbortSignal.timeout(opcoes.timeoutMs),
     })
   } catch {

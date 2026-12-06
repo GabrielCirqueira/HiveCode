@@ -48,6 +48,7 @@ const TEXTO_DE_AJUDA = [
   '  hivecode logout [--perfil local|producao]',
   '  hivecode status [--perfil local|producao]',
   '  hivecode sincronizar [--perfil local|producao]',
+  '  hivecode config sincronizarSessoes on|off',
   '  hivecode doctor [--web|--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
   '  hivecode atualizar [--verificar]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',

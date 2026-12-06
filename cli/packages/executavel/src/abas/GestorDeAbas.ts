@@ -3,6 +3,7 @@ import {
   type EstadoDaAbaBackend,
 } from '@executavel/abas/EstadoDaAbaBackend'
 import { ligarJournalDaSessao } from '@executavel/composicao/ligarJournalDaSessao'
+import { observarSessao } from '@executavel/composicao/ligarSincronizacaoDaSessao'
 import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import type { Sessao } from '@hivecode/core'
 
@@ -25,6 +26,7 @@ function ligarJournal(aplicacao: AplicacaoMontada, idDaSessao: string): void {
     diretorioDoProjeto: aplicacao.diretorioDoProjeto,
     barramento: aplicacao.barramento,
   })
+  observarSessao(aplicacao.diretorioHome, idDaSessao)
 }
 
 export function criarGestorDeAbas(

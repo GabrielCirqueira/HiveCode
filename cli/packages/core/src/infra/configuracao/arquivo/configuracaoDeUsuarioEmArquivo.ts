@@ -18,9 +18,18 @@ const EsquemaDeConfiguracaoDeUsuario = z.object({
   perfilWeb: z.enum(['local', 'producao']).optional(),
   exigirConta: z.boolean().optional(),
   diasMaximoOffline: z.number().int().positive().max(365).optional(),
+  sincronizarSessoes: z.boolean().optional(),
 })
 
 type DadosValidados = z.infer<typeof EsquemaDeConfiguracaoDeUsuario>
+
+function extrasDeConta(d: DadosValidados): Partial<ConfiguracaoDeUsuario> {
+  return {
+    ...(d.exigirConta !== undefined ? { exigirConta: d.exigirConta } : {}),
+    ...(d.diasMaximoOffline !== undefined ? { diasMaximoOffline: d.diasMaximoOffline } : {}),
+    ...(d.sincronizarSessoes !== undefined ? { sincronizarSessoes: d.sincronizarSessoes } : {}),
+  }
+}
 
 function montarConfiguracaoDeUsuario(d: DadosValidados): ConfiguracaoDeUsuario {
   const padrao = CONFIGURACAO_DE_USUARIO_PADRAO
@@ -28,8 +37,7 @@ function montarConfiguracaoDeUsuario(d: DadosValidados): ConfiguracaoDeUsuario {
     ...(d.tema !== undefined ? { tema: d.tema } : {}),
     ...(d.limiteDePassos !== undefined ? { limiteDePassos: d.limiteDePassos } : {}),
     ...(d.perfilWeb !== undefined ? { perfilWeb: d.perfilWeb } : {}),
-    ...(d.exigirConta !== undefined ? { exigirConta: d.exigirConta } : {}),
-    ...(d.diasMaximoOffline !== undefined ? { diasMaximoOffline: d.diasMaximoOffline } : {}),
+    ...extrasDeConta(d),
   }
   return {
     modoDeFerramentas: d.modoDeFerramentas ?? padrao.modoDeFerramentas,

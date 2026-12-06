@@ -14,6 +14,7 @@ export type ConfiguracaoDeUsuario = {
   readonly perfilWeb?: PerfilDeServidor
   readonly exigirConta?: boolean
   readonly diasMaximoOffline?: number
+  readonly sincronizarSessoes?: boolean
 }
 
 export const CONFIGURACAO_DE_USUARIO_PADRAO: ConfiguracaoDeUsuario = {

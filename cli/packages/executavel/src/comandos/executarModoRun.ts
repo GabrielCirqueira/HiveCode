@@ -1,5 +1,9 @@
 import { ligarJournalDaSessao } from '@executavel/composicao/ligarJournalDaSessao'
 import {
+  descarregarSessoesObservadas,
+  observarSessao,
+} from '@executavel/composicao/ligarSincronizacaoDaSessao'
+import {
   type AplicacaoMontada,
   montarAplicacao,
   type OpcoesDeMontagem,
@@ -80,6 +84,7 @@ export async function executarModoRun(opcoes: OpcoesDoModoRun): Promise<Resultad
       diretorioDoProjeto: aplicacao.diretorioDoProjeto,
       barramento: aplicacao.barramento,
     })
+    observarSessao(aplicacao.diretorioHome, sessao.id)
     aplicacao.criarContextoDeComando(sessao.id)
     const resultado = await aplicacao.loop.executar(pedido)
     await aplicacao.sessaoAtiva.registrarHistorico(sessao, resultado.historico)
@@ -90,6 +95,7 @@ export async function executarModoRun(opcoes: OpcoesDoModoRun): Promise<Resultad
     return { codigoDeSaida: 0, saida: `${textoFinal}\n` }
   } finally {
     cancelarInscricao()
+    await descarregarSessoesObservadas()
     aplicacao.encerrar()
   }
 }

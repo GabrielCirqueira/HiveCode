@@ -1,3 +1,4 @@
+import { executarConfig } from '@executavel/comandos/executarConfig'
 import { executarLogin } from '@executavel/comandos/executarLogin'
 import { executarLogout } from '@executavel/comandos/executarLogout'
 import { executarSincronizar } from '@executavel/comandos/executarSincronizar'
@@ -66,6 +67,9 @@ export async function despacharSubcomandoWeb(
   }
   if (comando === 'sincronizar') {
     return await executarSincronizar(montarOpcoesBase(resto, dependencias))
+  }
+  if (comando === 'config') {
+    return executarConfig(resto, dependencias.diretorioHome)
   }
   return undefined
 }

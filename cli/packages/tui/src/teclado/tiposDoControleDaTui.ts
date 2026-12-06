@@ -1,5 +1,6 @@
 import type {
   BarramentoDeEventos,
+  EstadoDaSincronizacaoWeb,
   ModoDeAnimacoes,
   ModoDeFerramentas,
   PedidoDeAprovacao,
@@ -46,6 +47,7 @@ export type PropriedadesDaAplicacaoTui = {
   readonly fonteDoPainel?: FonteDoPainelLateral
   readonly ponteDeAprovacao?: PonteDeAprovacaoDaTui
   readonly obterAgoraEmMs?: () => number
+  readonly obterEstadoDaWeb?: () => EstadoDaSincronizacaoWeb
   readonly aoEnviarEntrada: EnviadorDeEntradaPorAba
   readonly aoCriarAbaBackend: CriadorDeAbaBackend
   readonly aoEncerrar: () => void
@@ -66,4 +68,5 @@ export type ControleDaTui = {
   readonly modoDeAnimacoes: ModoDeAnimacoes
   readonly limiteDePassos: number
   readonly perfilWeb?: string
+  readonly obterEstadoDaWeb?: () => EstadoDaSincronizacaoWeb
 }

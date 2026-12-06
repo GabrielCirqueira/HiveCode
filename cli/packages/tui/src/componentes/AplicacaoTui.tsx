@@ -11,6 +11,7 @@ import { PainelLateral } from '@tui/componentes/PainelLateral'
 import { PaletaDeComandos } from '@tui/componentes/PaletaDeComandos'
 import { SeletorDeSessoes } from '@tui/componentes/SeletorDeSessoes'
 import { TelaDeAjuda } from '@tui/componentes/TelaDeAjuda'
+import { useEstadoDaWeb } from '@tui/sincronizacao/useEstadoDaWeb'
 import {
   type ControleDaTui,
   type PropriedadesDaAplicacaoTui,
@@ -100,6 +101,7 @@ function AreaCentral({
 function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) {
   const { conversa, tema, layout, painel } = controle
   const estado = conversa.estado
+  const rotuloDaWeb = useEstadoDaWeb(controle.obterEstadoDaWeb)
   return (
     <BarraDeStatus
       provedorAtivo={estado.provedorAtivo}
@@ -111,6 +113,7 @@ function BarraDeStatusDaTui({ controle }: { readonly controle: ControleDaTui }) 
       {...(estado.avisoDeStatus !== undefined ? { avisoDeStatus: estado.avisoDeStatus } : {})}
       modoDeAnimacoes={controle.modoDeAnimacoes}
       {...(controle.perfilWeb !== undefined ? { perfilWeb: controle.perfilWeb } : {})}
+      {...(rotuloDaWeb ? { rotuloDaWeb } : {})}
       tema={tema}
       layout={layout}
     />
