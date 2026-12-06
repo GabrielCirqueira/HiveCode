@@ -89,8 +89,10 @@
 - **Implementação**: `make web-dev` sobe a stack e migra. `make web-seed` cria os usuários demo e importa o catálogo. `.env.local` e `.env.prod` ficam de fora do git. O perfil `local` só aceita localhost; o perfil `producao` exige HTTPS fora do localhost. `hivecode sincronizar` e `/reportar` avisam quando o perfil não é o de produção. A barra de status já mostra `web:local` ou `web:producao`. O passo a passo está em `documentation/ops/AMBIENTES.md` e na rota `/cli`.
 - **Arquivos**: `Makefile`, `.gitignore`, `documentation/ops/AMBIENTES.md`, `web/features/cli/Cli.tsx`, `cli/packages/core/src/dominio/conta/CredencialDeDispositivo.ts`, `cli/packages/executavel/src/comandos/executarSincronizar.ts`, `cli/packages/executavel/src/comandos/executarReportar.ts`
 
-### ⏳ Tópico 118 — Deploy de produção
-- **Status**: Pendente
+### ✅ Tópico 118 — Deploy de produção
+- **Status**: Concluído
+- **Implementação**: A seção 23 de `documentation/ops/DEPLOY.md` cobre build, `make migrate-prod`, JWT, HTTPS com HSTS, o fluxo sem buffer, o corpo de 26 MB e a volta atrás com `make rollback-prod` mais o commit anterior. `documentation/ops/BACKUP.md` gera a chave mestra fora do repositório, guarda a cópia longe do banco e descreve o dump cifrado. `scripts/backup.sh` cifra com `HIVECODE_BACKUP_SENHA` quando ela existe. `GET /api/v1/saude` e o filtro de log sensível já cobrem versão e corpos. O cron de vinculação continua no container; a retenção entra com o comando do tópico 119.
+- **Arquivos**: `documentation/ops/DEPLOY.md`, `documentation/ops/BACKUP.md`, `devops/nginx/prod.conf`, `devops/php/nginx-internal.conf`, `scripts/backup.sh`
 
 ### ⏳ Tópico 119 — Privacidade e controle dos dados do usuário
 - **Status**: Pendente

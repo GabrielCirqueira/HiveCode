@@ -666,6 +666,13 @@ Docs:
 * [ ] JWT ok (sem bad decrypt)
 * [ ] Permissões em `var/` ok (sem permission denied)
 * [ ] Assets buildados em local correto (public/build ou equivalente)
+* [ ] `HIVECODE_CHAVE_MESTRA` gerada fora do repositório, com cópia separada do banco
+* [ ] `HIVECODE_URL_PUBLICA` em HTTPS e `HIVECODE_ORIGENS_PERMITIDAS` só com origens HTTPS
+* [ ] HSTS no servidor 443
+* [ ] Proxy sem buffer em `/api/v1/sessoes/{uuid}/fluxo` e corpo de até 26 MB
+* [ ] `GET /api/v1/saude` responde versão e ambiente
+* [ ] Cron de vinculação, retenção e backup criptografado ativo
+* [ ] Plano de volta: `make rollback-prod` e o commit anterior do app
 
 ### Deploy automático
 
@@ -771,6 +778,26 @@ Docs:
 
 * GitHub Container Registry: [https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
 * Docker registries: [https://docs.docker.com/docker-hub/](https://docs.docker.com/docker-hub/)
+
+---
+
+## 23) Hivecode em produção
+
+O build do front entra na imagem. No servidor: `make migrate-prod` (ou `make migrate` no localhost). As chaves JWT ficam no volume, como na seção 14. HTTPS termina no Nginx do host. No bloco 443 que o Certbot cria, acrescente:
+
+```nginx
+add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+```
+
+`HIVECODE_CHAVE_MESTRA` é gerada fora do repositório. A cópia de segurança não fica junto do dump. A recuperação está em `documentation/ops/BACKUP.md`.
+
+O proxy do host (`devops/nginx/prod.conf`) não bufferiza `GET /api/v1/sessoes/{uuid}/fluxo` e aceita corpo de 50 MB. O Nginx de dentro do container aceita 26 MB, acima do pacote de relatório de 25 MB, e desliga o buffer do FastCGI. O timeout de leitura fica em 90 segundos; o fluxo encerra por volta de 55 e o cliente reconecta.
+
+Cron no container (`devops/crontab`): `hivecode:vinculacoes:limpar` todo dia às 03:15. A retenção de sessões (`hivecode:sessoes:aplicar-retencao`, padrão 30 dias, relatórios preservados) entra no mesmo arquivo quando o comando existir. O backup criptografado roda no host, não dentro do container.
+
+`GET /api/v1/saude` devolve versão, ambiente e horário. O processador de log já redige token, credencial `hvc_*` e chave de API; o corpo do pedido não é gravado. Falha de ingestão aparece como erro HTTP em `POST /api/v1/dispositivo/sessoes/.../eventos` no log do Symfony, sem o corpo.
+
+Volta atrás: `make rollback-prod` desfaz a última migration. Em seguida o app volta ao commit anterior (`git checkout` da tag ou do SHA guardado antes do deploy) e `docker compose up -d --build`. Não rode a migration nova de novo até o código que a criou estar no ar.
 
 ---
 
