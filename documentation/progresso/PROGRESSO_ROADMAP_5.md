@@ -47,8 +47,14 @@
   - Mapeadas todas as rotas lazy com `lazyWithRetry` em `web/App.tsx`, rotas `/app/*` protegidas por `RotaProtegida` com retorno ao destino após login e página `NotFound` no tema HUD.
 - **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 85 — Página inicial pública
-- **Status**: Pendente
+### ✅ Tópico 85 — Página inicial pública
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Construída a página inicial pública em `web/features/inicio/Inicio.tsx` com Hero dinâmico (versão vinda de `/api/v1/cli/versao` e contagem de provedores de `/api/v1/provedores`, zero números inventados), botões **Criar conta** (`/cadastrar`) e **Instalar o CLI** (`/cli`).
+  - Adicionados os componentes `DemonstracaoTerminal.tsx` (animação CSS pura sem `useEffect` respeitando `prefers-reduced-motion`), `PreviaModelos.tsx` (reaproveitando `web/features/modelos/api.ts` e `useProvedores`) e `PerguntasFrequentes.tsx` (FAQ fiel ao funcionamento do cofre, privacidade e modo offline).
+  - Adicionadas as seções **Como funciona** (4 passos numerados) e **Recursos** (5 recursos com ícones `lucide-react`).
+- **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
 ### ⏳ Tópico 86 — Catálogo de provedores: backend e dados
 - **Status**: Pendente
