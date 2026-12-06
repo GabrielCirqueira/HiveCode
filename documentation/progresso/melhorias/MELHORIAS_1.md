@@ -173,3 +173,23 @@
 - **Arquivos**: `cli/packages/tui/src/layout/calcularLayoutDoTerminal.ts`, `cli/packages/tui/src/layout/calcularLayoutDoTerminal.test.ts`, `cli/packages/tui/src/componentes/DialogoDeAprovacao.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.tsx`, `cli/packages/tui/src/componentes/AplicacaoTui.test.tsx`, `cli/packages/tui/src/teclado/useControleDaTui.ts`, `cli/packages/tui/src/componentes/EntradaFixa.tsx`, `cli/packages/tui/src/componentes/BarraDeAbas.tsx`, `cli/packages/tui/src/componentes/CabecalhoTui.tsx`, `cli/packages/tui/src/componentes/BarraDeStatus.tsx`, `cli/packages/tui/src/componentes/LinhaDeAtividade.tsx`, `cli/packages/core/src/aplicacao/agente/suporteDeChamadaDeFerramenta.ts`, `cli/packages/core/src/infra/ferramentas/suporte/sugerirCaminhosParecidos.ts`, `cli/packages/core/src/infra/ferramentas/leitura/FerramentasDeLeitura.test.ts`, `cli/packages/core/src/aplicacao/contexto/montarPromptDeSistema.ts`
 
 ---
+
+### ✅ Melhoria 17 — Acento laranja de volta no visual da web
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: O visual da página ficou bom, mas o laranja da marca tinha sido trocado pelo ciano do tema Neon Grid (tópico 73). O destaque e a etiqueta de pool ativo saíam em ciano.
+- **Solução**: O acento do HUD voltou para a escala laranja (`orange.300` / `orange.400`). Alertas e a etiqueta rápida usam o mesmo laranja.
+- **Arquivos**: `web/shared/tema/tokensHud.ts`, `web/shared/ui/EtiquetaDeStatus.tsx`
+
+---
+
+### ✅ Melhoria 18 — Página inicial pública e painel depois do login
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: A página inicial de apresentação continuava acessível depois do login, e as telas de gestão repetiam o formato de marketing.
+- **Solução**: Visitante vê a página inicial, Modelos e CLI. Depois de entrar ou criar conta, `/`, `/modelos` e `/cli` levam ao painel. O painel abre com os dados da conta (nome, e-mail, dispositivos, chaves, sessões e semana). O menu do app ficou agrupado (Início, Catálogo, Operação, Conta) e os títulos internos perderam a numeração de landing. Sair da conta volta para a página inicial.
+- **Arquivos**: `web/layouts/LayoutPublico.tsx`, `web/layouts/LayoutDoApp.tsx`, `web/features/painel/Painel.tsx`, `web/shared/ui/TituloDeSecao.tsx`, `web/features/modelos/Modelos.tsx`, `web/features/cli/Cli.tsx`, `web/features/conta/hooks/useSair.ts`, `web/features/preferencias/Preferencias.tsx`, `web/features/relatorios/DetalheDoRelatorio.tsx`, `web/features/sessoes/DetalheDaSessao.tsx`
+
+---

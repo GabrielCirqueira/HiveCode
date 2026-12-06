@@ -1,5 +1,6 @@
 import { tokensHud } from '@/shared/tema/tokensHud'
 import { Box, HStack, Heading, Text } from '@chakra-ui/react'
+import { useLocation } from 'react-router-dom'
 
 export interface PropriedadesTituloDeSecao {
   numero: string
@@ -8,6 +9,30 @@ export interface PropriedadesTituloDeSecao {
 }
 
 export function TituloDeSecao({ numero, titulo, subtitulo }: PropriedadesTituloDeSecao) {
+  const noPainel = useLocation().pathname.startsWith('/app')
+
+  if (noPainel) {
+    return (
+      <Box w="full" borderLeftWidth="3px" borderColor={tokensHud.destaque} pl="4">
+        <Heading
+          as="h2"
+          fontSize={{ base: 'lg', md: 'xl' }}
+          fontFamily="heading"
+          textTransform="uppercase"
+          letterSpacing="wide"
+          color={tokensHud.textoPrincipal}
+        >
+          {titulo}
+        </Heading>
+        {subtitulo ? (
+          <Text mt="1" fontSize="sm" color={tokensHud.textoSecundario} maxW="3xl">
+            {subtitulo}
+          </Text>
+        ) : null}
+      </Box>
+    )
+  }
+
   return (
     <Box w="full">
       <HStack gap="3" align="center" w="full">

@@ -12,6 +12,7 @@ import { formatarData } from '@/shared/utils/formatarData'
 import { useAuthStore } from '@/stores'
 import { Button, Container, HStack, SimpleGrid, Text, VStack } from '@chakra-ui/react'
 import { useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { CartaoProvedor } from './components/CartaoProvedor'
 import { TabelaPagosBaratos } from './components/TabelaPagosBaratos'
 import { useProvedores } from './hooks/useProvedores'
@@ -62,6 +63,7 @@ export function Component() {
   const [ordenacao, setOrdenacao] = useState<OrdenacaoCatalogo>('poder')
   const [abaAtiva, setAbaAtiva] = useState<'catalogo' | 'pagos'>('catalogo')
   const [slugModalChave, setSlugModalChave] = useState<string | undefined>(undefined)
+  const noPainel = useLocation().pathname.startsWith('/app')
 
   const slugsComChave = useMemo(() => new Set((chaves ?? []).map((c) => c.provedorSlug)), [chaves])
 
@@ -105,7 +107,7 @@ export function Component() {
   }, [provedores, filtro, ordenacao])
 
   return (
-    <Container maxW="6xl" py="8">
+    <Container maxW="6xl" py={noPainel ? '0' : '8'} px={noPainel ? '0' : undefined}>
       <VStack gap="8" align="stretch">
         <TituloDeSecao
           numero="01."

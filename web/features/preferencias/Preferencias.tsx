@@ -162,7 +162,7 @@ export function Component() {
   }
 
   return (
-    <Container maxW="3xl" py="8">
+    <Container maxW="3xl" px="0">
       <Formulario
         atual={atual}
         salvando={salvar.isPending}

@@ -69,7 +69,7 @@ export function Component() {
   }
 
   return (
-    <Container maxW="5xl" py="8">
+    <Container maxW="5xl" px="0">
       <VStack align="stretch" gap="4">
         <TituloDeSecao numero="01." titulo={sessao.titulo} />
         <HStack>

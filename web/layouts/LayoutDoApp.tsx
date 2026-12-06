@@ -1,7 +1,7 @@
 import { useSair } from '@/features/conta/hooks/useSair'
 import { useListarDispositivos } from '@/features/dispositivos/hooks/useDispositivos'
 import { tokensHud } from '@/shared/tema/tokensHud'
-import { EtiquetaDeStatus, GradeDePontos } from '@/shared/ui'
+import { EtiquetaDeStatus } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
 import { Box, Button, Flex, HStack, Text, VStack } from '@chakra-ui/react'
 import {
@@ -23,19 +23,44 @@ import {
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 
-const ITENS_MENU_APP = [
-  { rotulo: 'Painel', destino: '/app', icone: LayoutDashboard },
-  { rotulo: 'Modelos', destino: '/app/modelos', icone: Cpu },
-  { rotulo: 'Chaves', destino: '/app/chaves', icone: KeyRound },
-  { rotulo: 'Meu pool', destino: '/app/pool', icone: Layers },
-  { rotulo: 'CLI', destino: '/app/cli', icone: Terminal },
-  { rotulo: 'Dispositivos', destino: '/app/dispositivos', icone: Laptop },
-  { rotulo: 'Sessões', destino: '/app/sessoes', icone: History },
-  { rotulo: 'Relatórios', destino: '/app/relatorios', icone: FileWarning },
-  { rotulo: 'Uso', destino: '/app/uso', icone: Activity },
-  { rotulo: 'Preferências', destino: '/app/preferencias', icone: SlidersHorizontal },
-  { rotulo: 'Conta', destino: '/app/conta', icone: User },
+const GRUPOS_DO_MENU = [
+  {
+    rotulo: 'Início',
+    itens: [{ rotulo: 'Painel', destino: '/app', icone: LayoutDashboard }],
+  },
+  {
+    rotulo: 'Catálogo',
+    itens: [
+      { rotulo: 'Modelos', destino: '/app/modelos', icone: Cpu },
+      { rotulo: 'CLI', destino: '/app/cli', icone: Terminal },
+    ],
+  },
+  {
+    rotulo: 'Operação',
+    itens: [
+      { rotulo: 'Chaves', destino: '/app/chaves', icone: KeyRound },
+      { rotulo: 'Meu pool', destino: '/app/pool', icone: Layers },
+      { rotulo: 'Dispositivos', destino: '/app/dispositivos', icone: Laptop },
+      { rotulo: 'Sessões', destino: '/app/sessoes', icone: History },
+      { rotulo: 'Relatórios', destino: '/app/relatorios', icone: FileWarning },
+      { rotulo: 'Uso', destino: '/app/uso', icone: Activity },
+    ],
+  },
+  {
+    rotulo: 'Conta',
+    itens: [
+      { rotulo: 'Preferências', destino: '/app/preferencias', icone: SlidersHorizontal },
+      { rotulo: 'Conta', destino: '/app/conta', icone: User },
+    ],
+  },
 ] as const
+
+function destinoAtivo(destino: string, caminho: string): boolean {
+  if (destino === '/app') {
+    return caminho === '/app'
+  }
+  return caminho === destino || caminho.startsWith(`${destino}/`)
+}
 
 export function LayoutDoApp() {
   const usuario = useAuthStore((estado) => estado.usuario)
@@ -45,46 +70,11 @@ export function LayoutDoApp() {
   const [menuMovelAberto, setMenuMovelAberto] = useState(false)
   const totalDispositivos = dispositivos?.length ?? 0
 
-  function renderizarLinks(aoClicar?: () => void) {
-    return ITENS_MENU_APP.map((item) => {
-      const ativo = location.pathname === item.destino
-      const Icone = item.icone
-      return (
-        <Box
-          key={item.destino}
-          asChild
-          px="3"
-          py="2.5"
-          borderLeftWidth="2px"
-          borderColor={ativo ? tokensHud.destaque : 'transparent'}
-          bg={ativo ? tokensHud.superficieElevada : 'transparent'}
-          color={ativo ? tokensHud.destaque : tokensHud.textoSecundario}
-          _hover={{ bg: tokensHud.superficieElevada, color: tokensHud.textoPrincipal }}
-          onClick={aoClicar}
-        >
-          <Link to={item.destino}>
-            <HStack gap="3">
-              <Icone size={16} />
-              <Text
-                fontFamily="heading"
-                fontSize="sm"
-                textTransform="uppercase"
-                letterSpacing="wide"
-              >
-                {item.rotulo}
-              </Text>
-            </HStack>
-          </Link>
-        </Box>
-      )
-    })
-  }
-
   return (
-    <GradeDePontos display="flex" flexDirection={{ base: 'column', lg: 'row' }}>
+    <Flex minH="100vh" bg={tokensHud.superficieBase}>
       <Box
         as="aside"
-        w={{ base: 'full', lg: '240px' }}
+        w={{ base: 'full', lg: '248px' }}
         flexShrink={0}
         bg={tokensHud.fundoPreto}
         borderRightWidth={{ base: '0', lg: '1px' }}
@@ -123,15 +113,72 @@ export function LayoutDoApp() {
           </Button>
         </Flex>
 
+        <Box
+          px="4"
+          py="3"
+          borderBottomWidth="1px"
+          borderColor={tokensHud.bordaFina}
+          display={{ base: menuMovelAberto ? 'block' : 'none', lg: 'block' }}
+        >
+          <Text fontFamily="heading" fontSize="sm" color={tokensHud.textoPrincipal} truncate>
+            {usuario?.nome || 'Conta ativa'}
+          </Text>
+          <Text fontFamily="mono" fontSize="xs" color={tokensHud.textoSuave} truncate>
+            {usuario?.email || 'sem e-mail'}
+          </Text>
+        </Box>
+
         <VStack
           as="nav"
           align="stretch"
-          gap="0.5"
-          py="3"
+          gap="4"
+          py="4"
           flex="1"
+          overflowY="auto"
           display={{ base: menuMovelAberto ? 'flex' : 'none', lg: 'flex' }}
         >
-          {renderizarLinks(() => setMenuMovelAberto(false))}
+          {GRUPOS_DO_MENU.map((grupo) => (
+            <Box key={grupo.rotulo}>
+              <Text
+                px="4"
+                mb="1"
+                fontFamily="mono"
+                fontSize="xs"
+                letterSpacing="wider"
+                color={tokensHud.textoSuave}
+              >
+                {grupo.rotulo.toUpperCase()}
+              </Text>
+              {grupo.itens.map((item) => {
+                const ativo = destinoAtivo(item.destino, location.pathname)
+                const Icone = item.icone
+                return (
+                  <Box
+                    key={item.destino}
+                    asChild
+                    px="3"
+                    py="2"
+                    mx="2"
+                    borderLeftWidth="2px"
+                    borderColor={ativo ? tokensHud.destaque : 'transparent'}
+                    bg={ativo ? tokensHud.superficieElevada : 'transparent'}
+                    color={ativo ? tokensHud.destaque : tokensHud.textoSecundario}
+                    _hover={{ bg: tokensHud.superficieElevada, color: tokensHud.textoPrincipal }}
+                    onClick={() => setMenuMovelAberto(false)}
+                  >
+                    <Link to={item.destino}>
+                      <HStack gap="3">
+                        <Icone size={15} />
+                        <Text fontFamily="heading" fontSize="sm" letterSpacing="wide">
+                          {item.rotulo}
+                        </Text>
+                      </HStack>
+                    </Link>
+                  </Box>
+                )
+              })}
+            </Box>
+          ))}
         </VStack>
 
         <Box
@@ -167,27 +214,23 @@ export function LayoutDoApp() {
           bg={tokensHud.fundoPreto}
           borderBottomWidth="1px"
           borderColor={tokensHud.bordaFina}
-          gap="3"
-          wrap="wrap"
         >
-          <HStack gap="3">
-            <EtiquetaDeStatus variante={totalDispositivos > 0 ? 'gratis' : 'info'}>
-              {totalDispositivos > 0
-                ? `${totalDispositivos} CLI vinculado${totalDispositivos > 1 ? 's' : ''}`
-                : 'Nenhum CLI vinculado'}
-            </EtiquetaDeStatus>
-          </HStack>
-          <HStack gap="3">
-            <Text fontSize="sm" color={tokensHud.textoSecundario}>
-              {usuario?.nome || usuario?.email || 'Conta ativa'}
-            </Text>
-          </HStack>
+          <EtiquetaDeStatus variante={totalDispositivos > 0 ? 'gratis' : 'info'}>
+            {totalDispositivos > 0
+              ? `${totalDispositivos} CLI vinculado${totalDispositivos > 1 ? 's' : ''}`
+              : 'Nenhum CLI vinculado'}
+          </EtiquetaDeStatus>
+          <Text fontFamily="mono" fontSize="xs" color={tokensHud.destaque}>
+            PAINEL
+          </Text>
         </Flex>
 
         <Box as="main" flex="1" px={{ base: '4', md: '8' }} py="6">
-          <Outlet />
+          <Box maxW="6xl" mx="auto">
+            <Outlet />
+          </Box>
         </Box>
       </Flex>
-    </GradeDePontos>
+    </Flex>
   )
 }

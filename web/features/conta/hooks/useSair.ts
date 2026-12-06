@@ -15,7 +15,7 @@ export function useSair() {
       limpar()
       queryClient.clear()
       toast.success('Você saiu da sua conta.')
-      navigate('/entrar', { replace: true })
+      navigate('/', { replace: true })
     },
   })
 }

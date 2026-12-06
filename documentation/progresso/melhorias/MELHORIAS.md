@@ -26,3 +26,6 @@
 | M13 | Barra de atividade pausada em aprovação, tokens de ferramentas e continuação de passos | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M14 | Polimento visual da TUI (títulos, diff em 2 colunas, callouts inline e bloco de 1 linha) | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
 | M15 | Aceitar `tool_calls: null` no esquema de resposta OpenAI (compatibilidade Mistral) | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M16 | Painel de aprovação sem sobreposição, prévia de edição, sugestões de raiz e idioma consistente | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M17 | Acento laranja de volta no visual da web | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M18 | Página inicial pública e painel depois do login | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |

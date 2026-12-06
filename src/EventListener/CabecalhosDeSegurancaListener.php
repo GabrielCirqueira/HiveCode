@@ -22,6 +22,8 @@ final class CabecalhosDeSegurancaListener
     public function __construct(
         #[Autowire('%kernel.environment%')]
         private readonly string $ambiente = 'dev',
+        #[Autowire('%env(int:FRONTEND_PORT)%')]
+        private readonly int $portaDoFrontend = 5173,
     ) {
     }
 
@@ -55,23 +57,45 @@ final class CabecalhosDeSegurancaListener
 
     private function montarCsp(): string
     {
-        $scriptSrc = 'dev' === $this->ambiente
-            ? "script-src 'self' 'unsafe-inline' http://localhost:5173 http://127.0.0.1:5173"
-            : "script-src 'self'";
-        $connectSrc = 'dev' === $this->ambiente
-            ? "connect-src 'self' ws://localhost:5173 http://localhost:5173 http://127.0.0.1:5173"
-            : "connect-src 'self'";
-
         return implode('; ', [
             "default-src 'self'",
-            $scriptSrc,
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com",
+            $this->diretiva('script-src', "'self'", "'unsafe-inline'", true),
+            $this->diretiva('style-src', "'self' 'unsafe-inline' https://fonts.googleapis.com", '', true),
+            $this->diretiva('font-src', "'self' https://fonts.gstatic.com", '', true),
             "img-src 'self' data:",
-            $connectSrc,
+            $this->diretiva('connect-src', "'self'", '', false),
             "frame-ancestors 'none'",
             "base-uri 'self'",
             "form-action 'self'",
         ]);
+    }
+
+    private function diretiva(string $nome, string $base, string $extraEmDev, bool $somenteHttp): string
+    {
+        if ('dev' !== $this->ambiente) {
+            return $nome . ' ' . $base;
+        }
+
+        $partes = [$nome, $base];
+        if ('' !== $extraEmDev) {
+            $partes[] = $extraEmDev;
+        }
+        $partes[] = $somenteHttp ? $this->origensHttp() : $this->origensHttp() . ' ' . $this->origensWs();
+
+        return implode(' ', $partes);
+    }
+
+    private function origensHttp(): string
+    {
+        $porta = $this->portaDoFrontend;
+
+        return "http://localhost:{$porta} http://127.0.0.1:{$porta}";
+    }
+
+    private function origensWs(): string
+    {
+        $porta = $this->portaDoFrontend;
+
+        return "ws://localhost:{$porta} ws://127.0.0.1:{$porta}";
     }
 }

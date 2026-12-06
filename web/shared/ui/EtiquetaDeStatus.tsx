@@ -29,9 +29,9 @@ const ESTILOS_POR_VARIANTE: Record<
     borderColor: tokensHud.perigoBorda,
   },
   rapido: {
-    bg: tokensHud.cianoFundo,
-    color: tokensHud.cianoTexto,
-    borderColor: tokensHud.cianoBorda,
+    bg: tokensHud.destaqueFundoSuave,
+    color: tokensHud.destaque,
+    borderColor: tokensHud.bordaDestaque,
   },
   info: {
     bg: tokensHud.superficieElevada,

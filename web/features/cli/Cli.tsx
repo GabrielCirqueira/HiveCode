@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores'
 import { Button, Container, Heading, HStack, SimpleGrid, Text, VStack } from '@chakra-ui/react'
 import { ExternalLink, Terminal } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useVersaoCli } from './hooks/useVersaoCli'
 
 type SistemaOperacional = 'linux' | 'macos' | 'wsl' | 'windows'
@@ -66,11 +66,12 @@ export function Component() {
   const autenticado = useAuthStore((estado) => estado.autenticado)
   const { data: manifesto, isLoading, isError } = useVersaoCli()
   const [sistema, setSistema] = useState<SistemaOperacional>(detectarSistemaPadrao)
+  const noPainel = useLocation().pathname.startsWith('/app')
 
   const plataformaAtual = manifesto?.plataformas?.[sistema]
 
   return (
-    <Container maxW="6xl" py="8">
+    <Container maxW="6xl" py={noPainel ? '0' : '8'} px={noPainel ? '0' : undefined}>
       <VStack gap="10" align="stretch">
         <TituloDeSecao
           numero="01."

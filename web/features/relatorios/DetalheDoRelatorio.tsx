@@ -55,7 +55,7 @@ export function Component() {
   const volta = (eventos.data?.itens ?? []).filter((item) => Math.abs(item.sequencia - foco) <= 5)
 
   return (
-    <Container maxW="6xl" py="8">
+    <Container maxW="6xl" px="0">
       <HStack align="start" gap="6" wrap="wrap">
         <VStack align="stretch" flex="1" gap="4">
           <TituloDeSecao numero="01." titulo={dados.titulo} />

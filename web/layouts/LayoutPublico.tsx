@@ -1,10 +1,21 @@
+import { useUsuarioAtual } from '@/features/conta/hooks/useUsuarioAtual'
 import { tokensHud } from '@/shared/tema/tokensHud'
 import { BotaoCortado, GradeDePontos } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
-import { Box, Button, Container, Flex, HStack, Text, VStack } from '@chakra-ui/react'
+import {
+  Box,
+  Button,
+  Center,
+  Container,
+  Flex,
+  HStack,
+  Spinner,
+  Text,
+  VStack,
+} from '@chakra-ui/react'
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom'
 
 const LINKS_PUBLICOS = [
   { rotulo: 'Início', destino: '/' },
@@ -12,10 +23,32 @@ const LINKS_PUBLICOS = [
   { rotulo: 'CLI', destino: '/cli' },
 ] as const
 
+const DESTINO_DO_PAINEL: Record<string, string> = {
+  '/': '/app',
+  '/modelos': '/app/modelos',
+  '/cli': '/app/cli',
+  '/hivecode': '/app/cli',
+}
+
 export function LayoutPublico() {
   const autenticado = useAuthStore((estado) => estado.autenticado)
+  const inicializado = useAuthStore((estado) => estado.inicializado)
+  const { isLoading } = useUsuarioAtual()
   const location = useLocation()
   const [menuAberto, setMenuAberto] = useState(false)
+  const destinoDoPainel = DESTINO_DO_PAINEL[location.pathname]
+
+  if (!inicializado || isLoading) {
+    return (
+      <Center minH="100vh" bg={tokensHud.fundoPreto}>
+        <Spinner size="lg" color={tokensHud.destaque} />
+      </Center>
+    )
+  }
+
+  if (autenticado && destinoDoPainel) {
+    return <Navigate to={destinoDoPainel} replace />
+  }
 
   return (
     <GradeDePontos display="flex" flexDirection="column">
