@@ -49,7 +49,7 @@
 - [x] **110. Conteúdo do relatório e limites de tamanho**
 - [x] **111. Backend de relatórios**
 - [x] **112. Página Relatórios: ver o erro**
-- [ ] **113. Corrigir a partir do relatório: pacote pronto**
+- [x] **113. Corrigir a partir do relatório: pacote pronto**
 - [ ] **114. Painel (início autenticado)**
 - [ ] **115. Uso e saúde dos provedores**
 - [ ] **116. Preferências do CLI sincronizadas**

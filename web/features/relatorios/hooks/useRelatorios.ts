@@ -34,8 +34,8 @@ export function useAnotarRelatorio(uuid: string) {
 export function useAtualizarRelatorio(uuid: string) {
   const consultas = useQueryClient()
   return useMutation({
-    mutationFn: (entrada: { estado: string; causa: string }) =>
-      atualizarRelatorio(uuid, entrada.estado, entrada.causa),
+    mutationFn: (entrada: { estado: string; causa: string; versao?: string }) =>
+      atualizarRelatorio(uuid, entrada.estado, entrada.causa, entrada.versao),
     onSuccess: () => {
       void consultas.invalidateQueries({ queryKey: ['relatorios'] })
     },

@@ -29,14 +29,28 @@ export async function anotarRelatorio(
   return data.data
 }
 
+export async function baixarPacote(
+  uuid: string,
+  formato: 'markdown' | 'json',
+  sequencias: number[]
+): Promise<string> {
+  const { data } = await api.get<RespostaApi<{ conteudo: string }>>(
+    `/api/v1/relatorios/${uuid}/pacote`,
+    { params: { formato, ...(sequencias.length > 0 ? { sequencias: sequencias.join(',') } : {}) } }
+  )
+  return data.data.conteudo
+}
+
 export async function atualizarRelatorio(
   uuid: string,
   estado: string,
-  causa: string
+  causa: string,
+  versao?: string
 ): Promise<RelatorioListado> {
   const { data } = await api.patch<RespostaApi<RelatorioListado>>(`/api/v1/relatorios/${uuid}`, {
     ...(estado ? { estado } : {}),
     ...(causa ? { causa } : {}),
+    ...(versao ? { versao } : {}),
   })
   return data.data
 }

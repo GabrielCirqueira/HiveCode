@@ -6,7 +6,17 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { listarEventos, obterSessao } from '../sessoes/api'
 import { EventoDaSessao } from '../sessoes/components/EventoDaSessao'
+import { baixarPacote } from './api'
 import { useAnotarRelatorio, useAtualizarRelatorio, useRelatorio } from './hooks/useRelatorios'
+
+function baixarArquivo(conteudo: string, nome: string) {
+  const url = URL.createObjectURL(new Blob([conteudo]))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = nome
+  link.click()
+  URL.revokeObjectURL(url)
+}
 
 export function Component() {
   const { uuid = '' } = useParams()
@@ -30,6 +40,8 @@ export function Component() {
   const [sequencia, setSequencia] = useState<number | null>(null)
   const [estado, setEstado] = useState('')
   const [causa, setCausa] = useState('')
+  const [versao, setVersao] = useState('')
+  const [selecionados, setSelecionados] = useState<number[]>([])
 
   if (relatorio.isLoading) {
     return <EstadoDeCarregamento />
@@ -60,9 +72,24 @@ export function Component() {
           {volta.map((evento) => (
             <VStack key={evento.sequencia} align="stretch">
               <EventoDaSessao evento={evento} />
-              <Button size="xs" onClick={() => setSequencia(evento.sequencia)}>
-                Anotar este evento
-              </Button>
+              <HStack>
+                <Button size="xs" onClick={() => setSequencia(evento.sequencia)}>
+                  Anotar este evento
+                </Button>
+                <Button
+                  size="xs"
+                  variant={selecionados.includes(evento.sequencia) ? 'solid' : 'outline'}
+                  onClick={() =>
+                    setSelecionados((atual) =>
+                      atual.includes(evento.sequencia)
+                        ? atual.filter((item) => item !== evento.sequencia)
+                        : [...atual, evento.sequencia]
+                    )
+                  }
+                >
+                  Incluir no pacote
+                </Button>
+              </HStack>
             </VStack>
           ))}
           <HStack>
@@ -78,6 +105,36 @@ export function Component() {
               }}
             >
               Copiar link
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                void baixarPacote(uuid, 'markdown', selecionados).then((conteudo) =>
+                  navigator.clipboard.writeText(conteudo)
+                )
+              }}
+            >
+              Copiar prompt
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                void baixarPacote(uuid, 'markdown', selecionados).then((conteudo) =>
+                  baixarArquivo(conteudo, 'relatorio.md')
+                )
+              }}
+            >
+              Baixar Markdown
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                void baixarPacote(uuid, 'json', selecionados).then((conteudo) =>
+                  baixarArquivo(conteudo, 'relatorio.json')
+                )
+              }}
+            >
+              Baixar JSON
             </Button>
           </HStack>
         </VStack>
@@ -139,6 +196,23 @@ export function Component() {
             }
           >
             Salvar estado
+          </Button>
+          <Input
+            value={versao}
+            onChange={(evento) => setVersao(evento.target.value)}
+            placeholder="Corrigido na versão"
+          />
+          <Button
+            size="sm"
+            onClick={() =>
+              atualizar.mutate({
+                estado: 'corrigido',
+                causa: causa || dados.causa || '',
+                versao,
+              })
+            }
+          >
+            Marcar corrigido
           </Button>
         </VStack>
       </HStack>

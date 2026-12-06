@@ -64,8 +64,10 @@
 - **Implementação**: `/app/relatorios` lista com filtro de estado e causa e mostra quantos estão abertos. O detalhe traz a nota, o primeiro erro, o provedor na hora do erro, o ambiente da sessão e os eventos em volta do erro no mesmo visualizador da sessão. Dá para anotar o evento escolhido, ver as anotações ao lado, mudar estado e causa, abrir a sessão completa e copiar o link do relatório.
 - **Arquivos**: `web/features/relatorios/Relatorios.tsx`, `web/features/relatorios/DetalheDoRelatorio.tsx`, `web/features/relatorios/hooks/useRelatorios.ts`, `web/App.tsx`
 
-### ⏳ Tópico 113 — Corrigir a partir do relatório: pacote pronto
-- **Status**: Pendente
+### ✅ Tópico 113 — Corrigir a partir do relatório: pacote pronto
+- **Status**: Concluído
+- **Implementação**: `GET /api/v1/relatorios/{uuid}/pacote?formato=markdown|json` monta título, sintoma, erro, trecho dos eventos escolhidos, hipótese (anotações), arquivos e critério de aceite. A tela marca os eventos, copia o prompt e baixa Markdown ou JSON. Dá para marcar corrigido com a versão. `IntegracaoDeIssue` fica como ponto de extensão, sem abrir issue no GitHub.
+- **Arquivos**: `src/Controller/Relatorio/PacoteDoRelatorioController.php`, `src/Service/Relatorio/MontarPacoteDeCorrecaoService.php`, `src/Service/Relatorio/IntegracaoDeIssue.php`, `web/features/relatorios/DetalheDoRelatorio.tsx`
 
 ### ⏳ Tópico 114 — Painel (início autenticado)
 - **Status**: Pendente

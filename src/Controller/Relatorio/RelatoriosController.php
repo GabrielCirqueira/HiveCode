@@ -76,6 +76,7 @@ final class RelatoriosController extends DefaultController
             $uuid,
             is_string($corpo['estado'] ?? null) ? $corpo['estado'] : null,
             is_string($corpo['causa'] ?? null) ? $corpo['causa'] : null,
+            is_string($corpo['versao'] ?? null) ? $corpo['versao'] : null,
         );
 
         return $this->success($this->serializer->serializar($relatorio));

@@ -18,16 +18,32 @@ final class MudarEstadoDoRelatorioService
     ) {
     }
 
-    public function executar(Usuario $usuario, string $uuid, ?string $estado, ?string $causa): RelatorioDeSessao
-    {
+    public function executar(
+        Usuario $usuario,
+        string $uuid,
+        ?string $estado,
+        ?string $causa,
+        ?string $versao = null,
+    ): RelatorioDeSessao {
         $relatorio = $this->relatorios->buscarPorUuidEUsuario($uuid, $usuario);
         if (null === $relatorio) {
             throw RelatorioException::naoEncontrado();
         }
         $relatorio->mudarEstado($this->estado($estado, $relatorio), $this->causa($causa));
+        $this->guardarVersao($relatorio, $versao);
         $this->relatorios->flush();
 
         return $relatorio;
+    }
+
+    private function guardarVersao(RelatorioDeSessao $relatorio, ?string $versao): void
+    {
+        if (null === $versao || '' === trim($versao)) {
+            return;
+        }
+        $resumo = $relatorio->resumo();
+        $resumo['corrigidoNaVersao'] = trim($versao);
+        $relatorio->atualizarResumo($resumo, $relatorio->eventoEmFoco());
     }
 
     private function estado(?string $valor, RelatorioDeSessao $relatorio): EstadoDoRelatorio

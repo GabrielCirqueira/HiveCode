@@ -126,7 +126,7 @@
 | 110 | Conteúdo do relatório e limites de tamanho | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 111 | Backend de relatórios | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 112 | Página Relatórios: ver o erro | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 113 | Corrigir a partir do relatório: pacote pronto | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 113 | Corrigir a partir do relatório: pacote pronto | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 114 | Painel (início autenticado) | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 115 | Uso e saúde dos provedores | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 116 | Preferências do CLI sincronizadas | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
