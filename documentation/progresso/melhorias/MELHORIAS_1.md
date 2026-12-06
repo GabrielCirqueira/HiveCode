@@ -153,3 +153,23 @@
 - **Arquivos**: `cli/packages/core/src/infra/provedores/openai/esquemaRespostaOpenAi.ts`
 
 ---
+
+### ✅ Melhoria 15 — Aceitar `tool_calls: null` no esquema de resposta OpenAI (compatibilidade Mistral)
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: No teste `hivecode doctor --ferramentas`, o provedor `mistral-codestral` devolvia `"tool_calls": null` na segunda rodada quando não havia mais chamadas de ferramenta, falhando na validação Zod (`Invalid input: expected array, received null`).
+- **Solução**: Campos `tool_calls` nos esquemas JSON e SSE de `esquemaRespostaOpenAi.ts` passaram a aceitar `.nullable().optional()`. Revalidado ao vivo com `hivecode doctor --ferramentas --provedor mistral-codestral` (conexão e ferramentas aprovadas).
+- **Arquivos**: `cli/packages/core/src/infra/provedores/openai/esquemaRespostaOpenAi.ts`
+
+---
+
+### ✅ Melhoria 15 — Aceitar `tool_calls: null` no esquema de resposta OpenAI (compatibilidade Mistral)
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: No teste `hivecode doctor --ferramentas`, o provedor `mistral-codestral` devolvia `"tool_calls": null` na segunda rodada quando não havia mais chamadas de ferramenta, falhando na validação Zod (`Invalid input: expected array, received null`).
+- **Solução**: Campos `tool_calls` nos esquemas JSON e SSE de `esquemaRespostaOpenAi.ts` passaram a aceitar `.nullable().optional()`. Revalidado ao vivo com `hivecode doctor --ferramentas --provedor mistral-codestral` (conexão e ferramentas aprovadas).
+- **Arquivos**: `cli/packages/core/src/infra/provedores/openai/esquemaRespostaOpenAi.ts`
+
+---
