@@ -124,8 +124,14 @@
   - Criados `DispositivoCliController` (`POST /api/v1/dispositivo/parear` com rate limit `dispositivo_parear_ip`, `GET /api/v1/dispositivo/eu` e `POST /api/v1/dispositivo/sair`), `DispositivoException` e `DispositivoSerializer`.
 - **Verificação**: Pareamento real (`201`), reuso de token bloqueado (`409 token_ja_utilizado`), `/dispositivo/eu` (`200`), isolamento cruzado de firewalls (JWT no dispositivo `401`, `hvc_*` em `/conta/eu` `401`) e revogação (`401 dispositivo_revogado`); `doctrine:schema:validate` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 93 — Página Dispositivos
-- **Status**: Pendente
+### ✅ Tópico 93 — Página Dispositivos
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados `RenomearDispositivoDTO`, services (`ListarDispositivosService`, `RenomearDispositivoService`, `RevogarDispositivoService`, `RevogarTodosDispositivosService`), `DispositivoFeature` e `DispositivosController` (`GET /api/v1/dispositivos`, `PATCH /api/v1/dispositivos/{uuid}`, `DELETE /api/v1/dispositivos/{uuid}` e `DELETE /api/v1/dispositivos`).
+  - Criados os hooks TanStack Query em `web/features/dispositivos/hooks/useDispositivos.ts` e a página `/app/dispositivos` com versão desatualizada comparada ao manifesto, aviso de inatividade > 60 dias, renomear inline, revogar com confirmação, **Sair de todos os dispositivos** e modal de vinculação.
+  - Atualizado o topo de `LayoutDoApp.tsx` exibindo a contagem real de CLIs vinculados.
+- **Verificação**: Fluxo real listar → renomear → revogar → CLI recebe `401 dispositivo_revogado`, `php-cs-fixer`, `biome check web`, `npm run type-check` e `npm run build` limpos.
 
 ### ⏳ Tópico 94 — CLI: `login`, `logout`, `status` e perfis local e produção
 - **Status**: Pendente

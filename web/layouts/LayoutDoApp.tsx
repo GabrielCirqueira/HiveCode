@@ -1,4 +1,5 @@
 import { useSair } from '@/features/conta/hooks/useSair'
+import { useListarDispositivos } from '@/features/dispositivos/hooks/useDispositivos'
 import { tokensHud } from '@/shared/tema/tokensHud'
 import { EtiquetaDeStatus, GradeDePontos } from '@/shared/ui'
 import { useAuthStore } from '@/stores'
@@ -38,7 +39,9 @@ export function LayoutDoApp() {
   const usuario = useAuthStore((estado) => estado.usuario)
   const location = useLocation()
   const { mutate: sair, isPending } = useSair()
+  const { data: dispositivos } = useListarDispositivos()
   const [menuMovelAberto, setMenuMovelAberto] = useState(false)
+  const totalDispositivos = dispositivos?.length ?? 0
 
   function renderizarLinks(aoClicar?: () => void) {
     return ITENS_MENU_APP.map((item) => {
@@ -166,7 +169,11 @@ export function LayoutDoApp() {
           wrap="wrap"
         >
           <HStack gap="3">
-            <EtiquetaDeStatus variante="info">CLI · Gerencie em Dispositivos</EtiquetaDeStatus>
+            <EtiquetaDeStatus variante={totalDispositivos > 0 ? 'gratis' : 'info'}>
+              {totalDispositivos > 0
+                ? `${totalDispositivos} CLI vinculado${totalDispositivos > 1 ? 's' : ''}`
+                : 'Nenhum CLI vinculado'}
+            </EtiquetaDeStatus>
           </HStack>
           <HStack gap="3">
             <Text fontSize="sm" color={tokensHud.textoSecundario}>
