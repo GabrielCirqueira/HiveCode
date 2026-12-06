@@ -173,6 +173,16 @@ export type {
   ResultadoDePermissao,
   TipoDeAlvoDePermissao,
 } from '@/dominio/seguranca/Permissao'
+export { mapearEventoParaRegistro } from '@/dominio/sessao/mapearEventoParaRegistro'
+export {
+  type AmbienteDaSessao,
+  type ContextoDoRegistro,
+  criarRegistroDeSessao,
+  EVENTOS_SEM_REGISTRO_DE_SESSAO,
+  type RegistroDeSessao,
+  TIPOS_DE_REGISTRO_DE_SESSAO,
+  VERSAO_DO_FORMATO_DE_SESSAO,
+} from '@/dominio/sessao/RegistroDeSessao'
 export { LeitorDeChavesDeAmbiente } from '@/infra/configuracao/ambiente/LeitorDeChavesDeAmbiente'
 export {
   carregarCapacidadesDeArquivo,
@@ -212,6 +222,10 @@ export {
   ClienteDoServidorHttp,
   type OpcoesDoClienteDoServidorHttp,
 } from '@/infra/servidor/ClienteDoServidorHttp'
+export {
+  type ResultadoDaValidacaoDoRegistro,
+  validarRegistroDeSessao,
+} from '@/infra/sessoes/esquemaDoRegistroDeSessao'
 export {
   obterCaminhoPadraoDoBancoDeSessoes,
   RepositorioDeSessaoSqlite,

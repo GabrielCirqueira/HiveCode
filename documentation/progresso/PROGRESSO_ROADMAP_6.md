@@ -4,8 +4,10 @@
 
 ---
 
-### ⏳ Tópico 101 — Formato do registro de sessão
-- **Status**: Pendente
+### ✅ Tópico 101 — Formato do registro de sessão
+- **Status**: Concluído
+- **Implementação**: Criado o tipo versionado `RegistroDeSessao` (`versaoDoFormato`, `sequencia`, `instante`, `tipo`, `dados`) com os 17 tipos do contrato, incluindo `sessao_iniciada` com ambiente (versão e commit do CLI, sistema, Bun, shell, nome do projeto sem caminho absoluto, branch e commit do git). `mapearEventoParaRegistro` cobre todo `EventoDoAgente`: `TextoRecebido` e `ProvedorEmUso` ficam documentados como ignorados; os demais viram registro. O esquema zod vive em `esquemaDoRegistroDeSessao` (a camada `dominio` não importa zod) e a tabela do formato está em `documentation/api/formato-de-sessao.md`.
+- **Arquivos**: `cli/packages/core/src/dominio/sessao/RegistroDeSessao.ts`, `cli/packages/core/src/dominio/sessao/mapearEventoParaRegistro.ts`, `cli/packages/core/src/dominio/sessao/mapearEventoParaRegistro.test.ts`, `cli/packages/core/src/infra/sessoes/esquemaDoRegistroDeSessao.ts`, `cli/packages/core/src/infra/sessoes/esquemaDoRegistroDeSessao.test.ts`, `cli/packages/core/src/index.ts`, `documentation/api/formato-de-sessao.md`
 
 ### ⏳ Tópico 102 — Journal local append-only da sessão
 - **Status**: Pendente
