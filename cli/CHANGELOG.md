@@ -2,6 +2,22 @@
 
 Todas as mudanças relevantes do Hivecode CLI são registradas neste arquivo.
 
+## [0.2.2] - 2026-12-06
+
+### Adicionado
+- **Verificação automática TypeScript pós-edição (M4–M5):** detecção automática do `tsconfig.json` mais próximo para rodar `tsc --noEmit` ao final das edições, contagem real de erros de compilação, alerta explícito `⚠ verificação: N erros` quando as rodadas de correção se esgotam, leitura de `compilerOptions.paths` e busca de dependências em `package.json` ancestrais de monorepos para eliminar falsos positivos de import.
+- **Saída resumida de comandos e respostas baseadas em evidência (M12):** eventos `FerramentaConcluida` de `executarComando` carregam `saidaResumida` redigida (código de saída + últimas linhas) exibida no grupo recolhido, e o prompt de sistema exige evidência real de arquivos/saídas e explicitação de premissas em pedidos ambíguos.
+- **Continuação interativa ao atingir o limite de passos (M13):** `LoopDoAgente` oferece continuar por +10 passos via `aoAtingirLimiteDePassos` em vez de interromper tarefas grandes no meio de uma edição.
+
+### Alterado
+- **Estabilidade do pool de provedores (M6–M9):** espera curta no mesmo provedor para HTTP 429 com espera ≤ 5 s (até 2 tentativas canceláveis) evitando trocas desnecessárias; exibição amigável do tempo de retorno (`volta em Xs`, `volta em Xmin`, `volta às HH:MM` para ≥ 30 min); aprendizado de teto observado por provedor em `tokens_excedidos`; e prioridade reduzida para roteadores dinâmicos (`*/free`, `*/auto`) na escolha inicial e no pool.
+- **Menos ruído visual no chat (M10):** `AprovacaoSolicitada` deixa de criar bloco `[SISTEMA]` de 3 linhas, e `ProvedorTrocado` é exibido em uma linha compacta discreta, aviso temporário na barra de status e nota nos detalhes (`Ctrl+O`).
+- **Painel de aprovação ancorado e leitura segura em comandos compostos (M11):** `DialogoDeAprovacao` ancorado acima da entrada sem cobrir diffs, sem duplicação de alvo/detalhe, com escopo explícito em `[a]` (oculto em comandos sensíveis), fila ordenada na ponte de aprovação e liberação automática de comandos compostos exclusivamente de leitura (`|`, `;`, `&&`).
+- **Barra de atividade e acabamento visual da TUI (M13–M14):** cronômetro pausado com texto `"Aguardando sua aprovação"` durante aprovações, contagem de tokens incluindo argumentos das chamadas de ferramenta, truncamento por limite de palavra no cabeçalho/abas/erros, aba única sem título duplicado (`[01 ativa]`), diff unificado em duas colunas (`antigo novo │ ±`) com `…`, Markdown inline dentro de citações, omissão do número de linha `1` em blocos de código de 1 linha e `selectable={false}` na moldura da TUI.
+
+### Corrigido
+- **Compatibilidade com Mistral em respostas sem ferramentas (M15):** `esquemaRespostaOpenAi` passa a aceitar `tool_calls: null` (além de ausente/array), corrigindo falhas de validação com `codestral-latest`.
+
 ## [0.2.1] - 2026-12-05
 
 ### Corrigido
