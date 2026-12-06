@@ -116,7 +116,7 @@
 | 100 | Roteiro de fumaça da Parte 4 e `doctor --web` | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_5.md) |
 | 101 | Formato do registro de sessão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 102 | Journal local append-only da sessão | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
-| 103 | Redação de segredos antes de sair da máquina | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
+| 103 | Redação de segredos antes de sair da máquina | ✅ Concluído | [ver](PROGRESSO_ROADMAP_6.md) |
 | 104 | Backend de sessões: modelo e ingestão em lote | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 105 | Sincronização contínua das sessões com a web | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |
 | 106 | Página Sessões: lista e busca | ⏳ Pendente | [ver](PROGRESSO_ROADMAP_6.md) |

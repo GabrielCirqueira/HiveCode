@@ -11,8 +11,13 @@ export type ConfiguracaoDeAmbienteDeProjeto = {
   readonly permitir: readonly string[]
 }
 
+type ConfiguracaoDeRelatorio = {
+  readonly excluir: readonly string[]
+}
+
 export type ConfiguracaoDeProjeto = {
   readonly verificacao?: ConfiguracaoDeVerificacao
   readonly ambiente?: ConfiguracaoDeAmbienteDeProjeto
   readonly limiteDePassos?: number
+  readonly relatorio?: ConfiguracaoDeRelatorio
 }

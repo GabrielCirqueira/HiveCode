@@ -174,6 +174,11 @@ export type {
   ResultadoDePermissao,
   TipoDeAlvoDePermissao,
 } from '@/dominio/seguranca/Permissao'
+export {
+  formatarResumoDaRedacao,
+  redigirRegistro,
+  redigirTexto,
+} from '@/dominio/seguranca/redigirRegistro'
 export { mapearEventoParaRegistro } from '@/dominio/sessao/mapearEventoParaRegistro'
 export {
   type AmbienteDaSessao,

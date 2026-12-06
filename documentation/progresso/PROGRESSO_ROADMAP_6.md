@@ -14,8 +14,10 @@
 - **Implementação**: Cada sessão grava `~/.local/share/hivecode/sessoes/<id>.jsonl` (modo 0600, pasta 0700, fora do projeto) com uma linha JSON e `fsync`. `OuvinteDeRegistro` assina o barramento, enfileira sem bloquear o loop e avisa uma vez se o disco falhar, se a sessão passar de 40 MB ou se atingir 50 MB. Registro acima de 256 KB ganha `truncado` e `bytesOriginais`, preservando início e fim do texto. A leitura é em fluxo. `hivecode sessoes` acrescenta o bloco Journal (id, início, projeto, tamanho). Retomar conversa continua no SQLite. A TUI e o `hivecode run` ligam o journal ao abrir a sessão.
 - **Arquivos**: `cli/packages/core/src/portas/sessao/RepositorioDeJournal.ts`, `cli/packages/core/src/dominio/sessao/truncarRegistro.ts`, `cli/packages/core/src/aplicacao/sessao/OuvinteDeRegistro.ts`, `cli/packages/core/src/infra/sessoes/RepositorioDeJournalEmArquivo.ts`, `cli/packages/core/src/suporte-de-testes/sessao/RepositorioDeJournalFalso.ts`, `cli/packages/executavel/src/composicao/ligarJournalDaSessao.ts`, `cli/packages/executavel/src/abas/GestorDeAbas.ts`, `cli/packages/executavel/src/comandos/executarModoRun.ts`, `cli/packages/executavel/src/comandos/executarComandoSessoes.ts`
 
-### ⏳ Tópico 103 — Redação de segredos antes de sair da máquina
-- **Status**: Pendente
+### ✅ Tópico 103 — Redação de segredos antes de sair da máquina
+- **Status**: Concluído
+- **Implementação**: `redigirRegistro` é pura e só vale para o que sai da máquina; o journal local continua completo. Detecta prefixos de chave (`gsk_`, `sk-or-v1-`, `sk-`, `AIza`, `nvapi-`, `csk-`, `mstrl_`, `kilo_pat_`, `AQ.`), JWT, `Authorization: Bearer`, URL com usuário e senha, PEM e valores cuja chave termina em `KEY`, `TOKEN`, `SECRET` ou `PASSWORD`, trocando por `[REDIGIDO:tipo]`. Arquivos de `relatorio.excluir` (padrão `.env*`, `*.pem`, `*.key`, `id_rsa*`) viram `[ARQUIVO EXCLUÍDO]`, com o caminho preservado. `formatarResumoDaRedacao` conta segredos e arquivos. O servidor repete a varredura em `VarrerSegredosDoRegistroService`. O texto do resumo entra no `/reportar` no tópico 109.
+- **Arquivos**: `cli/packages/core/src/dominio/seguranca/redigirRegistro.ts`, `cli/packages/core/src/dominio/seguranca/redigirRegistro.test.ts`, `cli/packages/core/src/dominio/projeto/ConfiguracaoDeProjeto.ts`, `cli/packages/core/src/infra/configuracao/arquivo/configuracaoDeProjetoEmArquivo.ts`, `cli/packages/core/src/index.ts`, `src/Service/Sessao/VarrerSegredosDoRegistroService.php`
 
 ### ⏳ Tópico 104 — Backend de sessões: modelo e ingestão em lote
 - **Status**: Pendente

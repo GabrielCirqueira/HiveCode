@@ -18,10 +18,15 @@ const EsquemaDeAmbiente = z.object({
   permitir: z.array(z.string().trim().min(1)).default([]),
 })
 
+const EsquemaDeRelatorio = z.object({
+  excluir: z.array(z.string().trim().min(1)).default(['.env*', '*.pem', '*.key', 'id_rsa*']),
+})
+
 const EsquemaDeConfiguracaoDeProjeto = z.object({
   verificacao: EsquemaDeVerificacao.optional(),
   ambiente: EsquemaDeAmbiente.optional(),
   limiteDePassos: z.number().int().positive().max(100).optional(),
+  relatorio: EsquemaDeRelatorio.optional(),
 })
 
 export function validarConfiguracaoDeProjeto(
@@ -43,6 +48,7 @@ export function validarConfiguracaoDeProjeto(
     ...(resultado.data.limiteDePassos !== undefined
       ? { limiteDePassos: resultado.data.limiteDePassos }
       : {}),
+    ...(resultado.data.relatorio !== undefined ? { relatorio: resultado.data.relatorio } : {}),
   }
 }
 
