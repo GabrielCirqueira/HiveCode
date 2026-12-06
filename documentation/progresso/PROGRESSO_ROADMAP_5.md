@@ -95,8 +95,14 @@
   - Barra de progresso `X de Y provedores configurados` no topo, estado vazio com link para `/app/modelos` e integração do selo **Chave cadastrada** + modal direto em `Modelos.tsx`.
 - **Verificação**: `biome check web`, `npm run type-check`, `npm run build` e `php-cs-fixer` limpos.
 
-### ⏳ Tópico 90 — Página CLI: instalação e versão
-- **Status**: Pendente
+### ✅ Tópico 90 — Página CLI: instalação e versão
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criado o manifesto `documentation/release/manifesto.json` (versão `0.2.3`, notas e comandos/URLs/checksums para Linux, macOS, WSL e Windows).
+  - Criados `LeitorDeManifestoCli` (`src/Infra/Catalogo/`), `ObterVersaoCliService` e `CliController` expondo `GET /api/v1/cli/versao` com cache HTTP público de 10 minutos.
+  - Implementada a página `/cli` (e `/app/cli`) em `web/features/cli/Cli.tsx` com abas por sistema operacional pré-selecionadas pelo navegador, blocos `CampoDeCodigo` copiáveis, aviso resiliente quando sem manifesto, passos **Verifique** e **Vincule** (com botão **Gerar token** quando logado ou link para entrar), seção de desenvolvimento local (`--url http://localhost:8010`) e FAQ.
+- **Verificação**: `curl /api/v1/cli/versao` (HTTP 200), `php-cs-fixer`, `biome check web`, `npm run type-check` e `npm run build` limpos.
 
 ### ⏳ Tópico 91 — Token de vinculação
 - **Status**: Pendente

@@ -1,0 +1,35 @@
+{
+  "versao": "0.2.3",
+  "data": "2026-12-06",
+  "notas": [
+    "Painel de aprovação ancorado com prévia colorida das edições sem sobreposição.",
+    "Pool inteligente com espera curta em HTTP 429, aprendizado de limites e verificação TypeScript pós-edição.",
+    "Cópia no WSL em UTF-16 LE para clip.exe e seleção de mouse sem caracteres quebrados."
+  ],
+  "plataformas": {
+    "linux": {
+      "plataforma": "Linux (x64 / arm64)",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
+      "comando": "curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash"
+    },
+    "macos": {
+      "plataforma": "macOS (Apple Silicon / Intel)",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
+      "comando": "curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash"
+    },
+    "wsl": {
+      "plataforma": "WSL (Ubuntu / Debian no Windows)",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
+      "comando": "curl -fsSL https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.sh | bash"
+    },
+    "windows": {
+      "plataforma": "Windows (PowerShell)",
+      "url": "https://github.com/GabrielCirqueira/HiveCode/releases/tag/hivecode-v0.2.3",
+      "sha256": "Verificado automaticamente via SHA256SUMS durante a instalação",
+      "comando": "irm https://raw.githubusercontent.com/GabrielCirqueira/HiveCode/main/cli/scripts/instalar.ps1 | iex"
+    }
+  }
+}
