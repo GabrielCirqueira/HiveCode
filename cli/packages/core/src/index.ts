@@ -36,6 +36,10 @@ export {
   PoolDeProvedores,
 } from '@/aplicacao/pool/PoolDeProvedores'
 export {
+  type ResultadoDaSincronizacao,
+  SincronizadorDeConfiguracao,
+} from '@/aplicacao/sincronizacao/SincronizadorDeConfiguracao'
+export {
   type OpcoesDoVerificadorDeProjeto,
   type ResultadoDaVerificacao,
   VerificadorDeProjeto,
@@ -52,6 +56,13 @@ export {
   type ModoDeAnimacoes,
   type ModoDeFerramentas,
 } from '@/dominio/configuracao/ConfiguracaoDeUsuario'
+export {
+  type ConfiguracaoSincronizadaLocal,
+  derivarVariavelDeChaveWeb,
+  extrairMapaDeChavesSincronizadas,
+  mesclarProvedoresComSincronizacao,
+  type OrigemDoProvedor,
+} from '@/dominio/conta/ConfiguracaoSincronizada'
 export {
   type CredencialDeDispositivo,
   normalizarTokenDeVinculacao,
@@ -173,6 +184,10 @@ export {
 export { validarConfiguracao } from '@/infra/configuracao/arquivo/EsquemaDaConfiguracao'
 export { FonteDeConfiguracaoEmArquivo } from '@/infra/configuracao/arquivo/FonteDeConfiguracaoEmArquivo'
 export {
+  ArmazemDeChavesSincronizadasEmArquivo,
+  obterCaminhoDeChavesSincronizadas,
+} from '@/infra/conta/ArmazemDeChavesSincronizadasEmArquivo'
+export {
   ArmazemDeCredenciaisEmArquivo,
   obterCaminhoDeCredenciais,
 } from '@/infra/conta/ArmazemDeCredenciaisEmArquivo'
@@ -208,6 +223,7 @@ export { RegistradorDeUsoSqlite } from '@/infra/uso/RegistradorDeUsoSqlite'
 export type { Ferramenta } from '@/portas/agente/Ferramenta'
 export type { RepositorioDeSessao } from '@/portas/agente/RepositorioDeSessao'
 export type { SolicitadorDeAprovacao } from '@/portas/agente/SolicitadorDeAprovacao'
+export type { ArmazemDeChavesSincronizadas } from '@/portas/conta/ArmazemDeChavesSincronizadas'
 export type { ArmazemDeCredenciais } from '@/portas/conta/ArmazemDeCredenciais'
 export type { ClienteDoServidorWeb } from '@/portas/conta/ClienteDoServidorWeb'
 export type {

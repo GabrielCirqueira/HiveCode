@@ -1,5 +1,6 @@
 import { executarLogin } from '@executavel/comandos/executarLogin'
 import { executarLogout } from '@executavel/comandos/executarLogout'
+import { executarSincronizar } from '@executavel/comandos/executarSincronizar'
 import { executarStatus } from '@executavel/comandos/executarStatus'
 import type { PerfilDeServidor } from '@hivecode/core'
 
@@ -62,6 +63,9 @@ export async function despacharSubcomandoWeb(
   }
   if (comando === 'status') {
     return await executarStatus(montarOpcoesBase(resto, dependencias))
+  }
+  if (comando === 'sincronizar') {
+    return await executarSincronizar(montarOpcoesBase(resto, dependencias))
   }
   return undefined
 }

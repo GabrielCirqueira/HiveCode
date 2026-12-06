@@ -142,8 +142,14 @@
   - Implementados os subcomandos `hivecode login [--token] [--url] [--perfil] [--nome]`, `hivecode logout` e `hivecode status`, além de `/conta` na TUI e indicador `web:<perfil>` na `BarraDeStatus`, preservando o funcionamento offline sem conta e suporte a `exigirConta` em `config.json`.
 - **Verificação**: `bun run verificar` limpo (tsc, biome, depcruise 0 violações, knip 0 avisos, todos os testes incluindo servidor HTTP falso em `127.0.0.1` e verificação de permissão `0600`).
 
-### ⏳ Tópico 95 — Sincronização de chaves e provedores: web para o CLI
-- **Status**: Pendente
+### ✅ Tópico 95 — Sincronização de chaves e provedores: web para o CLI
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados `MontarConfiguracaoDoDispositivoFeature` e `ConfiguracaoController` (`GET /api/v1/dispositivo/configuracao` autenticado por dispositivo) com cálculo de `versao`, `ETag`, suporte a `If-None-Match` (`304 Not Modified`), `Cache-Control: no-store` e exclusão de provedores que podem treinar por padrão.
+  - Implementados no CLI `ConfiguracaoSincronizada`, porta `ArmazemDeChavesSincronizadas`, `ArmazemDeChavesSincronizadasEmArquivo` (`~/.config/hivecode/chaves.<perfil>.json` em modo `0600` separado das credenciais) e `SincronizadorDeConfiguracao` (sync com ETag, fallback offline não-bloqueante, detecção de revogação e remoção de chaves excluídas na web).
+  - Adicionado `hivecode sincronizar`, sincronização automática na abertura com timeout de 3s (`mesclarConfiguracaoComWeb.ts`), precedência preservada do `.env`, registro de todas as chaves sincronizadas em `LeitorDeChavesDeAmbiente` (redação automática em logs/eventos/TUI), indicador de origem (`web`, `.env`, `arquivo`) em `/provedores` e suporte no `hivecode doctor`.
+- **Verificação**: Smoke test real em localhost (`200` com `ETag` + `Cache-Control: no-store`, `If-None-Match` retornando `304`), `php-cs-fixer` (0/93) e `bun run verificar` limpos (205 testes passando, 0 violações de camadas, 0 knip).
 
 ### ⏳ Tópico 96 — Meu pool: ordem e liga/desliga sincronizados
 - **Status**: Pendente

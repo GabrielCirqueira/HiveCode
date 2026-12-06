@@ -10,6 +10,7 @@ import {
   type LinhaDeDiagnostico,
   montarRodapeDoDoctor,
 } from '@executavel/comandos/formatarTabelaDoDoctor'
+import { mesclarConfiguracaoComWeb } from '@executavel/composicao/mesclarConfiguracaoComWeb'
 import { resolverCaminhoDeProvedores } from '@executavel/composicao/resolverCaminhoDeProvedores'
 import {
   type ConfiguracaoDeProvedor,
@@ -140,15 +141,21 @@ export async function executarDoctor(opcoes: OpcoesDoDoctor = {}): Promise<Resul
     linhas.push(`Erro na configuração: ${carga.erro ?? 'erro desconhecido'}`)
     return { codigoDeSaida: 1, saida: `${linhas.join('\n')}\n` }
   }
-  const alvos = selecionarAlvos(carga.configuracao.provedores, opcoes.provedorFiltro)
+  const caminhoCap = obterCaminhoPadraoDeCapacidades(diretorioHome)
+  const contexto = criarContextoDeDiagnostico(opcoes, diretorioDoProjeto, diretorioHome, caminhoCap)
+  const configuracaoFinal = await mesclarConfiguracaoComWeb({
+    diretorioHome,
+    configuracaoLocal: carga.configuracao,
+    leitorDeChaves: contexto.leitor,
+    tentarSincronizarOnline: false,
+  })
+  const alvos = selecionarAlvos(configuracaoFinal.provedores, opcoes.provedorFiltro)
   if (opcoes.ferramentas) {
     const ligados = alvos.filter((p) => p.ligado).length
     linhas.push(
       `Aviso de cota: serão feitas ~${ligados * 3} requisição(ões) para testar ferramentas e streaming.`,
     )
   }
-  const caminhoCap = obterCaminhoPadraoDeCapacidades(diretorioHome)
-  const contexto = criarContextoDeDiagnostico(opcoes, diretorioDoProjeto, diretorioHome, caminhoCap)
   const resultados = await executarDiagnosticos(alvos, contexto)
   linhas.push(...persistirResultadosDoDoctor(opcoes, caminhoProviders, caminhoCap, contexto))
   linhas.push(`Provedores (${alvos.length}):`, ...formatarTabelaDoDoctor(resultados))

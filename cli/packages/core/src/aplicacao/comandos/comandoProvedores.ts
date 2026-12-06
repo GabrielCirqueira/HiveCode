@@ -26,6 +26,9 @@ function formatarEstado(ligado: boolean, estado: EstadoDoProvedor): string {
 
 function formatarDetalhesDeCota(item: ResumoDeEstadoDoProvedor): string {
   const partes: string[] = []
+  if (item.origem !== undefined) {
+    partes.push(item.origem === 'env' ? '.env' : item.origem)
+  }
   if (item.qualidade !== undefined) {
     partes.push(`Q${item.qualidade}`)
   }

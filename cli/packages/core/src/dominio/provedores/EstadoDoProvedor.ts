@@ -1,3 +1,5 @@
+import type { OrigemDeConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
+
 export type EstadoDoProvedor =
   | { readonly situacao: 'disponivel' }
   | { readonly situacao: 'em_espera'; readonly resetEmUtc: string; readonly motivo: string }
@@ -10,6 +12,7 @@ export type ResumoDeEstadoDoProvedor = {
   readonly prioridade: number
   readonly ligado: boolean
   readonly estado: EstadoDoProvedor
+  readonly origem?: OrigemDeConfiguracaoDeProvedor
   readonly qualidade?: number
   readonly limiteDeContexto?: number
   readonly limiteDeTokensPorRequisicao?: number

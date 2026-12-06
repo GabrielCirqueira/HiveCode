@@ -145,6 +145,7 @@ export function montarResumoDeEstado(
     prioridade: config.prioridade,
     ligado: config.ligado,
     estado,
+    ...(config.origem !== undefined ? { origem: config.origem } : {}),
     ...(config.qualidade !== undefined ? { qualidade: config.qualidade } : {}),
     ...(config.limiteDeContexto !== undefined ? { limiteDeContexto: config.limiteDeContexto } : {}),
     ...(config.limiteDeTokensPorRequisicao !== undefined

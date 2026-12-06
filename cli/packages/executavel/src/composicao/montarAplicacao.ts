@@ -7,6 +7,7 @@ import {
   type InfraestruturaDaAplicacao,
   obterMenorLimiteDeContexto,
 } from '@executavel/composicao/criarInfraestruturaDaAplicacao'
+import { mesclarConfiguracaoComWeb } from '@executavel/composicao/mesclarConfiguracaoComWeb'
 import { resolverCaminhoDeProvedores } from '@executavel/composicao/resolverCaminhoDeProvedores'
 import {
   AvaliadorDePermissao,
@@ -143,27 +144,32 @@ async function criarLoopDaAplicacao(params: ParametrosDoLoop): Promise<LoopDoAge
   })
 }
 
-async function carregarConfiguracaoComCapacidades(
-  caminhoProviders: string,
-  diretorioHome: string,
+async function carregarConfiguracaoFinal(
+  infra: InfraestruturaDaAplicacao,
+  opcoes: OpcoesDeMontagem,
 ): Promise<ConfiguracaoDoHivecode> {
-  const configuracaoBase = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
-  const capacidades = carregarCapacidadesDeArquivo(obterCaminhoPadraoDeCapacidades(diretorioHome))
-  return aplicarCapacidadesNaConfiguracao(configuracaoBase, capacidades)
-}
-
-export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<AplicacaoMontada> {
-  const inicio = performance.now()
-  const infra = criarInfraestruturaDaAplicacao(opcoes.diretorioDoProjeto, opcoes.diretorioHome)
   const caminhoProviders = resolverCaminhoDeProvedores({
     diretorioDoProjeto: infra.diretorioDoProjeto,
     diretorioHome: infra.diretorioHome,
     ...(opcoes.caminhoProviders !== undefined ? { caminhoExplicito: opcoes.caminhoProviders } : {}),
   })
-  const configuracao = await carregarConfiguracaoComCapacidades(
-    caminhoProviders,
-    infra.diretorioHome,
+  const base = await new FonteDeConfiguracaoEmArquivo(caminhoProviders).carregar()
+  const capacidades = carregarCapacidadesDeArquivo(
+    obterCaminhoPadraoDeCapacidades(infra.diretorioHome),
   )
+  return await mesclarConfiguracaoComWeb({
+    diretorioHome: infra.diretorioHome,
+    configuracaoLocal: aplicarCapacidadesNaConfiguracao(base, capacidades),
+    leitorDeChaves: infra.leitorDeChaves,
+    tentarSincronizarOnline: opcoes.clienteSubstituto === undefined,
+    ...(opcoes.buscarHttp !== undefined ? { buscarHttp: opcoes.buscarHttp } : {}),
+  })
+}
+
+export async function montarAplicacao(opcoes: OpcoesDeMontagem = {}): Promise<AplicacaoMontada> {
+  const inicio = performance.now()
+  const infra = criarInfraestruturaDaAplicacao(opcoes.diretorioDoProjeto, opcoes.diretorioHome)
+  const configuracao = await carregarConfiguracaoFinal(infra, opcoes)
   const estado = {
     poolAtual: criarPoolDaAplicacao(infra, configuracao, opcoes.buscarHttp),
     sessaoAtualId: 'sessao-inicial',

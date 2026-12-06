@@ -47,6 +47,7 @@ const TEXTO_DE_AJUDA = [
   '  hivecode login [--token T] [--url U] [--perfil local|producao] [--nome N]',
   '  hivecode logout [--perfil local|producao]',
   '  hivecode status [--perfil local|producao]',
+  '  hivecode sincronizar [--perfil local|producao]',
   '  hivecode doctor [--offline|--ferramentas|--atualizar [--aplicar]|--provedor ID]',
   '  hivecode atualizar [--verificar]',
   '  hivecode logs [--abrir]      Exibe ou abre o último arquivo de log',
@@ -54,26 +55,20 @@ const TEXTO_DE_AJUDA = [
 ].join('\n')
 
 function abrirComAplicativoDoSistema(caminho: string): void {
-  const comando =
+  const cmd =
     process.platform === 'darwin'
       ? ['open', caminho]
       : process.platform === 'win32'
         ? ['cmd', '/c', 'start', '', caminho]
         : ['xdg-open', caminho]
-  Bun.spawn(comando, { stdout: 'ignore', stderr: 'ignore' })
+  Bun.spawn(cmd, { stdout: 'ignore', stderr: 'ignore' })
 }
 
-function extrairOpcoesDeMontagem(dependencias: DependenciasDoCli): OpcoesDeMontagem {
+function extrairOpcoesDeMontagem(dep: DependenciasDoCli): OpcoesDeMontagem {
   return {
-    ...(dependencias.diretorioDoProjeto !== undefined
-      ? { diretorioDoProjeto: dependencias.diretorioDoProjeto }
-      : {}),
-    ...(dependencias.diretorioHome !== undefined
-      ? { diretorioHome: dependencias.diretorioHome }
-      : {}),
-    ...(dependencias.caminhoProviders !== undefined
-      ? { caminhoProviders: dependencias.caminhoProviders }
-      : {}),
+    ...(dep.diretorioDoProjeto !== undefined ? { diretorioDoProjeto: dep.diretorioDoProjeto } : {}),
+    ...(dep.diretorioHome !== undefined ? { diretorioHome: dep.diretorioHome } : {}),
+    ...(dep.caminhoProviders !== undefined ? { caminhoProviders: dep.caminhoProviders } : {}),
   }
 }
 

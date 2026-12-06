@@ -8,6 +8,7 @@ export type OpcoesDoLeitorDeChaves = {
   readonly diretorioDoProjeto?: string
   readonly diretorioHome?: string
   readonly ambienteDoProcesso?: Readonly<Record<string, string | undefined>>
+  readonly chavesSincronizadas?: Readonly<Record<string, string>>
 }
 
 function lerArquivoEnvSeExistir(caminho: string): Readonly<Record<string, string>> {
@@ -28,15 +29,18 @@ function obterValorNaoVazio(valor: string | undefined): string | undefined {
 
 export class LeitorDeChavesDeAmbiente implements ResolvedorDeChaves {
   private readonly valoresDeArquivo: Readonly<Record<string, string>>
+  private readonly chavesSincronizadas: Record<string, string>
   private readonly ambienteDoProcesso: Readonly<Record<string, string | undefined>>
   private readonly segredosRegistrados: Set<string>
 
   private constructor(
     valoresDeArquivo: Readonly<Record<string, string>>,
     ambienteDoProcesso: Readonly<Record<string, string | undefined>>,
+    chavesSincronizadas: Readonly<Record<string, string>> = {},
   ) {
     this.valoresDeArquivo = valoresDeArquivo
     this.ambienteDoProcesso = ambienteDoProcesso
+    this.chavesSincronizadas = {}
     this.segredosRegistrados = new Set<string>()
     for (const valor of Object.values(valoresDeArquivo)) {
       const limpo = obterValorNaoVazio(valor)
@@ -44,6 +48,7 @@ export class LeitorDeChavesDeAmbiente implements ResolvedorDeChaves {
         this.segredosRegistrados.add(limpo)
       }
     }
+    this.registrarChavesSincronizadas(chavesSincronizadas)
   }
 
   static carregar(opcoes: OpcoesDoLeitorDeChaves = {}): LeitorDeChavesDeAmbiente {
@@ -55,7 +60,28 @@ export class LeitorDeChavesDeAmbiente implements ResolvedorDeChaves {
     const valoresGlobais = lerArquivoEnvSeExistir(caminhoGlobal)
     const valoresDoProjeto = lerArquivoEnvSeExistir(caminhoDoProjeto)
     const combinados: Record<string, string> = { ...valoresGlobais, ...valoresDoProjeto }
-    return new LeitorDeChavesDeAmbiente(combinados, ambienteDoProcesso)
+    return new LeitorDeChavesDeAmbiente(
+      combinados,
+      ambienteDoProcesso,
+      opcoes.chavesSincronizadas ?? {},
+    )
+  }
+
+  registrarChavesSincronizadas(chaves: Readonly<Record<string, string>>): void {
+    for (const [variavel, valor] of Object.entries(chaves)) {
+      const limpo = obterValorNaoVazio(valor)
+      if (limpo) {
+        this.chavesSincronizadas[variavel] = limpo
+        this.segredosRegistrados.add(limpo)
+      }
+    }
+  }
+
+  possuiChaveEmEnv(variavelDaChave: string): boolean {
+    return (
+      obterValorNaoVazio(this.ambienteDoProcesso[variavelDaChave]) !== undefined ||
+      obterValorNaoVazio(this.valoresDeArquivo[variavelDaChave]) !== undefined
+    )
   }
 
   obterChave(variavelDaChave: string): string | undefined {
@@ -64,7 +90,10 @@ export class LeitorDeChavesDeAmbiente implements ResolvedorDeChaves {
       this.segredosRegistrados.add(doProcesso)
       return doProcesso
     }
-    return obterValorNaoVazio(this.valoresDeArquivo[variavelDaChave])
+    return (
+      obterValorNaoVazio(this.valoresDeArquivo[variavelDaChave]) ??
+      obterValorNaoVazio(this.chavesSincronizadas[variavelDaChave])
+    )
   }
 
   listarSegredosConhecidos(): readonly string[] {

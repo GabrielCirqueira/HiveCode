@@ -4,6 +4,8 @@ export type PoliticaDePrivacidade = 'nao_treina' | 'pode_treinar'
 
 type NivelDeQualidade = 1 | 2 | 3
 
+export type OrigemDeConfiguracaoDeProvedor = 'web' | 'env' | 'arquivo'
+
 export type ConfiguracaoDeProvedor = {
   readonly id: string
   readonly urlBase: string
@@ -18,6 +20,7 @@ export type ConfiguracaoDeProvedor = {
   readonly qualidade?: NivelDeQualidade
   readonly limiteDeTokensPorRequisicao?: number
   readonly limiteDeTokensPorMinuto?: number
+  readonly origem?: OrigemDeConfiguracaoDeProvedor
 }
 
 export type ConfiguracaoDoHivecode = {
