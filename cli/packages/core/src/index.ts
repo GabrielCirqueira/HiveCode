@@ -23,6 +23,7 @@ export {
   montarPromptDeSistema,
 } from '@/aplicacao/contexto/montarPromptDeSistema'
 export { AvaliadorDePermissao } from '@/aplicacao/permissoes/AvaliadorDePermissao'
+export { escolherProvedorInicial } from '@/aplicacao/pool/ordenarEntradasParaPedido'
 export {
   type DependenciasDoPool,
   type EntradaDeProvedorNoPool,

@@ -15,3 +15,8 @@
 | M2 | Lista ordenada preserva o número original | ✅ Concluído | 05/12/2026 | [ver](MELHORIAS_1.md) |
 | M3 | Código inline sem espaços extras na TUI | ✅ Concluído | 05/12/2026 | [ver](MELHORIAS_1.md) |
 | M4 | Verificação `tsc` automática pós-edição e relato explícito de erros | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M5 | Leitura de path aliases do `tsconfig.json` na checagem de imports | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M6 | Esperar cooldown curto (≤ 5 s) no mesmo provedor sem trocar de modelo | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M7 | Formatar esperas longas de retorno como horário local (`volta às HH:MM`) | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M8 | Estimativa de teto observado e compactação preventiva por tamanho de contexto | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |
+| M9 | Evitar `openrouter/free` e roteadores dinâmicos como provedor inicial | ✅ Concluído | 06/12/2026 | [ver](MELHORIAS_1.md) |

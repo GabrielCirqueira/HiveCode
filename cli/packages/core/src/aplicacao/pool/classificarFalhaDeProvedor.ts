@@ -9,6 +9,7 @@ import { ErroDeComunicacaoComProvedor } from '@/dominio/erros/ErroDeComunicacaoC
 import { LimiteDoProvedorAtingido } from '@/dominio/erros/LimiteDoProvedorAtingido'
 import { RequisicaoCancelada } from '@/dominio/erros/RequisicaoCancelada'
 import type { MotivoDeTrocaDeProvedor } from '@/dominio/eventos/EventoDoAgente'
+import { formatarRetornoDeProvedor } from '@/dominio/eventos/formatarTrocaDeProvedor'
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 import type { EstadoDoProvedor } from '@/dominio/provedores/EstadoDoProvedor'
 import type { ResultadoDoUso } from '@/dominio/provedores/RegistroDeUso'
@@ -58,7 +59,7 @@ function classificarLimite(
     tipo: 'fazer_fallback',
     novoEstado: { situacao: 'em_espera', resetEmUtc, motivo: erro.message },
     resultadoDoUso: 'limite',
-    motivoCurto: `limite, volta em ${esperaSegundos}s`,
+    motivoCurto: `limite, ${formatarRetornoDeProvedor(esperaSegundos, agoraEmMs)}`,
     motivoDeTroca: 'limite',
     statusHttp: 429,
     resetEmUtc,

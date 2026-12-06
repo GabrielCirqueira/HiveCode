@@ -106,7 +106,13 @@ export function criarPoolDaAplicacao(
 
 export function obterMenorLimiteDeContexto(provedores: readonly ConfiguracaoDeProvedor[]): number {
   const limites = provedores
-    .filter((item) => item.ligado && item.limiteDeContexto !== undefined)
-    .map((item) => item.limiteDeContexto ?? LIMITE_DE_CONTEXTO_PADRAO)
+    .filter((item) => item.ligado)
+    .map((item) => {
+      const candidatos = [item.limiteDeContexto, item.limiteDeTokensPorRequisicao].filter(
+        (v): v is number => v !== undefined && v > 0,
+      )
+      return candidatos.length > 0 ? Math.min(...candidatos) : undefined
+    })
+    .filter((v): v is number => v !== undefined)
   return limites.length > 0 ? Math.min(...limites) : LIMITE_DE_CONTEXTO_PADRAO
 }

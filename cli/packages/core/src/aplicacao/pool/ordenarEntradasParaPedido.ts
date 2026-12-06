@@ -1,9 +1,27 @@
 import type { ConfiguracaoDeProvedor } from '@/dominio/provedores/Configuracao'
 
+const QUALIDADE_ROTEADOR_DINAMICO = 1
 const QUALIDADE_PADRAO = 2
 
 export type EntradaOrdenavel = {
   readonly configuracao: ConfiguracaoDeProvedor
+}
+
+function ehModeloRoteadorDinamico(modelo: string): boolean {
+  const normalizado = modelo.trim().toLowerCase()
+  return (
+    normalizado === 'openrouter/free' ||
+    normalizado === 'openrouter/auto' ||
+    normalizado.endsWith('/free') ||
+    normalizado.endsWith('/auto')
+  )
+}
+
+function obterQualidadeEfetiva(config: ConfiguracaoDeProvedor): number {
+  if (config.qualidade !== undefined) {
+    return config.qualidade
+  }
+  return ehModeloRoteadorDinamico(config.modelo) ? QUALIDADE_ROTEADOR_DINAMICO : QUALIDADE_PADRAO
 }
 
 function compararEntradas(
@@ -11,9 +29,18 @@ function compararEntradas(
   b: EntradaOrdenavel,
   exigeFerramentas: boolean,
 ): number {
+  const dinamicoA = ehModeloRoteadorDinamico(a.configuracao.modelo)
+  const dinamicoB = ehModeloRoteadorDinamico(b.configuracao.modelo)
+  if (
+    dinamicoA !== dinamicoB &&
+    a.configuracao.qualidade === undefined &&
+    b.configuracao.qualidade === undefined
+  ) {
+    return dinamicoA ? 1 : -1
+  }
   if (exigeFerramentas) {
-    const qualidadeA = a.configuracao.qualidade ?? QUALIDADE_PADRAO
-    const qualidadeB = b.configuracao.qualidade ?? QUALIDADE_PADRAO
+    const qualidadeA = obterQualidadeEfetiva(a.configuracao)
+    const qualidadeB = obterQualidadeEfetiva(b.configuracao)
     if (qualidadeA !== qualidadeB) {
       return qualidadeB - qualidadeA
     }
@@ -45,4 +72,11 @@ export function ordenarEntradasParaPedido<T extends EntradaOrdenavel>(
     ...ordenadas.slice(0, indicePreferido),
     ...ordenadas.slice(indicePreferido + 1),
   ]
+}
+
+export function escolherProvedorInicial(
+  provedores: readonly ConfiguracaoDeProvedor[],
+): ConfiguracaoDeProvedor | undefined {
+  const ativos = provedores.filter((item) => item.ligado).map((configuracao) => ({ configuracao }))
+  return ordenarEntradasParaPedido(ativos, true)[0]?.configuracao
 }

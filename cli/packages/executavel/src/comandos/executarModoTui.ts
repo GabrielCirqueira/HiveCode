@@ -15,6 +15,7 @@ import type { AplicacaoMontada } from '@executavel/composicao/montarAplicacao'
 import { criarSugestorDeArquivosDoProjeto } from '@executavel/composicao/sugerirArquivosDoProjeto'
 import {
   carregarConfiguracaoDeUsuario,
+  escolherProvedorInicial,
   type Sessao,
   salvarConfiguracaoDeUsuario,
 } from '@hivecode/core'
@@ -37,7 +38,7 @@ function obterProvedorInicial(aplicacao: AplicacaoMontada): {
   readonly id: string
   readonly modelo: string
 } {
-  const primeiro = aplicacao.configuracao.provedores.find((item) => item.ligado)
+  const primeiro = escolherProvedorInicial(aplicacao.configuracao.provedores)
   return primeiro
     ? { id: primeiro.id, modelo: primeiro.modelo }
     : { id: 'nenhum', modelo: 'indisponível' }

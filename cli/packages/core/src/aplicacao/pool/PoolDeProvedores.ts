@@ -1,5 +1,9 @@
 import { estimarTokensDoPedido } from '@/aplicacao/contexto/estimarTokensDoHistorico'
 import {
+  type FuncaoDeEspera,
+  tentarComEsperaDeCooldownCurto,
+} from '@/aplicacao/pool/aguardarCooldownCurto'
+import {
   ehErroDeCorpoEquivalenteEmTodos,
   extrairFalhasPublicas,
   montarErroDePoolEsgotado,
@@ -11,6 +15,7 @@ import {
   compactarPedidoSobPressao,
   montarResumoDeEstado,
   obterEstadoAtualizadoDoProvedor,
+  registrarTetoObservadoDeTokens,
   selecionarEntradasElegiveis,
 } from '@/aplicacao/pool/filtrarElegiveisDoPool'
 import { JanelaDeTokensPorMinuto } from '@/aplicacao/pool/JanelaDeTokensPorMinuto'
@@ -43,6 +48,7 @@ export type DependenciasDoPool = {
   readonly registradorDeLogs?: RegistradorDeLogs
   readonly limiteDeTentativas?: number
   readonly esperaErroDeProvedorEmMs?: number
+  readonly aguardarMs?: FuncaoDeEspera
 }
 
 export class PoolDeProvedores implements ClienteDeProvedor {
@@ -51,6 +57,7 @@ export class PoolDeProvedores implements ClienteDeProvedor {
   private readonly limiteDeTentativas: number
   private readonly esperaErroDeProvedorEmMs: number
   private readonly janelaDeTokens = new JanelaDeTokensPorMinuto()
+  private readonly tetosObservados = new Map<string, number>()
 
   constructor(private readonly dependencias: DependenciasDoPool) {
     this.entradasOrdenadas = [...dependencias.entradas].sort(
@@ -69,21 +76,13 @@ export class PoolDeProvedores implements ClienteDeProvedor {
   }
 
   async listarEstados(): Promise<readonly ResumoDeEstadoDoProvedor[]> {
-    const agoraEmMs = this.dependencias.relogio.agoraEmMilissegundos()
+    const agora = this.dependencias.relogio.agoraEmMilissegundos()
+    const repo = this.dependencias.repositorioDeEstado
     const resumos: ResumoDeEstadoDoProvedor[] = []
-    for (const entrada of this.entradasOrdenadas) {
-      const estado = await obterEstadoAtualizadoDoProvedor(
-        this.dependencias.repositorioDeEstado,
-        entrada.configuracao.id,
-        agoraEmMs,
-      )
-      resumos.push(
-        montarResumoDeEstado(
-          entrada.configuracao,
-          estado,
-          this.janelaDeTokens.obterUsoAtual(entrada.configuracao.id, agoraEmMs),
-        ),
-      )
+    for (const { configuracao } of this.entradasOrdenadas) {
+      const estado = await obterEstadoAtualizadoDoProvedor(repo, configuracao.id, agora)
+      const uso = this.janelaDeTokens.obterUsoAtual(configuracao.id, agora)
+      resumos.push(montarResumoDeEstado(configuracao, estado, uso))
     }
     return resumos
   }
@@ -102,9 +101,14 @@ export class PoolDeProvedores implements ClienteDeProvedor {
       agoraEmMs: this.dependencias.relogio.agoraEmMilissegundos(),
       repositorioDeEstado: this.dependencias.repositorioDeEstado,
       janelaDeTokens: this.janelaDeTokens,
+      tetosObservados: this.tetosObservados,
     })
     if (selecao.todosPuladosPorTamanho && !jaCompactouSobPressao) {
-      const compactado = await compactarPedidoSobPressao(this.entradasOrdenadas, pedido)
+      const compactado = await compactarPedidoSobPressao(
+        this.entradasOrdenadas,
+        pedido,
+        this.tetosObservados,
+      )
       if (compactado) {
         this.dependencias.barramentoDeEventos?.emitir({
           tipo: 'ErroOcorrido',
@@ -132,9 +136,7 @@ export class PoolDeProvedores implements ClienteDeProvedor {
 
     for (let tentativa = 0; tentativa < teto; tentativa++) {
       const entrada = elegiveis[tentativa]
-      if (!entrada) {
-        break
-      }
+      if (!entrada) break
       const ultimaFalha = falhas.at(-1)
       if (ultimaFalha !== undefined) {
         notificarTrocaDeProvedor(
@@ -150,12 +152,8 @@ export class PoolDeProvedores implements ClienteDeProvedor {
         modelo: entrada.configuracao.modelo,
       })
       const resposta = await this.tentarEntrada(entrada, pedido, tokensEstimados, falhas)
-      if (resposta) {
-        return resposta
-      }
-      if (ehErroDeCorpoEquivalenteEmTodos(falhas)) {
-        throw falhas[0]?.erroOriginal
-      }
+      if (resposta) return resposta
+      if (ehErroDeCorpoEquivalenteEmTodos(falhas)) throw falhas[0]?.erroOriginal
     }
 
     throw await montarErroDePoolEsgotado(
@@ -173,18 +171,22 @@ export class PoolDeProvedores implements ClienteDeProvedor {
     falhas: RegistroDeFalhaInterna[],
   ): Promise<RespostaDeConversa | undefined> {
     const deps = this.dependencias
-    try {
-      return await registrarSucessoDoPool({
-        configuracao: entrada.configuracao,
-        resposta: await entrada.cliente.conversar(pedido),
-        tokensEstimados,
-        janelaDeTokens: this.janelaDeTokens,
-        relogio: deps.relogio,
-        ...(deps.registradorDeUso ? { registrador: deps.registradorDeUso } : {}),
-      })
-    } catch (erro) {
-      falhas.push(
-        await tratarErroDeTentativaNoPool({
+    const resultado = await tentarComEsperaDeCooldownCurto({
+      provedorId: entrada.configuracao.id,
+      repositorioDeEstado: deps.repositorioDeEstado,
+      ...(deps.aguardarMs ? { aguardarMs: deps.aguardarMs } : {}),
+      ...(pedido.sinalDeCancelamento ? { sinal: pedido.sinalDeCancelamento } : {}),
+      tentar: async () =>
+        registrarSucessoDoPool({
+          configuracao: entrada.configuracao,
+          resposta: await entrada.cliente.conversar(pedido),
+          tokensEstimados,
+          janelaDeTokens: this.janelaDeTokens,
+          relogio: deps.relogio,
+          ...(deps.registradorDeUso ? { registrador: deps.registradorDeUso } : {}),
+        }),
+      tratarErro: (erro) =>
+        tratarErroDeTentativaNoPool({
           configuracao: entrada.configuracao,
           erro,
           esperaErroDeProvedorEmMs: this.esperaErroDeProvedorEmMs,
@@ -196,8 +198,12 @@ export class PoolDeProvedores implements ClienteDeProvedor {
             ? { sinalDeCancelamento: pedido.sinalDeCancelamento }
             : {}),
         }),
-      )
-      return undefined
+    })
+    if (resultado.sucesso) return resultado.valor
+    if (resultado.falha.motivoDeTroca === 'tokens_excedidos') {
+      registrarTetoObservadoDeTokens(this.tetosObservados, entrada.configuracao.id, tokensEstimados)
     }
+    falhas.push(resultado.falha)
+    return undefined
   }
 }

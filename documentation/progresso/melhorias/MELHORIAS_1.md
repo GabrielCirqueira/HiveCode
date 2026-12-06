@@ -43,3 +43,53 @@
 - **Arquivos**: `cli/packages/core/src/aplicacao/verificacao/VerificadorDeProjeto.ts`, `cli/packages/core/src/aplicacao/agente/executarLoteDeChamadas.ts`, `cli/packages/core/src/aplicacao/agente/LoopDoAgente.ts`, `cli/packages/executavel/src/composicao/montarAplicacao.ts`, `cli/packages/core/src/aplicacao/verificacao/VerificadorDeProjeto.test.ts`, `cli/packages/tui/src/componentes/ConteudoMarkdown.test.tsx`
 
 ---
+
+### ✅ Melhoria 5 — Leitura de path aliases do `tsconfig.json` na checagem de imports
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: A detecção de dependências ausentes após edição tratava aliases do `tsconfig.json` (como `@tui/layout` e `@tui/temas`) como pacotes npm inexistentes, gerando avisos falsos positivos que ensinavam o modelo a ignorar avisos legítimos. Além disso, em monorepos, parava no primeiro `package.json` do pacote sem ler dependências declaradas na raiz.
+- **Solução**: `detectarDependenciasAusentesNoArquivo` passou a coletar `compilerOptions.paths` de todos os `tsconfig.json` ancestrais (tolerando comentários JSONC e vírgulas finais) e dependências declaradas em todos os `package.json` ancestrais; `extrairPacotesExternos` ignora especificadores que correspondem aos aliases configurados e continua alertando pacotes realmente ausentes.
+- **Arquivos**: `cli/packages/core/src/dominio/verificacao/extrairPacotesExternos.ts`, `cli/packages/core/src/infra/ferramentas/suporte/verificarDependenciasDoArquivo.ts`, `cli/packages/core/src/aplicacao/verificacao/VerificadorDeProjeto.test.ts`
+
+---
+
+### ✅ Melhoria 6 — Esperar cooldown curto (≤ 5 s) no mesmo provedor sem trocar de modelo
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Quando um provedor devolvia HTTP 429 com espera curta (como o limite de 1 req/s da cota gratuita do Mistral), o `PoolDeProvedores` trocava imediatamente para outro modelo/provedor, causando várias trocas no meio da mesma tarefa e degradando a consistência das chamadas de ferramenta.
+- **Solução**: Criado `aguardarCooldownCurto.ts` e integrado ao `PoolDeProvedores`: em HTTP 429 com `voltaEmSegundos ≤ 5`, o pool aguarda o tempo curto (respeitando `AbortSignal`, até 2 retentativas por requisição), restaura o estado do provedor para disponível e tenta novamente no mesmo modelo antes de recorrer a fallback.
+- **Arquivos**: `cli/packages/core/src/aplicacao/pool/aguardarCooldownCurto.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.test.ts`
+
+---
+
+### ✅ Melhoria 7 — Formatar esperas longas de retorno como horário local (`volta às HH:MM`)
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Quando um provedor com cota diária (como o OpenRouter, com reset à meia-noite UTC) atingia o limite, a interface exibia o tempo bruto em segundos (ex.: `volta em 19943s`), difícil de interpretar rapidamente.
+- **Solução**: Criada a função pura `formatarRetornoDeProvedor` em `formatarTrocaDeProvedor.ts` (usada nas mensagens de troca e na classificação de 429): exibe `volta em Xs` abaixo de 1 minuto, `volta em Xmin` entre 1 e 29 minutos, e `volta às HH:MM` no horário local a partir de 30 minutos.
+- **Arquivos**: `cli/packages/core/src/dominio/eventos/formatarTrocaDeProvedor.ts`, `cli/packages/core/src/dominio/eventos/formatarTrocaDeProvedor.test.ts`, `cli/packages/core/src/aplicacao/pool/classificarFalhaDeProvedor.ts`
+
+---
+
+### ✅ Melhoria 8 — Estimativa de teto observado e compactação preventiva por tamanho de contexto
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Provedores com teto efetivo menor por requisição (como Groq e Mistral gratuitos) falhavam repetidamente com "contexto excedido" no meio da conversa, pois o compactador ignorava `limiteDeTokensPorRequisicao` e o pool não memorizava tetos rejeitados por HTTP 413/400 na sessão.
+- **Solução**: `obterMenorLimiteDeContexto` passou a considerar o menor valor entre `limiteDeContexto` e `limiteDeTokensPorRequisicao`; `PoolDeProvedores` agora aprende o teto observado na sessão (`registrarTetoObservadoDeTokens`) ao receber `tokens_excedidos`, evitando reenviar pedidos grandes ao mesmo provedor e roteando antes de falhar (ou compactando sob pressão); configurados tetos realistas em `providers.json` (`groq`: 12 000, `mistral`: 32 000).
+- **Arquivos**: `cli/packages/core/src/aplicacao/pool/filtrarElegiveisDoPool.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.test.ts`, `cli/packages/executavel/src/composicao/criarInfraestruturaDaAplicacao.ts`, `cli/providers.json`
+
+---
+
+### ✅ Melhoria 9 — Evitar `openrouter/free` e roteadores dinâmicos como provedor inicial
+
+- **Status**: Concluído
+- **Data**: 6 de dezembro de 2026
+- **Problema**: Modelos roteadores dinâmicos como `openrouter/free` e `openrouter/auto` sorteiam um modelo diferente a cada requisição, gerando inconsistências e alucinações; quando apareciam como provedor inicial ou com prioridade alta, assumiam a sessão no lugar de provedores determinísticos.
+- **Solução**: `ordenarEntradasParaPedido` passou a rebaixar automaticamente modelos roteadores dinâmicos (`openrouter/free`, `openrouter/auto`, `*/free`, `*/auto`) para qualidade efetiva menor quando há provedores determinísticos disponíveis, mantendo-os apenas como fallback (ou escolha explícita via `/modelo`); criada `escolherProvedorInicial` usada também na montagem do cabeçalho da TUI (`executarModoTui.ts`) e ajustadas as prioridades/qualidades em `providers.json`.
+- **Arquivos**: `cli/packages/core/src/aplicacao/pool/ordenarEntradasParaPedido.ts`, `cli/packages/core/src/index.ts`, `cli/packages/executavel/src/comandos/executarModoTui.ts`, `cli/packages/core/src/aplicacao/pool/PoolDeProvedores.test.ts`, `cli/providers.json`
+
+---

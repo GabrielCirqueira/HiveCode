@@ -25,6 +25,7 @@ export type ContextoDeSelecaoDoPool = {
   readonly agoraEmMs: number
   readonly repositorioDeEstado: RepositorioDeEstadoDosProvedores
   readonly janelaDeTokens: JanelaDeTokensPorMinuto
+  readonly tetosObservados?: ReadonlyMap<string, number>
 }
 
 export type ResultadoDeSelecaoDoPool<T> = {
@@ -37,10 +38,12 @@ function verificarLimitesDeTokens(
   config: ConfiguracaoDeProvedor,
   contexto: ContextoDeSelecaoDoPool,
 ): FalhaDeTentativaDeProvedor | undefined {
+  const tetoObservado = contexto.tetosObservados?.get(config.id)
   if (
     (config.limiteDeContexto !== undefined && contexto.tokensEstimados > config.limiteDeContexto) ||
     (config.limiteDeTokensPorRequisicao !== undefined &&
-      contexto.tokensEstimados > config.limiteDeTokensPorRequisicao)
+      contexto.tokensEstimados > config.limiteDeTokensPorRequisicao) ||
+    (tetoObservado !== undefined && contexto.tokensEstimados > tetoObservado)
   ) {
     return { provedorId: config.id, motivo: 'tokens_excedidos' }
   }
@@ -154,13 +157,29 @@ export function montarResumoDeEstado(
   }
 }
 
+export function registrarTetoObservadoDeTokens(
+  tetos: Map<string, number>,
+  provedorId: string,
+  tokensEstimados: number,
+): void {
+  const anterior = tetos.get(provedorId)
+  const novoTeto = Math.max(1_024, Math.floor(tokensEstimados * 0.9))
+  tetos.set(provedorId, anterior !== undefined ? Math.min(anterior, novoTeto) : novoTeto)
+}
+
 export async function compactarPedidoSobPressao(
   entradas: readonly EntradaFiltravel[],
   pedido: PedidoDeConversa,
+  tetosObservados?: ReadonlyMap<string, number>,
 ): Promise<{ readonly pedido: PedidoDeConversa; readonly limiteUsado: number } | undefined> {
   const limites = entradas
     .filter((e) => e.configuracao.ligado)
-    .map((e) => e.configuracao.limiteDeTokensPorRequisicao ?? e.configuracao.limiteDeContexto)
+    .map(
+      (e) =>
+        tetosObservados?.get(e.configuracao.id) ??
+        e.configuracao.limiteDeTokensPorRequisicao ??
+        e.configuracao.limiteDeContexto,
+    )
     .filter((v): v is number => v !== undefined && v > 0)
   const limiteUsado = limites.length > 0 ? Math.min(...limites) : LIMITE_MINIMO_COMPACTACAO_PRESSAO
   const compactador = new CompactadorDeHistorico({ limiteDeContextoEmTokens: limiteUsado })

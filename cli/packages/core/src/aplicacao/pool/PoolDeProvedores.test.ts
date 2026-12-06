@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { escolherProvedorInicial } from '@/aplicacao/pool/ordenarEntradasParaPedido'
 import { PoolDeProvedores } from '@/aplicacao/pool/PoolDeProvedores'
 import type { PedidoDeConversa } from '@/dominio/conversa/Conversa'
 import { ChaveDeProvedorInvalida } from '@/dominio/erros/ChaveDeProvedorInvalida'
@@ -597,5 +598,97 @@ describe('PoolDeProvedores', () => {
 
     relogio.avancarMilissegundos(61_000)
     expect((await pool.conversar(PEDIDO_SIMPLES)).texto).toBe('groq-apos-janela')
+  })
+
+  it('aguarda_cooldown_curto_no_mesmo_provedor_sem_trocar_de_modelo', async () => {
+    const agora = Date.UTC(2026, 0, 1, 12, 0, 0)
+    const relogio = new RelogioFalso(agora)
+    const barramento = new BarramentoDeEventosFalso()
+    const esperas: number[] = []
+    const mistral = new ClienteDeProvedorFalso('mistral')
+      .falharCom(
+        LimiteDoProvedorAtingido.paraProvedor('mistral', new Date(agora + 1_000).toISOString()),
+      )
+      .responderCom({ texto: 'mistral-apos-1s', chamadas: [] })
+    const openrouter = new ClienteDeProvedorFalso('openrouter').responderCom({
+      texto: 'nao-deveria-trocar',
+      chamadas: [],
+    })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: criarConfig('mistral', 1), cliente: mistral },
+        { configuracao: criarConfig('openrouter', 2), cliente: openrouter },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio,
+      barramentoDeEventos: barramento,
+      aguardarMs: async (ms) => {
+        esperas.push(ms)
+        relogio.avancarMilissegundos(ms)
+      },
+    })
+
+    const resposta = await pool.conversar(PEDIDO_SIMPLES)
+    expect(resposta.texto).toBe('mistral-apos-1s')
+    expect(esperas).toEqual([1_000])
+    expect(openrouter.pedidosRecebidos).toHaveLength(0)
+    expect(barramento.eventosEmitidos.some((e) => e.tipo === 'ProvedorTrocado')).toBe(false)
+  })
+
+  it('aprende_teto_observado_em_tokens_excedidos_e_escolhe_provedor_maior_antes_de_falhar', async () => {
+    const groq = new ClienteDeProvedorFalso('groq').falharCom(
+      ErroDeComunicacaoComProvedor.respostaHttp('groq', 413, 'Request too large'),
+    )
+    const gemini = new ClienteDeProvedorFalso('gemini')
+      .responderCom({ texto: 'gemini-1', chamadas: [] })
+      .responderCom({ texto: 'gemini-2', chamadas: [] })
+
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: criarConfig('groq', 1, { limiteDeContexto: 131_072 }), cliente: groq },
+        {
+          configuracao: criarConfig('gemini', 2, { limiteDeContexto: 1_000_000 }),
+          cliente: gemini,
+        },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio: new RelogioFalso(),
+    })
+
+    const pedidoGrande: PedidoDeConversa = {
+      mensagens: [{ papel: 'usuario', conteudo: 'x'.repeat(12_000) }],
+    }
+    expect((await pool.conversar(pedidoGrande)).texto).toBe('gemini-1')
+    expect(groq.pedidosRecebidos).toHaveLength(1)
+
+    expect((await pool.conversar(pedidoGrande)).texto).toBe('gemini-2')
+    expect(groq.pedidosRecebidos).toHaveLength(1)
+  })
+
+  it('evita_openrouter_free_como_provedor_inicial_quando_ha_provedor_deterministico', async () => {
+    const configOpenRouter = criarConfig('openrouter', 1, { modelo: 'openrouter/free' })
+    const configGroq = criarConfig('groq', 2, { modelo: 'qwen/qwen3.8-27b' })
+    expect(escolherProvedorInicial([configOpenRouter, configGroq])?.id).toBe('groq')
+
+    const openrouter = new ClienteDeProvedorFalso('openrouter').responderCom({
+      texto: 'fallback-openrouter',
+      chamadas: [],
+    })
+    const groq = new ClienteDeProvedorFalso('groq').responderCom({
+      texto: 'deterministico-groq',
+      chamadas: [],
+    })
+    const pool = new PoolDeProvedores({
+      entradas: [
+        { configuracao: configOpenRouter, cliente: openrouter },
+        { configuracao: configGroq, cliente: groq },
+      ],
+      repositorioDeEstado: new RepositorioDeEstadoDosProvedoresFalso(),
+      relogio: new RelogioFalso(),
+    })
+
+    expect((await pool.conversar(PEDIDO_SIMPLES)).texto).toBe('deterministico-groq')
+    expect(openrouter.pedidosRecebidos).toHaveLength(0)
   })
 })

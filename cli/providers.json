@@ -9,7 +9,8 @@
       "tipoDeCota": "dia",
       "privacidade": "nao_treina",
       "ligado": true,
-      "limiteDeContexto": 131072
+      "limiteDeContexto": 131072,
+      "limiteDeTokensPorRequisicao": 12000
     },
     {
       "id": "cerebras",
@@ -20,7 +21,8 @@
       "tipoDeCota": "minuto",
       "privacidade": "nao_treina",
       "ligado": true,
-      "limiteDeContexto": 131072
+      "limiteDeContexto": 131072,
+      "limiteDeTokensPorRequisicao": 12000
     },
     {
       "id": "openrouter",
@@ -28,6 +30,7 @@
       "modelo": "openrouter/auto",
       "variavelDaChave": "OPENROUTER_API_KEY",
       "prioridade": 3,
+      "qualidade": 1,
       "tipoDeCota": "dia",
       "privacidade": "nao_treina",
       "ligado": true,
