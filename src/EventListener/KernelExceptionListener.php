@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\EventListener;
 
+use App\Interface\ExcecaoComCodigoInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,6 +17,8 @@ use Symfony\Component\Validator\Exception\ValidationFailedException;
 #[AsEventListener(event: KernelEvents::EXCEPTION)]
 final class KernelExceptionListener
 {
+    private const array STATUS_DOMINIO_PERMITIDOS = [400, 401, 403, 404, 409, 422, 426, 429, 500, 502];
+
     public function __construct(
         private readonly LoggerInterface $logger,
     ) {
@@ -32,6 +35,7 @@ final class KernelExceptionListener
 
         $statusCode = Response::HTTP_INTERNAL_SERVER_ERROR;
         $mensagem = 'Ocorreu um erro interno no servidor.';
+        $codigo = null;
         $detalhes = null;
 
         if ($exception->getPrevious() instanceof ValidationFailedException) {
@@ -41,6 +45,7 @@ final class KernelExceptionListener
         if ($exception instanceof ValidationFailedException) {
             $statusCode = Response::HTTP_UNPROCESSABLE_ENTITY;
             $mensagem = 'Dados de formulário inválidos.';
+            $codigo = 'validacao_falhou';
             $detalhes = [];
 
             foreach ($exception->getViolations() as $violation) {
@@ -48,13 +53,16 @@ final class KernelExceptionListener
             }
         } elseif ($exception instanceof \DomainException) {
             $code = $exception->getCode();
-            $statusCode = (in_array($code, [400, 401, 403, 404, 409, 422, 500, 502], true))
+            $statusCode = in_array($code, self::STATUS_DOMINIO_PERMITIDOS, true)
                 ? (int) $code
                 : Response::HTTP_BAD_REQUEST;
 
             $mensagem = $exception->getMessage();
+            if ($exception instanceof ExcecaoComCodigoInterface) {
+                $codigo = $exception->codigoDeErro();
+            }
 
-            $this->logger->warning('Domain Exception capturada', [
+            $this->logger->warning('Exceção de domínio capturada', [
                 'message' => $mensagem,
                 'code' => $statusCode,
                 'path' => $request->getPathInfo(),
@@ -67,7 +75,6 @@ final class KernelExceptionListener
                 'message' => $exception->getMessage(),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
-                'trace' => $exception->getTraceAsString(),
             ]);
         }
 
@@ -75,6 +82,10 @@ final class KernelExceptionListener
             'success' => false,
             'error' => $mensagem,
         ];
+
+        if (null !== $codigo) {
+            $data['code'] = $codigo;
+        }
 
         if ($detalhes) {
             $data['details'] = $detalhes;

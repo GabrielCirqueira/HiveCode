@@ -1,6 +1,6 @@
 import {
-  atalhosPrincipais,
   COMANDO_DE_INSTALACAO,
+  atalhosPrincipais,
   passosDoEnv,
   primeiroUso,
   requisitos,
@@ -10,8 +10,8 @@ import {
   Box,
   Button,
   Code,
-  Heading,
   HStack,
+  Heading,
   SimpleGrid,
   Text,
   VStack,
@@ -101,21 +101,17 @@ export function Component() {
   return (
     <Box>
       <Box as="section" borderBottomWidth="1px" bg="catalist.grey.0">
-        <VStack
-          maxW="6xl"
-          mx="auto"
-          px="6"
-          pt="16"
-          pb="12"
-          align="start"
-          gap="5"
-          textAlign="left"
-        >
+        <VStack maxW="6xl" mx="auto" px="6" pt="16" pb="12" align="start" gap="5" textAlign="left">
           <Badge variant="subtle" colorPalette="brand">
             <Rocket size={12} />
             Hivecode CLI
           </Badge>
-          <Heading as="h1" fontSize={{ base: '4xl', md: '5xl' }} fontWeight="black" letterSpacing="tight">
+          <Heading
+            as="h1"
+            fontSize={{ base: '4xl', md: '5xl' }}
+            fontWeight="black"
+            letterSpacing="tight"
+          >
             Instale o Hivecode
           </Heading>
           <Text color="catalist.grey.600" maxW="2xl" fontSize="md">

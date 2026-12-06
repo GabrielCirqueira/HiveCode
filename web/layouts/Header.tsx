@@ -66,7 +66,7 @@ export const Header = memo(function Header({ onAbrirModal }: HeaderProps) {
               <Link key={link.href} href={link.href} _hover={{ color: 'catalist.grey.900' }}>
                 {link.label}
               </Link>
-            ),
+            )
           )}
         </HStack>
 

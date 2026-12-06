@@ -1,6 +1,7 @@
 security:
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+            algorithm: argon2id
 
     providers:
         app_usuario_provider:
@@ -12,8 +13,8 @@ security:
                 users:
                     master-cli:
                         roles: ['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']
-                        password: '' # Sem senha, pois usamos JWT
-    
+                        password: ''
+
         app_chained_provider:
             chain:
                 providers: [app_in_memory_provider, app_usuario_provider]
@@ -22,6 +23,18 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
+        dispositivo_parear:
+            pattern: ^/api/v1/dispositivo/parear$
+            stateless: true
+            security: false
+
+        dispositivo:
+            pattern: ^/api/v1/dispositivo
+            stateless: true
+            provider: app_usuario_provider
+            custom_authenticators:
+                - App\Security\AutenticadorDeDispositivo
 
         login:
             pattern: ^/api/v1/auth/login
@@ -55,8 +68,17 @@ security:
             provider: app_usuario_provider
 
     access_control:
-        - { path: ^/api/v1/health,          roles: PUBLIC_ACCESS }
-        - { path: ^/api/v1/auth/login,      roles: PUBLIC_ACCESS }
-        - { path: ^/api/v1/auth/registro,   roles: PUBLIC_ACCESS }
-        - { path: ^/api/v1/token/refresh,   roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/saude$,          roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/health$,         roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/auth/login$,     roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/auth/registro$,  roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/token/refresh$,  roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/conta/cadastro$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/conta/entrar$,   roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/conta/renovar$,  roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/conta/sair$,     roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/provedores,      roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/cli/versao$,     roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/dispositivo/parear$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/v1/dispositivo,     roles: ROLE_DISPOSITIVO }
         - { path: ^/api,                    roles: IS_AUTHENTICATED_FULLY }

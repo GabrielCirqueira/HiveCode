@@ -264,7 +264,7 @@ const config = defineConfig({
             800: { value: '#2a3370' },
             900: { value: '#1c2451' },
             950: { value: '#111738' },
-          }
+          },
         },
       },
     },
@@ -272,157 +272,417 @@ const config = defineConfig({
       colors: {
         brand: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.brand.700}', _dark: '{colors.catalist.brand.300}' } },
-          subtle: { value: { _light: '{colors.catalist.brand.100}', _dark: '{colors.catalist.brand.900}' } },
-          muted: { value: { _light: '{colors.catalist.brand.200}', _dark: '{colors.catalist.brand.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.brand.300}', _dark: '{colors.catalist.brand.700}' } },
-          solid: { value: { _light: '{colors.catalist.brand.600}', _dark: '{colors.catalist.brand.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.brand.700}', _dark: '{colors.catalist.brand.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.brand.100}', _dark: '{colors.catalist.brand.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.brand.200}', _dark: '{colors.catalist.brand.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.brand.300}', _dark: '{colors.catalist.brand.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.brand.600}', _dark: '{colors.catalist.brand.500}' },
+          },
           focusRing: { value: '{colors.catalist.brand.500}' },
         },
         blue: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.blue.700}', _dark: '{colors.catalist.blue.300}' } },
-          subtle: { value: { _light: '{colors.catalist.blue.100}', _dark: '{colors.catalist.blue.900}' } },
-          muted: { value: { _light: '{colors.catalist.blue.200}', _dark: '{colors.catalist.blue.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.blue.300}', _dark: '{colors.catalist.blue.700}' } },
-          solid: { value: { _light: '{colors.catalist.blue.600}', _dark: '{colors.catalist.blue.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.blue.700}', _dark: '{colors.catalist.blue.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.blue.100}', _dark: '{colors.catalist.blue.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.blue.200}', _dark: '{colors.catalist.blue.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.blue.300}', _dark: '{colors.catalist.blue.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.blue.600}', _dark: '{colors.catalist.blue.500}' },
+          },
           focusRing: { value: '{colors.catalist.blue.500}' },
         },
         green: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.green.700}', _dark: '{colors.catalist.green.300}' } },
-          subtle: { value: { _light: '{colors.catalist.green.100}', _dark: '{colors.catalist.green.900}' } },
-          muted: { value: { _light: '{colors.catalist.green.200}', _dark: '{colors.catalist.green.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.green.300}', _dark: '{colors.catalist.green.700}' } },
-          solid: { value: { _light: '{colors.catalist.green.600}', _dark: '{colors.catalist.green.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.green.700}', _dark: '{colors.catalist.green.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.green.100}', _dark: '{colors.catalist.green.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.green.200}', _dark: '{colors.catalist.green.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.green.300}', _dark: '{colors.catalist.green.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.green.600}', _dark: '{colors.catalist.green.500}' },
+          },
           focusRing: { value: '{colors.catalist.green.500}' },
         },
         red: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.red.700}', _dark: '{colors.catalist.red.300}' } },
-          subtle: { value: { _light: '{colors.catalist.red.100}', _dark: '{colors.catalist.red.900}' } },
-          muted: { value: { _light: '{colors.catalist.red.200}', _dark: '{colors.catalist.red.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.red.300}', _dark: '{colors.catalist.red.700}' } },
-          solid: { value: { _light: '{colors.catalist.red.600}', _dark: '{colors.catalist.red.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.red.700}', _dark: '{colors.catalist.red.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.red.100}', _dark: '{colors.catalist.red.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.red.200}', _dark: '{colors.catalist.red.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.red.300}', _dark: '{colors.catalist.red.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.red.600}', _dark: '{colors.catalist.red.500}' },
+          },
           focusRing: { value: '{colors.catalist.red.500}' },
         },
         yellow: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.yellow.700}', _dark: '{colors.catalist.yellow.300}' } },
-          subtle: { value: { _light: '{colors.catalist.yellow.100}', _dark: '{colors.catalist.yellow.900}' } },
-          muted: { value: { _light: '{colors.catalist.yellow.200}', _dark: '{colors.catalist.yellow.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.yellow.300}', _dark: '{colors.catalist.yellow.700}' } },
-          solid: { value: { _light: '{colors.catalist.yellow.600}', _dark: '{colors.catalist.yellow.500}' } },
+          fg: {
+            value: {
+              _light: '{colors.catalist.yellow.700}',
+              _dark: '{colors.catalist.yellow.300}',
+            },
+          },
+          subtle: {
+            value: {
+              _light: '{colors.catalist.yellow.100}',
+              _dark: '{colors.catalist.yellow.900}',
+            },
+          },
+          muted: {
+            value: {
+              _light: '{colors.catalist.yellow.200}',
+              _dark: '{colors.catalist.yellow.800}',
+            },
+          },
+          emphasized: {
+            value: {
+              _light: '{colors.catalist.yellow.300}',
+              _dark: '{colors.catalist.yellow.700}',
+            },
+          },
+          solid: {
+            value: {
+              _light: '{colors.catalist.yellow.600}',
+              _dark: '{colors.catalist.yellow.500}',
+            },
+          },
           focusRing: { value: '{colors.catalist.yellow.500}' },
         },
         orange: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.orange.700}', _dark: '{colors.catalist.orange.300}' } },
-          subtle: { value: { _light: '{colors.catalist.orange.100}', _dark: '{colors.catalist.orange.900}' } },
-          muted: { value: { _light: '{colors.catalist.orange.200}', _dark: '{colors.catalist.orange.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.orange.300}', _dark: '{colors.catalist.orange.700}' } },
-          solid: { value: { _light: '{colors.catalist.orange.600}', _dark: '{colors.catalist.orange.500}' } },
+          fg: {
+            value: {
+              _light: '{colors.catalist.orange.700}',
+              _dark: '{colors.catalist.orange.300}',
+            },
+          },
+          subtle: {
+            value: {
+              _light: '{colors.catalist.orange.100}',
+              _dark: '{colors.catalist.orange.900}',
+            },
+          },
+          muted: {
+            value: {
+              _light: '{colors.catalist.orange.200}',
+              _dark: '{colors.catalist.orange.800}',
+            },
+          },
+          emphasized: {
+            value: {
+              _light: '{colors.catalist.orange.300}',
+              _dark: '{colors.catalist.orange.700}',
+            },
+          },
+          solid: {
+            value: {
+              _light: '{colors.catalist.orange.600}',
+              _dark: '{colors.catalist.orange.500}',
+            },
+          },
           focusRing: { value: '{colors.catalist.orange.500}' },
         },
         pink: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.pink.700}', _dark: '{colors.catalist.pink.300}' } },
-          subtle: { value: { _light: '{colors.catalist.pink.100}', _dark: '{colors.catalist.pink.900}' } },
-          muted: { value: { _light: '{colors.catalist.pink.200}', _dark: '{colors.catalist.pink.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.pink.300}', _dark: '{colors.catalist.pink.700}' } },
-          solid: { value: { _light: '{colors.catalist.pink.600}', _dark: '{colors.catalist.pink.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.pink.700}', _dark: '{colors.catalist.pink.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.pink.100}', _dark: '{colors.catalist.pink.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.pink.200}', _dark: '{colors.catalist.pink.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.pink.300}', _dark: '{colors.catalist.pink.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.pink.600}', _dark: '{colors.catalist.pink.500}' },
+          },
           focusRing: { value: '{colors.catalist.pink.500}' },
         },
         purple: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.purple.700}', _dark: '{colors.catalist.purple.300}' } },
-          subtle: { value: { _light: '{colors.catalist.purple.100}', _dark: '{colors.catalist.purple.900}' } },
-          muted: { value: { _light: '{colors.catalist.purple.200}', _dark: '{colors.catalist.purple.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.purple.300}', _dark: '{colors.catalist.purple.700}' } },
-          solid: { value: { _light: '{colors.catalist.purple.600}', _dark: '{colors.catalist.purple.500}' } },
+          fg: {
+            value: {
+              _light: '{colors.catalist.purple.700}',
+              _dark: '{colors.catalist.purple.300}',
+            },
+          },
+          subtle: {
+            value: {
+              _light: '{colors.catalist.purple.100}',
+              _dark: '{colors.catalist.purple.900}',
+            },
+          },
+          muted: {
+            value: {
+              _light: '{colors.catalist.purple.200}',
+              _dark: '{colors.catalist.purple.800}',
+            },
+          },
+          emphasized: {
+            value: {
+              _light: '{colors.catalist.purple.300}',
+              _dark: '{colors.catalist.purple.700}',
+            },
+          },
+          solid: {
+            value: {
+              _light: '{colors.catalist.purple.600}',
+              _dark: '{colors.catalist.purple.500}',
+            },
+          },
           focusRing: { value: '{colors.catalist.purple.500}' },
         },
         brown: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.brown.700}', _dark: '{colors.catalist.brown.300}' } },
-          subtle: { value: { _light: '{colors.catalist.brown.100}', _dark: '{colors.catalist.brown.900}' } },
-          muted: { value: { _light: '{colors.catalist.brown.200}', _dark: '{colors.catalist.brown.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.brown.300}', _dark: '{colors.catalist.brown.700}' } },
-          solid: { value: { _light: '{colors.catalist.brown.600}', _dark: '{colors.catalist.brown.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.brown.700}', _dark: '{colors.catalist.brown.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.brown.100}', _dark: '{colors.catalist.brown.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.brown.200}', _dark: '{colors.catalist.brown.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.brown.300}', _dark: '{colors.catalist.brown.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.brown.600}', _dark: '{colors.catalist.brown.500}' },
+          },
           focusRing: { value: '{colors.catalist.brown.500}' },
         },
         cyan: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.cyan.700}', _dark: '{colors.catalist.cyan.300}' } },
-          subtle: { value: { _light: '{colors.catalist.cyan.100}', _dark: '{colors.catalist.cyan.900}' } },
-          muted: { value: { _light: '{colors.catalist.cyan.200}', _dark: '{colors.catalist.cyan.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.cyan.300}', _dark: '{colors.catalist.cyan.700}' } },
-          solid: { value: { _light: '{colors.catalist.cyan.600}', _dark: '{colors.catalist.cyan.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.cyan.700}', _dark: '{colors.catalist.cyan.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.cyan.100}', _dark: '{colors.catalist.cyan.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.cyan.200}', _dark: '{colors.catalist.cyan.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.cyan.300}', _dark: '{colors.catalist.cyan.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.cyan.600}', _dark: '{colors.catalist.cyan.500}' },
+          },
           focusRing: { value: '{colors.catalist.cyan.500}' },
         },
         emerald: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.emerald.700}', _dark: '{colors.catalist.emerald.300}' } },
-          subtle: { value: { _light: '{colors.catalist.emerald.100}', _dark: '{colors.catalist.emerald.900}' } },
-          muted: { value: { _light: '{colors.catalist.emerald.200}', _dark: '{colors.catalist.emerald.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.emerald.300}', _dark: '{colors.catalist.emerald.700}' } },
-          solid: { value: { _light: '{colors.catalist.emerald.600}', _dark: '{colors.catalist.emerald.500}' } },
+          fg: {
+            value: {
+              _light: '{colors.catalist.emerald.700}',
+              _dark: '{colors.catalist.emerald.300}',
+            },
+          },
+          subtle: {
+            value: {
+              _light: '{colors.catalist.emerald.100}',
+              _dark: '{colors.catalist.emerald.900}',
+            },
+          },
+          muted: {
+            value: {
+              _light: '{colors.catalist.emerald.200}',
+              _dark: '{colors.catalist.emerald.800}',
+            },
+          },
+          emphasized: {
+            value: {
+              _light: '{colors.catalist.emerald.300}',
+              _dark: '{colors.catalist.emerald.700}',
+            },
+          },
+          solid: {
+            value: {
+              _light: '{colors.catalist.emerald.600}',
+              _dark: '{colors.catalist.emerald.500}',
+            },
+          },
           focusRing: { value: '{colors.catalist.emerald.500}' },
         },
         teal: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.teal.700}', _dark: '{colors.catalist.teal.300}' } },
-          subtle: { value: { _light: '{colors.catalist.teal.100}', _dark: '{colors.catalist.teal.900}' } },
-          muted: { value: { _light: '{colors.catalist.teal.200}', _dark: '{colors.catalist.teal.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.teal.300}', _dark: '{colors.catalist.teal.700}' } },
-          solid: { value: { _light: '{colors.catalist.teal.600}', _dark: '{colors.catalist.teal.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.teal.700}', _dark: '{colors.catalist.teal.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.teal.100}', _dark: '{colors.catalist.teal.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.teal.200}', _dark: '{colors.catalist.teal.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.teal.300}', _dark: '{colors.catalist.teal.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.teal.600}', _dark: '{colors.catalist.teal.500}' },
+          },
           focusRing: { value: '{colors.catalist.teal.500}' },
         },
         indigo: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.indigo.700}', _dark: '{colors.catalist.indigo.300}' } },
-          subtle: { value: { _light: '{colors.catalist.indigo.100}', _dark: '{colors.catalist.indigo.900}' } },
-          muted: { value: { _light: '{colors.catalist.indigo.200}', _dark: '{colors.catalist.indigo.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.indigo.300}', _dark: '{colors.catalist.indigo.700}' } },
-          solid: { value: { _light: '{colors.catalist.indigo.600}', _dark: '{colors.catalist.indigo.500}' } },
+          fg: {
+            value: {
+              _light: '{colors.catalist.indigo.700}',
+              _dark: '{colors.catalist.indigo.300}',
+            },
+          },
+          subtle: {
+            value: {
+              _light: '{colors.catalist.indigo.100}',
+              _dark: '{colors.catalist.indigo.900}',
+            },
+          },
+          muted: {
+            value: {
+              _light: '{colors.catalist.indigo.200}',
+              _dark: '{colors.catalist.indigo.800}',
+            },
+          },
+          emphasized: {
+            value: {
+              _light: '{colors.catalist.indigo.300}',
+              _dark: '{colors.catalist.indigo.700}',
+            },
+          },
+          solid: {
+            value: {
+              _light: '{colors.catalist.indigo.600}',
+              _dark: '{colors.catalist.indigo.500}',
+            },
+          },
           focusRing: { value: '{colors.catalist.indigo.500}' },
         },
         rose: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.rose.700}', _dark: '{colors.catalist.rose.300}' } },
-          subtle: { value: { _light: '{colors.catalist.rose.100}', _dark: '{colors.catalist.rose.900}' } },
-          muted: { value: { _light: '{colors.catalist.rose.200}', _dark: '{colors.catalist.rose.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.rose.300}', _dark: '{colors.catalist.rose.700}' } },
-          solid: { value: { _light: '{colors.catalist.rose.600}', _dark: '{colors.catalist.rose.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.rose.700}', _dark: '{colors.catalist.rose.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.rose.100}', _dark: '{colors.catalist.rose.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.rose.200}', _dark: '{colors.catalist.rose.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.rose.300}', _dark: '{colors.catalist.rose.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.rose.600}', _dark: '{colors.catalist.rose.500}' },
+          },
           focusRing: { value: '{colors.catalist.rose.500}' },
         },
         amber: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.amber.700}', _dark: '{colors.catalist.amber.300}' } },
-          subtle: { value: { _light: '{colors.catalist.amber.100}', _dark: '{colors.catalist.amber.900}' } },
-          muted: { value: { _light: '{colors.catalist.amber.200}', _dark: '{colors.catalist.amber.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.amber.300}', _dark: '{colors.catalist.amber.700}' } },
-          solid: { value: { _light: '{colors.catalist.amber.600}', _dark: '{colors.catalist.amber.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.amber.700}', _dark: '{colors.catalist.amber.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.amber.100}', _dark: '{colors.catalist.amber.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.amber.200}', _dark: '{colors.catalist.amber.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.amber.300}', _dark: '{colors.catalist.amber.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.amber.600}', _dark: '{colors.catalist.amber.500}' },
+          },
           focusRing: { value: '{colors.catalist.amber.500}' },
         },
         lime: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.lime.700}', _dark: '{colors.catalist.lime.300}' } },
-          subtle: { value: { _light: '{colors.catalist.lime.100}', _dark: '{colors.catalist.lime.900}' } },
-          muted: { value: { _light: '{colors.catalist.lime.200}', _dark: '{colors.catalist.lime.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.lime.300}', _dark: '{colors.catalist.lime.700}' } },
-          solid: { value: { _light: '{colors.catalist.lime.600}', _dark: '{colors.catalist.lime.500}' } },
+          fg: {
+            value: { _light: '{colors.catalist.lime.700}', _dark: '{colors.catalist.lime.300}' },
+          },
+          subtle: {
+            value: { _light: '{colors.catalist.lime.100}', _dark: '{colors.catalist.lime.900}' },
+          },
+          muted: {
+            value: { _light: '{colors.catalist.lime.200}', _dark: '{colors.catalist.lime.800}' },
+          },
+          emphasized: {
+            value: { _light: '{colors.catalist.lime.300}', _dark: '{colors.catalist.lime.700}' },
+          },
+          solid: {
+            value: { _light: '{colors.catalist.lime.600}', _dark: '{colors.catalist.lime.500}' },
+          },
           focusRing: { value: '{colors.catalist.lime.500}' },
         },
         violet: {
           contrast: { value: '{colors.catalist.grey.0}' },
-          fg: { value: { _light: '{colors.catalist.violet.700}', _dark: '{colors.catalist.violet.300}' } },
-          subtle: { value: { _light: '{colors.catalist.violet.100}', _dark: '{colors.catalist.violet.900}' } },
-          muted: { value: { _light: '{colors.catalist.violet.200}', _dark: '{colors.catalist.violet.800}' } },
-          emphasized: { value: { _light: '{colors.catalist.violet.300}', _dark: '{colors.catalist.violet.700}' } },
-          solid: { value: { _light: '{colors.catalist.violet.600}', _dark: '{colors.catalist.violet.500}' } },
+          fg: {
+            value: {
+              _light: '{colors.catalist.violet.700}',
+              _dark: '{colors.catalist.violet.300}',
+            },
+          },
+          subtle: {
+            value: {
+              _light: '{colors.catalist.violet.100}',
+              _dark: '{colors.catalist.violet.900}',
+            },
+          },
+          muted: {
+            value: {
+              _light: '{colors.catalist.violet.200}',
+              _dark: '{colors.catalist.violet.800}',
+            },
+          },
+          emphasized: {
+            value: {
+              _light: '{colors.catalist.violet.300}',
+              _dark: '{colors.catalist.violet.700}',
+            },
+          },
+          solid: {
+            value: {
+              _light: '{colors.catalist.violet.600}',
+              _dark: '{colors.catalist.violet.500}',
+            },
+          },
           focusRing: { value: '{colors.catalist.violet.500}' },
-        }
+        },
       },
     },
   },

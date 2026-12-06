@@ -30,12 +30,20 @@ abstract class DefaultController extends AbstractController
     /**
      * @param array<string, mixed>|null $details
      */
-    protected function error(string $error, int $status = Response::HTTP_BAD_REQUEST, ?array $details = null): Response
-    {
+    protected function error(
+        string $error,
+        int $status = Response::HTTP_BAD_REQUEST,
+        ?array $details = null,
+        ?string $code = null,
+    ): Response {
         $payload = [
             'success' => false,
             'error' => $error,
         ];
+
+        if (null !== $code) {
+            $payload['code'] = $code;
+        }
 
         if (null !== $details) {
             $payload['details'] = $details;

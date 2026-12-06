@@ -4,8 +4,17 @@
 
 ---
 
-### ⏳ Tópico 81 — Esqueleto da web: contextos, rotas e contrato JSON
-- **Status**: Pendente
+### ✅ Tópico 81 — Esqueleto da web: contextos, rotas e contrato JSON
+- **Status**: Concluído
+- **Data**: 2026-12-06
+- **Resumo**:
+  - Criados os contextos do backend em subpastas (`Conta`, `Dispositivo`, `Catalogo`, `Cofre`, `Sessao`, `Relatorio`) com `Controller/`, `Service/`, `DataObject/`, `Serializer/` e `Exception/`.
+  - Criadas as features do frontend em `web/features/` (`inicio`, `modelos`, `chaves`, `cli`, `dispositivos`, `pool`, `sessoes`, `relatorios`, `painel`, `uso`, `conta`).
+  - Documentado o contrato inicial em `documentation/api/contrato.md` com envelope `{ success, data }` / `{ success, error, code?, details? }`, e estendidos `DefaultController` e `KernelExceptionListener` (via `ExcecaoComCodigoInterface`) para emissão de `code`.
+  - Configurados dois firewalls isolados em `config/packages/security.yaml` (`dispositivo` com `AutenticadorDeDispositivo` antes de `api` JWT), garantindo isolamento total entre credenciais do CLI e JWT do navegador.
+  - Adicionadas `HIVECODE_URL_PUBLICA`, `HIVECODE_CHAVE_MESTRA` e `HIVECODE_ORIGENS_PERMITIDAS` em `.tooling/env/.env.example` e `.tooling/env/.env.prod.example`.
+  - Criado `GET /api/v1/saude` em `SaudeController` respondendo `{ success: true, data: { versao, ambiente, apiVersao } }`.
+- **Verificação**: `curl /api/v1/saude` (HTTP 200), `curl /api/v1/dispositivo/eu` sem token e com JWT (ambos HTTP 401 `dispositivo_nao_autenticado`), `php-cs-fixer`, `biome check web` e `npm run type-check` limpos.
 
 ### ⏳ Tópico 82 — Contas: cadastro, login e renovação
 - **Status**: Pendente

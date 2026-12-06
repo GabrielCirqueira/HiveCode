@@ -13,11 +13,13 @@ export const requisitos = [
 export const passosDoEnv = [
   {
     titulo: 'Copie o exemplo',
-    detalhe: 'Na pasta global: cp .env.example ~/.config/hivecode/.env && chmod 600 ~/.config/hivecode/.env',
+    detalhe:
+      'Na pasta global: cp .env.example ~/.config/hivecode/.env && chmod 600 ~/.config/hivecode/.env',
   },
   {
     titulo: 'Preencha as chaves',
-    detalhe: 'Use os nomes de variavelDaChave do providers.json (ex.: GROQ_API_KEY, MISTRAL_API_KEY).',
+    detalhe:
+      'Use os nomes de variavelDaChave do providers.json (ex.: GROQ_API_KEY, MISTRAL_API_KEY).',
   },
   {
     titulo: 'Verifique ferramentas',

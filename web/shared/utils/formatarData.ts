@@ -1,31 +1,49 @@
-import { format, formatDistanceToNow, parseISO } from 'date-fns'
-import { ptBR } from 'date-fns/locale'
-
-/**
- * Formata uma string ISO ou Date para exibição no formato brasileiro.
- *
- * @example formatarData('2024-01-15T10:30:00') → '15/01/2024'
- */
-export function formatarData(data: string | Date, padrao = 'dd/MM/yyyy'): string {
-  const d = typeof data === 'string' ? parseISO(data) : data
-  return format(d, padrao, { locale: ptBR })
+function converterParaData(data: string | Date): Date {
+  return typeof data === 'string' ? new Date(data) : data
 }
 
-/**
- * Formata uma string ISO ou Date com hora.
- *
- * @example formatarDataHora('2024-01-15T10:30:00') → '15/01/2024 às 10:30'
- */
+export function formatarData(data: string | Date): string {
+  const instancia = converterParaData(data)
+  if (Number.isNaN(instancia.getTime())) {
+    return '—'
+  }
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(instancia)
+}
+
 export function formatarDataHora(data: string | Date): string {
-  return formatarData(data, "dd/MM/yyyy 'às' HH:mm")
+  const instancia = converterParaData(data)
+  if (Number.isNaN(instancia.getTime())) {
+    return '—'
+  }
+  const dia = formatarData(instancia)
+  const hora = new Intl.DateTimeFormat('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(instancia)
+  return `${dia} às ${hora}`
 }
 
-/**
- * Retorna tempo relativo em português.
- *
- * @example tempoRelativo('2024-01-15T10:30:00') → 'há 3 dias'
- */
 export function tempoRelativo(data: string | Date): string {
-  const d = typeof data === 'string' ? parseISO(data) : data
-  return formatDistanceToNow(d, { locale: ptBR, addSuffix: true })
+  const instancia = converterParaData(data)
+  if (Number.isNaN(instancia.getTime())) {
+    return '—'
+  }
+  const diferencaSegundos = Math.round((instancia.getTime() - Date.now()) / 1000)
+  const absoluto = Math.abs(diferencaSegundos)
+  const formatador = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+
+  if (absoluto < 60) {
+    return 'agora há pouco'
+  }
+  if (absoluto < 3600) {
+    return formatador.format(Math.round(diferencaSegundos / 60), 'minute')
+  }
+  if (absoluto < 86400) {
+    return formatador.format(Math.round(diferencaSegundos / 3600), 'hour')
+  }
+  return formatador.format(Math.round(diferencaSegundos / 86400), 'day')
 }
