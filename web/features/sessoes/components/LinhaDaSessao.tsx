@@ -1,5 +1,6 @@
 import { EtiquetaDeStatus } from '@/shared/ui'
 import { Box, Button, HStack, Text } from '@chakra-ui/react'
+import { Link } from 'react-router-dom'
 import type { SessaoListada } from '../types'
 
 function duracao(segundos: number): string {
@@ -29,7 +30,9 @@ export function LinhaDaSessao({
     <Box borderWidth="1px" borderRadius="md" p="4">
       <HStack justify="space-between" wrap="wrap" gap="3">
         <Box>
-          <Text fontWeight="semibold">{sessao.titulo}</Text>
+          <Text asChild fontWeight="semibold">
+            <Link to={`/app/sessoes/${sessao.uuid}`}>{sessao.titulo}</Link>
+          </Text>
           <Text fontSize="sm" color="fg.muted">
             {sessao.projeto ?? 'sem projeto'} · {sessao.dispositivo} ·{' '}
             {duracao(sessao.duracaoSegundos)} · {sessao.provedores.join(', ') || 'sem provedor'}

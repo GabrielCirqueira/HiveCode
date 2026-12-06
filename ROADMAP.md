@@ -43,7 +43,7 @@
 - [x] **104. Backend de sessões: modelo e ingestão em lote**
 - [x] **105. Sincronização contínua das sessões com a web**
 - [x] **106. Página Sessões: lista e busca**
-- [ ] **107. Detalhe da sessão: visualizador completo**
+- [x] **107. Detalhe da sessão: visualizador completo**
 - [ ] **108. Sessão ao vivo (tempo real)**
 - [ ] **109. Comando `/reportar`**
 - [ ] **110. Conteúdo do relatório e limites de tamanho**

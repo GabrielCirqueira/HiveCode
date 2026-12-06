@@ -21,6 +21,23 @@ export type PaginaDeSessoes = {
   proximoCursor: string | null
 }
 
+export type EventoDeSessao = {
+  sequencia: number
+  instante: string
+  tipo: string
+  dados: Record<string, unknown>
+}
+
+export type PaginaDeEventos = {
+  itens: EventoDeSessao[]
+  proximaSequencia: number | null
+}
+
+export type DetalheDaSessao = {
+  sessao: SessaoListada
+  ambiente: Record<string, unknown> | null
+}
+
 export type FiltroDeSessoes = {
   projeto: string
   provedor: string

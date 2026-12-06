@@ -31,6 +31,35 @@ class EventoDeSessaoRepository extends ServiceEntityRepository
         return is_numeric($valor) ? (int) $valor : 0;
     }
 
+    public function buscarInicio(SessaoRemota $sessao): ?EventoDeSessao
+    {
+        return $this->findOneBy(['sessao' => $sessao, 'tipo' => 'sessao_iniciada'], ['sequencia' => 'ASC']);
+    }
+
+    /**
+     * @param list<string> $tipos
+     *
+     * @return list<EventoDeSessao>
+     */
+    public function listarJanela(SessaoRemota $sessao, int $depois, int $limite, array $tipos): array
+    {
+        $consulta = $this->createQueryBuilder('e')
+            ->where('e.sessao = :sessao')
+            ->andWhere('e.sequencia > :depois')
+            ->setParameter('sessao', $sessao)
+            ->setParameter('depois', $depois)
+            ->orderBy('e.sequencia', 'ASC')
+            ->setMaxResults(max(1, min(200, $limite)) + 1);
+        if ([] !== $tipos) {
+            $consulta->andWhere('e.tipo IN (:tipos)')->setParameter('tipos', $tipos);
+        }
+
+        /** @var list<EventoDeSessao> $lista */
+        $lista = $consulta->getQuery()->getResult();
+
+        return $lista;
+    }
+
     public function salvar(EventoDeSessao $evento, bool $flush = false): void
     {
         $this->getEntityManager()->persist($evento);

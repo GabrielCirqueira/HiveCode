@@ -33,7 +33,7 @@ export function useExcluirSessao() {
       const mensagem = axios.isAxiosError<RespostaErro>(erro)
         ? (erro.response?.data?.error ?? 'Não foi possível apagar a sessão.')
         : 'Não foi possível apagar a sessão.'
-      toast.error(mensagem)
+      toast.danger(mensagem)
     },
   })
 }

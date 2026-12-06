@@ -52,6 +52,10 @@ const router = createBrowserRouter(
             lazy={() => lazyWithRetry(() => import('@/features/sessoes/Sessoes'))}
           />
           <Route
+            path="sessoes/:uuid"
+            lazy={() => lazyWithRetry(() => import('@/features/sessoes/DetalheDaSessao'))}
+          />
+          <Route
             path="relatorios"
             lazy={() => lazyWithRetry(() => import('@/features/relatorios/Relatorios'))}
           />

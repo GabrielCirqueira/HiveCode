@@ -34,8 +34,10 @@
 - **Implementação**: `GET /api/v1/sessoes` pagina por cursor e combina projeto, provedor, estado, período e texto do título, da mais recente para a mais antiga. Cada linha traz título, projeto, dispositivo, início, duração, provedores, mensagens, ferramentas, erros, tokens e os selos **tem erro** e **ao vivo**. `DELETE` apaga a sessão e os eventos. A página `/app/sessoes` carrega a página seguinte sem recarregar a lista. Sem sessões, o vazio aponta para vincular o CLI.
 - **Arquivos**: `src/Controller/Sessao/SessoesController.php`, `src/Service/Sessao/ListarSessoesService.php`, `src/Service/Sessao/ExcluirSessaoService.php`, `src/Serializer/Sessao/SessaoSerializer.php`, `migrations/Version20261206194008.php`, `web/features/sessoes/Sessoes.tsx`
 
-### ⏳ Tópico 107 — Detalhe da sessão: visualizador completo
-- **Status**: Pendente
+### ✅ Tópico 107 — Detalhe da sessão: visualizador completo
+- **Status**: Concluído
+- **Implementação**: `/app/sessoes/:uuid` abre o cabeçalho (provedores, duração, tokens e o ambiente gravado em `sessao_iniciada`). A linha do tempo mostra mensagem em markdown (parágrafos, código cercado e código inline, sem biblioteca nova), ferramenta recolhida, comando com código de saída e saída completa, leitura de arquivo, diff lado a lado, troca de provedor, erro em destaque e verificação. Chips filtram por tipo, **só erros** restringe a `erro_ocorrido` e **próximo erro** salta para o seguinte. Cada evento tem `#sequencia` e botão de copiar. `GET /api/v1/sessoes/{uuid}` e `GET /api/v1/sessoes/{uuid}/eventos?depois=&limite=200` entregam a janela; a tela mostra 40 por vez e pede a próxima página.
+- **Arquivos**: `src/Controller/Sessao/EventosController.php`, `src/Service/Sessao/ObterSessaoService.php`, `src/Service/Sessao/ListarEventosDaSessaoService.php`, `src/Serializer/Sessao/EventoDeSessaoSerializer.php`, `src/Repository/EventoDeSessaoRepository.php`, `web/features/sessoes/DetalheDaSessao.tsx`, `web/App.tsx`
 
 ### ⏳ Tópico 108 — Sessão ao vivo (tempo real)
 - **Status**: Pendente
