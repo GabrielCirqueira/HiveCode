@@ -49,8 +49,10 @@
 - **Implementação**: `/reportar` (e `/reportar confirmar`) na TUI, listado em `/ajuda`, e `hivecode reportar [--sessao id|--ultima] [--nota texto] [--sem-conteudo]`. O comando lê o journal, redige, mostra quantidade, tamanho, segredos, arquivos excluídos, servidor e conta, e pede confirmação. O envio usa a ingestão do tópico 104 com `origem = relatorio`. A resposta imprime e copia o link `.../app/relatorios/<uuid>`. Sem conta, pede `hivecode login`. Sem rede, grava a fila local e reenvia no próximo início. A sessão aberta ganha `relatorio_enviado` e o agente segue. `--sem-conteudo` zera conteúdo de arquivo e saída de comando.
 - **Arquivos**: `cli/packages/core/src/aplicacao/relatorio/EnviarRelatorioDeSessao.ts`, `cli/packages/core/src/aplicacao/comandos/comandoReportar.ts`, `cli/packages/executavel/src/comandos/executarReportar.ts`, `src/Service/Sessao/AtualizarMetadadosDaSessaoService.php`, `src/Entity/SessaoRemota.php`
 
-### ⏳ Tópico 110 — Conteúdo do relatório e limites de tamanho
-- **Status**: Pendente
+### ✅ Tópico 110 — Conteúdo do relatório e limites de tamanho
+- **Status**: Concluído
+- **Implementação**: O envio do `/reportar` monta o pacote com `ambiente` (o de `sessao_iniciada`: versão, sistema, Bun, shell, nome do projeto e git), `configuracao` (perfil, provedores e hivecode sem chaves, tokens ou segredos), `estadoDoPool` (trocas de provedor do journal) e `indiceDeErros`. Conteúdo de arquivo, saída, diff e texto acima de 64 KB fica só com início, `[CORTE]` e fim. Se o JSON comprimido passa de 25 MB, o meio dos maiores campos é cortado e o resumo avisa. O pacote vai no registro `relatorio_enviado`.
+- **Arquivos**: `cli/packages/core/src/dominio/relatorio/PacoteDoRelatorio.ts`, `cli/packages/core/src/aplicacao/relatorio/montarPacoteDoRelatorio.ts`, `cli/packages/core/src/aplicacao/relatorio/EnviarRelatorioDeSessao.ts`
 
 ### ⏳ Tópico 111 — Backend de relatórios
 - **Status**: Pendente

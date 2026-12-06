@@ -46,7 +46,7 @@
 - [x] **107. Detalhe da sessão: visualizador completo**
 - [x] **108. Sessão ao vivo (tempo real)**
 - [x] **109. Comando `/reportar`**
-- [ ] **110. Conteúdo do relatório e limites de tamanho**
+- [x] **110. Conteúdo do relatório e limites de tamanho**
 - [ ] **111. Backend de relatórios**
 - [ ] **112. Página Relatórios: ver o erro**
 - [ ] **113. Corrigir a partir do relatório: pacote pronto**

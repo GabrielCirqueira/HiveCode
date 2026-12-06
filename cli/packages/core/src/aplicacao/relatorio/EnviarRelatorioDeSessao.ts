@@ -1,4 +1,9 @@
 import {
+  type ContextoDoPacote,
+  montarPacoteDoRelatorio,
+  prepararConteudoDoRelatorio,
+} from '@/aplicacao/relatorio/montarPacoteDoRelatorio'
+import {
   formatarResumoDoRelatorio,
   prepararRegistrosDoRelatorio,
 } from '@/aplicacao/relatorio/prepararRegistrosDoRelatorio'
@@ -32,6 +37,7 @@ export type DependenciasDoEnvioDeRelatorio = {
   readonly confirmar: (resumo: string) => Promise<boolean>
   readonly guardarPendente: (pedido: PendenciaDeRelatorio) => Promise<void>
   readonly agora?: () => string
+  readonly contextoDoPacote?: ContextoDoPacote
 }
 
 export async function enviarRelatorioDeSessao(
@@ -46,15 +52,17 @@ export async function enviarRelatorioDeSessao(
     return { situacao: 'vazio', resumo: 'Não há journal desta sessão para reportar.' }
   }
   const preparado = prepararRegistrosDoRelatorio(linhas, pedido.semConteudo)
+  const limitado = prepararConteudoDoRelatorio(preparado.registros)
   const credencial = deps.obterCredencial()
-  const resumo = formatarResumoDoRelatorio({
-    quantidade: preparado.registros.length,
+  const resumoBase = formatarResumoDoRelatorio({
+    quantidade: limitado.registros.length,
     bytes: preparado.bytes,
     segredos: preparado.segredos,
     arquivos: preparado.arquivos,
     servidor: credencial?.urlServidor ?? 'sem servidor',
     conta: credencial?.email ?? 'sem conta',
   })
+  const resumo = limitado.aviso ? `${resumoBase}\n${limitado.aviso}` : resumoBase
   if (pedido.apenasResumo) {
     return { situacao: 'cancelado', resumo }
   }
@@ -69,7 +77,7 @@ export async function enviarRelatorioDeSessao(
   }
   return await publicarOuGuardar({
     pedido,
-    registros: preparado.registros,
+    registros: limitado.registros,
     credencial,
     resumo,
     deps,
@@ -106,18 +114,18 @@ async function publicar(
     ...(pedido.nota ? { titulo: pedido.nota } : {}),
     origem: 'relatorio',
   })
-  await enviarEmLotes(deps.cliente, credencial, pedido.idDaSessao, registros)
-  await deps.journal.acrescentar(
-    pedido.idDaSessao,
-    criarRegistroDeSessao(
-      {
-        sequencia: (registros.at(-1)?.sequencia ?? -1) + 1,
-        instante: deps.agora?.() ?? new Date().toISOString(),
-      },
-      'relatorio_enviado',
-      { id: meta.uuid },
-    ),
+  const pacote = montarPacoteDoRelatorio(registros, deps.contextoDoPacote)
+  const base = criarRegistroDeSessao(
+    {
+      sequencia: (registros.at(-1)?.sequencia ?? -1) + 1,
+      instante: deps.agora?.() ?? new Date().toISOString(),
+    },
+    'relatorio_enviado',
+    { id: meta.uuid },
   )
+  const registro = { ...base, dados: { id: meta.uuid, pacote } } as unknown as RegistroDeSessao
+  await enviarEmLotes(deps.cliente, credencial, pedido.idDaSessao, [...registros, registro])
+  await deps.journal.acrescentar(pedido.idDaSessao, registro)
   return meta.uuid
 }
 

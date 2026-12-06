@@ -93,7 +93,10 @@ const EsquemaDoRegistroDeSessao = z.discriminatedUnion('tipo', [
       saida: z.number().int().nonnegative(),
     }),
   ),
-  registro('relatorio_enviado', z.object({ id: z.string().min(1) })),
+  registro(
+    'relatorio_enviado',
+    z.object({ id: z.string().min(1), pacote: z.unknown().optional() }),
+  ),
 ])
 
 type RegistroDeSessaoValidado = z.output<typeof EsquemaDoRegistroDeSessao>
